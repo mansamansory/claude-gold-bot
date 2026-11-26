@@ -1,0 +1,49 @@
+{
+  "project": "CLAUDE GOLD BOT V1.0",
+  "mode": "READ_ONLY",
+  "broker": {
+    "name": "IC Markets EU (demo)",
+    "symbol": "XAUUSD",
+    "magic_number": 26112601,
+    "order_comment_prefix": "CGB",
+    "max_deviation_points": 30
+  },
+  "loop": {
+    "poll_seconds": 2,
+    "heartbeat_minutes": 60,
+    "max_reconnect_attempts": 5,
+    "reconnect_backoff_seconds": 10
+  },
+  "data": {
+    "max_tick_age_seconds": 30,
+    "clock_samples_required": 3,
+    "closed_market_windows_utc": [
+      {"comment": "Weekend (verifiëren in fase 2)", "from_weekday": 4, "from_time": "21:00", "to_weekday": 6, "to_time": "23:00"}
+    ]
+  },
+  "strategy": {
+    "name": "EMA_TREND_PULLBACK_V1",
+    "ema_fast": 20,
+    "ema_slow": 50,
+    "rsi_period": 14,
+    "atr_period": 14,
+    "sl_atr_mult": 1.5,
+    "reward_risk": 1.5,
+    "min_bars": 120
+  },
+  "risk": {
+    "risk_per_trade_pct": 0.25,
+    "max_open_positions": 1,
+    "max_daily_loss_pct": 1.0,
+    "max_total_drawdown_pct": 3.0,
+    "max_spread_points": 40,
+    "min_free_margin_ratio": 3.0,
+    "max_trades_per_day": 6
+  },
+  "backtest": {
+    "spread_points": 20,
+    "commission_per_lot_roundturn": 7.0,
+    "slippage_points": 5,
+    "start_equity": 10000
+  }
+}

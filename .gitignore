@@ -1,0 +1,15 @@
+# Geheimen — NOOIT committen
+config/secrets.env
+*.env
+!config/secrets.example.env
+
+# Runtime
+.venv/
+__pycache__/
+*.pyc
+data/*.sqlite
+data/*.lock
+data/STOP
+logs/*.log*
+reports/*
+!reports/.gitkeep

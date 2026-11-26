@@ -1,0 +1,162 @@
+"""Koppeling met MetaTrader 5 via de officiële MetaTrader5 Python-package (alleen Windows).
+
+Alle brokertijdstempels gaan via ServerClock (core/timeutil.py) naar UTC.
+"""
+from __future__ import annotations
+
+import logging
+import time
+
+from core.models import (BUY, SELL, AccountInfo, Candle, ClosedTrade, OrderResult, Position,
+                         SymbolSpec, Tick)
+from core.timeutil import ServerClock, from_unix
+from mt5.base import BrokerAdapter
+
+log = logging.getLogger("cgb.mt5")
+
+
+class MT5Adapter(BrokerAdapter):
+    def __init__(self, secrets: dict, broker_cfg: dict, clock_samples: int = 3):
+        import MetaTrader5 as mt5  # pragma: no cover - alleen beschikbaar op Windows
+        self.mt5 = mt5
+        self.s = secrets
+        self.symbol = broker_cfg["symbol"]
+        self.deviation = broker_cfg["max_deviation_points"]
+        self.clock = ServerClock(required_samples=clock_samples)
+        self._tf = {"M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15}
+
+    # ---------- verbinding ----------
+    def connect(self) -> bool:
+        kw = {}
+        if self.s.get("MT5_PATH"):
+            kw["path"] = self.s["MT5_PATH"]
+        if self.s.get("MT5_LOGIN"):
+            kw.update(login=int(self.s["MT5_LOGIN"]), password=self.s.get("MT5_PASSWORD", ""),
+                      server=self.s.get("MT5_SERVER", ""))
+        if not self.mt5.initialize(**kw):
+            log.error("MT5 initialize mislukt: %s", self.mt5.last_error())
+            return False
+        if not self.mt5.symbol_select(self.symbol, True):
+            log.error("Symbool %s niet beschikbaar: %s", self.symbol, self.mt5.last_error())
+            return False
+        return True
+
+    def shutdown(self) -> None:
+        self.mt5.shutdown()
+
+    def is_connected(self) -> bool:
+        ti = self.mt5.terminal_info()
+        return bool(ti and ti.connected)
+
+    @property
+    def clock_verified(self) -> bool:
+        return self.clock.verified
+
+    # ---------- informatie ----------
+    def account(self) -> AccountInfo | None:
+        a = self.mt5.account_info()
+        if a is None:
+            return None
+        return AccountInfo(a.login, a.server, a.currency, a.balance, a.equity, a.margin_free,
+                           a.trade_mode == self.mt5.ACCOUNT_TRADE_MODE_DEMO)
+
+    def symbol_spec(self) -> SymbolSpec | None:
+        i = self.mt5.symbol_info(self.symbol)
+        if i is None:
+            return None
+        return SymbolSpec(i.name, i.digits, i.point, i.trade_tick_size, i.trade_tick_value,
+                          i.trade_contract_size, i.volume_min, i.volume_max, i.volume_step,
+                          i.trade_stops_level, i.filling_mode)
+
+    def tick(self) -> Tick | None:
+        t = self.mt5.symbol_info_tick(self.symbol)
+        recv = time.time()
+        if t is None:
+            return None
+        src = t.time_msc / 1000.0
+        self.clock.observe(src, recv)
+        t_utc = self.clock.server_to_utc(src) if self.clock.verified else None
+        return Tick(t_utc, t.bid, t.ask, int(t.time_msc), from_unix(recv))
+
+    def candles(self, timeframe: str, count: int) -> list[Candle]:
+        rates = self.mt5.copy_rates_from_pos(self.symbol, self._tf[timeframe], 0, count)
+        if rates is None:
+            return []
+        return [Candle(self.clock.server_to_utc(float(r["time"])), float(r["open"]),
+                       float(r["high"]), float(r["low"]), float(r["close"]),
+                       int(r["tick_volume"])) for r in rates]
+
+    def positions(self, magic: int) -> list[Position]:
+        ps = self.mt5.positions_get(symbol=self.symbol) or ()
+        out = []
+        for p in ps:
+            if p.magic != magic:
+                continue  # handmatige of andere trades worden NOOIT aangeraakt
+            out.append(Position(p.ticket, BUY if p.type == self.mt5.POSITION_TYPE_BUY else SELL,
+                                p.volume, p.price_open, p.sl, p.tp, p.magic, p.comment, p.profit,
+                                self.clock.server_to_utc(p.time_msc / 1000) if self.clock.verified else None))
+        return out
+
+    # ---------- orders ----------
+    def _filling(self) -> int:
+        fm = self.mt5.symbol_info(self.symbol).filling_mode
+        if fm & 1:
+            return self.mt5.ORDER_FILLING_FOK
+        if fm & 2:
+            return self.mt5.ORDER_FILLING_IOC
+        return self.mt5.ORDER_FILLING_RETURN
+
+    def _request(self, side: str, volume: float, magic: int, comment: str, **extra) -> dict:
+        t = self.mt5.symbol_info_tick(self.symbol)
+        return dict(action=self.mt5.TRADE_ACTION_DEAL, symbol=self.symbol, volume=volume,
+                    type=self.mt5.ORDER_TYPE_BUY if side == BUY else self.mt5.ORDER_TYPE_SELL,
+                    price=t.ask if side == BUY else t.bid, deviation=self.deviation,
+                    magic=magic, comment=comment[:31], type_time=self.mt5.ORDER_TIME_GTC,
+                    type_filling=self._filling(), **extra)
+
+    def check_margin(self, side: str, volume: float) -> tuple[bool, str]:
+        r = self.mt5.order_check(self._request(side, volume, 0, "check"))
+        if r is None:
+            return False, f"order_check mislukt: {self.mt5.last_error()}"
+        acc = self.mt5.account_info()
+        if r.margin <= 0 or acc is None or acc.margin_free < r.margin:
+            return False, f"Onvoldoende marge (nodig {r.margin}, vrij {acc.margin_free if acc else '?'})"
+        return True, f"marge {r.margin}"
+
+    def market_order(self, side, volume, sl, tp, magic, comment) -> OrderResult:
+        req = self._request(side, volume, magic, comment, sl=sl, tp=tp)
+        r = self.mt5.order_send(req)
+        if r is None:
+            return OrderResult(False, "UNKNOWN", message=str(self.mt5.last_error()))
+        if r.retcode in (self.mt5.TRADE_RETCODE_DONE, self.mt5.TRADE_RETCODE_PLACED):
+            return OrderResult(True, "FILLED", r.order, r.price, r.volume, r.retcode, r.comment)
+        return OrderResult(False, "REJECTED", retcode=r.retcode, message=r.comment)
+
+    def close_position(self, pos: Position, comment: str) -> OrderResult:
+        side = SELL if pos.side == BUY else BUY
+        r = self.mt5.order_send(self._request(side, pos.volume, pos.magic, comment,
+                                              position=pos.ticket))
+        if r is None:
+            return OrderResult(False, "UNKNOWN", message=str(self.mt5.last_error()))
+        ok = r.retcode == self.mt5.TRADE_RETCODE_DONE
+        return OrderResult(ok, "FILLED" if ok else "REJECTED", pos.ticket, r.price, r.volume,
+                           r.retcode, r.comment)
+
+    def closed_trade(self, ticket: int) -> ClosedTrade | None:
+        deals = self.mt5.history_deals_get(position=ticket)
+        if not deals:
+            return None
+        ins = [d for d in deals if d.entry == self.mt5.DEAL_ENTRY_IN]
+        outs = [d for d in deals if d.entry == self.mt5.DEAL_ENTRY_OUT]
+        if not ins or not outs:
+            return None
+        reasons = {self.mt5.DEAL_REASON_SL: "SL", self.mt5.DEAL_REASON_TP: "TP",
+                   self.mt5.DEAL_REASON_EXPERT: "BOT"}
+        last = outs[-1]
+        close_utc = (self.clock.server_to_utc(last.time_msc / 1000) if self.clock.verified
+                     else from_unix(time.time()))
+        return ClosedTrade(ticket, BUY if ins[0].type == self.mt5.DEAL_TYPE_BUY else SELL,
+                           ins[0].volume, ins[0].price, last.price,
+                           sum(d.profit for d in deals), sum(d.commission for d in deals),
+                           sum(d.swap for d in deals), close_utc,
+                           reasons.get(last.reason, "ONBEKEND"))

@@ -1,0 +1,2 @@
+# Alleen op Windows (MT5-uitvoeringsomgeving). De rest van de bot gebruikt de standaardbibliotheek.
+MetaTrader5>=5.0.45; sys_platform == "win32"

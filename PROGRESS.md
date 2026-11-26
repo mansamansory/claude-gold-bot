@@ -1,0 +1,71 @@
+# PROGRESS — CLAUDE GOLD BOT V1.0
+
+Centraal projectgeheugen. Een nieuwe Claude-sessie begint hier.
+
+## Projectdoel
+Zelfstandige XAUUSD-bot op MT5 met Telegram-bediening. v1.0 = AUTO_DEMO (alleen demo-account).
+Volledig gescheiden van het ChatGPT-project: eigen code, repo, database, Telegram-bot en magic number (26112601).
+
+## Gekozen architectuur
+Python 3.11+ op Windows + officiële `MetaTrader5`-package. SQLite, Telegram Bot API via stdlib.
+Broker achter interface `mt5/base.py` → wisselen van broker = alleen `secrets.env`/`settings.json`.
+Eén hoofdlus praat met MT5; Telegram-thread levert alleen commando's aan via een wachtrij.
+
+## Broker (fase 1 — onderbouwde selectie, nog door eigenaar te bevestigen)
+| | IC Markets (EU) Ltd | Pepperstone EU Ltd | Admirals |
+|---|---|---|---|
+| Vergunning | CySEC 362/18 | CySEC 388/20 | EU-entiteit onder CySEC (verifiëren) |
+| MT5 + EA's | ja (Raw Spread-account bedoeld voor EA's) | ja | ja |
+| XAUUSD-kosten | laagste goud-CFD-spread in NL-vergelijking (BrokerChooser 2026) | hoger dan IC Markets in die vergelijking | Zero.MT5: vanaf 0,0 + commissie |
+| Demo | ja | ja, MT5-demo verloopt 60 dagen na aanmaak | ja |
+
+**Keuze: IC Markets EU, Raw Spread MT5-demo.** Reserve: Pepperstone EU.
+Open check (eigenaar, 2 min): staat de gekozen broker in het AFM-register (Europees paspoort)?
+Geen betaald account, geen storting.
+
+## Mobiele werkverdeling
+1. **Ontwikkelen** — Claude-app (deze omgeving): code, tests, backtests op geüploade CSV, docs.
+   Persistent via GitHub-repo + Claude Code (web/iOS) zodra de repo bestaat.
+2. **Testen** — unittests draaien hier zonder MT5; verbindingstest alleen op Windows.
+3. **Uitvoeren** — Windows-pc met MT5-terminal (VPS pas als de pc niet 24/5 aan kan blijven).
+4. **Bediening** — Telegram-commando's; MT5 iOS-app voor meekijken; Chrome Remote Desktop (gratis) voor de pc.
+Deze cloudomgeving heeft geen MT5, geen internet vanuit de shell en geen toegang tot je pc of telefoon.
+
+## Huidige fase
+Fase 1 afgerond (op brokerbevestiging na). Fase 2 code klaar: wacht op uitvoering op Windows.
+
+## Afgerond
+- Projectstructuur, centrale config met harde v1.0-plafonds (risico ≤0,5%, 1 positie, AUTO_LIVE geblokkeerd)
+- Tijdmodule: UTC intern, NL-tijd alleen presentatie, gemeten serverklok-offset (geen hardcode)
+- Marktstatus: OPEN / GESLOTEN / VEROUDERD / GEEN_VERBINDING / KLOK_ONGEVERIFIEERD
+- MT5-adapter: ticks, candles, specs, account (demo-detectie), posities per magic, order_check, orders, sluiten, deal-historie
+- Strategie EMA_TREND_PULLBACK_V1 (M15/M5/M1, EMA/RSI/ATR) — hypothese, niet bewezen
+- Risicomanager: positiegrootte op werkelijke specs, dag-/drawdown-/spread-/marge-/frequentielimieten
+- Engine: modi, alleen afgeronde candles, order-intent vóór verzending, verificatie bij broker,
+  blokkade bij onbekende orderstatus, herstel na herstart, positiesync, veiligheidsstop, herverbinden met backoff
+- Telegram: meldingen + alle 12 commando's, autorisatie op chat én user, bevestiging voor /stop
+- Backtest: chronologisch 60/20/20, spread/slippage/commissie, SL-eerst-bij-twijfel
+- Tools: check_connection, telegram_setup, export_history, reset_safety; INSTALL/CHECK/START/STOP .bat
+
+## Testresultaten
+- 2026-11-26: 24/24 unittests GESLAAGD (Linux, Python 3.13, SimBroker — geen echte MT5).
+- Backtest-motor gecontroleerd op synthetische random walk: verliesgevend na kosten (verwacht; geen bewijs over de strategie).
+
+## Status
+- MT5: IN ONTWIKKELING (code klaar, niet getest tegen echte terminal)
+- Telegram: IN ONTWIKKELING (code klaar, nog geen echt bericht verstuurd)
+- Tijdstempels: GETEST (unit), nog niet GEVERIFIEERD tegen broker
+- Strategie: IN ONTWIKKELING · Backtest: NIET GESTART op echte data · AI: NIET GESTART
+- Automatische handel: NIET GESTART
+
+## Openstaande blokkades (eigenaar)
+1. Demo-account openen bij IC Markets EU (MT5, Raw Spread). 2. Telegram-bot via @BotFather.
+3. INSTALL.bat + CHECK_CONNECTION.bat op Windows draaien, rapport terugsturen.
+4. Lege GitHub-repo `claude-gold-bot` (privé) aanmaken voor persistent mobiel ontwikkelen.
+
+## Eerstvolgende taak (Claude)
+Rapport van check_connection beoordelen (offset, tickleeftijd, specs, filling mode) → fase 2 GEVERIFIEERD.
+Daarna export_history → backtest op echte data (fase 4) vóór enige AUTO_DEMO.
+
+## Veiligheidsstatus
+Modus standaard READ_ONLY. AUTO_LIVE technisch geblokkeerd. Geheimen alleen in config/secrets.env (gitignored).

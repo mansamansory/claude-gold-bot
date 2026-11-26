@@ -1,0 +1,73 @@
+"""SQLite-opslag. Alle tijden als ISO 8601 UTC-strings."""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+from core.timeutil import iso, utc_now
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS events  (id INTEGER PRIMARY KEY, ts_utc TEXT, level TEXT, kind TEXT, message TEXT);
+CREATE TABLE IF NOT EXISTS signals (id INTEGER PRIMARY KEY, ts_utc TEXT, candle_utc TEXT, action TEXT,
+    reason TEXT, entry_ref REAL, sl REAL, tp REAL, mode TEXT, meta TEXT, outcome TEXT);
+CREATE TABLE IF NOT EXISTS orders  (client_id TEXT PRIMARY KEY, ts_utc TEXT, side TEXT, volume REAL,
+    sl REAL, tp REAL, status TEXT, ticket INTEGER, price REAL, retcode INTEGER, detail TEXT);
+CREATE TABLE IF NOT EXISTS trades  (ticket INTEGER PRIMARY KEY, side TEXT, volume REAL, price_open REAL,
+    price_close REAL, profit REAL, commission REAL, swap REAL, close_utc TEXT, close_reason TEXT);
+CREATE TABLE IF NOT EXISTS state   (key TEXT PRIMARY KEY, value TEXT);
+"""
+
+
+class Database:
+    def __init__(self, path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(path, check_same_thread=False)
+        self.conn.executescript(SCHEMA)
+        self.conn.commit()
+
+    def _x(self, sql: str, args: tuple = ()) -> sqlite3.Cursor:
+        cur = self.conn.execute(sql, args)
+        self.conn.commit()
+        return cur
+
+    def event(self, level: str, kind: str, message: str) -> None:
+        self._x("INSERT INTO events(ts_utc,level,kind,message) VALUES(?,?,?,?)",
+                (iso(utc_now()), level, kind, message))
+
+    def signal(self, sig, mode: str, outcome: str) -> None:
+        self._x("INSERT INTO signals(ts_utc,candle_utc,action,reason,entry_ref,sl,tp,mode,meta,outcome)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (iso(utc_now()), iso(sig.candle_utc) if sig.candle_utc else None, sig.action,
+                 sig.reason, sig.entry_ref, sig.sl, sig.tp, mode, json.dumps(sig.meta), outcome))
+
+    def order_intent(self, client_id: str, side: str, volume: float, sl: float, tp: float) -> None:
+        self._x("INSERT INTO orders(client_id,ts_utc,side,volume,sl,tp,status) VALUES(?,?,?,?,?,?,'PENDING')",
+                (client_id, iso(utc_now()), side, volume, sl, tp))
+
+    def order_update(self, client_id: str, status: str, ticket=None, price=None, retcode=None,
+                     detail: str = "") -> None:
+        self._x("UPDATE orders SET status=?,ticket=?,price=?,retcode=?,detail=? WHERE client_id=?",
+                (status, ticket, price, retcode, detail, client_id))
+
+    def pending_orders_with_ts(self) -> list[tuple[str, str]]:
+        return list(self._x("SELECT client_id, ts_utc FROM orders WHERE status IN ('PENDING','UNKNOWN')"))
+
+    def trade(self, t) -> None:
+        self._x("INSERT OR REPLACE INTO trades VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (t.ticket, t.side, t.volume, t.price_open, t.price_close, t.profit, t.commission,
+                 t.swap, iso(t.close_utc), t.close_reason))
+
+    def trades(self) -> list[tuple]:
+        return list(self._x("SELECT ticket,side,volume,profit,commission,swap,close_utc FROM trades ORDER BY close_utc"))
+
+    def trades_on(self, day_prefix: str) -> int:
+        return self._x("SELECT COUNT(*) FROM orders WHERE status='FILLED' AND ts_utc LIKE ?",
+                       (day_prefix + "%",)).fetchone()[0]
+
+    def get(self, key: str, default=None):
+        row = self._x("SELECT value FROM state WHERE key=?", (key,)).fetchone()
+        return json.loads(row[0]) if row else default
+
+    def set(self, key: str, value) -> None:
+        self._x("INSERT OR REPLACE INTO state(key,value) VALUES(?,?)", (key, json.dumps(value)))

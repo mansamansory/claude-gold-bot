@@ -1,0 +1,71 @@
+"""In-memory broker voor tests en droogtraining. Voert NOOIT echte orders uit."""
+from __future__ import annotations
+
+import itertools
+
+from core.models import (BUY, AccountInfo, Candle, ClosedTrade, OrderResult, Position,
+                         SymbolSpec, Tick)
+from core.timeutil import utc_now
+from mt5.base import BrokerAdapter
+
+DEFAULT_SPEC = SymbolSpec("XAUUSD", 2, 0.01, 0.01, 1.0, 100, 0.01, 100, 0.01, 0, 1)
+
+
+class SimBroker(BrokerAdapter):
+    def __init__(self, spec: SymbolSpec = DEFAULT_SPEC, equity: float = 10_000, demo: bool = True):
+        self.spec = spec
+        self.equity = equity
+        self.demo = demo
+        self.connected = True
+        self.clock_verified = True
+        self._tick: Tick | None = None
+        self._candles: dict[str, list[Candle]] = {"M1": [], "M5": [], "M15": []}
+        self._pos: dict[int, Position] = {}
+        self._closed: dict[int, ClosedTrade] = {}
+        self._ids = itertools.count(1000)
+        self.sent_orders: list[dict] = []
+        self.fail_next_order: str | None = None  # "UNKNOWN" of "REJECTED" voor tests
+
+    def set_tick(self, bid: float, ask: float, t=None):
+        t = t or utc_now()
+        self._tick = Tick(t, bid, ask, int(t.timestamp() * 1000), utc_now())
+
+    def set_candles(self, tf: str, candles: list[Candle]):
+        self._candles[tf] = candles
+
+    def connect(self): return self.connected
+    def shutdown(self): pass
+    def is_connected(self): return self.connected
+
+    def account(self):
+        return AccountInfo(1, "SIM", "USD", self.equity, self.equity, self.equity, self.demo)
+
+    def symbol_spec(self): return self.spec
+    def tick(self): return self._tick
+    def candles(self, tf, count): return self._candles[tf][-count:]
+    def positions(self, magic): return [p for p in self._pos.values() if p.magic == magic]
+    def check_margin(self, side, volume): return True, "sim"
+
+    def market_order(self, side, volume, sl, tp, magic, comment):
+        self.sent_orders.append(dict(side=side, volume=volume, sl=sl, tp=tp, comment=comment))
+        if self.fail_next_order:
+            status, self.fail_next_order = self.fail_next_order, None
+            return OrderResult(False, status, message="sim fout")
+        price = self._tick.ask if side == BUY else self._tick.bid
+        tid = next(self._ids)
+        self._pos[tid] = Position(tid, side, volume, price, sl, tp, magic, comment, 0.0, utc_now())
+        return OrderResult(True, "FILLED", tid, price, volume, 10009)
+
+    def close_position(self, pos, comment):
+        self.sim_close(pos.ticket, self._tick.bid if pos.side == BUY else self._tick.ask, "BOT")
+        return OrderResult(True, "FILLED", pos.ticket)
+
+    def sim_close(self, ticket: int, price: float, reason: str):
+        p = self._pos.pop(ticket)
+        sign = 1 if p.side == BUY else -1
+        profit = sign * (price - p.price_open) / self.spec.tick_size * self.spec.tick_value * p.volume
+        self.equity += profit
+        self._closed[ticket] = ClosedTrade(ticket, p.side, p.volume, p.price_open, price, profit,
+                                           0.0, 0.0, utc_now(), reason)
+
+    def closed_trade(self, ticket): return self._closed.get(ticket)

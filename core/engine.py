@@ -1,0 +1,378 @@
+"""De trading-engine: één hoofdlus, één verantwoordelijke voor alle MT5-communicatie.
+
+Volgorde van prioriteit: veiligheid > risicobeheer > strategie.
+Bij twijfel over de werkelijke systeemstatus worden GEEN nieuwe posities geopend.
+"""
+from __future__ import annotations
+
+import logging
+import time
+import uuid
+from datetime import timedelta
+
+from core import market
+from core.metrics import format_summary, summarize
+from core.models import BUY, CLOSE, HOLD, SELL, Signal
+from core.timeutil import fmt_nl, iso, parse_iso, utc_now
+from mt5.base import TIMEFRAMES
+from risk.risk_manager import RiskContext, RiskManager
+from telegram import messages as M
+
+log = logging.getLogger("cgb.engine")
+MODE_RANK = {"READ_ONLY": 0, "SIGNAL_ONLY": 1, "AUTO_DEMO": 2}
+
+
+def closed_only(candles, tf: str, now):
+    """Alleen afgeronde candles: open + duur <= nu."""
+    d = timedelta(seconds=TIMEFRAMES[tf])
+    return [c for c in candles if c.open_utc + d <= now]
+
+
+class Engine:
+    def __init__(self, cfg, broker, db, tg, strategy, risk: RiskManager):
+        self.cfg, self.broker, self.db, self.tg = cfg, broker, db, tg
+        self.strategy, self.risk = strategy, risk
+        self.symbol = cfg["broker"]["symbol"]
+        self.magic = cfg["broker"]["magic_number"]
+        self.prefix = cfg["broker"]["order_comment_prefix"]
+        self.config_mode = cfg["mode"]
+        self.paused = db.get("paused", False)
+        self.safety_stop = db.get("safety_stop", False)
+        self.known_tickets: set[int] = set()
+        self.last_eval_candle = None
+        self.status = None
+        self.stop_confirm_until = None
+        self.running = True
+        self.is_demo = False
+        self.spec = None
+        self.reconnect_failures = 0
+        self.next_reconnect = 0.0
+        self.last_heartbeat = 0.0
+
+    # ------------------------------------------------------------------ modus
+    @property
+    def mode(self) -> str:
+        override = self.db.get("mode_override")
+        if override and MODE_RANK[override] < MODE_RANK[self.config_mode]:
+            return override
+        if self.config_mode == "AUTO_DEMO" and not self.is_demo:
+            return "SIGNAL_ONLY"  # nooit automatisch handelen op een niet-demo-account
+        return self.config_mode
+
+    # ------------------------------------------------------------------ start
+    def startup(self) -> bool:
+        if not self.broker.connect():
+            self.tg.send(M.alert("START MISLUKT", "Geen verbinding met MT5."))
+            return False
+        acc = self.broker.account()
+        self.spec = self.broker.symbol_spec()
+        if acc is None or self.spec is None:
+            self.tg.send(M.alert("START MISLUKT", "Account- of symboolinformatie ontbreekt."))
+            return False
+        self.is_demo = acc.is_demo
+        if self.config_mode == "AUTO_DEMO" and not acc.is_demo:
+            self.tg.send(M.alert("GEEN DEMO-ACCOUNT",
+                                 "Account is geen demo. Automatische handel geblokkeerd; modus SIGNAL_ONLY."))
+        if self.db.get("initial_equity") is None:
+            self.db.set("initial_equity", acc.equity)
+        self.known_tickets = {p.ticket for p in self.broker.positions(self.magic)}
+        self.db.event("INFO", "START", f"mode={self.mode} login={acc.login} server={acc.server}")
+        self.tg.send("\n".join([M.HEADER, "", "Bot GESTART", f"Modus: {self.mode}",
+                                f"Account: {'DEMO' if acc.is_demo else 'LIVE'} {acc.login} @ {acc.server}",
+                                f"Equity: {acc.equity:.2f} {acc.currency}",
+                                f"Open botposities: {len(self.known_tickets)}",
+                                f"Tijd: {fmt_nl(utc_now())}"]))
+        self.tg.start_polling()
+        return True
+
+    def shutdown(self, reason: str = "normaal") -> None:
+        self.running = False
+        self.db.event("INFO", "STOP", reason)
+        self.tg.send(M.alert("BOT GESTOPT", f"Reden: {reason}\nBroker-side SL/TP blijven actief op open posities."))
+        self.tg.stop()
+        self.broker.shutdown()
+
+    # ------------------------------------------------------------------ hoofdlus
+    def run(self) -> None:
+        poll = self.cfg["loop"]["poll_seconds"]
+        while self.running:
+            try:
+                self.step()
+            except Exception as e:  # nooit stil crashen; geen nieuwe trades bij onbekende fout
+                log.exception("Onverwachte fout in hoofdlus")
+                self.db.event("ERROR", "EXCEPTION", repr(e))
+                self._trip_safety(f"Onverwachte fout: {e!r}")
+            time.sleep(poll)
+
+    stop_file = None  # pad naar data/STOP; aangemaakt door STOP_BOT.bat
+
+    def step(self) -> None:
+        now = utc_now()
+        if self.stop_file and self.stop_file.exists():
+            self.stop_file.unlink()
+            self.running = False
+            return
+        self._process_commands()
+        self._heartbeat()
+
+        if not self.broker.is_connected():
+            self._handle_disconnect()
+            return
+        if self.reconnect_failures:
+            self.tg.send(M.alert("VERBINDING HERSTELD", "MT5 is weer verbonden."))
+            self.reconnect_failures = 0
+
+        tick = self.broker.tick()
+        age = (now - tick.time_utc).total_seconds() if tick and tick.time_utc else None
+        d = self.cfg["data"]
+        status = market.classify(True, self.broker.clock_verified, age, d["max_tick_age_seconds"],
+                                 now, d["closed_market_windows_utc"])
+        self._set_status(status)
+
+        acc = self.broker.account()
+        if acc is None:
+            self._set_status(market.DISCONNECTED)
+            return
+        self._day_rollover(now, acc.equity)
+        positions = self.broker.positions(self.magic)
+        self._sync_positions(positions)
+        self._resolve_pending(positions, now)
+
+        ctx = self._risk_ctx(acc, positions, tick, status, now)
+        if self.risk.drawdown_breached(ctx) and not self.safety_stop:
+            self._trip_safety(f"Maximale drawdown bereikt ({self.risk.drawdown_pct(ctx):.2f}%)")
+
+        if status != market.OPEN:
+            return
+        m1 = closed_only(self.broker.candles("M1", 300), "M1", now)
+        if not m1 or m1[-1].open_utc == self.last_eval_candle:
+            return  # alleen evalueren bij een NIEUWE afgeronde M1-candle
+        self.last_eval_candle = m1[-1].open_utc
+        m5 = closed_only(self.broker.candles("M5", 300), "M5", now)
+        m15 = closed_only(self.broker.candles("M15", 300), "M15", now)
+        side = positions[0].side if positions else None
+        sig = self.strategy.evaluate(m1, m5, m15, side)
+        self._handle_signal(sig, tick, acc, positions, ctx)
+
+    # ------------------------------------------------------------------ status
+    def _set_status(self, status: str) -> None:
+        if status == self.status:
+            return
+        prev, self.status = self.status, status
+        log.info("Marktstatus %s -> %s", prev, status)
+        self.db.event("INFO", "STATUS", f"{prev}->{status}")
+        if prev is not None and status in (market.STALE, market.DISCONNECTED):
+            self.tg.send(M.alert("DATAPROBLEEM", f"Status: {status}. Geen nieuwe trades."))
+        elif prev in (market.STALE, market.DISCONNECTED) and status == market.OPEN:
+            self.tg.send(M.alert("DATA HERSTELD", "Actuele marktdata ontvangen."))
+
+    def _heartbeat(self) -> None:
+        if time.time() - self.last_heartbeat >= self.cfg["loop"]["heartbeat_minutes"] * 60:
+            self.last_heartbeat = time.time()
+            self.db.event("INFO", "HEARTBEAT", f"status={self.status} mode={self.mode}")
+            log.info("Heartbeat: status=%s mode=%s", self.status, self.mode)
+
+    def _handle_disconnect(self) -> None:
+        self._set_status(market.DISCONNECTED)
+        L = self.cfg["loop"]
+        if time.time() < self.next_reconnect:
+            return
+        self.reconnect_failures += 1
+        if self.reconnect_failures == L["max_reconnect_attempts"]:
+            self.tg.send(M.alert("VERBINDING BLIJFT WEG",
+                                 f"{self.reconnect_failures} herstelpogingen mislukt. Volgende poging elke 5 min. "
+                                 "Open posities zijn beschermd door broker-side SL/TP."))
+        slow = self.reconnect_failures >= L["max_reconnect_attempts"]
+        self.next_reconnect = time.time() + (300 if slow else L["reconnect_backoff_seconds"] * self.reconnect_failures)
+        log.warning("Herverbinden, poging %s", self.reconnect_failures)
+        self.broker.shutdown()
+        self.broker.connect()
+
+    def _trip_safety(self, reason: str) -> None:
+        if not self.safety_stop:
+            self.safety_stop = True
+            self.db.set("safety_stop", True)
+            self.db.event("CRITICAL", "SAFETY_STOP", reason)
+            self.tg.send(M.alert("VEILIGHEIDSSTOP", f"{reason}\nNieuwe trades geblokkeerd tot handmatige reset."))
+
+    # ------------------------------------------------------------------ risico/dag
+    def _day_rollover(self, now, equity: float) -> None:
+        day = now.date().isoformat()  # dagelijkse limiet loopt op UTC-dag
+        if self.db.get("day") != day:
+            self.db.set("day", day)
+            self.db.set("day_start_equity", equity)
+
+    def _risk_ctx(self, acc, positions, tick, status, now) -> RiskContext:
+        spread_pts = (tick.spread / self.spec.point) if tick else 1e9
+        return RiskContext(acc.equity, self.db.get("day_start_equity", acc.equity),
+                           self.db.get("initial_equity", acc.equity), len(positions),
+                           self.db.trades_on(now.date().isoformat()), spread_pts, status,
+                           acc.margin_free, self.paused, self.safety_stop)
+
+    # ------------------------------------------------------------------ posities
+    def _sync_positions(self, positions) -> None:
+        current = {p.ticket for p in positions}
+        for ticket in self.known_tickets - current:
+            t = self.broker.closed_trade(ticket)
+            if t:
+                self.db.trade(t)
+                self.tg.send(M.closed_msg(t, self.is_demo))
+            else:
+                self.db.event("WARN", "CLOSE_UNKNOWN", f"ticket {ticket} verdwenen zonder deal-info")
+        for ticket in current - self.known_tickets:
+            self.db.event("INFO", "POSITION_SEEN", f"ticket {ticket}")
+        self.known_tickets = current
+
+    def _resolve_pending(self, positions, now) -> None:
+        for cid, ts in self.db.pending_orders_with_ts():
+            match = [p for p in positions if p.comment == cid]
+            if match:
+                self.db.order_update(cid, "FILLED", match[0].ticket, match[0].price_open, detail="geverifieerd na herstart/time-out")
+            elif now - parse_iso(ts) > timedelta(seconds=60):
+                self.db.order_update(cid, "NOT_FILLED", detail="geen positie gevonden na 60s")
+
+    # ------------------------------------------------------------------ signalen
+    def _handle_signal(self, sig: Signal, tick, acc, positions, ctx) -> None:
+        mode = self.mode
+        if sig.action == HOLD:
+            self.db.signal(sig, mode, "HOLD")
+            return
+        if sig.action == CLOSE:
+            if mode == "AUTO_DEMO" and positions:
+                r = self.broker.close_position(positions[0], f"{self.prefix}-close")
+                self.db.signal(sig, mode, f"CLOSE {r.status}")
+                if not r.ok:
+                    self.tg.send(M.alert("SLUITEN MISLUKT", f"{r.status} {r.retcode} {r.message}"))
+            else:
+                self.db.signal(sig, mode, "CLOSE voorgesteld")
+                if mode == "SIGNAL_ONLY":
+                    self.tg.send(f"{M.HEADER}\n\nSignaal: CLOSE (voorgesteld)\nReden: {sig.reason}")
+            return
+
+        if mode == "READ_ONLY":
+            self.db.signal(sig, mode, "geregistreerd")
+            return
+
+        decision = self.risk.check_new_trade(ctx)
+        price = tick.ask if sig.action == BUY else tick.bid
+        sl, tp = self._levels(sig, price)
+        vol, risk_money, why = self.risk.position_size(acc.equity, price, sl, self.spec)
+        if not decision.allowed or vol is None:
+            reasons = decision.reasons + ([] if vol is not None else [why])
+            self.db.signal(sig, mode, "GEBLOKKEERD: " + "; ".join(reasons))
+            log.info("Signaal %s geblokkeerd: %s", sig.action, reasons)
+            return
+        risk_pct = risk_money / acc.equity * 100
+
+        if mode == "SIGNAL_ONLY":
+            self.db.signal(sig, mode, "VOORGESTELD")
+            self.tg.send(M.signal_msg(sig, "VOORGESTELD (geen order)", self.symbol, self.is_demo, vol, risk_pct))
+            return
+
+        # ---- AUTO_DEMO
+        if self.db.pending_orders_with_ts():
+            self.db.signal(sig, mode, "GEBLOKKEERD: onopgeloste eerdere order")
+            return
+        ok, mmsg = self.broker.check_margin(sig.action, vol)
+        if not ok:
+            self.db.signal(sig, mode, f"GEBLOKKEERD: {mmsg}")
+            return
+        cid = f"{self.prefix}-{uuid.uuid4().hex[:10]}"
+        self.db.order_intent(cid, sig.action, vol, sl, tp)  # eerst vastleggen, dan versturen
+        self.tg.send(M.signal_msg(sig, "INGEDIEND", self.symbol, self.is_demo, vol, risk_pct))
+        r = self.broker.market_order(sig.action, vol, sl, tp, self.magic, cid)
+        # Werkelijke brokerstatus controleren — nooit blind vertrouwen op de respons
+        live = [p for p in self.broker.positions(self.magic) if p.comment == cid or p.ticket == r.ticket]
+        if live:
+            p = live[0]
+            self.db.order_update(cid, "FILLED", p.ticket, p.price_open, r.retcode, "geverifieerd")
+            self.known_tickets.add(p.ticket)
+            self.db.signal(sig, mode, f"UITGEVOERD ticket {p.ticket}")
+            self.tg.send(M.signal_msg(Signal(sig.action, sig.reason, sig.candle_utc, sig.entry_ref, p.sl, p.tp),
+                                      "UITGEVOERD", self.symbol, self.is_demo, p.volume, risk_pct,
+                                      p.price_open, p.ticket))
+        elif r.status == "REJECTED":
+            self.db.order_update(cid, "REJECTED", retcode=r.retcode, detail=r.message)
+            self.db.signal(sig, mode, f"AFGEWEZEN {r.retcode}")
+            self.tg.send(M.alert("ORDER AFGEWEZEN", f"{r.retcode} {r.message}"))
+        else:
+            self.db.order_update(cid, "UNKNOWN", retcode=r.retcode, detail=r.message)
+            self.db.signal(sig, mode, "ONBEKEND — verificatie volgt")
+            self.tg.send(M.alert("ORDERSTATUS ONBEKEND", "Geen nieuwe orders tot de status is geverifieerd."))
+
+    def _levels(self, sig: Signal, price: float) -> tuple[float, float]:
+        """Behoud de SL/TP-afstanden van het signaal, maar ten opzichte van de werkelijke prijs."""
+        d = self.spec.digits
+        sl_dist, tp_dist = abs(sig.entry_ref - sig.sl), abs(sig.tp - sig.entry_ref)
+        if sig.action == BUY:
+            return round(price - sl_dist, d), round(price + tp_dist, d)
+        return round(price + sl_dist, d), round(price - tp_dist, d)
+
+    # ------------------------------------------------------------------ Telegram
+    def _process_commands(self) -> None:
+        while not self.tg.commands.empty():
+            cmd = self.tg.commands.get().split()[0].split("@")[0].lower()
+            try:
+                self.tg.send(self.handle_command(cmd))
+            except Exception as e:
+                log.exception("Commando %s mislukt", cmd)
+                self.tg.send(f"Commando {cmd} mislukt: {e}")
+
+    def handle_command(self, cmd: str) -> str:
+        now = utc_now()
+        if cmd == "/help" or cmd == "/start":
+            return M.HELP
+        if cmd == "/status":
+            return (f"{M.HEADER}\nStatus markt: {self.status}\nModus: {self.mode}\n"
+                    f"Gepauzeerd: {'ja' if self.paused else 'nee'}\n"
+                    f"Veiligheidsstop: {'JA' if self.safety_stop else 'nee'}\n"
+                    f"MT5 verbonden: {'ja' if self.broker.is_connected() else 'NEE'}\n"
+                    f"Klok geverifieerd: {'ja' if self.broker.clock_verified else 'nee'}\n"
+                    f"Tijd: {fmt_nl(now)}")
+        if cmd == "/price":
+            t = self.broker.tick()
+            if not t:
+                return "Geen prijs beschikbaar."
+            when = fmt_nl(t.time_utc) if t.time_utc else "tijd ongeverifieerd"
+            return f"{self.symbol}\nBid {t.bid:.2f}  Ask {t.ask:.2f}\nSpread {t.spread:.2f}\nTick: {when}"
+        if cmd == "/balance":
+            a = self.broker.account()
+            return (f"Saldo: {a.balance:.2f} {a.currency}\nEquity: {a.equity:.2f}\nVrije marge: {a.margin_free:.2f}"
+                    if a else "Accountinfo niet beschikbaar.")
+        if cmd == "/positions":
+            ps = self.broker.positions(self.magic)
+            if not ps:
+                return "Geen open botposities."
+            return "\n\n".join(f"#{p.ticket} {p.side} {p.volume}\nOpen {p.price_open:.2f} SL {p.sl:.2f} TP {p.tp:.2f}\n"
+                               f"Resultaat {p.profit:+.2f}" for p in ps)
+        if cmd == "/performance":
+            nets = [r[3] + r[4] + r[5] for r in self.db.trades()]
+            return format_summary(summarize(nets), f"Resultaten ({'DEMO' if self.is_demo else 'LIVE'})")
+        if cmd == "/report":
+            day = now.date().isoformat()
+            nets = [r[3] + r[4] + r[5] for r in self.db.trades() if r[6].startswith(day)]
+            return format_summary(summarize(nets), f"Dagrapport {day} (UTC-dag)")
+        if cmd == "/strategy":
+            return f"Actieve strategie: {self.strategy.name}\nZie README voor de regels."
+        if cmd == "/mode":
+            return f"Modus: {self.mode} (config: {self.config_mode})\nAUTO_LIVE: geblokkeerd in v1.0"
+        if cmd == "/pause":
+            self.paused = True
+            self.db.set("paused", True)
+            return "Nieuwe trades GEBLOKKEERD. Open posities blijven beschermd door SL/TP."
+        if cmd == "/resume":
+            if self.safety_stop:
+                return "Veiligheidsstop actief: hervatten vereist handmatige reset (tools/reset_safety.py)."
+            self.paused = False
+            self.db.set("paused", False)
+            return f"Hervat. Modus: {self.mode}. Alle risicocontroles blijven actief."
+        if cmd == "/stop":
+            self.stop_confirm_until = now + timedelta(seconds=60)
+            return "Automatische handel uitschakelen? Stuur /confirm binnen 60 seconden."
+        if cmd == "/confirm":
+            if self.stop_confirm_until and now <= self.stop_confirm_until:
+                self.stop_confirm_until = None
+                self.db.set("mode_override", "SIGNAL_ONLY")
+                return "Automatische handel UITGESCHAKELD. Modus nu SIGNAL_ONLY (blijft zo na herstart)."
+            return "Niets te bevestigen."
+        return "Onbekend commando. /help voor het overzicht."

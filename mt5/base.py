@@ -1,0 +1,39 @@
+"""Broker-interface. De rest van de bot praat ALLEEN met deze interface, zodat een
+andere MT5-broker (of een simulator in tests) zonder herbouw kan worden gebruikt."""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+
+from core.models import AccountInfo, Candle, ClosedTrade, OrderResult, Position, SymbolSpec, Tick
+
+TIMEFRAMES = {"M1": 60, "M5": 300, "M15": 900}
+
+
+class BrokerAdapter(ABC):
+    clock_verified: bool = False
+
+    @abstractmethod
+    def connect(self) -> bool: ...
+    @abstractmethod
+    def shutdown(self) -> None: ...
+    @abstractmethod
+    def is_connected(self) -> bool: ...
+    @abstractmethod
+    def account(self) -> AccountInfo | None: ...
+    @abstractmethod
+    def symbol_spec(self) -> SymbolSpec | None: ...
+    @abstractmethod
+    def tick(self) -> Tick | None: ...
+    @abstractmethod
+    def candles(self, timeframe: str, count: int) -> list[Candle]: ...
+    @abstractmethod
+    def positions(self, magic: int) -> list[Position]: ...
+    @abstractmethod
+    def check_margin(self, side: str, volume: float) -> tuple[bool, str]: ...
+    @abstractmethod
+    def market_order(self, side: str, volume: float, sl: float, tp: float,
+                     magic: int, comment: str) -> OrderResult: ...
+    @abstractmethod
+    def close_position(self, pos: Position, comment: str) -> OrderResult: ...
+    @abstractmethod
+    def closed_trade(self, ticket: int) -> ClosedTrade | None: ...
