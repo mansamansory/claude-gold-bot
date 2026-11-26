@@ -1,0 +1,14 @@
+# Instructies voor Claude — CLAUDE GOLD BOT V1.0
+
+Lees eerst **PROGRESS.md** (centraal projectgeheugen). Werk dat bestand bij na iedere betekenisvolle wijziging.
+
+Vaste regels:
+- Communiceer in het Nederlands. Eigenaar = projectmanager; Claude = ontwikkeling.
+- EENVOUDIG • STABIEL • BETROUWBAAR. Eén architectuur: Python + MetaTrader5-package (Windows), SQLite, Telegram via stdlib.
+- Volledig gescheiden van het ChatGPT-botproject: geen code of strategieën overnemen.
+- Tijd: alles intern UTC via `core/timeutil.py` (enige tijdmodule). Geen hardcoded offsets. NL-tijd alleen voor presentatie.
+- Risicobeheer gaat voor alles. Plafonds in `core/config.py` niet verhogen zonder expliciete toestemming. AUTO_LIVE blijft geblokkeerd.
+- Nooit geheimen committen (`config/secrets.env` staat in .gitignore).
+- Nooit verzonnen resultaten; onderscheid backtest / simulatie / demo / live. Claim geen uitvoering op de pc of telefoon van de eigenaar.
+- Tests: `python -m unittest discover -s tests -t .` moeten slagen vóór elke commit.
+- Statussen in rapportages: NIET GESTART / IN ONTWIKKELING / GETEST / GEVERIFIEERD / GEBLOKKEERD.

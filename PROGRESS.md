@@ -63,7 +63,7 @@ Fase 1 afgerond (op brokerbevestiging na). Fase 2 code klaar: wacht op uitvoerin
 ## Openstaande blokkades (eigenaar)
 1. ~~Demo-account~~ GEREED (Pepperstone). 2. Telegram-bot via @BotFather.
 3. INSTALL.bat + CHECK_CONNECTION.bat op Windows draaien, rapport terugsturen.
-4. Lege GitHub-repo `claude-gold-bot` (privé) aanmaken voor persistent mobiel ontwikkelen.
+4. ~~GitHub-repo~~ GEREED: github.com/mansamansory/claude-gold-bot (privé), Claude GitHub App alleen op deze repo.
 
 ## Eerstvolgende taak (Claude)
 Rapport van check_connection beoordelen (offset, tickleeftijd, specs, filling mode) → fase 2 GEVERIFIEERD.
