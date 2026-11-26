@@ -19,9 +19,11 @@ Eén hoofdlus praat met MT5; Telegram-thread levert alleen commando's aan via ee
 | XAUUSD-kosten | laagste goud-CFD-spread in NL-vergelijking (BrokerChooser 2026) | hoger dan IC Markets in die vergelijking | Zero.MT5: vanaf 0,0 + commissie |
 | Demo | ja | ja, MT5-demo verloopt 60 dagen na aanmaak | ja |
 
-**Keuze: IC Markets EU, Raw Spread MT5-demo.** Reserve: Pepperstone EU.
-Open check (eigenaar, 2 min): staat de gekozen broker in het AFM-register (Europees paspoort)?
-Geen betaald account, geen storting.
+**Gekozen: Pepperstone EU Ltd (CySEC 388/20) — MT5-demo, Razor, USD, 10.000, hefboom 1:30, server MT5-demo02.**
+Aangemaakt 2026-11-26. MT5-demo verloopt 60 dagen na aanmaak (~25-01-2027): dan nieuwe demo, alleen login wijzigt.
+IC Markets afgevallen: aanmelding (via 'IC Markets Global'-app op iPhone) bood alleen cTrader; Global-app = mogelijk niet-EU-entiteit.
+Les: brokerportalen tonen MT5 op iPhone soms niet; desktopweergave/pc gebruiken.
+Open check (eigenaar): Pepperstone EU in AFM-register (Europees paspoort). Geen storting.
 
 ## Mobiele werkverdeling
 1. **Ontwikkelen** — Claude-app (deze omgeving): code, tests, backtests op geüploade CSV, docs.
@@ -59,7 +61,7 @@ Fase 1 afgerond (op brokerbevestiging na). Fase 2 code klaar: wacht op uitvoerin
 - Automatische handel: NIET GESTART
 
 ## Openstaande blokkades (eigenaar)
-1. Demo-account openen bij IC Markets EU (MT5, Raw Spread). 2. Telegram-bot via @BotFather.
+1. ~~Demo-account~~ GEREED (Pepperstone). 2. Telegram-bot via @BotFather.
 3. INSTALL.bat + CHECK_CONNECTION.bat op Windows draaien, rapport terugsturen.
 4. Lege GitHub-repo `claude-gold-bot` (privé) aanmaken voor persistent mobiel ontwikkelen.
 
