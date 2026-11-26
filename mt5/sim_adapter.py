@@ -18,6 +18,7 @@ class SimBroker(BrokerAdapter):
         self.demo = demo
         self.connected = True
         self.clock_verified = True
+        self.server_offset = 0
         self._tick: Tick | None = None
         self._candles: dict[str, list[Candle]] = {"M1": [], "M5": [], "M15": []}
         self._pos: dict[int, Position] = {}

@@ -6,7 +6,8 @@
     "symbol": "XAUUSD",
     "magic_number": 26112601,
     "order_comment_prefix": "CGB",
-    "max_deviation_points": 30
+    "max_deviation_points": 30,
+    "_specs_pepperstone": "digits 2, contract 100 oz, min 0.01, stap 0.01, max 50, stops 0, Market Execution, IOC, commissie 3.5 USD/lot per kant, hefboom goud 1:20"
   },
   "loop": {
     "poll_seconds": 2,
@@ -17,9 +18,39 @@
   "data": {
     "max_tick_age_seconds": 30,
     "clock_samples_required": 3,
-    "closed_market_windows_utc": [
-      {"comment": "Weekend (verifiëren in fase 2)", "from_weekday": 4, "from_time": "21:00", "to_weekday": 6, "to_time": "23:00"}
-    ]
+    "sessions_server_time": {
+      "_bron": "Pepperstone MT5 XAUUSD specificatie, 26-11-2026",
+      "mon": [
+        [
+          "01:01",
+          "23:59"
+        ]
+      ],
+      "tue": [
+        [
+          "01:01",
+          "23:59"
+        ]
+      ],
+      "wed": [
+        [
+          "01:01",
+          "23:59"
+        ]
+      ],
+      "thu": [
+        [
+          "01:01",
+          "23:59"
+        ]
+      ],
+      "fri": [
+        [
+          "01:01",
+          "23:55"
+        ]
+      ]
+    }
   },
   "strategy": {
     "name": "EMA_TREND_PULLBACK_V1",

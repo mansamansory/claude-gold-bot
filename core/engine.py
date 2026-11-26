@@ -125,8 +125,14 @@ class Engine:
         tick = self.broker.tick()
         age = (now - tick.time_utc).total_seconds() if tick and tick.time_utc else None
         d = self.cfg["data"]
+        offset = self.broker.server_offset
+        if offset is not None:
+            if self.db.get("server_offset") != offset:
+                self.db.set("server_offset", offset)  # laatst gemeten waarde, alleen voor sessie-indeling
+        else:
+            offset = self.db.get("server_offset")
         status = market.classify(True, self.broker.clock_verified, age, d["max_tick_age_seconds"],
-                                 now, d["closed_market_windows_utc"])
+                                 now, d["sessions_server_time"], offset)
         self._set_status(status)
 
         acc = self.broker.account()

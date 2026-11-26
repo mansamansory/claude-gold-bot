@@ -68,13 +68,26 @@ class TimeTests(unittest.TestCase):
         self.assertEqual(c.offset_seconds, 10800)
 
     def test_market_classification(self):
-        wins = CFG["data"]["closed_market_windows_utc"]
+        ses = CFG["data"]["sessions_server_time"]
+        off = 2 * 3600  # voorbeeld: server op UTC+2 (in productie gemeten)
         sat = datetime(2026, 11, 28, 12, 0, tzinfo=UTC)
         tue = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
-        self.assertEqual(market.classify(True, True, 400, 30, sat, wins), market.CLOSED)
-        self.assertEqual(market.classify(True, True, 400, 30, tue, wins), market.STALE)
-        self.assertEqual(market.classify(True, True, 2, 30, tue, wins), market.OPEN)
-        self.assertEqual(market.classify(False, True, 2, 30, tue, wins), market.DISCONNECTED)
+        self.assertEqual(market.classify(True, True, 400, 30, sat, ses, off), market.CLOSED)
+        self.assertEqual(market.classify(True, True, 400, 30, tue, ses, off), market.STALE)
+        self.assertEqual(market.classify(True, True, 2, 30, tue, ses, off), market.OPEN)
+        self.assertEqual(market.classify(False, True, 2, 30, tue, ses, off), market.DISCONNECTED)
+        self.assertEqual(market.classify(True, False, None, 30, tue, ses, None), market.CLOCK_UNVERIFIED)
+
+    def test_daily_break_is_closed_not_stale(self):
+        ses = CFG["data"]["sessions_server_time"]
+        # dinsdag 22:30 UTC = woensdag 00:30 servertijd (UTC+2) -> dagelijkse pauze
+        brk = datetime(2026, 11, 24, 22, 30, tzinfo=UTC)
+        self.assertEqual(market.classify(True, True, 1800, 30, brk, ses, 7200), market.CLOSED)
+        # met server op UTC+3 valt dezelfde UTC-tijd (01:30 server) WEL in de sessie
+        self.assertEqual(market.classify(True, True, 2, 30, brk, ses, 10800), market.OPEN)
+        # vrijdag 23:56 servertijd -> gesloten
+        fri = datetime(2026, 11, 27, 21, 56, tzinfo=UTC)
+        self.assertEqual(market.classify(True, True, 2, 30, fri, ses, 7200), market.CLOSED)
 
     def test_closed_candles_only(self):
         now = datetime(2026, 11, 24, 12, 0, 30, tzinfo=UTC)
@@ -159,6 +172,8 @@ class FixedStrategy:
 def make_engine(mode="AUTO_DEMO", action=BUY, demo=True):
     cfg = json.loads(json.dumps(CFG))
     cfg["mode"] = mode
+    # tests moeten op elk moment slagen: in de simulator is de markt altijd open
+    cfg["data"]["sessions_server_time"] = {d: [["00:00", "24:00"]] for d in market.DAYS}
     tmp = Path(tempfile.mkdtemp())
     b = SimBroker(demo=demo)
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)

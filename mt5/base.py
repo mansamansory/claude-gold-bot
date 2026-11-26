@@ -11,6 +11,7 @@ TIMEFRAMES = {"M1": 60, "M5": 300, "M15": 900}
 
 class BrokerAdapter(ABC):
     clock_verified: bool = False
+    server_offset: int | None = None  # gemeten verschil servertijd - UTC in seconden
 
     @abstractmethod
     def connect(self) -> bool: ...

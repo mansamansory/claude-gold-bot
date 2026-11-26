@@ -39,7 +39,8 @@ Fase 1 afgerond (op brokerbevestiging na). Fase 2 code klaar: wacht op uitvoerin
 ## Afgerond
 - Projectstructuur, centrale config met harde v1.0-plafonds (risico ≤0,5%, 1 positie, AUTO_LIVE geblokkeerd)
 - Tijdmodule: UTC intern, NL-tijd alleen presentatie, gemeten serverklok-offset (geen hardcode)
-- Marktstatus: OPEN / GESLOTEN / VEROUDERD / GEEN_VERBINDING / KLOK_ONGEVERIFIEERD
+- Marktstatus: OPEN / GESLOTEN / VEROUDERD / GEEN_VERBINDING / KLOK_ONGEVERIFIEERD;
+  sessies in broker-servertijd uit config, omgerekend met gemeten offset (laatst gemeten offset bewaard in DB)
 - MT5-adapter: ticks, candles, specs, account (demo-detectie), posities per magic, order_check, orders, sluiten, deal-historie
 - Strategie EMA_TREND_PULLBACK_V1 (M15/M5/M1, EMA/RSI/ATR) — hypothese, niet bewezen
 - Risicomanager: positiegrootte op werkelijke specs, dag-/drawdown-/spread-/marge-/frequentielimieten
@@ -49,8 +50,17 @@ Fase 1 afgerond (op brokerbevestiging na). Fase 2 code klaar: wacht op uitvoerin
 - Backtest: chronologisch 60/20/20, spread/slippage/commissie, SL-eerst-bij-twijfel
 - Tools: check_connection, telegram_setup, export_history, reset_safety; INSTALL/CHECK/START/STOP .bat
 
+## XAUUSD-specificaties Pepperstone (MT5-app, 26-11-2026, door eigenaar aangeleverd)
+Digits 2 · contract 100 oz · volume 0,01–50, stap 0,01 · stops level 0 · Market Execution · vulbeleid IOC ·
+commissie 3,5 USD/lot per kant (7 round-turn) · margeberekening goud ~1:20 · grafiek op bid.
+Sessies (servertijd): ma–do 01:01–23:59, vr 01:01–23:55 → dagelijkse pauze ±1 uur + weekend.
+Swap long −76,6 / short +25,09 punten per nacht (woensdag 3x). Long overnacht ≈ −0,77 USD per 0,01 lot per nacht:
+relevant t.o.v. 25 USD risico per trade → in fase 4 swap meenemen in backtest en 'intraday sluiten vóór rollover' onderzoeken.
+Spread rond 22:48 NL ca. 90 punten (avond, breed) → max_spread_points 40 blokkeert dan terecht.
+
 ## Testresultaten
-- 2026-11-26: 24/24 unittests GESLAAGD (Linux, Python 3.13, SimBroker — geen echte MT5).
+- 2026-11-26: 26/26 unittests GESLAAGD (incl. dagelijkse pauze = GESLOTEN, niet VEROUDERD)
+- eerder: 24/24 unittests GESLAAGD (Linux, Python 3.13, SimBroker — geen echte MT5).
 - Backtest-motor gecontroleerd op synthetische random walk: verliesgevend na kosten (verwacht; geen bewijs over de strategie).
 
 ## Status
@@ -61,7 +71,7 @@ Fase 1 afgerond (op brokerbevestiging na). Fase 2 code klaar: wacht op uitvoerin
 - Automatische handel: NIET GESTART
 
 ## Openstaande blokkades (eigenaar)
-1. ~~Demo-account~~ GEREED (Pepperstone). 2. Telegram-bot via @BotFather.
+1. ~~Demo-account~~ GEREED (Pepperstone). 2. ~~Telegram-bot~~ GEREED (@claudegold_bot, /start verstuurd; chat-ID nog uitlezen op pc).
 3. INSTALL.bat + CHECK_CONNECTION.bat op Windows draaien, rapport terugsturen.
 4. ~~GitHub-repo~~ GEREED: github.com/mansamansory/claude-gold-bot (privé), Claude GitHub App alleen op deze repo.
 

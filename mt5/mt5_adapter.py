@@ -52,6 +52,10 @@ class MT5Adapter(BrokerAdapter):
     def clock_verified(self) -> bool:
         return self.clock.verified
 
+    @property
+    def server_offset(self) -> int | None:
+        return self.clock.offset_seconds
+
     # ---------- informatie ----------
     def account(self) -> AccountInfo | None:
         a = self.mt5.account_info()
