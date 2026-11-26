@@ -59,7 +59,7 @@ relevant t.o.v. 25 USD risico per trade → in fase 4 swap meenemen in backtest 
 Spread rond 22:48 NL ca. 90 punten (avond, breed) → max_spread_points 40 blokkeert dan terecht.
 
 ## Testresultaten
-- 2026-11-26: 26/26 unittests GESLAAGD (incl. dagelijkse pauze = GESLOTEN, niet VEROUDERD)
+- 2026-11-26: 25/25 unittests GESLAAGD (incl. dagelijkse pauze = GESLOTEN, niet VEROUDERD)
 - eerder: 24/24 unittests GESLAAGD (Linux, Python 3.13, SimBroker — geen echte MT5).
 - Backtest-motor gecontroleerd op synthetische random walk: verliesgevend na kosten (verwacht; geen bewijs over de strategie).
 
