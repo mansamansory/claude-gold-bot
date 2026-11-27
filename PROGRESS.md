@@ -118,6 +118,8 @@ Code blijft beschikbaar (strategy/smc.py) en kan in SIGNAL_ONLY live worden geob
 ## Fase 3 — live SIGNAL_ONLY (gestart 27-11-2026 middag)
 Modus SIGNAL_ONLY met SMC_SWEEP_CHOCH_V1: signalen via Telegram, GEEN orders. Rookproef vooraf: engine replay van
 3 handelsdagen (SimBroker) → 4 signalen voorgesteld, 0 orders, geen fouten.
+LIVE gestart 27-11-2026 11:14 UTC op pc: klok binnen 6 s geverifieerd (offset 7200), status OPEN, evaluatie
+elke afgeronde M1-candle (11:14-candle beoordeeld om 11:15:00,8 UTC). Fase 3 loopt; signalen verzamelen.
 
 ## Fase 4 — ASIAN_RANGE_BREAKOUT_V1 (27-11-2026)
 Hypothese: uitbraak uit Aziatische range (20:00–02:00 NY) in venster 02:00–10:00 NY, SL midden range, 2R, max 1/dag,
