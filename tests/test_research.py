@@ -24,5 +24,21 @@ class EdgeScanTest(unittest.TestCase):
         self.assertTrue(r["geslaagd"])
 
 
+class S1AnyTest(unittest.TestCase):
+    def test_block_ny_time_and_resolution_filter(self):
+        from research.s1_any import blocks, same_resolution
+        # H4-reeks waarvan het eerste jaar uit dagcandles bestaat → wordt weggefilterd
+        d1 = pd.date_range("2015-01-05 22:00", periods=200, freq="D", tz="UTC")
+        h4 = pd.date_range("2016-01-04 22:00", periods=2000, freq="4h", tz="UTC")
+        idx = d1.append(h4)
+        df = pd.DataFrame({"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.5}, index=idx)
+        f = same_resolution(df)
+        self.assertGreaterEqual(f.index[0], pd.Timestamp("2016-01-01", tz="UTC"))
+        b = blocks(f)
+        h = pd.DatetimeIndex(b.t0).tz_convert("America/New_York").hour
+        self.assertTrue(((h >= 17) & (h < 21)).all())
+        self.assertTrue((b.r > 0).all())
+
+
 if __name__ == "__main__":
     unittest.main()

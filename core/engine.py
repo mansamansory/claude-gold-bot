@@ -123,6 +123,7 @@ class Engine:
             self.tg.flush()
         self._heartbeat()
         self._news_tick(now)
+        self._housekeeping(now)
 
         if not self.broker.is_connected():
             self._handle_disconnect()
@@ -220,6 +221,50 @@ class Engine:
                 t = self.broker.tick() if self.broker.is_connected() else None
                 title = "OCHTENDBRIEFING" if hhmm < "12:00" else "AVONDBRIEFING"
                 self.tg.send(M.news_briefing(self.news, now, t.bid if t else None, title))
+
+    backup_dir = None  # map voor dagelijkse DB-kopieën (main.py zet data/backups)
+    BACKUPS_KEEP = 14
+
+    def _housekeeping(self, now) -> None:
+        """Dagelijkse back-up en wekelijks rapport. Raakt nooit handelsbeslissingen; fouten worden alleen gelogd."""
+        nl = to_nl(now)
+        if self.backup_dir is not None and nl.strftime("%H:%M") >= "06:00":
+            key = f"backup_{nl.date()}"
+            if not self.db.get(key):
+                self.db.set(key, True)
+                try:
+                    self.db.backup(self.backup_dir / f"bot_{nl.date()}.sqlite")
+                    for old in sorted(self.backup_dir.glob("bot_*.sqlite"))[:-self.BACKUPS_KEEP]:
+                        old.unlink()
+                    log.info("Back-up gemaakt: bot_%s.sqlite", nl.date())
+                except Exception as e:
+                    log.exception("Back-up mislukt")
+                    self.db.event("WARNING", "BACKUP_FAILED", repr(e))
+        if nl.weekday() == 6 and nl.strftime("%H:%M") >= "18:00":
+            key = f"weekreport_{nl.date()}"
+            if not self.db.get(key):
+                self.db.set(key, True)
+                self.tg.send(self.week_report(now))
+
+    def week_report(self, now) -> str:
+        since = now - timedelta(days=7)
+        w = self.db.week_summary(iso(since))
+        ev, kinds, sig = w["events"], w["kinds"], w["signals"]
+        setups = [(a, o) for a, o in sig if a != HOLD]
+        cnt: dict[str, int] = {}
+        for a, o in setups:
+            k = f"{a} {(o or '').split(':')[0].split(' ')[0]}"
+            cnt[k] = cnt.get(k, 0) + 1
+        lines = [M.HEADER, "", f"📊 WEEKRAPPORT {fmt_nl(since)} – {fmt_nl(now)}",
+                 f"Modus: {self.mode} | strategie: {self.strategy.name}",
+                 f"Beslissingen: {len(sig)} | setups: {len(setups)}" + (" (" + ", ".join(f"{k}: {v}" for k, v in sorted(cnt.items())) + ")" if cnt else ""),
+                 f"Gesloten trades: {len(w['trades'])} | netto {sum(w['trades']):+.2f}",
+                 f"Meldingen: {ev.get('ERROR', 0) + ev.get('CRITICAL', 0)} fout, {ev.get('WARNING', 0)} waarschuwing"]
+        if kinds:
+            lines.append("Soorten: " + ", ".join(f"{k} {v}×" for k, v in sorted(kinds.items(), key=lambda x: -x[1])[:6]))
+        lines += [f"Nieuwskoppen opgeslagen: {w['news']}",
+                  f"Veiligheidsstop: {'JA' if self.safety_stop else 'nee'} | gepauzeerd: {'ja' if self.paused else 'nee'}"]
+        return "\n".join(lines)
 
     def _news_context(self, now) -> str:
         if not self.news or not self.news.snapshot().updated_utc:
@@ -406,6 +451,8 @@ class Engine:
             day = now.date().isoformat()
             nets = [r[3] + r[4] + r[5] for r in self.db.trades() if r[6].startswith(day)]
             return format_summary(summarize(nets), f"Dagrapport {day} (UTC-dag)")
+        if cmd == "/week":
+            return self.week_report(now)
         if cmd == "/news":
             if not self.news:
                 return "Nieuwsfeed staat uit."

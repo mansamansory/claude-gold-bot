@@ -240,7 +240,23 @@ Uitkomst: 13 van 15 ZAKKEN. Twee halen de criteria:
 STATUS S1: KANDIDAAT, NIET BEWEZEN (M1-controle valt binnen de periode van validatie/test; kosten onzeker).
 Niets geactiveerd. Volgende stap alleen met toestemming: S1 als SIGNAL_ONLY-observatie (vooruit meten).
 
+## Zelfstandig werk 27-11 avond (opdracht eigenaar: "ga aan de gang met wat je zelfstandig kunt")
+- Onderzoek instap S1 (research/s1_entry.py, verkennend, M1 2 jaar): marktorder 01:30 blijft het best
+  (+0,061 R, t 2,01). Marktorder 02:00 +0,041 (t 1,45). Kooplimiet −0,10/−0,25 ATR: vulgraad 80%/53%,
+  +0,048/+0,051 R maar t 1,44/1,23 → limietorders worden vooral gevuld op dalende dagen (nadelige selectie);
+  geen kostenwinst. Kosten blijven de zwakke plek van S1.
+- research/s1_any.py: S1-toets op elke dataset (M1/H1/H4, eigen of extern); filtert maanden met grovere resolutie.
+  Eigen XAUUSD H4 feb-2016 t/m nov-2026: gem +0,043%/blok na kosten, t 6,9, alle drie delen positief.
+  (Dit is dezelfde data als de scan — GEEN onafhankelijke bevestiging; die moet van externe data/andere markten komen.)
+- tools/import_external.py (Dukascopy- en andere CSV's → eigen formaat) en EXPORT_METALS.bat (XAGUSD/XPTUSD H4, XPTUSD D1).
+- Engine: dagelijkse DB-back-up na 06:00 NL naar data/backups (SQLite-backup-API, laatste 14 bewaard; fout →
+  alleen WARNING BACKUP_FAILED, nooit invloed op handel). Weekrapport zondag 18:00 NL + commando /week.
+  Actief na herstart van de bot (STOP_BOT.bat → START_BOT.bat).
+- Wacht op eigenaar (op de pc): EXPORT_SPREAD.bat, EXPORT_METALS.bat, eventueel Dukascopy-download,
+  herstart bot, geheimen vervangen; besluit S1 als SIGNAL_ONLY-observatie.
+
 ## Testresultaten
+- 2026-11-27: 61/61 unittests GESLAAGD (incl. 4 back-up/weekrapport-tests, S1-toets)
 - 2026-11-27: 56/56 unittests GESLAAGD (incl. 2 onderzoekstests edge_scan)
 - 2026-11-27: 54/54 unittests GESLAAGD (incl. 5 stabiliteitstests)
 - 2026-11-27: 49/49 unittests GESLAAGD (incl. 7 nieuws-tests, VS-contextregel)

@@ -32,6 +32,7 @@ def build(cfg: dict, sim: bool = False) -> Engine:
                         s.get("TELEGRAM_USER_ID", ""))
     engine = Engine(cfg, broker, db, tg, make_strategy(cfg["strategy"]), RiskManager(cfg["risk"]))
     engine.stop_file = ROOT / "data" / "STOP"
+    engine.backup_dir = ROOT / "data" / "backups"
     if cfg.get("news", {}).get("enabled"):
         from news.feed import NewsService
         engine.news = NewsService(cfg["news"])

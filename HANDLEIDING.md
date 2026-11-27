@@ -37,6 +37,7 @@ Je ziet er alleen statuswissels in, plus een "heartbeat" één keer per uur.
 | /positions | open botposities |
 | /performance | resultaten van alle trades |
 | /report | dagrapport |
+| /week | weekrapport (komt ook vanzelf elke zondag 18:00) |
 | /news | nieuwsbriefing goud en USD |
 | /strategy | actieve strategie |
 | /mode | huidige modus |
@@ -49,7 +50,10 @@ Automatische berichten:
 - signalen (VOORGESTELD, INGEDIEND of UITGEVOERD);
 - gesloten posities;
 - storingen en herstel;
-- de briefings om **07:30** en **21:30**.
+- de briefings om **07:30** en **21:30**;
+- het weekrapport op **zondag 18:00**.
+
+Elke ochtend na 06:00 maakt de bot een kopie van zijn database in `data\backups` (de laatste 14 dagen blijven bewaard).
 
 Berichten die tijdens een internetstoring niet aankomen, komen later binnen als "vertraagd bezorgd".
 
@@ -78,6 +82,14 @@ Rond belangrijke Amerikaanse cijfers, zoals CPI, NFP en FOMC, geeft de bot 30 mi
 1. Ga in Windows naar **Instellingen → Systeem → Energie** en zet de **slaapstand op "Nooit"**. Het scherm mag wel uit.
 2. Ga naar **Instellingen → Windows Update → Geavanceerd → Actieve uren**. Stel die ruim in, of pauzeer updates tijdens een testweek.
 3. Draai **AUTOSTART_INSTALL.bat**. Dan start de bot vanzelf wanneer je inlogt.
+
+## 7. Onderzoeksbestanden (alleen lezen, plaatsen nooit orders)
+
+| Bestand | Wat het doet |
+|---|---|
+| EXPORT_SPREAD.bat | spread per minuut (180 dagen), voor de kosten van kandidaat S1 |
+| EXPORT_METALS.bat | 4-uurs- en daghistorie van zilver en platina, om S1 op andere markten te toetsen |
+| `tools\import_external.py` | zet gedownloade data (bijv. Dukascopy) om; daarna toetst Claude S1 op die onafhankelijke data |
 4. Laat de pc **ingelogd** staan. Na een herstart die op het inlogscherm blijft hangen, start de bot pas als jij inlogt.
 
 ## 7. Veiligheid

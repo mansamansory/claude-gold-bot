@@ -13,3 +13,4 @@ data/STOP
 logs/*.log*
 reports/*
 !reports/.gitkeep
+data/backups/

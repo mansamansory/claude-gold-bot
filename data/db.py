@@ -74,6 +74,28 @@ class Database:
             n += cur.rowcount
         return n
 
+    def backup(self, dest: Path) -> None:
+        """Consistente kopie via de SQLite-backup-API (veilig terwijl de bot draait)."""
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(".tmp")
+        out = sqlite3.connect(tmp)
+        try:
+            self.conn.backup(out)
+        finally:
+            out.close()
+        tmp.replace(dest)
+
+    def week_summary(self, since_iso: str) -> dict:
+        """Tellingen sinds een UTC-tijdstip, voor het weekrapport."""
+        q = lambda sql: list(self._x(sql, (since_iso,)))  # noqa: E731
+        return {
+            "events": dict(q("SELECT level, COUNT(*) FROM events WHERE ts_utc>=? GROUP BY level")),
+            "kinds": dict(q("SELECT kind, COUNT(*) FROM events WHERE ts_utc>=? AND level IN ('ERROR','WARNING','CRITICAL') GROUP BY kind")),
+            "signals": q("SELECT action, outcome FROM signals WHERE ts_utc>=?"),
+            "trades": [r[0] for r in q("SELECT profit+commission+swap FROM trades WHERE close_utc>=?")],
+            "news": q("SELECT COUNT(*) FROM news WHERE time_utc>=?")[0][0],
+        }
+
     def get(self, key: str, default=None):
         row = self._x("SELECT value FROM state WHERE key=?", (key,)).fetchone()
         return json.loads(row[0]) if row else default

@@ -50,6 +50,7 @@ HELP = """CLAUDE GOLD BOT — commando's
 /positions — open botposities
 /performance — handelsresultaten
 /report — dagrapport
+/week — weekrapport (ook elke zondag 18:00)
 /strategy — actieve strategie
 /news — nieuwsbriefing goud en USD
 /mode — huidige handelsmodus
