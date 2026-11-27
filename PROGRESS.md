@@ -72,7 +72,7 @@ Spread rond 22:48 NL ca. 90 punten (avond, breed) → max_spread_points 40 blokk
 
 ## Openstaande blokkades (eigenaar)
 1. ~~Demo-account~~ GEREED (Pepperstone). 2. ~~Telegram-bot~~ GEREED (@claudegold_bot, /start verstuurd; chat-ID nog uitlezen op pc).
-3. INSTALL.bat + CHECK_CONNECTION.bat op Windows draaien, rapport terugsturen.
+3. INSTALL.bat GEREED op pc 'gamepcyannick' (Python 3.13, MetaTrader5-package geïnstalleerd). CHECK_CONNECTION nog te draaien (secrets.env eerst opslaan).
 4. ~~GitHub-repo~~ GEREED: github.com/mansamansory/claude-gold-bot (privé), Claude GitHub App alleen op deze repo.
 
 ## Eerstvolgende taak (Claude)
@@ -80,4 +80,5 @@ Rapport van check_connection beoordelen (offset, tickleeftijd, specs, filling mo
 Daarna export_history → backtest op echte data (fase 4) vóór enige AUTO_DEMO.
 
 ## Veiligheidsstatus
+- Telegram-token en demo-wachtwoord zijn op 27-11 in de chat gedeeld; eigenaar kiest bewust om later te vervangen. Vóór langdurig zelfstandig draaien: /revoke bij BotFather + nieuw demo-wachtwoord.
 Modus standaard READ_ONLY. AUTO_LIVE technisch geblokkeerd. Geheimen alleen in config/secrets.env (gitignored).
