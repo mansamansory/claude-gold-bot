@@ -84,7 +84,24 @@ OORDEEL: GEEN aantoonbare voorsprong. Te korte historie, validatie negatief, ste
 Niet optimaliseren op deze 3 maanden (overfitting-risico). Eerst langere historie (MT5: Extra → Opties →
 Grafieken → 'Max. bars in grafiek' op Onbeperkt) en daarna strategiebeslissing.
 
+## Fase 4 — backtest op 2 jaar ECHTE data (27-11-2026 04:05 NL, simulatie)
+Data: Pepperstone XAUUSD M1, 696.744 candles, 08-12-2024 t/m 27-11-2026 (na 'Max staven' = Unlimited + herstart MT5).
+Validatie data: 0 ongeldige/dubbele candles; 101 weekendopeningen zo 18:01 NY (overige = feestdagen);
+dagpauze altijd tot 18:01 NY over 2 zomertijdwissels; 3,5u-gaten = US-feestdagen. Tijdregel NY+7 bevestigd.
+EMA_TREND_PULLBACK_V1 (zelfde kosten als eerder):
+| periode | trades | winrate | netto | PF | max DD |
+|---|---|---|---|---|---|
+| ontwikkeling 12-2024→02-2026 | 1853 | 38,6% | −2.088 | 0,91 | 2.435 |
+| validatie 02-2026→07-2026 | 629 | 38,3% | −414 | 0,95 | 774 |
+| test 07-2026→11-2026 | 623 | 42,4% | +720 | 1,09 | 606 |
+Totaal 3.105 trades, netto −1.782 (−17,8% op 10.000), 8 van 24 maanden positief. BUY −2.854, SELL +1.072.
+Bruto vóór kosten +2.691; kosten (spread+slippage+commissie) 4.474 → kosten vreten de kleine voorsprong op.
+BESLUIT: EMA_TREND_PULLBACK_V1 AFGEWEZEN als handelsstrategie (blijft als referentie).
+Les voor volgende hypothese: veel minder trades, grotere doelen t.o.v. kosten (hoger tijdframe), geen
+parameter-tuning op dezelfde data; nieuwe hypothese eerst op ontwikkelperiode, pas daarna validatie/test.
+
 ## Testresultaten
+- 2026-11-27: 27/27 unittests GESLAAGD (incl. eindigheid historie-export)
 - 2026-11-27: 26/26 unittests GESLAAGD (incl. brokertijdregel NY+7)
 - 2026-11-26: 25/25 unittests GESLAAGD (incl. dagelijkse pauze = GESLOTEN, niet VEROUDERD)
 - eerder: 24/24 unittests GESLAAGD (Linux, Python 3.13, SimBroker — geen echte MT5).
@@ -94,7 +111,7 @@ Grafieken → 'Max. bars in grafiek' op Onbeperkt) en daarna strategiebeslissing
 - MT5: GEVERIFIEERD (verbinding, account, specs, live ticks)
 - Telegram: GEVERIFIEERD (bericht ontvangen op telefoon)
 - Tijdstempels: GEVERIFIEERD tegen broker (offset +2 u gemeten, ticks/candles correct)
-- Strategie: IN ONTWIKKELING (geen bewezen voorsprong) · Backtest: GETEST op 3,3 mnd echte data · AI: NIET GESTART
+- Strategie: GEBLOKKEERD — V1 afgewezen na 2 jaar backtest; nieuwe hypothese nodig · Backtest: GEVERIFIEERD (2 jaar echte data, reproduceerbaar) · AI: NIET GESTART
 - Automatische handel: NIET GESTART
 
 ## Openstaande blokkades (eigenaar)
