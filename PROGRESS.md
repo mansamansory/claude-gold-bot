@@ -34,7 +34,7 @@ Open check (eigenaar): Pepperstone EU in AFM-register (Europees paspoort). Geen 
 Deze cloudomgeving heeft geen MT5, geen internet vanuit de shell en geen toegang tot je pc of telefoon.
 
 ## Huidige fase
-Fase 1 en fase 2 GEVERIFIEERD (27-11-2026). Nu: fase 3 (READ_ONLY op live data) en fase 4 (historie exporteren + backtest).
+Fase 1, 2 en 5 (technisch) GEVERIFIEERD; fase 3 loopt (SIGNAL_ONLY live); fase 4: backtest-machine geverifieerd, nog geen strategie met voorsprong.
 
 ## Afgerond
 - Projectstructuur, centrale config met harde v1.0-plafonds (risico ≤0,5%, 1 positie, AUTO_LIVE geblokkeerd)
@@ -134,6 +134,12 @@ tools/demo_trade_test.py + DEMO_TRADE_TEST.bat: BUY 0,01 lot, SL/TP ±3 USD brok
 verificatie bij broker, Telegram INGEDIEND/UITGEVOERD/GESLOTEN, sluiten na 60 s, deal-historie → DB, rapport.
 Weigert bij: niet-demo, bot draait nog (lock), Algo Trading uit, markt niet open, spread te hoog, open botpositie,
 geen JA van eigenaar. 4 unittests.
+UITGEVOERD 27-11-2026 11:24:57 UTC: BUY 0,01 XAUUSD ticket 103380148, retcode 10009, open 3674,38 (ask was 3674,51),
+broker-side SL 3671,51 / TP 3677,51 geverifieerd, Telegram INGEDIEND+UITGEVOERD ontvangen, na 60 s gesloten op
+3676,34 (retcode 10009), positie weg bij broker, deal-historie: winst +1,96, commissie −0,08, swap 0, netto +1,88 USD,
+order en trade in DB. → FASE 5 TECHNISCHE ACCEPTATIE GEVERIFIEERD (bewijst geen winstgevendheid).
+Eerste poging met 'ja' (kleine letters) correct geweigerd: niets verstuurd.
+AUTO_DEMO met een strategie blijft uit zolang er geen strategie met aangetoonde voorsprong is.
 
 ## Testresultaten
 - 2026-11-27: 42/42 unittests GESLAAGD (incl. 4 testtrade-tests)
@@ -150,7 +156,7 @@ geen JA van eigenaar. 4 unittests.
 - Telegram: GEVERIFIEERD (bericht ontvangen op telefoon)
 - Tijdstempels: GEVERIFIEERD tegen broker (offset +2 u gemeten, ticks/candles correct)
 - Strategie: GEBLOKKEERD — EMA V1 en SMC V1 zonder aantoonbare voorsprong; strategiekeuze bij eigenaar · Backtest: GEVERIFIEERD (2 jaar echte data, reproduceerbaar) · AI: NIET GESTART
-- Automatische handel: NIET GESTART
+- Automatische handel: orderketen GEVERIFIEERD met 1 demotesttrade; AUTO_DEMO met strategie GEBLOKKEERD (geen voorsprong)
 
 ## Openstaande blokkades (eigenaar)
 1. ~~Demo-account~~ GEREED (Pepperstone). 2. ~~Telegram-bot~~ GEREED (@claudegold_bot, /start verstuurd; chat-ID nog uitlezen op pc).
