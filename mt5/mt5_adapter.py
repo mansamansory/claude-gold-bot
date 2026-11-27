@@ -27,7 +27,8 @@ class MT5Adapter(BrokerAdapter):
         self.time_rule = broker_cfg.get("server_time_rule", "")
         self.last_error = ""
         self.clock = ServerClock(required_samples=clock_samples)
-        self._tf = {"M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15}
+        self._tf = {"M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15,
+                    "H1": mt5.TIMEFRAME_H1, "H4": mt5.TIMEFRAME_H4, "D1": mt5.TIMEFRAME_D1}
 
     # ---------- verbinding ----------
     def connect(self) -> bool:
@@ -126,12 +127,17 @@ class MT5Adapter(BrokerAdapter):
     def candles_range(self, timeframe: str, start_utc, end_utc) -> list[Candle]:
         """Historische candles tussen twee UTC-tijden. MT5 interpreteert de grenzen als
         servertijd; we schuiven ze daarom met het GEMETEN offset (geen aanname)."""
-        off = self.clock.offset_seconds
-        if off is None or not self.clock_verified:
-            from core.timeutil import ClockNotVerified
-            raise ClockNotVerified("Serverklok-offset nog niet geverifieerd")
-        a = from_unix(start_utc.timestamp() + off)
-        b = from_unix(end_utc.timestamp() + off)
+        if self.time_rule == "NY_CLOSE_PLUS_7":
+            # historie: gedocumenteerde brokerregel (live gecontroleerd tegen meting), ook als markt dicht is
+            a = from_unix(start_utc.timestamp() + ny_close_offset(start_utc))
+            b = from_unix(end_utc.timestamp() + ny_close_offset(end_utc))
+        else:
+            off = self.clock.offset_seconds
+            if off is None or not self.clock_verified:
+                from core.timeutil import ClockNotVerified
+                raise ClockNotVerified("Serverklok-offset nog niet geverifieerd")
+            a = from_unix(start_utc.timestamp() + off)
+            b = from_unix(end_utc.timestamp() + off)
         rates = self.mt5.copy_rates_range(self.symbol, self._tf[timeframe], a, b)
         if rates is None:
             return []
