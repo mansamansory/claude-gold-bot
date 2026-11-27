@@ -58,15 +58,24 @@ Swap long −76,6 / short +25,09 punten per nacht (woensdag 3x). Long overnacht 
 relevant t.o.v. 25 USD risico per trade → in fase 4 swap meenemen in backtest en 'intraday sluiten vóór rollover' onderzoeken.
 Spread rond 22:48 NL ca. 90 punten (avond, breed) → max_spread_points 40 blokkeert dan terecht.
 
+## Fase 2 — verbindingstest 27-11-2026 02:38 UTC (echte MT5, pc 'gamepcyannick')
+- Terminal Pepperstone MT5 build 6333, verbonden. Algo Trading stond UIT (aanzetten vóór AUTO_DEMO).
+- Account 62160924 @ PepperstoneUK-Demo (Pepperstone Limited, UK), USD, DEMO=True, equity 10.000, Hedge.
+- XAUUSD: digits 2, tick 0,01, tick_value 1,0, contract 100, lot 0,01–50 stap 0,01, stops 0, filling IOC.
+- Gemeten serverklok-offset +7200 s (server = UTC+2), tickleeftijd 0,1 s, spread 0,14 (14 punten).
+- Candle-openingstijden M1/M5/M15 correct uitgelijnd in UTC; NL-weergave CET correct.
+- Telegram-testbericht verstuurd (ontvangst door eigenaar te bevestigen).
+- Open: copy_rates_from_pos(M1, 100000) gaf niets terug → export_history moet in delen/op datumbereik ophalen.
+
 ## Testresultaten
 - 2026-11-26: 25/25 unittests GESLAAGD (incl. dagelijkse pauze = GESLOTEN, niet VEROUDERD)
 - eerder: 24/24 unittests GESLAAGD (Linux, Python 3.13, SimBroker — geen echte MT5).
 - Backtest-motor gecontroleerd op synthetische random walk: verliesgevend na kosten (verwacht; geen bewijs over de strategie).
 
 ## Status
-- MT5: IN ONTWIKKELING (code klaar, niet getest tegen echte terminal)
-- Telegram: IN ONTWIKKELING (code klaar, nog geen echt bericht verstuurd)
-- Tijdstempels: GETEST (unit), nog niet GEVERIFIEERD tegen broker
+- MT5: GEVERIFIEERD (verbinding, account, specs, live ticks)
+- Telegram: GETEST (bericht verstuurd; ontvangst bevestigen)
+- Tijdstempels: GEVERIFIEERD tegen broker (offset +2 u gemeten, ticks/candles correct)
 - Strategie: IN ONTWIKKELING · Backtest: NIET GESTART op echte data · AI: NIET GESTART
 - Automatische handel: NIET GESTART
 
