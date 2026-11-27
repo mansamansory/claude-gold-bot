@@ -41,6 +41,20 @@ def run() -> int:
         return 1
     if not b.connect():
         p(f"FOUT: geen verbinding met MT5: {b.last_error}")
+        try:
+            ti, ai = b.mt5.terminal_info(), b.mt5.account_info()
+            if ti:
+                p(f"Terminal: {ti.path}  verbonden={ti.connected}")
+            if ai:
+                p(f"Account: {ai.login} @ {ai.server}")
+            gold = b.mt5.symbols_get("*XAU*") or ()
+            p("Beschikbare goudsymbolen: " + (", ".join(g.name for g in gold) or "geen"))
+            for g in gold:
+                t = b.mt5.symbol_info_tick(g.name)
+                if t:
+                    p(f"  {g.name}: bid {t.bid} ask {t.ask}  ruwe tick-epoch {t.time}  (nu {int(time.time())})")
+        except Exception as e:
+            p(f"Extra diagnose mislukt: {e}")
         return 1
     ti = b.mt5.terminal_info()
     p(f"Terminal: {ti.name} build {b.mt5.version()}  verbonden={ti.connected}  algo-trading={ti.trade_allowed}")
