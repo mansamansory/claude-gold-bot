@@ -67,7 +67,25 @@ Spread rond 22:48 NL ca. 90 punten (avond, breed) → max_spread_points 40 blokk
 - Telegram-testbericht ONTVANGEN door eigenaar (03:38 CET). → FASE 2 GEVERIFIEERD.
 - copy_rates_from_pos(M1, 100000) gaf niets terug → export_history haalt nu in blokken van 7 dagen op via copy_rates_range (grenzen verschoven met gemeten offset). EXPORT_HISTORY.bat toegevoegd.
 
+## Fase 4 — eerste backtest op ECHTE data (27-11-2026, simulatie)
+Data: Pepperstone XAUUSD M1, 100.463 candles, 17-08-2026 t/m 27-11-2026 (±3,3 maanden; terminal gaf niet meer).
+Tijdcorrectie: export gebruikte eerst vast +2 u; Pepperstone-server is GMT+3 tijdens US-zomertijd → regel
+'servertijd = New York + 7 u' (NY_CLOSE_PLUS_7) ingevoerd. Gevalideerd: 14/14 weekendopeningen om zo 18:01 NY,
+dagpauze altijd 17:00–18:00 NY. Live wordt gemeten offset tegen deze regel gecontroleerd (afwijking = geen handel).
+Kosten: spread 20 pnt, slippage 5 pnt, commissie 7 USD/lot RT, swap −76,6/+25,09 pnt (wo 3x), SL-eerst bij twijfel.
+Resultaat EMA_TREND_PULLBACK_V1 (start 10.000, 0,25% risico):
+| periode | trades | winrate | netto | PF | max DD |
+|---|---|---|---|---|---|
+| ontwikkeling 17-08→16-10 | 269 | 43,9% | +547 | 1,16 | 294 |
+| validatie 16-10→06-11 | 81 | 35,8% | −185 | 0,82 | 319 |
+| test 06-11→27-11 | 84 | 42,9% | +128 | 1,13 | 169 |
+Totaal 434 trades, netto +490 (±4,9%). SELL +829, BUY −339. 65 van 82 dagen tegen de limiet van 6 trades.
+OORDEEL: GEEN aantoonbare voorsprong. Te korte historie, validatie negatief, sterk afhankelijk van richting.
+Niet optimaliseren op deze 3 maanden (overfitting-risico). Eerst langere historie (MT5: Extra → Opties →
+Grafieken → 'Max. bars in grafiek' op Onbeperkt) en daarna strategiebeslissing.
+
 ## Testresultaten
+- 2026-11-27: 26/26 unittests GESLAAGD (incl. brokertijdregel NY+7)
 - 2026-11-26: 25/25 unittests GESLAAGD (incl. dagelijkse pauze = GESLOTEN, niet VEROUDERD)
 - eerder: 24/24 unittests GESLAAGD (Linux, Python 3.13, SimBroker — geen echte MT5).
 - Backtest-motor gecontroleerd op synthetische random walk: verliesgevend na kosten (verwacht; geen bewijs over de strategie).
@@ -76,7 +94,7 @@ Spread rond 22:48 NL ca. 90 punten (avond, breed) → max_spread_points 40 blokk
 - MT5: GEVERIFIEERD (verbinding, account, specs, live ticks)
 - Telegram: GEVERIFIEERD (bericht ontvangen op telefoon)
 - Tijdstempels: GEVERIFIEERD tegen broker (offset +2 u gemeten, ticks/candles correct)
-- Strategie: IN ONTWIKKELING · Backtest: NIET GESTART op echte data · AI: NIET GESTART
+- Strategie: IN ONTWIKKELING (geen bewezen voorsprong) · Backtest: GETEST op 3,3 mnd echte data · AI: NIET GESTART
 - Automatische handel: NIET GESTART
 
 ## Openstaande blokkades (eigenaar)

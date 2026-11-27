@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 UTC = timezone.utc
 NL_TZ = ZoneInfo("Europe/Amsterdam")
+NY_TZ = ZoneInfo("America/New_York")
 
 
 class ClockNotVerified(RuntimeError):
@@ -115,3 +116,22 @@ class ServerClock:
         if self._verified is None:
             raise ClockNotVerified("Serverklok-offset nog niet geverifieerd")
         return from_unix(server_epoch - self._verified)
+
+
+# --- Servertijdregel van de broker (voor HISTORISCHE data) ------------------------------
+# Live meten we het offset (ServerClock). Voor historie kan dat niet: daarvoor gebruiken we
+# de door de broker GEDOCUMENTEERDE regel. Pepperstone: server = GMT+3 tijdens Amerikaanse
+# zomertijd en GMT+2 daarbuiten, d.w.z. servertijd = New Yorkse tijd + 7 uur.
+# Live wordt deze regel gecontroleerd tegen het gemeten offset (zie MT5Adapter).
+
+def ny_close_offset(utc_dt: datetime) -> int:
+    """Serveroffset in seconden volgens de regel 'New York + 7 uur' op een UTC-moment."""
+    return int(ensure_utc(utc_dt).astimezone(NY_TZ).utcoffset().total_seconds()) + 7 * 3600
+
+
+def server_epoch_to_utc_ny_close(server_epoch: float) -> datetime:
+    for off in (10800, 7200):
+        cand = from_unix(server_epoch - off)
+        if ny_close_offset(cand) == off:
+            return cand
+    raise ValueError(f"Servertijd {server_epoch} valt in een DST-overgang (geen markt open)")

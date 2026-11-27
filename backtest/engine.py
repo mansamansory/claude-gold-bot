@@ -22,7 +22,7 @@ from pathlib import Path
 from core.config import ROOT
 from core.metrics import format_summary, summarize
 from core.models import BUY, CLOSE, SELL, Candle
-from core.timeutil import iso, parse_iso
+from core.timeutil import iso, ny_close_offset, parse_iso
 from mt5.sim_adapter import DEFAULT_SPEC
 from risk.risk_manager import RiskManager
 from strategy.ema_trend import EmaTrendStrategy
@@ -77,18 +77,33 @@ def run(m1: list[Candle], cfg: dict, spec=DEFAULT_SPEC) -> dict:
     trades: list[dict] = []
     day, day_start, day_trades = None, equity, 0
 
+    swap_acc = 0.0
+
+    def server_day(t):
+        return (t + timedelta(seconds=ny_close_offset(t))).date()
+
     def close(price: float, when, reason: str):
-        nonlocal equity, pos
+        nonlocal equity, pos, swap_acc
         sign = 1 if pos.side == BUY else -1
         gross = sign * (price - pos.entry) / spec.tick_size * spec.tick_value * pos.volume
-        net = gross - bt["commission_per_lot_roundturn"] * pos.volume
+        net = gross - bt["commission_per_lot_roundturn"] * pos.volume + swap_acc
+        swap_acc = 0.0
         equity += net
         trades.append(dict(side=pos.side, open_utc=iso(pos.open_utc), close_utc=iso(when),
-                           entry=pos.entry, exit=price, volume=pos.volume, net=round(net, 2), reason=reason))
+                           entry=pos.entry, exit=price, volume=pos.volume, net=round(net, 2), reason=reason,
+                           swap=round(net - gross + bt["commission_per_lot_roundturn"] * pos.volume, 2)))
         pos = None
 
+    prev_sday = None
     for i in range(len(m1)):
         bar = m1[i]
+        sday = server_day(bar.open_utc)
+        if pos and prev_sday is not None and sday != prev_sday:
+            # rollover (servermiddernacht = 17:00 New York): swap in punten per lot, woensdag 3x
+            pts = bt["swap_long_points"] if pos.side == BUY else bt["swap_short_points"]
+            mult = 3 if prev_sday.weekday() == 2 else 1
+            swap_acc += pts * spec.point * spec.contract_size * pos.volume * mult
+        prev_sday = sday
         if bar.open_utc.date() != day:
             day, day_start, day_trades = bar.open_utc.date(), equity, 0
         # 1) wachtende actie uitvoeren op de open van deze candle

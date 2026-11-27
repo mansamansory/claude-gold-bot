@@ -67,6 +67,18 @@ class TimeTests(unittest.TestCase):
         c.observe(t + 3600 * 3 + 11, t + 11)
         self.assertEqual(c.offset_seconds, 10800)
 
+    def test_broker_rule_ny_close(self):
+        from core.timeutil import ny_close_offset, server_epoch_to_utc_ny_close
+        self.assertEqual(ny_close_offset(datetime(2026, 8, 20, 12, tzinfo=UTC)), 10800)   # US-zomertijd
+        self.assertEqual(ny_close_offset(datetime(2026, 11, 27, 2, tzinfo=UTC)), 7200)   # gemeten 27-11: +7200
+        # Zondagopening goud = 18:00 New York: in zomer 22:00 UTC, in winter 23:00 UTC
+        summer_open_server = datetime(2026, 8, 24, 1, 1, tzinfo=UTC).timestamp()  # 01:01 servertijd
+        self.assertEqual(server_epoch_to_utc_ny_close(summer_open_server),
+                         datetime(2026, 8, 23, 22, 1, tzinfo=UTC))
+        winter_open_server = datetime(2026, 11, 23, 1, 1, tzinfo=UTC).timestamp()
+        self.assertEqual(server_epoch_to_utc_ny_close(winter_open_server),
+                         datetime(2026, 11, 22, 23, 1, tzinfo=UTC))
+
     def test_market_classification(self):
         ses = CFG["data"]["sessions_server_time"]
         off = 2 * 3600  # voorbeeld: server op UTC+2 (in productie gemeten)

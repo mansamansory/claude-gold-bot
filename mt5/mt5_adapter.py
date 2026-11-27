@@ -10,7 +10,7 @@ from pathlib import Path
 
 from core.models import (BUY, SELL, AccountInfo, Candle, ClosedTrade, OrderResult, Position,
                          SymbolSpec, Tick)
-from core.timeutil import ServerClock, from_unix
+from core.timeutil import ServerClock, from_unix, ny_close_offset, server_epoch_to_utc_ny_close, utc_now
 from mt5.base import BrokerAdapter
 
 log = logging.getLogger("cgb.mt5")
@@ -24,6 +24,7 @@ class MT5Adapter(BrokerAdapter):
         self.symbol = broker_cfg["symbol"]
         self.deviation = broker_cfg["max_deviation_points"]
         self.terminal_path = broker_cfg.get("terminal_path", "")
+        self.time_rule = broker_cfg.get("server_time_rule", "")
         self.last_error = ""
         self.clock = ServerClock(required_samples=clock_samples)
         self._tf = {"M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15}
@@ -70,7 +71,19 @@ class MT5Adapter(BrokerAdapter):
 
     @property
     def clock_verified(self) -> bool:
-        return self.clock.verified
+        """Geverifieerd = gemeten offset stabiel ÉN gelijk aan de gedocumenteerde brokerregel."""
+        if not self.clock.verified:
+            return False
+        if self.time_rule == "NY_CLOSE_PLUS_7" and self.clock.offset_seconds != ny_close_offset(utc_now()):
+            log.error("Gemeten offset %s wijkt af van brokerregel %s — geen handel",
+                      self.clock.offset_seconds, ny_close_offset(utc_now()))
+            return False
+        return True
+
+    def _hist_to_utc(self, server_epoch: float):
+        if self.time_rule == "NY_CLOSE_PLUS_7":
+            return server_epoch_to_utc_ny_close(server_epoch)
+        return self.clock.server_to_utc(server_epoch)
 
     @property
     def server_offset(self) -> int | None:
@@ -114,7 +127,7 @@ class MT5Adapter(BrokerAdapter):
         """Historische candles tussen twee UTC-tijden. MT5 interpreteert de grenzen als
         servertijd; we schuiven ze daarom met het GEMETEN offset (geen aanname)."""
         off = self.clock.offset_seconds
-        if off is None:
+        if off is None or not self.clock_verified:
             from core.timeutil import ClockNotVerified
             raise ClockNotVerified("Serverklok-offset nog niet geverifieerd")
         a = from_unix(start_utc.timestamp() + off)
@@ -122,7 +135,7 @@ class MT5Adapter(BrokerAdapter):
         rates = self.mt5.copy_rates_range(self.symbol, self._tf[timeframe], a, b)
         if rates is None:
             return []
-        return [Candle(self.clock.server_to_utc(float(r["time"])), float(r["open"]),
+        return [Candle(self._hist_to_utc(float(r["time"])), float(r["open"]),
                        float(r["high"]), float(r["low"]), float(r["close"]),
                        int(r["tick_volume"])) for r in rates]
 

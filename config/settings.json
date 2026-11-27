@@ -5,6 +5,8 @@
     "name": "Pepperstone EU (demo, Razor, USD)",
     "symbol": "XAUUSD",
     "terminal_path": "C:\\Program Files\\Pepperstone MetaTrader 5\\terminal64.exe",
+    "server_time_rule": "NY_CLOSE_PLUS_7",
+    "_server_time_bron": "Pepperstone: GMT+3 tijdens US-zomertijd, GMT+2 daarbuiten (pepperstone.com trading hours). Live gecontroleerd tegen gemeten offset.",
     "magic_number": 26112601,
     "order_comment_prefix": "CGB",
     "max_deviation_points": 30,
@@ -76,6 +78,9 @@
     "spread_points": 20,
     "commission_per_lot_roundturn": 7.0,
     "slippage_points": 5,
-    "start_equity": 10000
+    "start_equity": 10000,
+    "swap_long_points": -76.6,
+    "swap_short_points": 25.09,
+    "_bron_kosten": "Pepperstone XAUUSD specificatie 26-11-2026; spread live gemeten 14 punten (nacht), 20 als conservatieve aanname"
   }
 }
