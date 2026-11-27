@@ -110,6 +110,22 @@ class MT5Adapter(BrokerAdapter):
                        float(r["high"]), float(r["low"]), float(r["close"]),
                        int(r["tick_volume"])) for r in rates]
 
+    def candles_range(self, timeframe: str, start_utc, end_utc) -> list[Candle]:
+        """Historische candles tussen twee UTC-tijden. MT5 interpreteert de grenzen als
+        servertijd; we schuiven ze daarom met het GEMETEN offset (geen aanname)."""
+        off = self.clock.offset_seconds
+        if off is None:
+            from core.timeutil import ClockNotVerified
+            raise ClockNotVerified("Serverklok-offset nog niet geverifieerd")
+        a = from_unix(start_utc.timestamp() + off)
+        b = from_unix(end_utc.timestamp() + off)
+        rates = self.mt5.copy_rates_range(self.symbol, self._tf[timeframe], a, b)
+        if rates is None:
+            return []
+        return [Candle(self.clock.server_to_utc(float(r["time"])), float(r["open"]),
+                       float(r["high"]), float(r["low"]), float(r["close"]),
+                       int(r["tick_volume"])) for r in rates]
+
     def positions(self, magic: int) -> list[Position]:
         ps = self.mt5.positions_get(symbol=self.symbol) or ()
         out = []

@@ -34,7 +34,7 @@ Open check (eigenaar): Pepperstone EU in AFM-register (Europees paspoort). Geen 
 Deze cloudomgeving heeft geen MT5, geen internet vanuit de shell en geen toegang tot je pc of telefoon.
 
 ## Huidige fase
-Fase 1 afgerond (op brokerbevestiging na). Fase 2 code klaar: wacht op uitvoering op Windows.
+Fase 1 en fase 2 GEVERIFIEERD (27-11-2026). Nu: fase 3 (READ_ONLY op live data) en fase 4 (historie exporteren + backtest).
 
 ## Afgerond
 - Projectstructuur, centrale config met harde v1.0-plafonds (risico ≤0,5%, 1 positie, AUTO_LIVE geblokkeerd)
@@ -64,8 +64,8 @@ Spread rond 22:48 NL ca. 90 punten (avond, breed) → max_spread_points 40 blokk
 - XAUUSD: digits 2, tick 0,01, tick_value 1,0, contract 100, lot 0,01–50 stap 0,01, stops 0, filling IOC.
 - Gemeten serverklok-offset +7200 s (server = UTC+2), tickleeftijd 0,1 s, spread 0,14 (14 punten).
 - Candle-openingstijden M1/M5/M15 correct uitgelijnd in UTC; NL-weergave CET correct.
-- Telegram-testbericht verstuurd (ontvangst door eigenaar te bevestigen).
-- Open: copy_rates_from_pos(M1, 100000) gaf niets terug → export_history moet in delen/op datumbereik ophalen.
+- Telegram-testbericht ONTVANGEN door eigenaar (03:38 CET). → FASE 2 GEVERIFIEERD.
+- copy_rates_from_pos(M1, 100000) gaf niets terug → export_history haalt nu in blokken van 7 dagen op via copy_rates_range (grenzen verschoven met gemeten offset). EXPORT_HISTORY.bat toegevoegd.
 
 ## Testresultaten
 - 2026-11-26: 25/25 unittests GESLAAGD (incl. dagelijkse pauze = GESLOTEN, niet VEROUDERD)
@@ -74,7 +74,7 @@ Spread rond 22:48 NL ca. 90 punten (avond, breed) → max_spread_points 40 blokk
 
 ## Status
 - MT5: GEVERIFIEERD (verbinding, account, specs, live ticks)
-- Telegram: GETEST (bericht verstuurd; ontvangst bevestigen)
+- Telegram: GEVERIFIEERD (bericht ontvangen op telefoon)
 - Tijdstempels: GEVERIFIEERD tegen broker (offset +2 u gemeten, ticks/candles correct)
 - Strategie: IN ONTWIKKELING · Backtest: NIET GESTART op echte data · AI: NIET GESTART
 - Automatische handel: NIET GESTART
