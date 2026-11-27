@@ -10,4 +10,7 @@ def make_strategy(cfg: dict):
     if name == "SMC_SWEEP_CHOCH_V1":
         from strategy.smc import SmcStrategy
         return SmcStrategy(cfg)
+    if name == "ASIAN_RANGE_BREAKOUT_V1":
+        from strategy.asian_breakout import AsianBreakoutStrategy
+        return AsianBreakoutStrategy(cfg)
     raise SystemExit(f"Onbekende strategie {name!r}")

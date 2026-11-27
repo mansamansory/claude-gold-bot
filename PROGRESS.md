@@ -119,7 +119,16 @@ Code blijft beschikbaar (strategy/smc.py) en kan in SIGNAL_ONLY live worden geob
 Modus SIGNAL_ONLY met SMC_SWEEP_CHOCH_V1: signalen via Telegram, GEEN orders. Rookproef vooraf: engine replay van
 3 handelsdagen (SimBroker) → 4 signalen voorgesteld, 0 orders, geen fouten.
 
+## Fase 4 — ASIAN_RANGE_BREAKOUT_V1 (27-11-2026)
+Hypothese: uitbraak uit Aziatische range (20:00–02:00 NY) in venster 02:00–10:00 NY, SL midden range, 2R, max 1/dag,
+range-filter 0,15–1,0% van prijs, vlak 15:55 NY. Parameters VOORAF vastgelegd. 3 unittests.
+Ontwikkelperiode: 197 trades, winrate 36,0%, netto −96, PF 0,96, max DD 288. BUY +160, SELL −255.
+OORDEEL: geen voorsprong → niet naar validatie/test.
+Samenvatting strategie-onderzoek tot nu: drie onafhankelijke, eerlijk geteste intraday-hypothesen (EMA-pullback,
+SMC sweep+CHoCH, Aziatische breakout) zitten na realistische kosten rond of onder break-even op XAUUSD M1/M5.
+
 ## Testresultaten
+- 2026-11-27: 38/38 unittests GESLAAGD (incl. 3 breakout-tests)
 - 2026-11-27: 35/35 unittests GESLAAGD (incl. 8 SMC-tests)
 - 2026-11-27: 27/27 unittests GESLAAGD (incl. eindigheid historie-export)
 - 2026-11-27: 26/26 unittests GESLAAGD (incl. brokertijdregel NY+7)
