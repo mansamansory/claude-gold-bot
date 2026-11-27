@@ -119,6 +119,8 @@ class Engine:
             self.running = False
             return
         self._process_commands()
+        if getattr(self.tg, "outbox", None):
+            self.tg.flush()
         self._heartbeat()
         self._news_tick(now)
 

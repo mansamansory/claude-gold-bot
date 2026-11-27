@@ -51,5 +51,32 @@ class StabilityTests(unittest.TestCase):
         self.assertEqual(e.status, market.OPEN)
 
 
+    def test_undelivered_telegram_message_is_queued_and_sent_later(self):
+        from telegram.client import TelegramClient
+        tg = TelegramClient("token", "1")
+        sent, online = [], {"v": False}
+
+        def post(text):
+            if not online["v"]:
+                raise OSError("geen internet")
+            sent.append(text)
+            return True
+        tg._post = post
+        import telegram.client as tc
+        orig = tc.time.sleep
+        tc.time.sleep = lambda *_: None
+        try:
+            self.assertFalse(tg.send("DATAPROBLEEM"))
+            self.assertEqual(len(tg.outbox), 1)
+            online["v"] = True
+            self.assertTrue(tg.send("VERBINDING HERSTELD"))
+        finally:
+            tc.time.sleep = orig
+        self.assertEqual(tg.outbox, [])
+        self.assertEqual(sent[0], "VERBINDING HERSTELD")
+        self.assertIn("vertraagd", sent[1])
+        self.assertIn("DATAPROBLEEM", sent[1])
+
+
 if __name__ == "__main__":
     unittest.main()

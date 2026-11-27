@@ -165,7 +165,19 @@ Google News Fed/dollar 98, FXStreet 28 koppen, Telegram-briefing ontvangen → G
 verwijderd. Fout gevonden: rentewoorden buiten VS (RBI, Zuid-Afrika) telden mee → rentewoorden nu alleen bij Fed/VS-context.
 EXPORT_MARKETS.bat: XAGUSD, EURUSD, USDJPY, US500 (24 mnd M1, alleen lezen) voor breder patroononderzoek.
 
+## Fase 7 — stabiliteitstests op de echte pc (27-11-2026)
+| test | resultaat |
+|---|---|
+| 1 dubbele start | tweede START_BOT geweigerd ('lockbestand bezet'), eerste draait door → GESLAAGD |
+| 2 toestand na herstart | /pause → stop → start → /status 'Gepauzeerd: ja' → /resume → GESLAAGD |
+| 3 MT5 afgesloten | 13:02:58 GEEN_VERBINDING + melding; bot startte MT5 zelf; 13:03:04 hersteld; 13:03:08 data OPEN (10 s) → GESLAAGD |
+| 4 internet weg (±1,5 min) | GEEN_VERBINDING, 2 herverbindpogingen (IPC-timeout tijdens storing), 13:06:08 hersteld → GESLAAGD |
+Verbeterpunt test 4: alarmmelding tijdens storing ging verloren → Telegram-wachtrij (outbox, max 50) toegevoegd:
+niet-bezorgde berichten worden na herstel 'vertraagd bezorgd'. Telegram-pollingfouten worden netjes opgevangen.
+Nog te doen fase 7: langdurige demotest, zomer/wintertijdwissel live (maart 2027), weekend-sluiting bevestigen.
+
 ## Testresultaten
+- 2026-11-27: 54/54 unittests GESLAAGD (incl. 5 stabiliteitstests)
 - 2026-11-27: 49/49 unittests GESLAAGD (incl. 7 nieuws-tests, VS-contextregel)
 - 2026-11-27: 42/42 unittests GESLAAGD (incl. 4 testtrade-tests)
 - 2026-11-27: 38/38 unittests GESLAAGD (incl. 3 breakout-tests)

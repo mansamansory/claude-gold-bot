@@ -27,6 +27,8 @@ class TelegramClient:
         self.enabled = bool(token and chat_id)
         self.commands: "queue.Queue[str]" = queue.Queue()
         self.failures = 0
+        self.outbox: list[tuple[float, str]] = []   # niet-bezorgde berichten (max 50)
+        self._last_flush = 0.0
         self._stop = threading.Event()
         self._offset = 0
 
@@ -36,21 +38,42 @@ class TelegramClient:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode())
 
+    def _post(self, text: str) -> bool:
+        return self._call("sendMessage", {"chat_id": self.chat_id, "text": text}).get("ok", False)
+
     def send(self, text: str, retries: int = 2) -> bool:
         if not self.enabled:
             log.info("[Telegram uit] %s", text.replace("\n", " | "))
             return False
         for attempt in range(retries + 1):
             try:
-                ok = self._call("sendMessage", {"chat_id": self.chat_id, "text": text}).get("ok", False)
-                if ok:
+                if self._post(text):
                     self.failures = 0
+                    self.flush(force=True)  # verbinding werkt weer: achterstand meteen versturen
                     return True
             except Exception as e:  # netwerkfouten nooit doorgeven
                 log.warning("Telegram verzenden mislukt (%s/%s): %s", attempt + 1, retries + 1, e)
-            time.sleep(1 + attempt)
+            if attempt < retries:
+                time.sleep(1 + attempt)
         self.failures += 1
+        self.outbox = (self.outbox + [(time.time(), text)])[-50:]
+        log.warning("Bericht in wachtrij gezet (%s wachtend)", len(self.outbox))
         return False
+
+    def flush(self, force: bool = False) -> None:
+        """Probeert wachtende berichten te bezorgen (max 1× per 30 s, zonder te blokkeren)."""
+        if not self.outbox or (not force and time.time() - self._last_flush < 30):
+            return
+        self._last_flush = time.time()
+        while self.outbox:
+            ts, text = self.outbox[0]
+            stamp = time.strftime("%H:%M", time.localtime(ts))
+            try:
+                if not self._post(f"(vertraagd bezorgd, oorspronkelijk {stamp})\n{text}"):
+                    return
+            except Exception:
+                return
+            self.outbox.pop(0)
 
     def is_authorized(self, msg: dict) -> bool:
         return (str(msg.get("chat", {}).get("id")) == self.chat_id
