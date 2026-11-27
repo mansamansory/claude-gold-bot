@@ -1,6 +1,6 @@
 {
   "project": "CLAUDE GOLD BOT V1.0",
-  "mode": "READ_ONLY",
+  "mode": "SIGNAL_ONLY",
   "broker": {
     "name": "Pepperstone EU (demo, Razor, USD)",
     "symbol": "XAUUSD",

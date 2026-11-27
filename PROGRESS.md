@@ -115,6 +115,10 @@ Verlies gelijk verdeeld over Londen/NY en BUY/SELL. Break-even bij 2,5R incl. ko
 OORDEEL: geen voorsprong in ontwikkelperiode → NIET doorgezet naar validatie/test (geen data-snooping).
 Code blijft beschikbaar (strategy/smc.py) en kan in SIGNAL_ONLY live worden geobserveerd.
 
+## Fase 3 — live SIGNAL_ONLY (gestart 27-11-2026 middag)
+Modus SIGNAL_ONLY met SMC_SWEEP_CHOCH_V1: signalen via Telegram, GEEN orders. Rookproef vooraf: engine replay van
+3 handelsdagen (SimBroker) → 4 signalen voorgesteld, 0 orders, geen fouten.
+
 ## Testresultaten
 - 2026-11-27: 35/35 unittests GESLAAGD (incl. 8 SMC-tests)
 - 2026-11-27: 27/27 unittests GESLAAGD (incl. eindigheid historie-export)
