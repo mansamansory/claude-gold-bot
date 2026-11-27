@@ -150,6 +150,8 @@ NA kosten (0,32 USD/oz), t.o.v. willekeurige instap in dezelfde richting (goud s
 |---|---|---|---|
 | M15 bullish marubozu mee met trend, 6 candles | +1,68 (t 2,56) | +3,87 (t 2,04) | −0,97 (t −0,57) |
 | M15 shooting star SELL mee met trend, 12 candles | +0,47 (t 0,47) | +4,74 (t 1,97) | −0,46 (t −0,31) |
+Extra controle andere markten (M15, 2 jaar, ruwe kosten): XAGUSD marubozu t −0,19, shooting star t −2,77 (negatief);
+US500 marubozu t −0,12, shooting star t +0,61. EURUSD-export gaf vrijwel niets, USDJPY ontbrak (symboolnaam?).
 OORDEEL: geen robuuste patroonvoorsprong (in lijn met literatuur). Module blijft voor analyse; stuurt geen trades.
 
 ## Nieuwsfeed (27-11-2026) — news/feed.py
@@ -158,11 +160,13 @@ Kalender: ForexFactory-feed (Fair Economy, gratis JSON) → ACTIEF risicofilter:
 FXStreet, GoldSeek) → transparante trefwoordscore voor goud → OBSERVATIE (gelogd in DB-tabel news,
 getoond bij elk signaal en in briefings), stuurt GEEN orders tot bewezen meerwaarde (masterprompt §10).
 Achtergrondthread, momentopname in hoofdlus, netwerkfouten breken niets. Briefings 07:30 en 21:30 NL,
-/news in Telegram. 7 unittests. NEWS_TEST.bat test bronnen op de pc. Bronnen nog NIET op de pc geverifieerd.
+/news in Telegram. NEWS_TEST op pc 27-11 12:43: kalender 77 events (2 high-impact USD), Google News goud 100,
+Google News Fed/dollar 98, FXStreet 28 koppen, Telegram-briefing ontvangen → GEVERIFIEERD. GoldSeek gaf kapotte XML →
+verwijderd. Fout gevonden: rentewoorden buiten VS (RBI, Zuid-Afrika) telden mee → rentewoorden nu alleen bij Fed/VS-context.
 EXPORT_MARKETS.bat: XAGUSD, EURUSD, USDJPY, US500 (24 mnd M1, alleen lezen) voor breder patroononderzoek.
 
 ## Testresultaten
-- 2026-11-27: 49/49 unittests GESLAAGD (incl. 7 nieuws-tests)
+- 2026-11-27: 49/49 unittests GESLAAGD (incl. 7 nieuws-tests, VS-contextregel)
 - 2026-11-27: 42/42 unittests GESLAAGD (incl. 4 testtrade-tests)
 - 2026-11-27: 38/38 unittests GESLAAGD (incl. 3 breakout-tests)
 - 2026-11-27: 35/35 unittests GESLAAGD (incl. 8 SMC-tests)

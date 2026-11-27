@@ -34,9 +34,13 @@ log = logging.getLogger("cgb.news")
 UA = {"User-Agent": "Mozilla/5.0 (ClaudeGoldBot/1.0; +research)"}
 
 # Trefwoorden en hun verwachte invloed op GOUD (+ = goudpositief). Transparant en aanpasbaar.
-LEXICON = [
+US_CTX = r"\bfed\b|\bfomc\b|\bpowell\b|\bfederal reserve\b|\bu\.?s\.?\b|\bunited states\b|\bwall street\b|\btreasur"
+# Rentewoorden tellen ALLEEN in Amerikaanse context (een renteverhoging in Zuid-Afrika zegt niets over goud/USD).
+US_ONLY = [
     (r"\brate cuts?\b|\bcuts? rates?\b|\bdovish\b|\beasing\b", +1.0),
     (r"\brate hikes?\b|\bhikes? rates?\b|\bhawkish\b|\btightening\b", -1.0),
+]
+LEXICON = [
     (r"\bweak(er)? (us )?dollar\b|\bdollar (falls|slips|drops|weakens|declines)\b", +1.0),
     (r"\bstrong(er)? (us )?dollar\b|\bdollar (rises|gains|jumps|strengthens|climbs)\b", -1.0),
     (r"\byields? (fall|drop|slide|decline|ease)\b", +0.7),
@@ -54,6 +58,8 @@ LEXICON = [
 def score_headline(title: str) -> float:
     t = title.lower()
     s = sum(w for pat, w in LEXICON if re.search(pat, t))
+    if re.search(US_CTX, t):
+        s += sum(w for pat, w in US_ONLY if re.search(pat, t))
     return max(-1.0, min(1.0, s))
 
 

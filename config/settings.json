@@ -128,10 +128,6 @@
       {
         "name": "FXStreet",
         "url": "https://www.fxstreet.com/rss/news"
-      },
-      {
-        "name": "GoldSeek",
-        "url": "https://news.goldseek.com/newsRSS.xml"
       }
     ],
     "refresh_minutes": 10,

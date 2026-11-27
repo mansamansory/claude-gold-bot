@@ -63,6 +63,9 @@ class NewsTests(unittest.TestCase):
         self.assertGreater(score_headline("Gold rises as dollar weakens after dovish Fed remarks"), 0)
         self.assertLess(score_headline("Dollar strengthens as yields jump on hot inflation"), 0)
         self.assertEqual(score_headline("Mining company reports quarterly results"), 0)
+        # rente buiten de VS telt niet (fout gezien op 27-11 in live feed)
+        self.assertEqual(score_headline("Indian Rupee: Inflation pressures fuel RBI rate hike expectations"), 0)
+        self.assertLess(score_headline("Fed signals rate hike as inflation persists"), 0)
         hs = parse_rss(RSS, "test")
         self.assertEqual(len(hs), 3)
 
