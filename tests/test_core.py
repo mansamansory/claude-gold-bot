@@ -268,6 +268,26 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(e.broker.positions(e.magic), [])
 
 
+class ExportTests(unittest.TestCase):
+    def test_collect_history_terminates_and_moves_back(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "tools"))
+        from export_history import collect_history
+        calls = []
+        end = datetime(2026, 11, 27, tzinfo=UTC)
+
+        def fetch(a, z):
+            calls.append((a, z))
+            if a < datetime(2026, 8, 1, tzinfo=UTC):
+                return [Candle(a, 1, 1, 1, 1)]  # broker geeft 1 candle: einde historie
+            return [Candle(a + timedelta(minutes=i), 1, 1, 1, 1) for i in range(200)]
+        found = collect_history(fetch, end, 24, verbose=False)
+        self.assertLess(len(calls), 30)                       # eindigt na 3 lege weken
+        self.assertEqual(len({c[0] for c in calls}), len(calls))  # nooit hetzelfde blok
+        self.assertTrue(all(z <= prev for (_, z), (prev, _) in zip(calls[1:], calls)))
+        self.assertGreater(len(found), 0)
+
+
 class BacktestTests(unittest.TestCase):
     def test_runs_on_synthetic_walk(self):
         from backtest.engine import run

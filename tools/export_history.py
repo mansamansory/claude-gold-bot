@@ -21,6 +21,27 @@ from core.timeutil import iso, utc_now  # noqa: E402
 from mt5.mt5_adapter import MT5Adapter  # noqa: E402
 
 
+def collect_history(fetch, end, months: int, verbose: bool = True) -> dict:
+    """Haalt per blok van 7 dagen terug in de tijd op. Stopt na `months` maanden of na
+    3 (vrijwel) lege weken achter elkaar. Altijd eindig: `end` schuift elke ronde terug."""
+    stop = end - timedelta(days=30 * months)
+    found: dict = {}
+    empty_blocks = 0
+    while end > stop and empty_blocks < 3:
+        start = max(stop, end - timedelta(days=7))
+        block = fetch(start, end)
+        if len(block) >= 100:  # een handelsweek heeft ±7000 M1-candles; 1 candle = randeffect
+            empty_blocks = 0
+            for c in block:
+                found[c.open_utc] = c
+        else:
+            empty_blocks += 1
+        if verbose:
+            print(f"{start.date()} t/m {end.date()}: {len(block)} candles  (totaal {len(found)})")
+        end = start
+    return found
+
+
 def main() -> int:
     months = int(sys.argv[1]) if len(sys.argv) > 1 else 12
     cfg = load_config()
@@ -36,23 +57,9 @@ def main() -> int:
         print("Klok niet geverifieerd (markt gesloten?). Export geweigerd om tijdfouten te voorkomen.")
         return 1
 
-    end = utc_now()
-    stop = end - timedelta(days=30 * months)
-    found: dict = {}
-    empty_blocks = 0
-    while end > stop and empty_blocks < 3:
-        start = max(stop, end - timedelta(days=7))
-        block = b.candles_range("M1", start, end)
-        if len(block) >= 100:  # een handelsweek heeft ±7000 M1-candles; 1 candle = randeffect
-            empty_blocks = 0
-            for c in block:
-                found[c.open_utc] = c
-        else:
-            empty_blocks += 1  # 3 (vrijwel) lege weken achter elkaar = einde beschikbare historie
-        print(f"{start.date()} t/m {end.date()}: {len(block)} candles  (totaal {len(found)})")
+    found = collect_history(lambda a, z: b.candles_range("M1", a, z), utc_now(), months)
     if len(found) in range(99_000, 100_500):
         print("\nLET OP: ±100.000 candles = limiet 'Max staven in grafiek'. Zet die op Unlimited en herstart MT5.")
-        end = start
     b.shutdown()
 
     if not found:
