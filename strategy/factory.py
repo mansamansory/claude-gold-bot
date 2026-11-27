@@ -1,0 +1,13 @@
+"""Kiest de strategie op basis van config['strategy']['name']."""
+from __future__ import annotations
+
+
+def make_strategy(cfg: dict):
+    name = cfg["name"]
+    if name == "EMA_TREND_PULLBACK_V1":
+        from strategy.ema_trend import EmaTrendStrategy
+        return EmaTrendStrategy(cfg)
+    if name == "SMC_SWEEP_CHOCH_V1":
+        from strategy.smc import SmcStrategy
+        return SmcStrategy(cfg)
+    raise SystemExit(f"Onbekende strategie {name!r}")

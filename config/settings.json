@@ -56,14 +56,35 @@
     }
   },
   "strategy": {
-    "name": "EMA_TREND_PULLBACK_V1",
+    "name": "SMC_SWEEP_CHOCH_V1",
     "ema_fast": 20,
     "ema_slow": 50,
     "rsi_period": 14,
     "atr_period": 14,
     "sl_atr_mult": 1.5,
     "reward_risk": 1.5,
-    "min_bars": 120
+    "min_bars": 120,
+    "_smc_parameters_vooraf_vastgelegd": "27-11-2026, vóór enige backtest; niet tunen op validatie/test",
+    "swing_len_m5": 3,
+    "swing_len_m15": 3,
+    "choch_within": 12,
+    "setup_expiry": 24,
+    "smc_reward_risk": 2.5,
+    "min_sl_usd": 1.5,
+    "sl_buffer_atr": 0.1,
+    "killzones_ny": [
+      [
+        "02:00",
+        "05:00"
+      ],
+      [
+        "07:00",
+        "10:00"
+      ]
+    ],
+    "flat_time_ny": "15:55",
+    "max_trades_per_day": 2,
+    "window_m5": 120
   },
   "risk": {
     "risk_per_trade_pct": 0.25,

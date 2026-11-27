@@ -100,7 +100,23 @@ BESLUIT: EMA_TREND_PULLBACK_V1 AFGEWEZEN als handelsstrategie (blijft als refere
 Les voor volgende hypothese: veel minder trades, grotere doelen t.o.v. kosten (hoger tijdframe), geen
 parameter-tuning op dezelfde data; nieuwe hypothese eerst op ontwikkelperiode, pas daarna validatie/test.
 
+## Fase 4 — SMC_SWEEP_CHOCH_V1 (27-11-2026, op verzoek eigenaar: Smart Money Concepts)
+Onderzoek: definities volgens SMC/ICT-literatuur en de smartmoneyconcepts-bibliotheek (swings, BOS/CHoCH, FVG, OB,
+liquiditeit, sessies). Mechanische SMC-test (fxnx.com, brokerbron, niet verifieerbaar) noemt sweep-bevestiging,
+killzones en FVG boven losse OB's als nuttig. Eigen implementatie, zonder look-ahead (swings pas na L candles bevestigd),
+killzones in New Yorkse tijd, vlak om 15:55 NY. Parameters VOORAF vastgelegd (zie settings.json). 9 unittests.
+Resultaat ALLEEN ontwikkelperiode (12-2024→02-2026), validatie/test bewust niet aangeraakt:
+| variant | trades | winrate | netto | PF |
+|---|---|---|---|---|
+| basis (FVG of OB, 2,5R) | 199 | 27,6% | −350 | 0,89 |
+| A: alleen FVG | 120 | 25,0% | −436 | 0,78 |
+| B: 2,0R | 201 | 31,3% | −426 | 0,86 |
+Verlies gelijk verdeeld over Londen/NY en BUY/SELL. Break-even bij 2,5R incl. kosten ≈ 31% winrate.
+OORDEEL: geen voorsprong in ontwikkelperiode → NIET doorgezet naar validatie/test (geen data-snooping).
+Code blijft beschikbaar (strategy/smc.py) en kan in SIGNAL_ONLY live worden geobserveerd.
+
 ## Testresultaten
+- 2026-11-27: 35/35 unittests GESLAAGD (incl. 8 SMC-tests)
 - 2026-11-27: 27/27 unittests GESLAAGD (incl. eindigheid historie-export)
 - 2026-11-27: 26/26 unittests GESLAAGD (incl. brokertijdregel NY+7)
 - 2026-11-26: 25/25 unittests GESLAAGD (incl. dagelijkse pauze = GESLOTEN, niet VEROUDERD)
@@ -111,7 +127,7 @@ parameter-tuning op dezelfde data; nieuwe hypothese eerst op ontwikkelperiode, p
 - MT5: GEVERIFIEERD (verbinding, account, specs, live ticks)
 - Telegram: GEVERIFIEERD (bericht ontvangen op telefoon)
 - Tijdstempels: GEVERIFIEERD tegen broker (offset +2 u gemeten, ticks/candles correct)
-- Strategie: GEBLOKKEERD — V1 afgewezen na 2 jaar backtest; nieuwe hypothese nodig · Backtest: GEVERIFIEERD (2 jaar echte data, reproduceerbaar) · AI: NIET GESTART
+- Strategie: GEBLOKKEERD — EMA V1 en SMC V1 zonder aantoonbare voorsprong; strategiekeuze bij eigenaar · Backtest: GEVERIFIEERD (2 jaar echte data, reproduceerbaar) · AI: NIET GESTART
 - Automatische handel: NIET GESTART
 
 ## Openstaande blokkades (eigenaar)

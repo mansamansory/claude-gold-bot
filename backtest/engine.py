@@ -25,7 +25,7 @@ from core.models import BUY, CLOSE, SELL, Candle
 from core.timeutil import iso, ny_close_offset, parse_iso
 from mt5.sim_adapter import DEFAULT_SPEC
 from risk.risk_manager import RiskManager
-from strategy.ema_trend import EmaTrendStrategy
+from strategy.factory import make_strategy
 
 WINDOW = 300  # zelfde vensterlengte als de live engine
 
@@ -65,7 +65,7 @@ class Open:
 
 
 def run(m1: list[Candle], cfg: dict, spec=DEFAULT_SPEC) -> dict:
-    bt, strat, risk = cfg["backtest"], EmaTrendStrategy(cfg["strategy"]), RiskManager(cfg["risk"])
+    bt, strat, risk = cfg["backtest"], make_strategy(cfg["strategy"]), RiskManager(cfg["risk"])
     spread = bt["spread_points"] * spec.point
     slip = bt["slippage_points"] * spec.point
     m5, m15 = resample(m1, 300), resample(m1, 900)
@@ -153,23 +153,24 @@ def run(m1: list[Candle], cfg: dict, spec=DEFAULT_SPEC) -> dict:
             "period": [iso(m1[0].open_utc), iso(m1[-1].open_utc)] if m1 else None}
 
 
-def run_split(m1: list[Candle], cfg: dict) -> dict:
+def run_split(m1: list[Candle], cfg: dict, parts=("ontwikkeling", "validatie", "test")) -> dict:
     """Chronologische 60/20/20-verdeling. Parameters mogen NOOIT op de testperiode worden afgestemd."""
     n = len(m1)
-    parts = {"ontwikkeling": m1[:int(n * .6)], "validatie": m1[int(n * .6):int(n * .8)],
+    parts_ = {"ontwikkeling": m1[:int(n * .6)], "validatie": m1[int(n * .6):int(n * .8)],
              "test": m1[int(n * .8):]}
-    return {k: run(v, cfg) for k, v in parts.items() if len(v) > WINDOW}
+    return {k: run(v, cfg) for k, v in parts_.items() if len(v) > WINDOW and k in parts}
 
 
 def main() -> int:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "history_XAUUSD_M1.csv"
+    parts = sys.argv[2].split(",") if len(sys.argv) > 2 else ["ontwikkeling", "validatie", "test"]
     cfg = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8"))
     m1 = load_csv(path)
-    res = run_split(m1, cfg)
+    res = run_split(m1, cfg, parts)
     report = []
     for name, r in res.items():
         report.append(format_summary(r["summary"], f"[{name}] {r['period'][0]} → {r['period'][1]}"))
-    text = "BACKTEST (simulatie, geen bewijs van toekomstige resultaten)\n\n" + "\n\n".join(report)
+    text = f"BACKTEST {cfg['strategy']['name']} (simulatie, geen bewijs van toekomstige resultaten)\n\n" + "\n\n".join(report)
     print(text)
     out = ROOT / "reports" / "backtest_latest.json"
     out.write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")

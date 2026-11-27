@@ -15,7 +15,7 @@ from core.lock import SingleInstance
 from core.logger import setup_logging
 from data.db import Database
 from risk.risk_manager import RiskManager
-from strategy.ema_trend import EmaTrendStrategy
+from strategy.factory import make_strategy
 from telegram.client import TelegramClient
 
 
@@ -30,7 +30,7 @@ def build(cfg: dict, sim: bool = False) -> Engine:
     db = Database(ROOT / "data" / ("sim.sqlite" if sim else "bot.sqlite"))
     tg = TelegramClient(s.get("TELEGRAM_TOKEN", ""), s.get("TELEGRAM_CHAT_ID", ""),
                         s.get("TELEGRAM_USER_ID", ""))
-    engine = Engine(cfg, broker, db, tg, EmaTrendStrategy(cfg["strategy"]), RiskManager(cfg["risk"]))
+    engine = Engine(cfg, broker, db, tg, make_strategy(cfg["strategy"]), RiskManager(cfg["risk"]))
     engine.stop_file = ROOT / "data" / "STOP"
     return engine
 
