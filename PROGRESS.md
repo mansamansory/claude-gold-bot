@@ -198,6 +198,13 @@ Walk-forward (maandelijks hertrainen, jun-2025 t/m nov-2026, elke maand buiten t
 OORDEEL: acceptatiecriterium fase 6 ('aantoonbare meerwaarde buiten de trainingsdataset') NIET gehaald.
 AI krijgt GEEN invloed op beslissingen. Ook niet in observatiemodus geactiveerd (geen basis).
 
+## Eigenaarsbesluit 27-11 19:05: route 1, 2 en 3 in volgorde
+Route 1 (data verzamelen + meten): bot SIGNAL_ONLY; geplande checks in deze sessie: 30-11 09:20 (weekcheck 1,
+weekendsluiting, fase 3), 07-12 09:20 (weekcheck 2, fase-7-duurtest), 14-12 09:20 (eindmeting nieuwssentiment,
+research/news_eval.py). Route 2 (trendvolgen meerdere dagen, akkoord eigenaar voor ONDERZOEK): research/swing_study.py
+met vooraf vastgelegde Donchian 55/20 en tijdreeks-momentum 63d, kosten + swap; wacht op EXPORT_SWING.bat (D1/H4 20 jaar).
+Route 3: OPLEVERING.md (technisch platform, bewijs, beperkingen, hoe verder).
+
 ## Testresultaten
 - 2026-11-27: 54/54 unittests GESLAAGD (incl. 5 stabiliteitstests)
 - 2026-11-27: 49/49 unittests GESLAAGD (incl. 7 nieuws-tests, VS-contextregel)

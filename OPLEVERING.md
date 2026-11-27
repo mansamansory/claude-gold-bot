@@ -1,0 +1,53 @@
+# OPLEVERING — CLAUDE GOLD BOT V1.0 als technisch platform (route 3)
+
+Stand van zaken: 27-11-2026. Alle cijfers zijn reproduceerbaar; bronnen staan in PROGRESS.md en reports/.
+
+## 1. Wat aantoonbaar werkt (GEVERIFIEERD op de echte pc en broker)
+
+| Onderdeel | Bewijs |
+|---|---|
+| MT5-koppeling (Pepperstone demo 62160924) | verbindingstest 27-11 02:38 UTC; alleen de Pepperstone-terminal, login-check |
+| Tijd (UTC intern, NY+7-brokerregel, NL in berichten) | gemeten offset +7200 s = regel; 2 jaar historie: 101/101 weekendopeningen 18:01 NY |
+| Live analyse per minuut | 300 beslissingen op 27-11, geen gaten buiten geplande tests |
+| Orderketen met broker-side SL/TP | testtrade ticket 103380148: geopend, geverifieerd, gesloten, geregistreerd |
+| Risicobeheer | 0,25%/trade, 1 positie, daglimiet 1%, drawdown 3%, spread/marge/sessie, harde plafonds |
+| Telegram-bediening | 13 commando's, autorisatie, briefings 07:30/21:30, wachtrij bij storing |
+| Nieuwsfeed | kalender-blackout rond high-impact USD (actief); koppen-sentiment (observatie) |
+| Stabiliteit | dubbele start, herstart-geheugen, MT5-uitval (10 s), internetuitval: allemaal geslaagd |
+| Backtest-machine | 2 jaar M1, kosten + swap, chronologische split, geen look-ahead |
+| Automatische start | map Opstarten, bot start MT5 zelf |
+| Tests | 54+ unittests, alle geslaagd |
+
+## 2. Wat (nog) NIET bewezen is
+
+**Er is geen strategie met een aantoonbare voorsprong na kosten.** Er zijn vijf onafhankelijke aanpakken eerlijk getest:
+
+| Aanpak | Uitkomst buiten de ontwikkeldata |
+|---|---|
+| EMA-trend-pullback | −17,8% over 2 jaar (kosten > voorsprong) |
+| Smart Money Concepts (sweep + CHoCH + FVG) | PF 0,89 al in ontwikkeling, niet doorgezet |
+| Aziatische range-breakout | PF 0,96 in ontwikkeling, niet doorgezet |
+| Candlepatronen (12 patronen, goud/zilver/S&P) | 2 kandidaten, allebei negatief in de test |
+| AI (gradient boosting, 25 features) | overfitting; walk-forward 18 mnd: +0,04 R/trade, t 0,3 |
+
+Lopend onderzoek: route 1 (nieuwssentiment, eindmeting 14-12-2026) en route 2 (trendvolgen over meerdere dagen).
+
+## 3. Veiligheidsstatus
+
+- Modus **SIGNAL_ONLY**: de bot plaatst geen orders.
+- AUTO_DEMO alleen als MT5 meldt dat het account demo is. AUTO_LIVE is technisch geblokkeerd.
+- Een strategie mag pas handelen na bewijs buiten de testdata én met toestemming van de eigenaar.
+- Open punt: het Telegram-token en het demo-wachtwoord zijn ooit in de chat gedeeld. Vervang ze vóór langdurige zelfstandige inzet.
+
+## 4. Hoe je een nieuwe strategie toevoegt (voor een volgende sessie)
+
+1. Maak een klasse in `strategy/` met `evaluate(m1, m5, m15, position_side) -> Signal` en registreer die in `strategy/factory.py`.
+2. Leg de parameters **vooraf** vast in `config/settings.json`.
+3. Test eerst alleen op de ontwikkelperiode: `python -m backtest.engine data/history_XAUUSD_M1.csv ontwikkeling`.
+4. Is dat positief, dan één keer validatie en test. Alles wat er gebeurt, ook negatieve uitkomsten, komt in PROGRESS.md.
+5. Daarna eerst live in SIGNAL_ONLY, dan AUTO_DEMO (eigenaar beslist), en nooit AUTO_LIVE in v1.0.
+
+## 5. Bestanden
+
+Code en documentatie staan op GitHub (mansamansory/claude-gold-bot) en in `C:\Claude-Gold-Bot`.
+Dagelijks gebruik: HANDLEIDING.md. Projectgeheugen: PROGRESS.md. Regels voor Claude: CLAUDE.md.
