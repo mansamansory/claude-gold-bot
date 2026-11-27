@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS orders  (client_id TEXT PRIMARY KEY, ts_utc TEXT, sid
     sl REAL, tp REAL, status TEXT, ticket INTEGER, price REAL, retcode INTEGER, detail TEXT);
 CREATE TABLE IF NOT EXISTS trades  (ticket INTEGER PRIMARY KEY, side TEXT, volume REAL, price_open REAL,
     price_close REAL, profit REAL, commission REAL, swap REAL, close_utc TEXT, close_reason TEXT);
+CREATE TABLE IF NOT EXISTS news    (key TEXT PRIMARY KEY, time_utc TEXT, source TEXT, title TEXT, link TEXT, score REAL);
 CREATE TABLE IF NOT EXISTS state   (key TEXT PRIMARY KEY, value TEXT);
 """
 
@@ -64,6 +65,14 @@ class Database:
     def trades_on(self, day_prefix: str) -> int:
         return self._x("SELECT COUNT(*) FROM orders WHERE status='FILLED' AND ts_utc LIKE ?",
                        (day_prefix + "%",)).fetchone()[0]
+
+    def news(self, headlines) -> int:
+        n = 0
+        for h in headlines:
+            cur = self._x("INSERT OR IGNORE INTO news VALUES(?,?,?,?,?,?)",
+                          (h.title.lower()[:120], iso(h.time_utc), h.source, h.title, h.link, h.score))
+            n += cur.rowcount
+        return n
 
     def get(self, key: str, default=None):
         row = self._x("SELECT value FROM state WHERE key=?", (key,)).fetchone()

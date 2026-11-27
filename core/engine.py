@@ -13,7 +13,7 @@ from datetime import timedelta
 from core import market
 from core.metrics import format_summary, summarize
 from core.models import BUY, CLOSE, HOLD, SELL, Signal
-from core.timeutil import fmt_nl, iso, parse_iso, utc_now
+from core.timeutil import fmt_nl, iso, parse_iso, to_nl, utc_now
 from mt5.base import TIMEFRAMES
 from risk.risk_manager import RiskContext, RiskManager
 from telegram import messages as M
@@ -48,6 +48,8 @@ class Engine:
         self.reconnect_failures = 0
         self.next_reconnect = 0.0
         self.last_heartbeat = 0.0
+        self.news = None            # NewsService (optioneel)
+        self._news_seen = None
 
     # ------------------------------------------------------------------ modus
     @property
@@ -83,6 +85,8 @@ class Engine:
                                 f"Open botposities: {len(self.known_tickets)}",
                                 f"Tijd: {fmt_nl(utc_now())}"]))
         self.tg.start_polling()
+        if self.news:
+            self.news.start()
         return True
 
     def shutdown(self, reason: str = "normaal") -> None:
@@ -90,6 +94,8 @@ class Engine:
         self.db.event("INFO", "STOP", reason)
         self.tg.send(M.alert("BOT GESTOPT", f"Reden: {reason}\nBroker-side SL/TP blijven actief op open posities."))
         self.tg.stop()
+        if self.news:
+            self.news.stop()
         self.broker.shutdown()
 
     # ------------------------------------------------------------------ hoofdlus
@@ -114,6 +120,7 @@ class Engine:
             return
         self._process_commands()
         self._heartbeat()
+        self._news_tick(now)
 
         if not self.broker.is_connected():
             self._handle_disconnect()
@@ -194,6 +201,35 @@ class Engine:
         self.broker.shutdown()
         self.broker.connect()
 
+    def _news_tick(self, now) -> None:
+        if not self.news:
+            return
+        snap = self.news.snapshot()
+        if snap.updated_utc and snap.updated_utc != self._news_seen:
+            self._news_seen = snap.updated_utc
+            added = self.db.news(snap.headlines)
+            if added:
+                log.info("Nieuws: %s nieuwe koppen opgeslagen", added)
+        nl = to_nl(now)
+        for hhmm in self.cfg.get("news", {}).get("briefing_times_nl", []):
+            key = f"briefing_{nl.date()}_{hhmm}"
+            if nl.strftime("%H:%M") >= hhmm and not self.db.get(key) and snap.updated_utc:
+                self.db.set(key, True)
+                t = self.broker.tick() if self.broker.is_connected() else None
+                title = "OCHTENDBRIEFING" if hhmm < "12:00" else "AVONDBRIEFING"
+                self.tg.send(M.news_briefing(self.news, now, t.bid if t else None, title))
+
+    def _news_context(self, now) -> str:
+        if not self.news or not self.news.snapshot().updated_utc:
+            return ""
+        sent, n = self.news.sentiment(now)
+        nxt = self.news.next_event(now)
+        txt = f"sentiment {sent:+.2f} ({n} koppen, observatie)"
+        if nxt:
+            mins = int((nxt.time_utc - now).total_seconds() // 60)
+            txt += f"; volgend high-impact: {nxt.title} over {mins // 60}u{mins % 60:02d}m"
+        return txt
+
     def _trip_safety(self, reason: str) -> None:
         if not self.safety_stop:
             self.safety_stop = True
@@ -255,9 +291,19 @@ class Engine:
                     self.tg.send(f"{M.HEADER}\n\nSignaal: CLOSE (voorgesteld)\nReden: {sig.reason}")
             return
 
+        now = utc_now()
+        ctxt = self._news_context(now)
+        if ctxt:
+            sig.meta["news"] = ctxt
         if mode == "READ_ONLY":
             self.db.signal(sig, mode, "geregistreerd")
             return
+        if self.news:
+            ev = self.news.blackout(now)
+            if ev:
+                self.db.signal(sig, mode, f"GEBLOKKEERD: nieuws-blackout {ev.title} {iso(ev.time_utc)}")
+                log.info("Signaal %s geblokkeerd door nieuws: %s", sig.action, ev.title)
+                return
 
         decision = self.risk.check_new_trade(ctx)
         price = tick.ask if sig.action == BUY else tick.bid
@@ -358,6 +404,11 @@ class Engine:
             day = now.date().isoformat()
             nets = [r[3] + r[4] + r[5] for r in self.db.trades() if r[6].startswith(day)]
             return format_summary(summarize(nets), f"Dagrapport {day} (UTC-dag)")
+        if cmd == "/news":
+            if not self.news:
+                return "Nieuwsfeed staat uit."
+            t = self.broker.tick()
+            return M.news_briefing(self.news, now, t.bid if t else None, "NIEUWS NU")
         if cmd == "/strategy":
             return f"Actieve strategie: {self.strategy.name}\nZie README voor de regels."
         if cmd == "/mode":

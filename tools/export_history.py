@@ -45,6 +45,8 @@ def collect_history(fetch, end, months: int, verbose: bool = True) -> dict:
 def main() -> int:
     months = int(sys.argv[1]) if len(sys.argv) > 1 else 12
     cfg = load_config()
+    if len(sys.argv) > 2:  # ander symbool (voor patroononderzoek op andere markten; alleen lezen)
+        cfg["broker"] = {**cfg["broker"], "symbol": sys.argv[2]}
     b = MT5Adapter(cfg["secrets"], cfg["broker"], cfg["data"]["clock_samples_required"])
     if not b.connect():
         print(f"Geen MT5-verbinding: {b.last_error}")

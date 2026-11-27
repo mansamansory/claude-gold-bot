@@ -103,5 +103,42 @@
     "swap_long_points": -76.6,
     "swap_short_points": 25.09,
     "_bron_kosten": "Pepperstone XAUUSD specificatie 26-11-2026; spread live gemeten 14 punten (nacht), 20 als conservatieve aanname"
+  },
+  "news": {
+    "enabled": true,
+    "_rol": "Kalender = actief risicofilter (blackout). Koppen-sentiment = observatie, stuurt geen orders tot bewezen.",
+    "calendar_url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+    "currencies": [
+      "USD"
+    ],
+    "blackout_impacts": [
+      "High"
+    ],
+    "blackout_before_min": 30,
+    "blackout_after_min": 30,
+    "rss_feeds": [
+      {
+        "name": "Google News goud",
+        "url": "https://news.google.com/rss/search?q=gold+price+OR+XAUUSD+when:1d&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Google News Fed/dollar",
+        "url": "https://news.google.com/rss/search?q=%22Federal+Reserve%22+OR+%22US+dollar%22+OR+%22Treasury+yields%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "FXStreet",
+        "url": "https://www.fxstreet.com/rss/news"
+      },
+      {
+        "name": "GoldSeek",
+        "url": "https://news.goldseek.com/newsRSS.xml"
+      }
+    ],
+    "refresh_minutes": 10,
+    "headline_max_age_hours": 24,
+    "briefing_times_nl": [
+      "07:30",
+      "21:30"
+    ]
   }
 }

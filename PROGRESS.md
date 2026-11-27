@@ -141,7 +141,28 @@ order en trade in DB. → FASE 5 TECHNISCHE ACCEPTATIE GEVERIFIEERD (bewijst gee
 Eerste poging met 'ja' (kleine letters) correct geweigerd: niets verstuurd.
 AUTO_DEMO met een strategie blijft uit zolang er geen strategie met aangetoonde voorsprong is.
 
+## Candlepatronen (27-11-2026) — strategy/candles.py, research/pattern_study.py
+12 klassieke patronen (engulfing, hammer, shooting star, morning/evening star, three soldiers/crows, marubozu,
+doji, inside bar) objectief gedefinieerd. Gemeten op M5/M15/H1: rendement na 3/6/12 candles in patroonrichting,
+NA kosten (0,32 USD/oz), t.o.v. willekeurige instap in dezelfde richting (goud steeg sterk: kopen alleen al +).
+±300 combinaties → 2 kandidaten positief in ontwikkeling én validatie, vooraf vastgelegd en 1× getest:
+| kandidaat | ontwikkeling | validatie | TEST |
+|---|---|---|---|
+| M15 bullish marubozu mee met trend, 6 candles | +1,68 (t 2,56) | +3,87 (t 2,04) | −0,97 (t −0,57) |
+| M15 shooting star SELL mee met trend, 12 candles | +0,47 (t 0,47) | +4,74 (t 1,97) | −0,46 (t −0,31) |
+OORDEEL: geen robuuste patroonvoorsprong (in lijn met literatuur). Module blijft voor analyse; stuurt geen trades.
+
+## Nieuwsfeed (27-11-2026) — news/feed.py
+Kalender: ForexFactory-feed (Fair Economy, gratis JSON) → ACTIEF risicofilter: geen nieuwe signalen/trades
+30 min vóór t/m 30 min na high-impact USD-events. Koppen: RSS (Google News goud, Google News Fed/dollar,
+FXStreet, GoldSeek) → transparante trefwoordscore voor goud → OBSERVATIE (gelogd in DB-tabel news,
+getoond bij elk signaal en in briefings), stuurt GEEN orders tot bewezen meerwaarde (masterprompt §10).
+Achtergrondthread, momentopname in hoofdlus, netwerkfouten breken niets. Briefings 07:30 en 21:30 NL,
+/news in Telegram. 7 unittests. NEWS_TEST.bat test bronnen op de pc. Bronnen nog NIET op de pc geverifieerd.
+EXPORT_MARKETS.bat: XAGUSD, EURUSD, USDJPY, US500 (24 mnd M1, alleen lezen) voor breder patroononderzoek.
+
 ## Testresultaten
+- 2026-11-27: 49/49 unittests GESLAAGD (incl. 7 nieuws-tests)
 - 2026-11-27: 42/42 unittests GESLAAGD (incl. 4 testtrade-tests)
 - 2026-11-27: 38/38 unittests GESLAAGD (incl. 3 breakout-tests)
 - 2026-11-27: 35/35 unittests GESLAAGD (incl. 8 SMC-tests)

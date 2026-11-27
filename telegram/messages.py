@@ -1,6 +1,8 @@
 """Opmaak van Telegram-berichten. Tijden in Nederlandse tijd (alleen presentatie)."""
 from __future__ import annotations
 
+from datetime import timedelta
+
 from core.timeutil import fmt_nl, utc_now
 
 HEADER = "CLAUDE GOLD BOT"
@@ -21,6 +23,8 @@ def signal_msg(sig, status: str, symbol: str, is_demo: bool, volume=None, risk_p
     if risk_pct is not None:
         lines.append(f"Risico: {risk_pct:.2f}%")
     lines += ["Kwaliteitsscore: n.v.t. (AI nog niet gevalideerd)", f"Reden: {sig.reason}"]
+    if sig.meta.get("news"):
+        lines.append(f"Nieuws: {sig.meta['news']}")
     if ticket:
         lines.append(f"Order-ID: {ticket}")
     lines += [f"Tijd: {fmt_nl(utc_now())}", f"Account: {_acct(is_demo)}"]
@@ -47,8 +51,37 @@ HELP = """CLAUDE GOLD BOT — commando's
 /performance — handelsresultaten
 /report — dagrapport
 /strategy — actieve strategie
+/news — nieuwsbriefing goud en USD
 /mode — huidige handelsmodus
 /pause — nieuwe trades blokkeren
 /resume — gecontroleerd hervatten
 /stop — automatische handel uitschakelen (vraagt bevestiging)
 /help — dit overzicht"""
+
+
+def news_briefing(svc, now, price=None, title="NIEUWSBRIEFING") -> str:
+    """Ochtend-/avondbriefing: kalender (high-impact USD), sentiment en belangrijkste koppen."""
+    snap = svc.snapshot()
+    lines = [HEADER, "", f"📰 {title} — {fmt_nl(now)}"]
+    if price:
+        lines.append(f"Goud (XAUUSD): {price:.2f}")
+    sent, n = svc.sentiment(now, 12)
+    label = "goudpositief" if sent > 0.15 else "goudnegatief" if sent < -0.15 else "neutraal"
+    lines.append(f"Sentiment koppen 12u: {sent:+.2f} ({label}, {n} koppen) — observatie, stuurt geen orders")
+    up = [e for e in svc.relevant_events(snap) if now <= e.time_utc <= now + timedelta(hours=36)]
+    lines.append("")
+    lines.append("Komende high-impact USD-events (36u):" if up else "Geen high-impact USD-events in de komende 36u.")
+    for e in up[:8]:
+        extra = f" (verw. {e.forecast}, vorige {e.previous})" if e.forecast or e.previous else ""
+        lines.append(f"• {fmt_nl(e.time_utc)[:16]} {e.title}{extra}")
+    if snap.headlines:
+        lines += ["", "Belangrijkste koppen:"]
+        top = sorted(snap.headlines[:40], key=lambda h: -abs(h.score))[:6]
+        for h in top:
+            arrow = "▲" if h.score > 0 else "▼" if h.score < 0 else "•"
+            lines.append(f"{arrow} {h.title[:110]} ({h.source})")
+    if snap.errors:
+        lines += ["", "Let op, bronnen niet bereikbaar: " + ", ".join(x.split(':')[0] for x in snap.errors)]
+    if snap.updated_utc is None:
+        lines.append("Nieuwsfeed nog niet geladen.")
+    return "\n".join(lines)
