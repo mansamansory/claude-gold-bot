@@ -26,10 +26,13 @@ def p(line: str = "") -> None:
     out.append(line)
 
 
-def main() -> int:
+def run() -> int:
     cfg = load_config()
     s = cfg["secrets"]
     p(f"CLAUDE GOLD BOT — verbindingstest  {iso(utc_now())}  ({fmt_nl(utc_now())})")
+    if s.get("MT5_LOGIN") in (None, "", "12345678") or "voorbeeld" in s.get("TELEGRAM_TOKEN", ""):
+        p("FOUT: config/secrets.env bevat nog de voorbeeldwaarden. Vul in, sla op (Ctrl+S) en probeer opnieuw.")
+        return 1
     try:
         from mt5.mt5_adapter import MT5Adapter
         b = MT5Adapter(s, cfg["broker"], cfg["data"]["clock_samples_required"])
@@ -78,10 +81,21 @@ def main() -> int:
         ok = tg.send(f"CLAUDE GOLD BOT\n\nVerbindingstest OK\nTijd: {fmt_nl(utc_now())}")
         p("Telegram-bericht verstuurd: " + ("JA — controleer je telefoon" if ok else "NEE (zie logregels)"))
 
-    rp = ROOT / "reports" / f"connection_check_{utc_now().strftime('%Y%m%dT%H%M%SZ')}.txt"
-    rp.write_text("\n".join(out), encoding="utf-8")
-    print(f"\nRapport opgeslagen: {rp}")
     return 0
+
+
+def main() -> int:
+    code = 1
+    try:
+        code = run()
+    except Exception:
+        import traceback
+        p("ONVERWACHTE FOUT:\n" + traceback.format_exc())
+    finally:
+        rp = ROOT / "reports" / f"connection_check_{utc_now().strftime('%Y%m%dT%H%M%SZ')}.txt"
+        rp.write_text("\n".join(out), encoding="utf-8")
+        print(f"\nRapport opgeslagen: {rp}")
+    return code
 
 
 if __name__ == "__main__":

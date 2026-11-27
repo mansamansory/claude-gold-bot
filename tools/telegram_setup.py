@@ -23,7 +23,11 @@ def main() -> int:
         print("TELEGRAM_TOKEN ontbreekt in config/secrets.env")
         return 1
     tg = TelegramClient(token, "x")
-    res = tg._call("getUpdates", {"timeout": 0})
+    try:
+        res = tg._call("getUpdates", {"timeout": 0})
+    except Exception as e:
+        print(f"Telegram gaf een fout ({e}). Controleer of TELEGRAM_TOKEN klopt en secrets.env is opgeslagen.")
+        return 1
     seen = {}
     for u in res.get("result", []):
         m = u.get("message") or {}
