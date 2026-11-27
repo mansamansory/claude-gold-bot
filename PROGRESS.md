@@ -174,7 +174,7 @@ EXPORT_MARKETS.bat: XAGUSD, EURUSD, USDJPY, US500 (24 mnd M1, alleen lezen) voor
 | 4 internet weg (±1,5 min) | GEEN_VERBINDING, 2 herverbindpogingen (IPC-timeout tijdens storing), 13:06:08 hersteld → GESLAAGD |
 Verbeterpunt test 4: alarmmelding tijdens storing ging verloren → Telegram-wachtrij (outbox, max 50) toegevoegd:
 niet-bezorgde berichten worden na herstel 'vertraagd bezorgd'. Telegram-pollingfouten worden netjes opgevangen.
-HANDLEIDING.md opgeleverd (27-11). AUTOSTART_INSTALL.bat: Windows-taak 'ClaudeGoldBot' bij inloggen → AUTOSTART.bat
+HANDLEIDING.md opgeleverd (27-11). AUTOSTART_INSTALL.bat: ClaudeGoldBot.bat in Windows-map Opstarten (geen admin) → AUTOSTART.bat
 (wacht 45 s) → START_BOT.bat (bot start MT5 zelf). Eigenaar: slaapstand Nooit + actieve uren Windows Update.
 Live 27-11 12:14–16:40 NL: 264 beslissingen (elke minuut, geen gaten), 0 SMC-setups (rustige Thanksgiving-vrijdag), 380 koppen.
 Nog te doen fase 7: langdurige demotest (≥1 week), zomertijdwissel live (8 maart 2027), weekend-sluiting bevestigen.
