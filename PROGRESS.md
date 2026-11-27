@@ -182,6 +182,22 @@ HANDLEIDING.md opgeleverd (27-11). AUTOSTART_INSTALL.bat: ClaudeGoldBot.bat in W
 Live 27-11 12:14–16:40 NL: 264 beslissingen (elke minuut, geen gaten), 0 SMC-setups (rustige Thanksgiving-vrijdag), 380 koppen.
 Nog te doen fase 7: langdurige demotest (≥1 week), zomertijdwissel live (8 maart 2027), weekend-sluiting bevestigen.
 
+## Fase 6 — AI (27-11-2026) — research/ml_study.py
+Model: HistGradientBoosting (lokaal, compact), apart LONG/SHORT. Label: triple barrier op M15 (eerst +1,5×ATR of
+−1×ATR binnen 4 u), R na kosten. 25 features uit afgeronde candles: rendementen/ATR, EMA-afstanden, RSI, candle-vorm,
+dagpositie, uur/weekdag NY, ATR-regime, zilver- en S&P500-rendementen, goud/zilver-ratio. Embargo H candles.
+Vaste split (max 1 positie, sequentieel):
+| deel | model drempel 0,50 | basis altijd long | basis altijd short |
+|---|---|---|---|
+| ontwikkeling (training) | 86 tr, +0,51 R/tr, PF 2,47, t 4,1 | −0,06 R | −0,08 R |
+| validatie | 22 tr, −0,10 R/tr, PF 0,84 | −0,15 R | +0,11 R |
+| test | 22 tr, −0,27 R/tr, PF 0,61 | −0,07 R | +0,03 R |
+→ klassieke overfitting (prachtig op trainingsdata, niets daarbuiten).
+Walk-forward (maandelijks hertrainen, jun-2025 t/m nov-2026, elke maand buiten training, drempel vooraf 0,50):
+92 trades, +0,038 R/trade, PF 1,07, t 0,30, 9 van 18 maanden positief → geen aantoonbare meerwaarde.
+OORDEEL: acceptatiecriterium fase 6 ('aantoonbare meerwaarde buiten de trainingsdataset') NIET gehaald.
+AI krijgt GEEN invloed op beslissingen. Ook niet in observatiemodus geactiveerd (geen basis).
+
 ## Testresultaten
 - 2026-11-27: 54/54 unittests GESLAAGD (incl. 5 stabiliteitstests)
 - 2026-11-27: 49/49 unittests GESLAAGD (incl. 7 nieuws-tests, VS-contextregel)
@@ -198,7 +214,7 @@ Nog te doen fase 7: langdurige demotest (≥1 week), zomertijdwissel live (8 maa
 - MT5: GEVERIFIEERD (verbinding, account, specs, live ticks)
 - Telegram: GEVERIFIEERD (bericht ontvangen op telefoon)
 - Tijdstempels: GEVERIFIEERD tegen broker (offset +2 u gemeten, ticks/candles correct)
-- Strategie: GEBLOKKEERD — EMA V1 en SMC V1 zonder aantoonbare voorsprong; strategiekeuze bij eigenaar · Backtest: GEVERIFIEERD (2 jaar echte data, reproduceerbaar) · AI: NIET GESTART
+- Strategie: GEBLOKKEERD — EMA V1 en SMC V1 zonder aantoonbare voorsprong; strategiekeuze bij eigenaar · Backtest: GEVERIFIEERD (2 jaar echte data, reproduceerbaar) · AI: GETEST — geen meerwaarde buiten training (fase 6)
 - Automatische handel: orderketen GEVERIFIEERD met 1 demotesttrade; AUTO_DEMO met strategie GEBLOKKEERD (geen voorsprong)
 
 ## Openstaande blokkades (eigenaar)
