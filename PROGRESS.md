@@ -223,7 +223,25 @@ OORDEEL: niet in alle drie de delen positief, t < 2 bij realistische kosten, sho
 Het positieve testdeel valt samen met de goudhausse 2022-2026 (beta, geen voorsprong). NIET voorgesteld voor
 handelen; ook niet als observatie in de engine. Rapporten: reports/swing_study_XAUUSD_D1*.json, _XAGUSD_D1.json.
 
+## Onderzoeksronde 'edge scan' (27-11 avond, opdracht eigenaar "doe alvast meer onderzoek")
+research/edge_scan.py: 15 VOORAF vastgelegde hypotheses (6 H4-tijdvakken, 5 weekdagen, 2 reversal na
+>1,5 ATR, maandaggap, zilver-voorloper). Alleen de richting gekozen in ontwikkeling. Criteria vooraf:
+ontwikkeling |t| ≥ 2,94 (Bonferroni 5%/15), validatie én test gem > 0 en PF ≥ 1,10, test positief bij 2× kosten.
+Uitkomst: 13 van 15 ZAKKEN. Twee halen de criteria:
+- S1 LONG H4-blok 17:00-21:00 NY (servertijd 00:00-04:00, Aziatische opening): ontw t 6,83, valid PF 1,49,
+  test PF 1,37 (t 2,42). Per jaar (research/asia_session.py): 11 van 11 jaren beter dan de rest van de dag,
+  ook in dalende goudjaren (2016, 2021, 2026: S1 +16% terwijl goud −24%). Geen spread-artefact: instap 30 min na
+  heropening houdt gem 0,057% (t 2,6), na 120 min 0,038% (t 2,4). Literatuur bevestigt het patroon (Aziatische
+  uren stijgend, westerse uren dalend; Blose 2018 overnight vs day returns; WGC 2026).
+  Handelbare regel (M1, 2 jaar, LONG 01:30 server, stop 1,5×ATR(14) H1, uit 03:59): +0,061 R/trade, t 2,01,
+  PF 1,27, 508 trades. KOSTENGEVOELIG: extra spread 0,30 USD → t 1,48; 0,60 USD → t 0,95.
+  → Echte spread rond 01:30 server moet gemeten worden: tools/export_spread.py + EXPORT_SPREAD.bat (alleen lezen).
+- W5 LONG vrijdag: ontw t 3,18 maar valid/test t < 1; grotendeels het S1-blok van vrijdag. Niet doorgezet.
+STATUS S1: KANDIDAAT, NIET BEWEZEN (M1-controle valt binnen de periode van validatie/test; kosten onzeker).
+Niets geactiveerd. Volgende stap alleen met toestemming: S1 als SIGNAL_ONLY-observatie (vooruit meten).
+
 ## Testresultaten
+- 2026-11-27: 56/56 unittests GESLAAGD (incl. 2 onderzoekstests edge_scan)
 - 2026-11-27: 54/54 unittests GESLAAGD (incl. 5 stabiliteitstests)
 - 2026-11-27: 49/49 unittests GESLAAGD (incl. 7 nieuws-tests, VS-contextregel)
 - 2026-11-27: 42/42 unittests GESLAAGD (incl. 4 testtrade-tests)
