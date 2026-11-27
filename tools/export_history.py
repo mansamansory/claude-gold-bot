@@ -43,13 +43,15 @@ def main() -> int:
     while end > stop and empty_blocks < 3:
         start = max(stop, end - timedelta(days=7))
         block = b.candles_range("M1", start, end)
-        if block:
+        if len(block) >= 100:  # een handelsweek heeft ±7000 M1-candles; 1 candle = randeffect
             empty_blocks = 0
             for c in block:
                 found[c.open_utc] = c
         else:
-            empty_blocks += 1  # 3 lege weken achter elkaar = einde van de beschikbare historie
+            empty_blocks += 1  # 3 (vrijwel) lege weken achter elkaar = einde beschikbare historie
         print(f"{start.date()} t/m {end.date()}: {len(block)} candles  (totaal {len(found)})")
+    if len(found) in range(99_000, 100_500):
+        print("\nLET OP: ±100.000 candles = limiet 'Max staven in grafiek'. Zet die op Unlimited en herstart MT5.")
         end = start
     b.shutdown()
 
