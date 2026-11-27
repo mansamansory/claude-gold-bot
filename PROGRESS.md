@@ -84,6 +84,8 @@ Daarna export_history → backtest op echte data (fase 4) vóór enige AUTO_DEMO
 - Pepperstone-terminal (EU-build) kende server PepperstoneUK-Demo niet; handmatig toegevoegd via Bestand → Een account openen.
 - MT5 op deze pc kon pas verbinden na correcte server; status rechtsonder (Kb) en journaal 'authorized' controleren.
 
+- Bestandsoverdracht naar de pc kan een verouderde versie leveren als direct na kopiëren wordt verstuurd: altijd naar verse map kopiëren, even wachten en daarna terug-stagen en byte-voor-byte vergelijken.
+
 ## Veiligheidsstatus
 - Op de pc draaien meerdere MT5-terminals (FTMO, C:\mt5-readonly = ander project). De bot verbindt UITSLUITEND met broker.terminal_path (Pepperstone) en stopt bij verkeerde terminal of ander loginnummer.
 - Telegram-token en demo-wachtwoord zijn op 27-11 in de chat gedeeld; eigenaar kiest bewust om later te vervangen. Vóór langdurig zelfstandig draaien: /revoke bij BotFather + nieuw demo-wachtwoord.
