@@ -1,0 +1,99 @@
+# Handleiding — CLAUDE GOLD BOT V1.0
+
+Deze handleiding is voor dagelijks gebruik. Technische details staan in README.md en PROGRESS.md.
+
+## 1. Wat de bot doet
+
+De bot volgt de goudprijs (XAUUSD) via MetaTrader 5 bij Pepperstone en beslist elke minuut opnieuw.
+Hij meldt alles via Telegram (@claudegold_bot).
+
+| Modus | Wat er gebeurt |
+|---|---|
+| READ_ONLY | alleen analyseren en vastleggen |
+| SIGNAL_ONLY (nu actief) | signalen naar Telegram, **nooit orders** |
+| AUTO_DEMO | zelf handelen, alleen op een demo-account |
+| AUTO_LIVE | technisch geblokkeerd in v1.0 |
+
+De modus staat in `config\settings.json` bij `"mode"`. Verander die alleen na overleg.
+
+## 2. Starten en stoppen
+
+| Actie | Hoe |
+|---|---|
+| Starten | dubbelklik **START_BOT.bat**. MT5 mag dicht zijn; de bot start de Pepperstone-terminal zelf |
+| Stoppen | dubbelklik **STOP_BOT.bat**. De bot stopt binnen enkele seconden |
+| Automatisch starten na herstart | eenmalig **AUTOSTART_INSTALL.bat** (verwijderen: AUTOSTART_REMOVE.bat) |
+
+Laat het zwarte botvenster open staan. Het blijft meestal stil; dat is normaal.
+Je ziet er alleen statuswissels in, plus een "heartbeat" één keer per uur.
+
+## 3. Telegram-commando's
+
+| Commando | Wat je krijgt |
+|---|---|
+| /status | marktstatus, modus, verbinding, klok |
+| /price | actuele goudprijs en spread |
+| /balance | saldo en equity |
+| /positions | open botposities |
+| /performance | resultaten van alle trades |
+| /report | dagrapport |
+| /news | nieuwsbriefing goud en USD |
+| /strategy | actieve strategie |
+| /mode | huidige modus |
+| /pause | geen nieuwe trades/signalen |
+| /resume | weer hervatten |
+| /stop + /confirm | automatische handel uitschakelen (blijft zo na herstart) |
+
+Automatische berichten:
+- start en stop van de bot;
+- signalen (VOORGESTELD, INGEDIEND of UITGEVOERD);
+- gesloten posities;
+- storingen en herstel;
+- de briefings om **07:30** en **21:30**.
+
+Berichten die tijdens een internetstoring niet aankomen, komen later binnen als "vertraagd bezorgd".
+
+## 4. Signaal lezen
+
+- **VOORGESTELD (geen order):** de bot ziet een kans, maar handelt niet (SIGNAL_ONLY).
+- **INGEDIEND:** er is een order naar de broker verstuurd.
+- **UITGEVOERD:** de broker bevestigde de order; de werkelijke prijs en het Order-ID staan erbij.
+- **Nieuws:** het sentiment van de koppen en het volgende belangrijke USD-cijfer. Dit is alleen informatie; het sentiment stuurt nog geen beslissingen.
+
+Rond belangrijke Amerikaanse cijfers, zoals CPI, NFP en FOMC, geeft de bot 30 minuten vóór tot 30 minuten erna **geen** signalen.
+
+## 5. Wat te doen als…
+
+| Situatie | Wat de bot doet | Wat jij doet |
+|---|---|---|
+| MT5 valt weg | start MT5 zelf opnieuw, meldt "VERBINDING HERSTELD" | niets |
+| Internet valt weg | probeert opnieuw (na enkele pogingen elke 5 min), meldt herstel | niets; na 10+ min internet controleren |
+| "VEILIGHEIDSSTOP" | geen nieuwe trades tot handmatige reset | Claude raadplegen; daarna `tools\reset_safety.py` |
+| Weekend / dagelijkse pauze | status GESLOTEN, geen meldingen nodig | niets |
+| Bot start niet ("lockbestand bezet") | er draait al een bot | het bestaande venster gebruiken |
+| Iets onduidelijks | — | screenshot van venster en Telegram naar Claude |
+
+## 6. Zodat de bot dagenlang kan draaien
+
+1. Ga in Windows naar **Instellingen → Systeem → Energie** en zet de **slaapstand op "Nooit"**. Het scherm mag wel uit.
+2. Ga naar **Instellingen → Windows Update → Geavanceerd → Actieve uren**. Stel die ruim in, of pauzeer updates tijdens een testweek.
+3. Draai **AUTOSTART_INSTALL.bat**. Dan start de bot vanzelf wanneer je inlogt.
+4. Laat de pc **ingelogd** staan. Na een herstart die op het inlogscherm blijft hangen, start de bot pas als jij inlogt.
+
+## 7. Veiligheid
+
+- Wachtwoorden en het Telegram-token staan **alleen** in `config\secrets.env`. Dat bestand gaat nooit naar GitHub.
+- Stuur geheimen nooit in een chat. Gebeurt het toch: vraag bij BotFather met `/revoke` een nieuw token aan en wijzig het demo-wachtwoord.
+- De bot raakt alleen posities aan met zijn eigen magic number (26112601). Handmatige trades en de terminals van andere projecten blijven ongemoeid.
+- Elke positie heeft een stop-loss bij de broker. Die blijft werken als de pc of de bot uitvalt.
+
+## 8. Handige hulpmiddelen
+
+| Bestand | Doel |
+|---|---|
+| CHECK_CONNECTION.bat | test MT5, tijd en Telegram (geen orders) |
+| NEWS_TEST.bat | test de nieuwsbronnen en stuurt een briefing |
+| EXPORT_HISTORY.bat | haalt goudhistorie op voor backtests |
+| EXPORT_MARKETS.bat | haalt historie van andere markten op |
+| DEMO_TRADE_TEST.bat | één gecontroleerde demotrade (typ **JA**) |
+| INSTALL.bat | (her)installatie |
