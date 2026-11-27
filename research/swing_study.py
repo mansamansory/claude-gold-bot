@@ -10,7 +10,7 @@ Kosten: spread+slippage+commissie 0,32 USD/oz per trade; SWAP per nacht (Peppers
 long −76,6 punten = −0,766 USD/oz, short +25,09 punten = +0,251 USD/oz; woensdagnacht 3×.
 Instap/uitstap op de OPEN van de volgende dag na het signaal (geen look-ahead).
 Split chronologisch 60/20/20. Gerapporteerd per richting, omdat goud langdurig steeg.
-Gebruik: python -m research.swing_study data/history_XAUUSD_D1.csv
+Gebruik: python -m research.swing_study data/history_XAUUSD_D1.csv  [--relatief voor andere markten]
 """
 from __future__ import annotations
 
@@ -24,10 +24,15 @@ import pandas as pd
 
 COST = 0.32
 SWAP_LONG, SWAP_SHORT = -0.766, +0.251
+RELATIEF = False   # --relatief: kosten en swap als fractie van de goudprijs (REF_PX), voor robuustheid op andere markten
+REF_PX = 3650.0
 
 
 def load_d1(path: str) -> pd.DataFrame:
     d = pd.read_csv(path, parse_dates=["open_utc"]).set_index("open_utc").sort_index()
+    # laatste dag weglaten als die nog niet afgerond is (alleen afgeronde candles)
+    if len(d) and d.index[-1] + pd.Timedelta(hours=23) > pd.Timestamp.now(tz="UTC"):
+        d = d.iloc[:-1]
     return d[["open", "high", "low", "close"]]
 
 
@@ -98,7 +103,12 @@ def _close(d, pos, exit_px, j) -> dict:
     s = pos["side"]
     n = nights(d.index, pos["i"], j)
     swap = n * (SWAP_LONG if s > 0 else SWAP_SHORT)
-    usd = s * (exit_px - pos["entry"]) - COST + swap
+    if RELATIEF:  # andere markt (zilver): kosten/swap meeschalen met de prijs (indicatief)
+        f = pos["entry"] / REF_PX
+        swap *= f
+        usd = s * (exit_px - pos["entry"]) - COST * f + swap
+    else:
+        usd = s * (exit_px - pos["entry"]) - COST + swap
     return {"side": "LONG" if s > 0 else "SHORT", "in": str(d.index[pos["i"]].date()), "out": str(d.index[j].date()),
             "nights": n, "swap_usd": round(swap, 2), "R": round(usd / pos["R"], 3)}
 
@@ -117,6 +127,11 @@ def summ(tr: list[dict]) -> dict:
 
 
 def main():
+    global RELATIEF
+    RELATIEF = "--relatief" in sys.argv
+    if "--geen-swap" in sys.argv:  # gevoeligheidsanalyse: alleen ter vergelijking, niet realistisch
+        global SWAP_LONG, SWAP_SHORT
+        SWAP_LONG = SWAP_SHORT = 0.0
     d = load_d1(sys.argv[1])
     n = len(d)
     cut1, cut2 = d.index[int(n * .6)], d.index[int(n * .8)]
@@ -134,7 +149,9 @@ def main():
         px = d.close.values
         out.setdefault("basis_kopen_en_houden_usd_per_oz", {})[part] = round(float(px[hi] - px[lo] + (hi - lo) * SWAP_LONG * 5 / 7), 1)
     Path("reports").mkdir(exist_ok=True)
-    Path("reports/swing_study.json").write_text(json.dumps(out, indent=1))
+    naam = Path(sys.argv[1]).stem.replace("history_", "") + "".join(
+        "_" + a.strip("-") for a in sys.argv[2:] if a.startswith("--"))
+    Path(f"reports/swing_study_{naam}.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
 
 

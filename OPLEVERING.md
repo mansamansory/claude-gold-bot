@@ -29,8 +29,9 @@ Stand van zaken: 27-11-2026. Alle cijfers zijn reproduceerbaar; bronnen staan in
 | Aziatische range-breakout | PF 0,96 in ontwikkeling, niet doorgezet |
 | Candlepatronen (12 patronen, goud/zilver/S&P) | 2 kandidaten, allebei negatief in de test |
 | AI (gradient boosting, 25 features) | overfitting; walk-forward 18 mnd: +0,04 R/trade, t 0,3 |
+| Trendvolgen meerdere dagen (Donchian 55/20, momentum 63d; 20 jaar D1) | alleen positief in de goudhausse 2022-26; ontwikkeling vlak/negatief, t < 2; swap (long ≈ 5%/jaar) eet het op; kopen-en-houden was beter |
 
-Lopend onderzoek: route 1 (nieuwssentiment, eindmeting 14-12-2026) en route 2 (trendvolgen over meerdere dagen).
+Lopend onderzoek: route 1 (nieuwssentiment, eindmeting 14-12-2026).
 
 ## 3. Veiligheidsstatus
 

@@ -205,6 +205,24 @@ research/news_eval.py). Route 2 (trendvolgen meerdere dagen, akkoord eigenaar vo
 met vooraf vastgelegde Donchian 55/20 en tijdreeks-momentum 63d, kosten + swap; wacht op EXPORT_SWING.bat (D1/H4 20 jaar).
 Route 3: OPLEVERING.md (technisch platform, bewijs, beperkingen, hoe verder).
 
+## Route 2 resultaat (27-11 19:20 UTC+1): trendvolgen meerdere dagen — GEEN aangetoonde voorsprong
+Data: EXPORT_SWING.bat op de pc → XAUUSD D1 2006-12-03 t/m 2026-11-25 (5.206 afgeronde dagen; lopende dag
+weggelaten), XAGUSD D1 2006-12-31 t/m 2026-11-25. Split 60/20/20: grenzen 31-10-2018 en 13-11-2022.
+Regels vooraf vast (geen tuning). R = 2×ATR(20). Drie kostenvarianten omdat de swap doorslaggevend bleek:
+(1) huidige swap vast in USD/oz (−0,766 long/nacht) — overschat historie (2009-2021 lage rente, lagere prijs);
+(2) swap en kosten meegeschaald met de prijs (--relatief) — meest realistisch; (3) zonder swap — alleen gevoeligheid.
+XAUUSD, variant (2) relatief [gem R/trade, PF, t]:
+- A Donchian 55/20: ontw 51 tr +0,07 PF 1,11 t 0,22 | valid 16 tr +0,00 PF 1,01 | test 13 tr +1,48 PF 3,41 t 1,05
+  LONG test +3,00 (8 tr), SHORT negatief in validatie én test.
+- B Momentum 63d: ontw 140 tr −0,10 PF 0,86 | valid 49 tr +0,04 PF 1,06 | test 47 tr +0,38 PF 1,81 t 1,56
+Variant (1) huidige swap: A en B ontwikkeling sterk negatief (long-swap −1.026 resp. −1.549 USD/oz), alleen test positief.
+Variant (3) zonder swap: B test t 2,0 — maar onrealistisch; swap kost long ≈ 5% per jaar bij de huidige prijs.
+Kopen-en-houden (incl. huidige swap) in de test: +1.225 USD/oz — beter dan beide regels.
+Zilver (robuustheid, kosten meegeschaald): A PF 0,95/1,07/1,91, B PF 0,84/0,94/0,94 → geen voorsprong.
+OORDEEL: niet in alle drie de delen positief, t < 2 bij realistische kosten, shorts nergens winstgevend.
+Het positieve testdeel valt samen met de goudhausse 2022-2026 (beta, geen voorsprong). NIET voorgesteld voor
+handelen; ook niet als observatie in de engine. Rapporten: reports/swing_study_XAUUSD_D1*.json, _XAGUSD_D1.json.
+
 ## Testresultaten
 - 2026-11-27: 54/54 unittests GESLAAGD (incl. 5 stabiliteitstests)
 - 2026-11-27: 49/49 unittests GESLAAGD (incl. 7 nieuws-tests, VS-contextregel)
