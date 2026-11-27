@@ -4,6 +4,7 @@
   "broker": {
     "name": "Pepperstone EU (demo, Razor, USD)",
     "symbol": "XAUUSD",
+    "terminal_path": "C:\\Program Files\\Pepperstone MetaTrader 5\\terminal64.exe",
     "magic_number": 26112601,
     "order_comment_prefix": "CGB",
     "max_deviation_points": 30,

@@ -40,7 +40,7 @@ def run() -> int:
         p("FOUT: package MetaTrader5 niet geïnstalleerd. Draai eerst INSTALL.bat.")
         return 1
     if not b.connect():
-        p(f"FOUT: geen verbinding met MT5: {b.mt5.last_error()}")
+        p(f"FOUT: geen verbinding met MT5: {b.last_error}")
         return 1
     ti = b.mt5.terminal_info()
     p(f"Terminal: {ti.name} build {b.mt5.version()}  verbonden={ti.connected}  algo-trading={ti.trade_allowed}")

@@ -80,5 +80,6 @@ Rapport van check_connection beoordelen (offset, tickleeftijd, specs, filling mo
 Daarna export_history → backtest op echte data (fase 4) vóór enige AUTO_DEMO.
 
 ## Veiligheidsstatus
+- Op de pc draaien meerdere MT5-terminals (FTMO, C:\mt5-readonly = ander project). De bot verbindt UITSLUITEND met broker.terminal_path (Pepperstone) en stopt bij verkeerde terminal of ander loginnummer.
 - Telegram-token en demo-wachtwoord zijn op 27-11 in de chat gedeeld; eigenaar kiest bewust om later te vervangen. Vóór langdurig zelfstandig draaien: /revoke bij BotFather + nieuw demo-wachtwoord.
 Modus standaard READ_ONLY. AUTO_LIVE technisch geblokkeerd. Geheimen alleen in config/secrets.env (gitignored).

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import logging
 import time
+from pathlib import Path
 
 from core.models import (BUY, SELL, AccountInfo, Candle, ClosedTrade, OrderResult, Position,
                          SymbolSpec, Tick)
@@ -22,19 +23,38 @@ class MT5Adapter(BrokerAdapter):
         self.s = secrets
         self.symbol = broker_cfg["symbol"]
         self.deviation = broker_cfg["max_deviation_points"]
+        self.terminal_path = broker_cfg.get("terminal_path", "")
+        self.last_error = ""
         self.clock = ServerClock(required_samples=clock_samples)
         self._tf = {"M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15}
 
     # ---------- verbinding ----------
     def connect(self) -> bool:
-        kw = {}
-        if self.s.get("MT5_PATH"):
-            kw["path"] = self.s["MT5_PATH"]
+        # Altijd een expliciete terminal: op deze pc draaien meerdere MT5-terminals (o.a. van
+        # een ander project). Zonder pad kiest de package zelf een terminal — dat is verboden.
+        path = self.s.get("MT5_PATH") or self.terminal_path
+        if not path:
+            self.last_error = "Geen terminal_path ingesteld; verbinden geweigerd"
+            log.error(self.last_error)
+            return False
+        kw = {"path": path}
         if self.s.get("MT5_LOGIN"):
             kw.update(login=int(self.s["MT5_LOGIN"]), password=self.s.get("MT5_PASSWORD", ""),
                       server=self.s.get("MT5_SERVER", ""))
         if not self.mt5.initialize(**kw):
-            log.error("MT5 initialize mislukt: %s", self.mt5.last_error())
+            self.last_error = f"MT5 initialize mislukt: {self.mt5.last_error()}"
+            log.error(self.last_error)
+            return False
+        ti, ai = self.mt5.terminal_info(), self.mt5.account_info()
+        if ti is None or Path(ti.path).resolve() != Path(path).resolve().parent:
+            self.last_error = f"Verbonden met verkeerde terminal ({ti.path if ti else '?'}); gestopt"
+            log.error(self.last_error)
+            self.mt5.shutdown()
+            return False
+        if self.s.get("MT5_LOGIN") and (ai is None or ai.login != int(self.s["MT5_LOGIN"])):
+            self.last_error = f"Ingelogd account ({ai.login if ai else '?'}) is niet MT5_LOGIN; gestopt"
+            log.error(self.last_error)
+            self.mt5.shutdown()
             return False
         if not self.mt5.symbol_select(self.symbol, True):
             log.error("Symbool %s niet beschikbaar: %s", self.symbol, self.mt5.last_error())
