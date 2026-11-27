@@ -79,6 +79,11 @@ Spread rond 22:48 NL ca. 90 punten (avond, breed) → max_spread_points 40 blokk
 Rapport van check_connection beoordelen (offset, tickleeftijd, specs, filling mode) → fase 2 GEVERIFIEERD.
 Daarna export_history → backtest op echte data (fase 4) vóór enige AUTO_DEMO.
 
+## Lessen
+- Windows mist de IANA-tijdzonedatabase: `tzdata` staat in requirements.txt (fout gezien 27-11).
+- Pepperstone-terminal (EU-build) kende server PepperstoneUK-Demo niet; handmatig toegevoegd via Bestand → Een account openen.
+- MT5 op deze pc kon pas verbinden na correcte server; status rechtsonder (Kb) en journaal 'authorized' controleren.
+
 ## Veiligheidsstatus
 - Op de pc draaien meerdere MT5-terminals (FTMO, C:\mt5-readonly = ander project). De bot verbindt UITSLUITEND met broker.terminal_path (Pepperstone) en stopt bij verkeerde terminal of ander loginnummer.
 - Telegram-token en demo-wachtwoord zijn op 27-11 in de chat gedeeld; eigenaar kiest bewust om later te vervangen. Vóór langdurig zelfstandig draaien: /revoke bij BotFather + nieuw demo-wachtwoord.

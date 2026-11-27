@@ -1,2 +1,4 @@
 # Alleen op Windows (MT5-uitvoeringsomgeving). De rest van de bot gebruikt de standaardbibliotheek.
 MetaTrader5>=5.0.45; sys_platform == "win32"
+# Windows heeft geen ingebouwde IANA-tijdzonedatabase (nodig voor Europe/Amsterdam)
+tzdata; sys_platform == "win32"
