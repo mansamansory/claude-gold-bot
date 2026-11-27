@@ -129,7 +129,14 @@ OORDEEL: geen voorsprong → niet naar validatie/test.
 Samenvatting strategie-onderzoek tot nu: drie onafhankelijke, eerlijk geteste intraday-hypothesen (EMA-pullback,
 SMC sweep+CHoCH, Aziatische breakout) zitten na realistische kosten rond of onder break-even op XAUUSD M1/M5.
 
+## Fase 5 — gecontroleerde demotesttrade (voorbereid 27-11-2026)
+tools/demo_trade_test.py + DEMO_TRADE_TEST.bat: BUY 0,01 lot, SL/TP ±3 USD broker-side, intentie eerst in DB,
+verificatie bij broker, Telegram INGEDIEND/UITGEVOERD/GESLOTEN, sluiten na 60 s, deal-historie → DB, rapport.
+Weigert bij: niet-demo, bot draait nog (lock), Algo Trading uit, markt niet open, spread te hoog, open botpositie,
+geen JA van eigenaar. 4 unittests.
+
 ## Testresultaten
+- 2026-11-27: 42/42 unittests GESLAAGD (incl. 4 testtrade-tests)
 - 2026-11-27: 38/38 unittests GESLAAGD (incl. 3 breakout-tests)
 - 2026-11-27: 35/35 unittests GESLAAGD (incl. 8 SMC-tests)
 - 2026-11-27: 27/27 unittests GESLAAGD (incl. eindigheid historie-export)
