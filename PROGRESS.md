@@ -120,6 +120,9 @@ Modus SIGNAL_ONLY met SMC_SWEEP_CHOCH_V1: signalen via Telegram, GEEN orders. Ro
 3 handelsdagen (SimBroker) → 4 signalen voorgesteld, 0 orders, geen fouten.
 LIVE gestart 27-11-2026 11:14 UTC op pc: klok binnen 6 s geverifieerd (offset 7200), status OPEN, evaluatie
 elke afgeronde M1-candle (11:14-candle beoordeeld om 11:15:00,8 UTC). Fase 3 loopt; signalen verzamelen.
+Dagcheck 27-11 17:16 NL: 300 beslissingen (11:14–16:16 UTC, alleen onderbroken door geplande herstarts/tests), alle HOLD
+'Geen actieve SMC-setup' (rustige Thanksgiving-vrijdag; backtest ≈0,7 setups/dag). Storingen alleen tijdens geplande tests
+(12:02 en 12:04 UTC), zelf hersteld. Geen ERROR/SAFETY_STOP. Bot draait (laatste beslissing 16:16:00 UTC). 392 koppen.
 
 ## Fase 4 — ASIAN_RANGE_BREAKOUT_V1 (27-11-2026)
 Hypothese: uitbraak uit Aziatische range (20:00–02:00 NY) in venster 02:00–10:00 NY, SL midden range, 2R, max 1/dag,
