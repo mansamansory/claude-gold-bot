@@ -46,7 +46,7 @@ Voorwaarde: Windows-klok gesynchroniseerd (Instellingen → Tijd en taal → Nu 
 2. Open in MT5 je demo-account; zet **Algo Trading** aan (knop in de werkbalk).
 3. Zet deze map in `C:\Claude-Gold-Bot` en dubbelklik **INSTALL.bat**. Vul in Kladblok je demo-login in.
 4. Telegram: maak bij **@BotFather** een nieuwe bot → token in `secrets.env` → stuur je bot `/start`
-   → draai `python tools\telegram_setup.py` → zet de getoonde CHAT_ID/USER_ID in `secrets.env`.
+   → dubbelklik **TELEGRAM_SETUP.bat** → zet de getoonde CHAT_ID/USER_ID in `secrets.env`.
 5. Dubbelklik **CHECK_CONNECTION.bat** (tijdens markturen). Stuur het rapport uit `reports\` naar Claude.
 6. **START_BOT.bat** start de bot, **STOP_BOT.bat** stopt hem netjes.
 
