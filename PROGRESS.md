@@ -287,6 +287,9 @@ Actief na herstart bot.
 Optie 1: bot blijft op de eigen pc draaien (pc continu aan, scherm mag uit). Geen VPS (Pepperstone-VPS alleen voor
 pro-klanten met ≥ 1 mln USD volume/60 dagen; betaalde VPS pas overwegen na bewezen strategie). Geen wek/slaap-schema.
 Eigenaar zet: slaapstand Nooit, actieve uren Windows Update, AUTOSTART_INSTALL.bat.
+Uitgevoerd 28-11 01:51 NL: slaapstand/sluimerstand Nooit, aan/uit- en slaapknop 'geen actie', Windows Update
+gebruikstijden 09:00-03:00 (herstart alleen 03-09 NL, ná S1-meting), bot herstart 00:51:36 UTC → tabel s1_obs
+aanwezig, S1-observatie ACTIEF. Autostart door eigenaar uitgevoerd (map Opstarten niet door Claude te controleren).
 
 ## Testresultaten
 - 2026-11-28: 68/68 unittests GESLAAGD (incl. 7 S1-observatietests)
