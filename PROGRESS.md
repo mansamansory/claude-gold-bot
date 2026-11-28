@@ -260,6 +260,19 @@ Eigenaar heeft het Telegram-token vernieuwd (BotFather) en het MT5-demowachtwoor
 (00:33 UTC), bot herstart 00:33:40 UTC: MT5 verbonden (DEMO 62160924), Telegram werkt met het nieuwe token.
 Open veiligheidspunt 'geheimen ooit in chat gedeeld' is GESLOTEN. Bot draait nu de versie met back-up en /week.
 
+## 28-11 01:40 NL: spread gemeten + S1 op zilver/platina
+Spread XAUUSD (EXPORT_SPREAD, 1-6 t/m 27-11-2026, 177.986 minuten, MT5-spread per M1-candle = indicatief, eerder laag):
+server 01:01-02:00 mediaan 17 punten (p90 17) = 0,17 USD; 02:00-04:00 13; overdag 8. Aangenomen in backtest: 20
+punten + 5 slippage → kostenaanname S1 is realistisch tot iets ruim. Basisgeval S1 (+0,061 R/trade, t 2,01) blijft staan.
+S1 op andere metalen (research/s1_any.py, H4 2016-2026, Pepperstone):
+- XAGUSD: +0,12%/blok, t 10,5, alle delen positief; M1 (2 jaar) instap +30 min nog +0,10% (t 2,25) → geen
+  opening-artefact. LET OP: kosten met goud-fractie gerekend; zilverspread is relatief groter → nog te meten.
+- XPTUSD: +0,21%/blok, t 17, winrate 66% — verdacht sterk; zonder M1/spreaddata platina mogelijk opening-artefact
+  (brede spread bij heropening). Telt NIET als bevestiging tot gecontroleerd.
+Conclusie: het Aziatische-uren-effect is zichtbaar in goud én zilver (zelfde broker en periode → ondersteunend,
+niet volledig onafhankelijk). S1 goud: KANDIDAAT, sterker onderbouwd; nog niet vooruit gemeten.
+Volgende stap (alleen met toestemming eigenaar): S1 als SIGNAL_ONLY-observatie.
+
 ## Testresultaten
 - 2026-11-27: 61/61 unittests GESLAAGD (incl. 4 back-up/weekrapport-tests, S1-toets)
 - 2026-11-27: 56/56 unittests GESLAAGD (incl. 2 onderzoekstests edge_scan)
