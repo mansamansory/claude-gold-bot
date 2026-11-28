@@ -255,6 +255,11 @@ Niets geactiveerd. Volgende stap alleen met toestemming: S1 als SIGNAL_ONLY-obse
 - Wacht op eigenaar (op de pc): EXPORT_SPREAD.bat, EXPORT_METALS.bat, eventueel Dukascopy-download,
   herstart bot, geheimen vervangen; besluit S1 als SIGNAL_ONLY-observatie.
 
+## 28-11 01:33 NL: geheimen vervangen
+Eigenaar heeft het Telegram-token vernieuwd (BotFather) en het MT5-demowachtwoord gewijzigd; secrets.env bijgewerkt
+(00:33 UTC), bot herstart 00:33:40 UTC: MT5 verbonden (DEMO 62160924), Telegram werkt met het nieuwe token.
+Open veiligheidspunt 'geheimen ooit in chat gedeeld' is GESLOTEN. Bot draait nu de versie met back-up en /week.
+
 ## Testresultaten
 - 2026-11-27: 61/61 unittests GESLAAGD (incl. 4 back-up/weekrapport-tests, S1-toets)
 - 2026-11-27: 56/56 unittests GESLAAGD (incl. 2 onderzoekstests edge_scan)

@@ -38,7 +38,7 @@ Lopend onderzoek: route 1 (nieuwssentiment, eindmeting 14-12-2026).
 - Modus **SIGNAL_ONLY**: de bot plaatst geen orders.
 - AUTO_DEMO alleen als MT5 meldt dat het account demo is. AUTO_LIVE is technisch geblokkeerd.
 - Een strategie mag pas handelen na bewijs buiten de testdata én met toestemming van de eigenaar.
-- Open punt: het Telegram-token en het demo-wachtwoord zijn ooit in de chat gedeeld. Vervang ze vóór langdurige zelfstandige inzet.
+- Het Telegram-token en het demo-wachtwoord zijn op 28-11-2026 vervangen (eerder in de chat gedeeld).
 
 ## 4. Hoe je een nieuwe strategie toevoegt (voor een volgende sessie)
 
