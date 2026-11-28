@@ -283,6 +283,11 @@ alleen controle dat de code werkt). Beoordeling: na ±3 maanden (eind feb 2027),
 gem R > 0 én t ≥ 2 → pas dan bespreken (AUTO_DEMO alleen met nieuwe toestemming).
 Actief na herstart bot.
 
+## 28-11 01:45 NL: eigenaarsbesluit draaiomgeving
+Optie 1: bot blijft op de eigen pc draaien (pc continu aan, scherm mag uit). Geen VPS (Pepperstone-VPS alleen voor
+pro-klanten met ≥ 1 mln USD volume/60 dagen; betaalde VPS pas overwegen na bewezen strategie). Geen wek/slaap-schema.
+Eigenaar zet: slaapstand Nooit, actieve uren Windows Update, AUTOSTART_INSTALL.bat.
+
 ## Testresultaten
 - 2026-11-28: 68/68 unittests GESLAAGD (incl. 7 S1-observatietests)
 - 2026-11-27: 61/61 unittests GESLAAGD (incl. 4 back-up/weekrapport-tests, S1-toets)
