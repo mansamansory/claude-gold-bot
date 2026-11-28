@@ -43,7 +43,7 @@ class SimBroker(BrokerAdapter):
 
     def symbol_spec(self): return self.spec
     def tick(self): return self._tick
-    def candles(self, tf, count): return self._candles[tf][-count:]
+    def candles(self, tf, count): return self._candles.get(tf, [])[-count:]
     def positions(self, magic): return [p for p in self._pos.values() if p.magic == magic]
     def check_margin(self, side, volume): return True, "sim"
 

@@ -136,5 +136,9 @@
       "07:30",
       "21:30"
     ]
+  },
+  "s1_observer": {
+    "enabled": true,
+    "_uitleg": "Alleen observatie (geen orders). Regels vast in strategy/s1_observer.py; goedgekeurd eigenaar 28-11-2026."
   }
 }

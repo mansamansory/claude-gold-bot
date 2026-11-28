@@ -38,6 +38,7 @@ Je ziet er alleen statuswissels in, plus een "heartbeat" één keer per uur.
 | /performance | resultaten van alle trades |
 | /report | dagrapport |
 | /week | weekrapport (komt ook vanzelf elke zondag 18:00) |
+| /s1 | stand van de S1-observatie |
 | /news | nieuwsbriefing goud en USD |
 | /strategy | actieve strategie |
 | /mode | huidige modus |
@@ -51,7 +52,8 @@ Automatische berichten:
 - gesloten posities;
 - storingen en herstel;
 - de briefings om **07:30** en **21:30**;
-- het weekrapport op **zondag 18:00**.
+- het weekrapport op **zondag 18:00**;
+- **S1-observatie** (handelsdagen): ≈ 00:30 NL "zou nu kopen" en ≈ 03:00 NL het resultaat. Dit is alleen meten: er wordt GEEN order geplaatst.
 
 Elke ochtend na 06:00 maakt de bot een kopie van zijn database in `data\backups` (de laatste 14 dagen blijven bewaard).
 

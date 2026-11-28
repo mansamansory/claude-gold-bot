@@ -49,6 +49,10 @@ class Engine:
         self.next_reconnect = 0.0
         self.last_heartbeat = 0.0
         self.news = None            # NewsService (optioneel)
+        self.s1 = None              # S1-observatie (alleen meten/melden, nooit orders)
+        if cfg.get("s1_observer", {}).get("enabled"):
+            from strategy.s1_observer import S1Observer
+            self.s1 = S1Observer(db, tg, self.symbol)
         self._news_seen = None
 
     # ------------------------------------------------------------------ modus
@@ -144,6 +148,12 @@ class Engine:
         status = market.classify(True, self.broker.clock_verified, age, d["max_tick_age_seconds"],
                                  now, d["sessions_server_time"], offset)
         self._set_status(status)
+        if self.s1 is not None:
+            try:  # observatie mag de bot nooit hinderen
+                self.s1.step(now, self.broker, status == market.OPEN)
+            except Exception as e:
+                log.exception("S1-observatie fout")
+                self.db.event("WARNING", "S1_OBS_ERROR", repr(e))
 
         acc = self.broker.account()
         if acc is None:
@@ -262,6 +272,8 @@ class Engine:
                  f"Meldingen: {ev.get('ERROR', 0) + ev.get('CRITICAL', 0)} fout, {ev.get('WARNING', 0)} waarschuwing"]
         if kinds:
             lines.append("Soorten: " + ", ".join(f"{k} {v}×" for k, v in sorted(kinds.items(), key=lambda x: -x[1])[:6]))
+        if self.s1 is not None:
+            lines.append(self.s1.summary_line())
         lines += [f"Nieuwskoppen opgeslagen: {w['news']}",
                   f"Veiligheidsstop: {'JA' if self.safety_stop else 'nee'} | gepauzeerd: {'ja' if self.paused else 'nee'}"]
         return "\n".join(lines)
@@ -451,6 +463,8 @@ class Engine:
             day = now.date().isoformat()
             nets = [r[3] + r[4] + r[5] for r in self.db.trades() if r[6].startswith(day)]
             return format_summary(summarize(nets), f"Dagrapport {day} (UTC-dag)")
+        if cmd == "/s1":
+            return self.s1.report() if self.s1 else "S1-observatie staat uit."
         if cmd == "/week":
             return self.week_report(now)
         if cmd == "/news":

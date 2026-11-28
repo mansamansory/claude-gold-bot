@@ -273,7 +273,18 @@ Conclusie: het Aziatische-uren-effect is zichtbaar in goud én zilver (zelfde br
 niet volledig onafhankelijk). S1 goud: KANDIDAAT, sterker onderbouwd; nog niet vooruit gemeten.
 Volgende stap (alleen met toestemming eigenaar): S1 als SIGNAL_ONLY-observatie.
 
+## 28-11 01:39 NL: eigenaar akkoord → S1 als SIGNAL_ONLY-observatie
+strategy/s1_observer.py (los van de handelsstrategie, plaatst NOOIT orders; fout → alleen WARNING S1_OBS_ERROR).
+Regels vast = onderzoeksregel M130: ma-vr, instap 01:30-01:44 server tegen ASK, stop ask − 1,5×ATR(14) H1 op BID,
+uit 03:59 server tegen BID; resultaat R incl. echte spread + 0,07 commissie. Gemiste instap telt niet; gemiste
+uitstap wordt uit M1-bied-candles gereconstrueerd; zonder data "ONVOLLEDIG" (telt niet). Tabel s1_obs, /s1,
+regel in weekrapport. Config: s1_observer.enabled. Replay met echte M1 sep-nov 2026: 63 dagen, +0,03 R gem (in-sample,
+alleen controle dat de code werkt). Beoordeling: na ±3 maanden (eind feb 2027), criterium vooraf:
+gem R > 0 én t ≥ 2 → pas dan bespreken (AUTO_DEMO alleen met nieuwe toestemming).
+Actief na herstart bot.
+
 ## Testresultaten
+- 2026-11-28: 68/68 unittests GESLAAGD (incl. 7 S1-observatietests)
 - 2026-11-27: 61/61 unittests GESLAAGD (incl. 4 back-up/weekrapport-tests, S1-toets)
 - 2026-11-27: 56/56 unittests GESLAAGD (incl. 2 onderzoekstests edge_scan)
 - 2026-11-27: 54/54 unittests GESLAAGD (incl. 5 stabiliteitstests)
