@@ -308,6 +308,14 @@ Voorgeregistreerd in research/edge_scan2.py (commit 3e7f2c1 vóór de eerste run
 Nog niet te toetsen (data ontbreekt): pre-FOMC-drift (FOMC-datums nodig), London-fix-venster (M1 > 2 jaar nodig),
 risk-off-koppeling met US500 (US500 slechts 2 jaar).
 
+## 29-11 19:06 NL: vraag eigenaar — signalen voor BTC/EUR?
+Stand: nog niets gebouwd voor BTC. Eerst controleren of de broker BTC aanbiedt: tools/find_symbols.py +
+FIND_CRYPTO.bat (alleen lezen). Let op: de VK-toezichthouder FCA verbiedt crypto-derivaten (CFD's) voor
+particuliere klanten (sinds 2021, in 2025 gehandhaafd); de demo staat op PepperstoneUK-Demo. Of een eventuele
+live-rekening via Pepperstone EU loopt (waar crypto-CFD's wel kunnen) is onbekend. Daarna, alleen bij
+beschikbaarheid: historie exporteren → zelfde onderzoeksmethode (vooraf vastgelegd) → pas bij een kandidaat
+SIGNAL_ONLY-observatie met toestemming. Geen signalen zonder onderzocht voordeel.
+
 ## Testresultaten
 - 2026-11-28: 68/68 unittests GESLAAGD (incl. 7 S1-observatietests)
 - 2026-11-27: 61/61 unittests GESLAAGD (incl. 4 back-up/weekrapport-tests, S1-toets)
