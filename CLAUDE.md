@@ -13,3 +13,4 @@ Vaste regels:
 - Tests: `python -m unittest discover -s tests -t .` moeten slagen vóór elke commit.
 - Statussen in rapportages: NIET GESTART / IN ONTWIKKELING / GETEST / GEVERIFIEERD / GEBLOKKEERD.
 - Eigenaar wil na ELKE opdracht een voortgangsgrafiek per fase (afgevinkte opleverpunten van masterprompt §16, geen geschatte %), inclusief live-blokkade en de blokkade 'strategie met aangetoonde voorsprong'.
+- Eigenaar wil dat Claude aangeeft wanneer een sterker AI-model (bijv. Claude Fable 5.2) zinvol is voor een taak, en wanneer een lichter model volstaat.
