@@ -334,6 +334,16 @@ dagoverzicht 08:00 NL; commando /btc. Elke melding vermeldt "ONBEWEZEN · geen f
 research/btc_backtest.py: exact dezelfde regels historisch (na EXPORT_BTC). Controle op 8 willekeurige reeksen:
 gem +0,06 R bruto (geen systematische bias in de code). Tabel btc_signals. 77/77 tests.
 
+## 29-11 19:17 NL: eigenaarsbesluit — 3 maanden BTC-EUR leren (naast XAUUSD)
+Hoofdfocus blijft XAUUSD. BTC-EUR = uitbreiding, alleen in rustige momenten. Leerplan (dec 2026 – feb 2027):
+1. Historische toets huidige BTC-regels (na EXPORT_BTC) → eerlijk rapport.
+2. Per maand één vooraf vastgelegde BTC-onderzoeksronde (eigen ideeën crypto: weekend/24-7-effecten, trend op
+   meerdere tijdframes, volatiliteitsregimes, kosten Bitvavo) → kandidaten alleen als observatie.
+3. Live trackrecord van alle BTC-signalen (tabel btc_signals) → maandelijkse evaluatie.
+Label "STRATEGISCH (bewezen)" pas als vooraf vastgelegd: ≥ 30 live signalen, gem R > 0 en t ≥ 2 live, plus
+positief in historische toets na kosten. Tot dan: ONBEWEZEN. Bot past zelf nooit regels aan; wijzigingen alleen
+na voorstel Claude + akkoord eigenaar. Maandevaluaties gepland: 28-12-2026, 25-01-2027, 22-02-2027 (09:40 NL).
+
 ## Testresultaten
 - 2026-11-29: 77/77 unittests GESLAAGD (incl. 7 BTC-advies-tests)
 - 2026-11-29: 70/70 unittests GESLAAGD (incl. 2 Bitvavo-tests)
