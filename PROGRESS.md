@@ -291,6 +291,23 @@ Uitgevoerd 28-11 01:51 NL: slaapstand/sluimerstand Nooit, aan/uit- en slaapknop 
 gebruikstijden 09:00-03:00 (herstart alleen 03-09 NL, ná S1-meting), bot herstart 00:51:36 UTC → tabel s1_obs
 aanwezig, S1-observatie ACTIEF. Autostart door eigenaar uitgevoerd (map Opstarten niet door Claude te controleren).
 
+## Onderzoeksronde 2 (29-11, opdracht eigenaar: alternatieven klaarzetten voor beide S1-uitkomsten)
+Voorgeregistreerd in research/edge_scan2.py (commit 3e7f2c1 vóór de eerste run). Bonferroni 5 toetsen → t ≥ 2,58.
+- A1 S1 op zilver als handelbare regel (M1 2 jaar, kosten aanname 0,031 USD/oz): −0,037 R/trade (t −1,3),
+  bij kosten ×2 −0,116 R → ZAKT. Zilver-S1 is bruto aanwezig maar niet handelbaar door de relatief hoge spread.
+- A2 goud+zilver-portefeuille: haalt de criteria alleen met goud-kostenfractie voor zilver (onrealistisch).
+  Met zilverkosten 0,031 USD/oz: ontw t 1,53, validatie negatief → ZAKT. Spreiden over zilver helpt niet.
+  CORRECTIE op 28-11: "zilver bevestigt S1" geldt alleen bruto (marktverschijnsel), niet als handelbare regel.
+- B1 turn-of-the-month: ontw t 0,87 → ZAKT.
+- B2 januari-effect (LONG elke januaridag open→close, geen swap): haalt de criteria mechanisch
+  (ontw t 2,62, valid +0,03%/dag PF 1,11, test +0,23%/dag PF 1,76), 14 van 20 januari's positief, gem +3,4%
+  per januari vs +0,56% andere maanden (t over jaren 3,27). MAAR: slechts 20 onafhankelijke waarnemingen,
+  validatie t 0,34. Past bij literatuur (Aziatische vraag rond Chinees Nieuwjaar/huwelijksseizoen India).
+  STATUS: ZWAKKE KANDIDAAT. Voorstel: januari 2027 als observatie meten (alleen met toestemming; 1 waarneming).
+- B3 goud/zilver-ratio terug naar gemiddelde: ontw −1,5%/trade (t −2,0) → ZAKT.
+Nog niet te toetsen (data ontbreekt): pre-FOMC-drift (FOMC-datums nodig), London-fix-venster (M1 > 2 jaar nodig),
+risk-off-koppeling met US500 (US500 slechts 2 jaar).
+
 ## Testresultaten
 - 2026-11-28: 68/68 unittests GESLAAGD (incl. 7 S1-observatietests)
 - 2026-11-27: 61/61 unittests GESLAAGD (incl. 4 back-up/weekrapport-tests, S1-toets)
