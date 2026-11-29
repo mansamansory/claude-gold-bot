@@ -50,6 +50,7 @@ class Engine:
         self.last_heartbeat = 0.0
         self.news = None            # NewsService (optioneel)
         self.s1 = None              # S1-observatie (alleen meten/melden, nooit orders)
+        self.btc = None             # BTC-EUR alleen-lezen adviesmodel (main.py koppelt feed + advisor)
         if cfg.get("s1_observer", {}).get("enabled"):
             from strategy.s1_observer import S1Observer
             self.s1 = S1Observer(db, tg, self.symbol)
@@ -91,6 +92,8 @@ class Engine:
         self.tg.start_polling()
         if self.news:
             self.news.start()
+        if self.btc is not None:
+            self.btc.feed.start()
         return True
 
     def shutdown(self, reason: str = "normaal") -> None:
@@ -100,6 +103,8 @@ class Engine:
         self.tg.stop()
         if self.news:
             self.news.stop()
+        if self.btc is not None:
+            self.btc.feed.stop()
         self.broker.shutdown()
 
     # ------------------------------------------------------------------ hoofdlus
@@ -128,6 +133,12 @@ class Engine:
         self._heartbeat()
         self._news_tick(now)
         self._housekeeping(now)
+        if self.btc is not None:
+            try:  # BTC-meldingen staan los van MT5 en mogen de bot nooit hinderen
+                self.btc.step(now)
+            except Exception as e:
+                log.exception("BTC-advies fout")
+                self.db.event("WARNING", "BTC_ERROR", repr(e))
 
         if not self.broker.is_connected():
             self._handle_disconnect()
@@ -463,6 +474,8 @@ class Engine:
             day = now.date().isoformat()
             nets = [r[3] + r[4] + r[5] for r in self.db.trades() if r[6].startswith(day)]
             return format_summary(summarize(nets), f"Dagrapport {day} (UTC-dag)")
+        if cmd == "/btc":
+            return self.btc.report(now) if self.btc else "BTC-meldingen staan uit."
         if cmd == "/s1":
             return self.s1.report() if self.s1 else "S1-observatie staat uit."
         if cmd == "/week":

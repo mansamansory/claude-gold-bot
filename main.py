@@ -36,6 +36,11 @@ def build(cfg: dict, sim: bool = False) -> Engine:
     if cfg.get("news", {}).get("enabled"):
         from news.feed import NewsService
         engine.news = NewsService(cfg["news"])
+    b = cfg.get("btc_signals", {})
+    if b.get("enabled"):
+        from crypto.btc_advisor import BtcAdvisor, BtcFeed
+        engine.btc = BtcAdvisor(db, tg, BtcFeed(b.get("market", "BTC-EUR"), b.get("refresh_seconds", 300)),
+                                b.get("market", "BTC-EUR"), b.get("daily_overview_nl", "08:00"))
     return engine
 
 

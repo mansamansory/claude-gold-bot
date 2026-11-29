@@ -52,6 +52,7 @@ HELP = """CLAUDE GOLD BOT — commando's
 /report — dagrapport
 /week — weekrapport (ook elke zondag 18:00)
 /s1 — stand S1-observatie (Aziatisch blok, geen orders)
+/btc — BTC-EUR analyse (informatief, alleen lezen)
 /strategy — actieve strategie
 /news — nieuwsbriefing goud en USD
 /mode — huidige handelsmodus

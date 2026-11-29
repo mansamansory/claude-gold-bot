@@ -140,5 +140,12 @@
   "s1_observer": {
     "enabled": true,
     "_uitleg": "Alleen observatie (geen orders). Regels vast in strategy/s1_observer.py; goedgekeurd eigenaar 28-11-2026."
+  },
+  "btc_signals": {
+    "enabled": true,
+    "market": "BTC-EUR",
+    "refresh_seconds": 300,
+    "daily_overview_nl": "08:00",
+    "_uitleg": "Alleen-lezen BTC-EUR-meldingen via openbare Bitvavo-data. Geen broker, geen orders. Regels vast in crypto/btc_advisor.py."
   }
 }

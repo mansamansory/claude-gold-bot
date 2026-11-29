@@ -52,7 +52,7 @@ Voorwaarde: Windows-klok gesynchroniseerd (Instellingen → Tijd en taal → Nu 
 
 ## Telegram-commando's
 
-`/status /price /balance /positions /performance /report /week /s1 /news /strategy /mode /pause /resume /stop /help`
+`/status /price /balance /positions /performance /report /week /s1 /btc /news /strategy /mode /pause /resume /stop /help`
 Alleen jouw geautoriseerde account wordt geaccepteerd. `/stop` vraagt bevestiging met `/confirm`.
 Een veiligheidsstop kan bewust niet via Telegram worden opgeheven (`tools\reset_safety.py`).
 

@@ -324,7 +324,18 @@ Live-test van de API kan alleen op de pc (werkomgeving Claude heeft geen toegang
 Volgende: export draaien → onderzoek BTC-EUR (vooraf vastgelegd) → bij kandidaat alleen Telegram-signalen
 (observatie) met toestemming. Handelen in BTC kan op deze route NIET (geen broker) — alleen signalen.
 
+## 29-11 19:13 NL: opdracht eigenaar — BTC-EUR alleen-lezen model met informatieve Telegram-signalen
+Gebouwd (GETEST, actief na herstart): crypto/btc_advisor.py — openbare Bitvavo-candles (achtergrondthread, elke 5 min),
+verwerking in de hoofdthread, staat los van MT5 (werkt ook bij MT5-storing/weekend), fout → alleen WARNING BTC_ERROR.
+Regels vast: trend dag (EMA50/EMA200), BUY = stijgende trend + RSI(14) 4u omhoog door 40, SELL = dalende trend +
+RSI omlaag door 60, anders HOLD. SL = laagste low 10×4u − 0,5 ATR (1-3 ATR), TP1 1,5R, TP2 3R. Steun/weerstand 20×4u.
+Meldingen: nieuw signaal, TP1 bereikt, signaal afgesloten (hypothetisch trackrecord, kosten-aanname 0,25%/kant),
+dagoverzicht 08:00 NL; commando /btc. Elke melding vermeldt "ONBEWEZEN · geen financieel advies · geen order".
+research/btc_backtest.py: exact dezelfde regels historisch (na EXPORT_BTC). Controle op 8 willekeurige reeksen:
+gem +0,06 R bruto (geen systematische bias in de code). Tabel btc_signals. 77/77 tests.
+
 ## Testresultaten
+- 2026-11-29: 77/77 unittests GESLAAGD (incl. 7 BTC-advies-tests)
 - 2026-11-29: 70/70 unittests GESLAAGD (incl. 2 Bitvavo-tests)
 - 2026-11-28: 68/68 unittests GESLAAGD (incl. 7 S1-observatietests)
 - 2026-11-27: 61/61 unittests GESLAAGD (incl. 4 back-up/weekrapport-tests, S1-toets)
