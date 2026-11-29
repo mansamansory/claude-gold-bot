@@ -90,6 +90,8 @@ Rond belangrijke Amerikaanse cijfers, zoals CPI, NFP en FOMC, geeft de bot 30 mi
 | Bestand | Wat het doet |
 |---|---|
 | EXPORT_SPREAD.bat | spread per minuut (180 dagen), voor de kosten van kandidaat S1 |
+| EXPORT_BTC.bat | openbare BTC-EUR-koersen van Bitvavo (geen account nodig) voor bitcoin-onderzoek |
+| FIND_CRYPTO.bat | kijkt of de broker bitcoin aanbiedt |
 | EXPORT_METALS.bat | 4-uurs- en daghistorie van zilver en platina, om S1 op andere markten te toetsen |
 | `tools\import_external.py` | zet gedownloade data (bijv. Dukascopy) om; daarna toetst Claude S1 op die onafhankelijke data |
 4. Laat de pc **ingelogd** staan. Na een herstart die op het inlogscherm blijft hangen, start de bot pas als jij inlogt.

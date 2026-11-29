@@ -315,8 +315,17 @@ particuliere klanten (sinds 2021, in 2025 gehandhaafd); de demo staat op Peppers
 live-rekening via Pepperstone EU loopt (waar crypto-CFD's wel kunnen) is onbekend. Daarna, alleen bij
 beschikbaarheid: historie exporteren → zelfde onderzoeksmethode (vooraf vastgelegd) → pas bij een kandidaat
 SIGNAL_ONLY-observatie met toestemming. Geen signalen zonder onderzocht voordeel.
+Eigenaarsbesluit 29-11 19:09: GEEN nieuwe broker; als het niet via een andere weg kan en niet via Pepperstone →
+stoppen. Gekozen route: openbare marktdata zonder account. Bronnen gecontroleerd (docs): Bitvavo REST
+GET /v2/{markt}/candles (openbaar, max 1440/aanvraag, nieuwste eerst) = hoofdbron (NL-beurs, echte BTC-EUR);
+reserve: Kraken /0/public/OHLC (openbaar, max 720 recent), Binance data.binance.vision (maandbestanden).
+Gebouwd: crypto/bitvavo.py (stdlib, pagineert terug), tools/export_crypto.py, EXPORT_BTC.bat, 2 tests.
+Live-test van de API kan alleen op de pc (werkomgeving Claude heeft geen toegang tot api.bitvavo.com).
+Volgende: export draaien → onderzoek BTC-EUR (vooraf vastgelegd) → bij kandidaat alleen Telegram-signalen
+(observatie) met toestemming. Handelen in BTC kan op deze route NIET (geen broker) — alleen signalen.
 
 ## Testresultaten
+- 2026-11-29: 70/70 unittests GESLAAGD (incl. 2 Bitvavo-tests)
 - 2026-11-28: 68/68 unittests GESLAAGD (incl. 7 S1-observatietests)
 - 2026-11-27: 61/61 unittests GESLAAGD (incl. 4 back-up/weekrapport-tests, S1-toets)
 - 2026-11-27: 56/56 unittests GESLAAGD (incl. 2 onderzoekstests edge_scan)
