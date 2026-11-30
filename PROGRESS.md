@@ -378,6 +378,21 @@ Knoppen in 2 rijen: grote bevestigknop "🟢 KOPEN · 0.xx lot" boven, "❌ Over
 Nieuw: /testknop en bestand data/TESTKNOP → testbericht met aparte callbacks (tx/ts) die NOOIT een order plaatsen.
 91/91 tests.
 
+## Weekcheck 1 — 30-11-2026 09:20 NL (geplande controle route 1)
+1. Weekend: vr 27-11 20:45 NL → VEROUDERD (geen ticks meer; Black Friday/Thanksgiving — vermoedelijk vervroegde
+   sluiting goud), 22:55 NL → GESLOTEN volgens sessieconfig, zo 29-11 00:01 NL (ma 01:01 server) → KLOK_ONGEVERIFIEERD
+   → OPEN na 6 s. Weekend correct als GESLOTEN geregistreerd. Geen handel tijdens VEROUDERD (goed gedrag).
+   Verbeterpunt (open): feestdag-/vervroegde sluitingstijden kent de sessieconfig niet → nu "VEROUDERD" i.p.v. "GESLOTEN".
+2. Uptime: signals 27-11 11:14 t/m 30-11 08:20 UTC, 1.071 beslissingen; geen gaten > 5 min tijdens markturen (alleen
+   weekend). Herstarts: 28-11 00:33/00:51 (geheimen), 30-11 02:13/03:02/03:05 (nieuwe versies, door Claude). Geen
+   SAFETY_STOP. ERROR's: alleen MT5 'Authorization failed' tijdens weekendonderhoud (verholpen in versie 30-11) en
+   lockbestand-weigeringen bij dubbel starten (beveiliging werkte).
+3. Signalen: 0 niet-HOLD (alle 1.071 HOLD). Fase 3-punt "eerste live SMC-signaal + Telegram" blijft OPEN.
+   S1-observatie: 1 meting (30-11: STOP, −1,00 R). BTC: 0 signalen. Knoptest verstuurd 04:06 NL (msg 73), nog niet aangetikt.
+4. Briefings: alle 7 verstuurd (27-11 07:30 t/m 30-11 07:30), weekrapport zo 29-11 verstuurd, 1.544 nieuwskoppen.
+Status fase 3: 4/6 (ongewijzigd). Fase 7: 7/9 — weekend-sluiting/heropening nu GEVERIFIEERD; weekduur en
+zomertijdwissel (8-3-2027) open.
+
 ## Testresultaten
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
 - 2026-11-30 04:00: 89/89 unittests GESLAAGD (incl. 3 nieuwe stabiliteitstests)
