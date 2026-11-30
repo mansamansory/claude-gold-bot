@@ -352,7 +352,19 @@ na kosten-aanname 0,25%/kant gem −0,20 R (t −2,53, PF 0,71); negatief in ont
 BUY −0,23 R, SELL −0,16 R. Bruto (zonder kosten) −0,006 R → GEEN voorsprong; kosten maken het verliesgevend.
 Status BTC-model: GETEST — historisch verliesgevend. Besluit eigenaar nodig over de BUY/SELL-meldingen.
 
+## 30-11 03:16 NL: opdracht eigenaar — KOOP/VERKOOP-knoppen in Telegram, direct verbonden met MT5
+Alleen XAUUSD via Pepperstone (BTC geen knoppen — eigenaar: "geldt alleen voor de Pepperstone-verbinding").
+Gebouwd (GETEST, actief na herstart): config telegram_buttons (enabled, expiry 300 s, max_drift_r 0,25).
+Alleen in SIGNAL_ONLY én op demo-account. Signaal → bericht met knoppen "✅ KOOP/VERKOOP nu (demo)" en
+"❌ Overslaan". Tik → alle controles opnieuw (verlopen?, demo, MT5 verbonden, nieuws-blackout, risk check:
+pauze/veiligheidsstop/markt OPEN/max 1 positie/max trades/dagverlies/drawdown, prijsdrift ≤ 0,25 R) →
+_execute (zelfde pad als AUTO_DEMO: intentie in DB, margecheck, order met SL/TP, verificatie bij broker).
+Dubbel tikken / oude knop → geweigerd. Alleen geautoriseerde chat+gebruiker (callback_query-check).
+AUTO_LIVE blijft geblokkeerd; op een live-account verschijnen geen knoppen. 86/86 tests.
+BTC-meldingen: eigenaar koos niet voor pauzeren → blijven ONBEWEZEN-gelabeld (historisch −0,20 R/signaal).
+
 ## Testresultaten
+- 2026-11-30: 86/86 unittests GESLAAGD (incl. 9 knop-tests)
 - 2026-11-29: 77/77 unittests GESLAAGD (incl. 7 BTC-advies-tests)
 - 2026-11-29: 70/70 unittests GESLAAGD (incl. 2 Bitvavo-tests)
 - 2026-11-28: 68/68 unittests GESLAAGD (incl. 7 S1-observatietests)

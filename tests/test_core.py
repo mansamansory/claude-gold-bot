@@ -164,6 +164,17 @@ class FakeTG:
         self.sent.append(t)
         return True
 
+    def send_buttons(self, t, buttons):
+        self.sent.append(t)
+        self.buttons = buttons
+        return 4242
+
+    def answer_callback(self, cb_id, text):
+        self.answers = getattr(self, "answers", []) + [text]
+
+    def remove_buttons(self, mid):
+        self.removed = getattr(self, "removed", []) + [mid]
+
     def start_polling(self): pass
     def stop(self): pass
 

@@ -75,6 +75,38 @@ class TelegramClient:
                 return
             self.outbox.pop(0)
 
+    # ------------------------------------------------------------------ knoppen (inline keyboard)
+    def send_buttons(self, text: str, buttons: list[list[tuple[str, str]]]) -> int | None:
+        """Verstuurt een bericht met knoppen. Geeft message_id terug, of None (dan zonder knoppen in de wachtrij)."""
+        if not self.enabled:
+            log.info("[Telegram uit] %s", text.replace("\n", " | "))
+            return None
+        markup = json.dumps({"inline_keyboard": [[{"text": t, "callback_data": d} for t, d in row] for row in buttons]})
+        try:
+            res = self._call("sendMessage", {"chat_id": self.chat_id, "text": text, "reply_markup": markup})
+            if res.get("ok"):
+                self.failures = 0
+                return res["result"]["message_id"]
+        except Exception as e:
+            log.warning("Telegram knoppenbericht mislukt: %s", e)
+        self.send(text + "\n(knoppen niet beschikbaar — Telegram-storing)")
+        return None
+
+    def answer_callback(self, callback_id: str, text: str) -> None:
+        try:
+            self._call("answerCallbackQuery", {"callback_query_id": callback_id, "text": text[:190]})
+        except Exception as e:
+            log.warning("answerCallbackQuery mislukt: %s", e)
+
+    def remove_buttons(self, message_id: int | None) -> None:
+        if not message_id or not self.enabled:
+            return
+        try:
+            self._call("editMessageReplyMarkup", {"chat_id": self.chat_id, "message_id": message_id,
+                                                  "reply_markup": json.dumps({"inline_keyboard": []})})
+        except Exception as e:
+            log.warning("Knoppen verwijderen mislukt: %s", e)
+
     def is_authorized(self, msg: dict) -> bool:
         return (str(msg.get("chat", {}).get("id")) == self.chat_id
                 and str(msg.get("from", {}).get("id")) == self.user_id)
@@ -82,9 +114,19 @@ class TelegramClient:
     def _poll_loop(self) -> None:
         while not self._stop.is_set():
             try:
-                res = self._call("getUpdates", {"offset": self._offset, "timeout": 25}, timeout=35)
+                res = self._call("getUpdates", {"offset": self._offset, "timeout": 25,
+                                                 "allowed_updates": json.dumps(["message", "callback_query"])}, timeout=35)
                 for upd in res.get("result", []):
                     self._offset = upd["update_id"] + 1
+                    cb = upd.get("callback_query")
+                    if cb:
+                        m = cb.get("message") or {}
+                        if self.is_authorized({"chat": m.get("chat", {}), "from": cb.get("from", {})}):
+                            self.commands.put(("CB", cb.get("data", ""), cb.get("id"), m.get("message_id")))
+                        else:
+                            log.warning("Onbevoegde knopdruk genegeerd van %s", cb.get("from", {}).get("id"))
+                            self.answer_callback(cb.get("id"), "Niet geautoriseerd.")
+                        continue
                     msg = upd.get("message") or {}
                     text = (msg.get("text") or "").strip()
                     if not text.startswith("/"):

@@ -388,17 +388,27 @@ class Engine:
 
         if mode == "SIGNAL_ONLY":
             self.db.signal(sig, mode, "VOORGESTELD")
-            self.tg.send(M.signal_msg(sig, "VOORGESTELD (geen order)", self.symbol, self.is_demo, vol, risk_pct))
+            if self._buttons_on():
+                self._offer_buttons(sig, price, vol, risk_pct)
+            else:
+                self.tg.send(M.signal_msg(sig, "VOORGESTELD (geen order)", self.symbol, self.is_demo, vol, risk_pct))
             return
 
         # ---- AUTO_DEMO
+        self._execute(sig, vol, sl, tp, risk_pct, mode)
+
+    def _execute(self, sig: Signal, vol, sl, tp, risk_pct, mode: str) -> bool:
+        """Plaatst een marktorder met verplichte SL/TP en verifieert die bij de broker. Alleen demo."""
+        if not self.is_demo:
+            self.db.signal(sig, mode, "GEBLOKKEERD: geen demo-account")
+            return False
         if self.db.pending_orders_with_ts():
             self.db.signal(sig, mode, "GEBLOKKEERD: onopgeloste eerdere order")
-            return
+            return False
         ok, mmsg = self.broker.check_margin(sig.action, vol)
         if not ok:
             self.db.signal(sig, mode, f"GEBLOKKEERD: {mmsg}")
-            return
+            return False
         cid = f"{self.prefix}-{uuid.uuid4().hex[:10]}"
         self.db.order_intent(cid, sig.action, vol, sl, tp)  # eerst vastleggen, dan versturen
         self.tg.send(M.signal_msg(sig, "INGEDIEND", self.symbol, self.is_demo, vol, risk_pct))
@@ -413,14 +423,99 @@ class Engine:
             self.tg.send(M.signal_msg(Signal(sig.action, sig.reason, sig.candle_utc, sig.entry_ref, p.sl, p.tp),
                                       "UITGEVOERD", self.symbol, self.is_demo, p.volume, risk_pct,
                                       p.price_open, p.ticket))
+            return True
         elif r.status == "REJECTED":
             self.db.order_update(cid, "REJECTED", retcode=r.retcode, detail=r.message)
             self.db.signal(sig, mode, f"AFGEWEZEN {r.retcode}")
             self.tg.send(M.alert("ORDER AFGEWEZEN", f"{r.retcode} {r.message}"))
+            return False
         else:
             self.db.order_update(cid, "UNKNOWN", retcode=r.retcode, detail=r.message)
             self.db.signal(sig, mode, "ONBEKEND — verificatie volgt")
             self.tg.send(M.alert("ORDERSTATUS ONBEKEND", "Geen nieuwe orders tot de status is geverifieerd."))
+        return False
+
+    # ------------------------------------------------------------------ Telegram-knoppen (alleen demo)
+    def _buttons_on(self) -> bool:
+        return bool(self.cfg.get("telegram_buttons", {}).get("enabled")) and self.is_demo
+
+    def _offer_buttons(self, sig: Signal, price: float, vol, risk_pct) -> None:
+        pid = uuid.uuid4().hex[:8]
+        cfgb = self.cfg.get("telegram_buttons", {})
+        mins = int(cfgb.get("expiry_seconds", 300)) // 60
+        word = "KOOP" if sig.action == BUY else "VERKOOP"
+        text = (M.signal_msg(sig, "VOORGESTELD — bevestig met de knop", self.symbol, self.is_demo, vol, risk_pct)
+                + f"\n\nKnop geldig {mins} min. Eén tik = order op je DEMO-account met deze SL/TP.")
+        mid = self.tg.send_buttons(text, [[(f"✅ {word} nu (demo)", f"x:{pid}"), ("❌ Overslaan", f"s:{pid}")]])
+        self.db.set("btn_pending", {"id": pid, "action": sig.action, "reason": sig.reason,
+                                    "candle": iso(sig.candle_utc) if sig.candle_utc else None,
+                                    "entry_ref": sig.entry_ref, "sl": sig.sl, "tp": sig.tp, "price": price,
+                                    "created": iso(utc_now()), "msg_id": mid, "used": False})
+
+    def _handle_callback(self, data: str, cb_id, msg_id) -> None:
+        kind, _, pid = (data or "").partition(":")
+        p = self.db.get("btn_pending")
+        if not p or p.get("id") != pid:
+            self.tg.answer_callback(cb_id, "Dit signaal is niet meer actief.")
+            self.tg.remove_buttons(msg_id)
+            return
+        if p.get("used"):
+            self.tg.answer_callback(cb_id, "Al afgehandeld.")
+            return
+        p["used"] = True
+        self.db.set("btn_pending", p)
+        self.tg.remove_buttons(p.get("msg_id") or msg_id)
+        if kind == "s":
+            self.db.event("INFO", "BTN_SKIP", f"{p['action']} {pid}")
+            self.tg.answer_callback(cb_id, "Overgeslagen.")
+            self.tg.send(f"{M.HEADER}\n\n❌ Signaal overgeslagen ({p['action']}). Geen order.")
+            return
+        ok, why = self._confirm_order(p)
+        self.tg.answer_callback(cb_id, "Order verstuurd." if ok else f"Geweigerd: {why}"[:190])
+        if not ok:
+            self.db.event("INFO", "BTN_REFUSED", f"{pid}: {why}")
+            self.tg.send(M.alert("KNOP-ORDER GEWEIGERD", why))
+
+    def _confirm_order(self, p: dict) -> tuple[bool, str]:
+        """Alle veiligheidscontroles opnieuw op het moment van de tik. Geeft (ok, reden) terug."""
+        now = utc_now()
+        cfgb = self.cfg.get("telegram_buttons", {})
+        age = (now - parse_iso(p["created"])).total_seconds()
+        if age > cfgb.get("expiry_seconds", 300):
+            return False, f"knop verlopen ({age / 60:.0f} min oud)"
+        if self.mode != "SIGNAL_ONLY" or not self._buttons_on():
+            return False, "knoppen niet actief in deze modus / geen demo-account"
+        if not self.broker.is_connected():
+            return False, "geen MT5-verbinding"
+        acc = self.broker.account()
+        if acc is None or not acc.is_demo:
+            return False, "geen demo-account (live is geblokkeerd)"
+        if self.news:
+            ev = self.news.blackout(now)
+            if ev:
+                return False, f"nieuws-blackout: {ev.title}"
+        tick = self.broker.tick()
+        if not tick:
+            return False, "geen actuele koers"
+        positions = self.broker.positions(self.magic)
+        ctx = self._risk_ctx(acc, positions, tick, self.status, now)
+        decision = self.risk.check_new_trade(ctx)
+        if not decision.allowed:
+            return False, "; ".join(decision.reasons)
+        sig = Signal(p["action"], p["reason"], parse_iso(p["candle"]) if p.get("candle") else None,
+                     p["entry_ref"], p["sl"], p["tp"])
+        price = tick.ask if sig.action == BUY else tick.bid
+        sl_dist = abs(sig.entry_ref - sig.sl)
+        adverse = (price - p["price"]) if sig.action == BUY else (p["price"] - price)
+        if sl_dist <= 0 or adverse > cfgb.get("max_drift_r", 0.25) * sl_dist:
+            return False, f"prijs is te ver weggelopen ({adverse:+.2f} t.o.v. het signaal)"
+        sl, tp = self._levels(sig, price)
+        vol, risk_money, why = self.risk.position_size(acc.equity, price, sl, self.spec)
+        if vol is None:
+            return False, why
+        sig.meta["bron"] = "Telegram-knop"
+        ok = self._execute(sig, vol, sl, tp, risk_money / acc.equity * 100, "KNOP")
+        return ok, "" if ok else "order niet uitgevoerd (zie melding/log)"
 
     def _levels(self, sig: Signal, price: float) -> tuple[float, float]:
         """Behoud de SL/TP-afstanden van het signaal, maar ten opzichte van de werkelijke prijs."""
@@ -433,7 +528,15 @@ class Engine:
     # ------------------------------------------------------------------ Telegram
     def _process_commands(self) -> None:
         while not self.tg.commands.empty():
-            cmd = self.tg.commands.get().split()[0].split("@")[0].lower()
+            item = self.tg.commands.get()
+            if isinstance(item, tuple) and item and item[0] == "CB":
+                try:
+                    self._handle_callback(*item[1:])
+                except Exception as e:
+                    log.exception("Knop verwerken mislukt")
+                    self.tg.send(M.alert("KNOP-FOUT", repr(e)))
+                continue
+            cmd = item.split()[0].split("@")[0].lower()
             try:
                 self.tg.send(self.handle_command(cmd))
             except Exception as e:

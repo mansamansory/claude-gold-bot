@@ -54,6 +54,7 @@ Automatische berichten:
 - storingen en herstel;
 - de briefings om **07:30** en **21:30**;
 - het weekrapport op **zondag 18:00**;
+- **Knoppen bij XAUUSD-signalen** (alleen DEMO): onder elk signaal staan **✅ KOOP/VERKOOP nu (demo)** en **❌ Overslaan**. Eén tik plaatst direct een order in MT5 met de stop-loss en take-profit van het signaal. De knop is 5 minuten geldig. Op het moment van de tik controleert de bot alles opnieuw (demo-account, markt open, geen nieuws-blackout, max 1 positie, daglimiet, drawdown, pauze) en weigert als de prijs meer dan 0,25 R is weggelopen. Dubbel tikken geeft geen tweede order. S1- en BTC-meldingen hebben geen knoppen.
 - **BTC-EUR** (alleen lezen, via openbare Bitvavo-koersen): een melding bij elk nieuw BUY/SELL-signaal met stop-loss en take-profit, een dagoverzicht om 08:00 en een melding als een signaal is afgesloten. Er wordt niets gekocht of verkocht; het model is ONBEWEZEN.
 - **S1-observatie** (handelsdagen): ≈ 00:30 NL "zou nu kopen" en ≈ 03:00 NL het resultaat. Dit is alleen meten: er wordt GEEN order geplaatst.
 
