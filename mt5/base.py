@@ -19,6 +19,10 @@ class BrokerAdapter(ABC):
     def shutdown(self) -> None: ...
     @abstractmethod
     def is_connected(self) -> bool: ...
+
+    def terminal_alive(self) -> bool:
+        """True als de terminal zelf bereikbaar is (alleen de serververbinding is weg). Standaard: onbekend."""
+        return False
     @abstractmethod
     def account(self) -> AccountInfo | None: ...
     @abstractmethod

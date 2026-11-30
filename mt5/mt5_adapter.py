@@ -70,6 +70,15 @@ class MT5Adapter(BrokerAdapter):
         ti = self.mt5.terminal_info()
         return bool(ti and ti.connected)
 
+    def terminal_alive(self) -> bool:
+        """Terminal reageert (IPC werkt) maar is mogelijk niet met de server verbonden.
+        In dat geval herstelt MT5 de serververbinding zelf; opnieuw inloggen is dan schadelijk
+        (veroorzaakt 'Authorization failed' tijdens serveronderhoud)."""
+        try:
+            return self.mt5.terminal_info() is not None
+        except Exception:
+            return False
+
     @property
     def clock_verified(self) -> bool:
         """Geverifieerd = gemeten offset stabiel ÉN gelijk aan de gedocumenteerde brokerregel."""

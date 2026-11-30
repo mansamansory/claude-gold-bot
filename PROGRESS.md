@@ -363,7 +363,17 @@ Dubbel tikken / oude knop → geweigerd. Alleen geautoriseerde chat+gebruiker (c
 AUTO_LIVE blijft geblokkeerd; op een live-account verschijnen geen knoppen. 86/86 tests.
 BTC-meldingen: eigenaar koos niet voor pauzeren → blijven ONBEWEZEN-gelabeld (historisch −0,20 R/signaal).
 
+## 30-11 04:00 NL: verbeteringen stabiliteit (opdracht eigenaar "ga verder met verbeteren")
+Logboekanalyse 27-11 t/m 30-11: 8× "Authorization failed" (weekend), 7× Google News HTTP 429, Telegram-polling-
+haperingen (vanzelf hersteld). Verbeteringen (GETEST, actief na herstart):
+- MT5: als de terminal zelf leeft maar de server weg is (onderhoud), NIET opnieuw inloggen; tot 10 min wachten
+  op automatisch herstel door MT5 (event SERVER_DISCONNECTED). Daarna pas herverbinden met login. Voorkomt
+  herhaalde mislukte logins (risico op tijdelijke blokkade). Herstelmelding toont nu de duur.
+- Nieuws: per bron 60 min overslaan na HTTP 429 of serverfout (backoff); oude koppen blijven bewaard.
+- /status toont knoppen, S1-observatie en BTC-meldingen. 89/89 tests.
+
 ## Testresultaten
+- 2026-11-30 04:00: 89/89 unittests GESLAAGD (incl. 3 nieuwe stabiliteitstests)
 - 2026-11-30: 86/86 unittests GESLAAGD (incl. 9 knop-tests)
 - 2026-11-29: 77/77 unittests GESLAAGD (incl. 7 BTC-advies-tests)
 - 2026-11-29: 70/70 unittests GESLAAGD (incl. 2 Bitvavo-tests)

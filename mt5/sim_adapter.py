@@ -37,6 +37,8 @@ class SimBroker(BrokerAdapter):
     def connect(self): return self.connected
     def shutdown(self): pass
     def is_connected(self): return self.connected
+    term_alive = False
+    def terminal_alive(self): return self.term_alive
 
     def account(self):
         return AccountInfo(1, "SIM", "USD", self.equity, self.equity, self.equity, self.demo)

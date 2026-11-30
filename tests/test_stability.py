@@ -35,6 +35,48 @@ class StabilityTests(unittest.TestCase):
         self.assertTrue(any("VERBINDING HERSTELD" in m for m in e.tg.sent))
         self.assertEqual(e.status, market.OPEN)
 
+    def test_server_outage_with_live_terminal_does_not_relogin(self):
+        e, br = make_engine("SIGNAL_ONLY")
+        e.startup()
+        e.step()
+        br.connected, br.term_alive = False, True
+        connects = []
+        br.connect = lambda: connects.append(1) or br.connected
+        for _ in range(5):
+            e.step()
+        self.assertEqual(e.status, market.DISCONNECTED)
+        self.assertEqual(connects, [])          # geen nieuwe login zolang de terminal zelf herstelt
+        br.connected = True
+        e.step()
+        self.assertEqual(e.status, market.OPEN)
+        self.assertTrue(any("VERBINDING HERSTELD" in m for m in e.tg.sent))
+
+    def test_server_outage_longer_than_wait_does_relogin(self):
+        e, br = make_engine("SIGNAL_ONLY")
+        e.startup()
+        e.step()
+        br.connected, br.term_alive = False, True
+        connects = []
+        br.connect = lambda: connects.append(1) or br.connected
+        e.step()
+        e.disconnected_since -= e.TERMINAL_WAIT_S + 1   # 10 min voorbij
+        e.step()
+        self.assertEqual(len(connects), 1)
+
+    def test_news_source_backoff_after_429(self):
+        import urllib.error
+        from news.feed import NewsService
+        calls = []
+
+        def fetch(url):
+            calls.append(url)
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", None, None)
+        cfg = {"calendar_url": "http://kal", "rss_feeds": [{"name": "G", "url": "http://g"}]}
+        svc = NewsService(cfg, fetch=fetch)
+        svc.refresh()
+        svc.refresh()   # tweede keer: beide bronnen in backoff → geen nieuwe aanvragen
+        self.assertEqual(calls, ["http://kal", "http://g"])
+
     def test_pause_survives_restart(self):
         e, br = make_engine("SIGNAL_ONLY")
         e.startup()

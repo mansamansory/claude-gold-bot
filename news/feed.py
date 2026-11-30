@@ -22,6 +22,7 @@ import logging
 import re
 import threading
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -125,6 +126,19 @@ class NewsService:
         self._lock = threading.Lock()
         self._snap = NewsSnapshot()
         self._stop = threading.Event()
+        self._skip_until: dict[str, float] = {}   # bron → tijdstip (time.time) tot wanneer overslaan
+
+    BACKOFF_S = 3600   # na 'te veel aanvragen' (HTTP 429) of serverfout een bron 60 min overslaan
+
+    def _get(self, key: str, url: str) -> bytes:
+        if time.time() < self._skip_until.get(key, 0):
+            raise RuntimeError("tijdelijk overgeslagen na eerdere weigering (backoff)")
+        try:
+            return self._fetch(url)
+        except urllib.error.HTTPError as e:
+            if e.code == 429 or e.code >= 500:
+                self._skip_until[key] = time.time() + self.BACKOFF_S
+            raise
 
     @staticmethod
     def _http(url: str) -> bytes:
@@ -135,13 +149,13 @@ class NewsService:
     def refresh(self) -> NewsSnapshot:
         snap, errs = NewsSnapshot(), []
         try:
-            snap.events = parse_calendar(self._fetch(self.cfg["calendar_url"]).decode("utf-8"))
+            snap.events = parse_calendar(self._get("kalender", self.cfg["calendar_url"]).decode("utf-8"))
         except Exception as e:
             errs.append(f"kalender: {e}")
         seen = set()
         for src in self.cfg["rss_feeds"]:
             try:
-                for h in parse_rss(self._fetch(src["url"]), src["name"]):
+                for h in parse_rss(self._get(src["name"], src["url"]), src["name"]):
                     key = h.title.lower()[:80]
                     if key not in seen:
                         seen.add(key)

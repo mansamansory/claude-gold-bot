@@ -49,6 +49,8 @@ class Engine:
         self.next_reconnect = 0.0
         self.last_heartbeat = 0.0
         self.news = None            # NewsService (optioneel)
+        self.waiting_terminal = False   # serververbinding weg, terminal leeft: wachten i.p.v. opnieuw inloggen
+        self.disconnected_since = 0.0
         self.s1 = None              # S1-observatie (alleen meten/melden, nooit orders)
         self.btc = None             # BTC-EUR alleen-lezen adviesmodel (main.py koppelt feed + advisor)
         if cfg.get("s1_observer", {}).get("enabled"):
@@ -143,9 +145,12 @@ class Engine:
         if not self.broker.is_connected():
             self._handle_disconnect()
             return
-        if self.reconnect_failures:
-            self.tg.send(M.alert("VERBINDING HERSTELD", "MT5 is weer verbonden."))
+        if self.reconnect_failures or self.waiting_terminal:
+            secs = int(time.time() - self.disconnected_since) if self.disconnected_since else 0
+            self.tg.send(M.alert("VERBINDING HERSTELD", f"MT5 is weer verbonden (na {secs} s)."))
             self.reconnect_failures = 0
+        self.waiting_terminal = False
+        self.disconnected_since = 0.0
 
         tick = self.broker.tick()
         age = (now - tick.time_utc).total_seconds() if tick and tick.time_utc else None
@@ -209,10 +214,22 @@ class Engine:
             self.db.event("INFO", "HEARTBEAT", f"status={self.status} mode={self.mode}")
             log.info("Heartbeat: status=%s mode=%s", self.status, self.mode)
 
+    TERMINAL_WAIT_S = 600   # zolang de terminal zelf leeft: 10 min wachten op eigen herstel van MT5
+
     def _handle_disconnect(self) -> None:
         self._set_status(market.DISCONNECTED)
         L = self.cfg["loop"]
-        if time.time() < self.next_reconnect:
+        now_s = time.time()
+        if not self.disconnected_since:
+            self.disconnected_since = now_s
+        if self.broker.terminal_alive() and now_s - self.disconnected_since < self.TERMINAL_WAIT_S:
+            # Alleen de server is weg (bv. weekendonderhoud): MT5 herstelt dit zelf. Niet opnieuw inloggen.
+            if not self.waiting_terminal:
+                self.waiting_terminal = True
+                log.warning("MT5-terminal leeft, serververbinding weg — wacht op automatisch herstel (max 10 min)")
+                self.db.event("WARNING", "SERVER_DISCONNECTED", "terminal leeft; geen nieuwe login")
+            return
+        if now_s < self.next_reconnect:
             return
         self.reconnect_failures += 1
         if self.reconnect_failures == L["max_reconnect_attempts"]:
@@ -553,6 +570,8 @@ class Engine:
                     f"Veiligheidsstop: {'JA' if self.safety_stop else 'nee'}\n"
                     f"MT5 verbonden: {'ja' if self.broker.is_connected() else 'NEE'}\n"
                     f"Klok geverifieerd: {'ja' if self.broker.clock_verified else 'nee'}\n"
+                    f"Knoppen in signalen: {'aan (demo)' if self._buttons_on() else 'uit'}\n"
+                    f"S1-observatie: {'aan' if self.s1 else 'uit'} | BTC-meldingen: {'aan' if self.btc else 'uit'}\n"
                     f"Tijd: {fmt_nl(now)}")
         if cmd == "/price":
             t = self.broker.tick()
