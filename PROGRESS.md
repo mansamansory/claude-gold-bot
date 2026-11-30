@@ -344,6 +344,14 @@ Label "STRATEGISCH (bewezen)" pas als vooraf vastgelegd: ≥ 30 live signalen, g
 positief in historische toets na kosten. Tot dan: ONBEWEZEN. Bot past zelf nooit regels aan; wijzigingen alleen
 na voorstel Claude + akkoord eigenaar. Maandevaluaties gepland: 28-12-2026, 25-01-2027, 22-02-2027 (09:40 NL).
 
+## 30-11 03:13-03:17 NL: bot herstart door Claude (op verzoek eigenaar, via Verkenner) + BTC-export + historische toets
+Herstart: STOP-bestand 02:13:13 UTC, START_BOT 02:13:40 UTC, OPEN 02:13:46; tabel btc_signals aanwezig → BTC actief.
+EXPORT_BTC (Bitvavo, openbaar): 1d 2.824 candles (8-3-2019 t/m 29-11-2026), 4h 16.941, 1h 67.584.
+Historische toets huidige BTC-regels (research/btc_backtest.py, reports/btc_backtest.json): 281 signalen,
+na kosten-aanname 0,25%/kant gem −0,20 R (t −2,53, PF 0,71); negatief in ontwikkeling, validatie én test;
+BUY −0,23 R, SELL −0,16 R. Bruto (zonder kosten) −0,006 R → GEEN voorsprong; kosten maken het verliesgevend.
+Status BTC-model: GETEST — historisch verliesgevend. Besluit eigenaar nodig over de BUY/SELL-meldingen.
+
 ## Testresultaten
 - 2026-11-29: 77/77 unittests GESLAAGD (incl. 7 BTC-advies-tests)
 - 2026-11-29: 70/70 unittests GESLAAGD (incl. 2 Bitvavo-tests)
