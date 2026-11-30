@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from core.timeutil import fmt_nl, utc_now
+from core.timeutil import fmt_nl, to_nl, utc_now
 
 HEADER = "CLAUDE GOLD BOT"
 
@@ -31,6 +31,37 @@ def signal_msg(sig, status: str, symbol: str, is_demo: bool, volume=None, risk_p
     return "\n".join(lines)
 
 
+def button_signal_msg(sig, symbol: str, price: float, sl: float, tp: float, volume, risk_pct: float,
+                      expiry_utc, test: bool = False) -> str:
+    """Compact signaalbericht voor de telefoon, bedoeld om met één knop te bevestigen."""
+    buy = sig.action == "BUY"
+    head = "🟢 KOOP" if buy else "🔴 VERKOOP"
+    risk = abs(price - sl)
+    rr = abs(tp - price) / risk if risk else 0
+    lines = [f"{HEADER}{'  ·  TESTBERICHT' if test else ''}", "",
+             f"{head} {symbol}  ·  DEMO  ·  VOORGESTELD", "━━━━━━━━━━━━━━",
+             f"Instap  ≈ {price:.2f}",
+             f"Stop    {sl:.2f}   ({'-' if buy else '+'}{risk:.2f})",
+             f"Doel    {tp:.2f}   ({'+' if buy else '-'}{abs(tp - price):.2f})  ·  {rr:.1f}R",
+             f"Lot {volume}  ·  risico {risk_pct:.2f}%", "━━━━━━━━━━━━━━",
+             f"Reden: {sig.reason}"]
+    if sig.meta.get("news"):
+        lines.append(f"Nieuws: {sig.meta['news']}")
+    lines += ["", f"⏱ Knop geldig tot {to_nl(expiry_utc):%H:%M} (NL-tijd)",
+              "Tik = directe order in MT5 met deze stop en dit doel. Alle veiligheidschecks gebeuren opnieuw."]
+    if test:
+        lines.append("\n🧪 TEST: de knoppen plaatsen GEEN order.")
+    return "\n".join(lines)
+
+
+def button_rows(action: str, volume, pid: str, test: bool = False) -> list[list[tuple[str, str]]]:
+    """Twee rijen: grote bevestigknop bovenaan, overslaan eronder (minder kans op mis-tikken)."""
+    word, icon = ("KOPEN", "🟢") if action == "BUY" else ("VERKOPEN", "🔴")
+    t = "t" if test else ""
+    return [[(f"{icon} {word} · {volume} lot", f"{t}x:{pid}")],
+            [("❌ Overslaan", f"{t}s:{pid}")]]
+
+
 def closed_msg(t, is_demo: bool) -> str:
     net = t.profit + t.commission + t.swap
     return "\n".join([HEADER, "", f"Positie GESLOTEN ({t.close_reason})", f"Richting: {t.side}",
@@ -53,6 +84,7 @@ HELP = """CLAUDE GOLD BOT — commando's
 /week — weekrapport (ook elke zondag 18:00)
 /s1 — stand S1-observatie (Aziatisch blok, geen orders)
 /btc — BTC-EUR analyse (informatief, alleen lezen)
+/testknop — testbericht met knoppen (plaatst geen order)
 /strategy — actieve strategie
 /news — nieuwsbriefing goud en USD
 /mode — huidige handelsmodus

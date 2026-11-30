@@ -22,7 +22,11 @@ def tap(e, kind):
 class ButtonTests(unittest.TestCase):
     def test_signal_offers_buttons_without_order(self):
         e, b = signal_with_buttons()
-        self.assertIn("KOOP nu (demo)", e.tg.buttons[0][0][0])
+        self.assertIn("KOPEN", e.tg.buttons[0][0][0])
+        self.assertTrue(e.tg.buttons[0][0][1].startswith("x:"))
+        self.assertTrue(e.tg.buttons[1][0][1].startswith("s:"))
+        self.assertIn("🟢 KOOP", e.tg.sent[-1])
+        self.assertIn("Knop geldig tot", e.tg.sent[-1])
         self.assertEqual(b.positions(e.magic), [])
         self.assertTrue(e.db.get("btn_pending")["id"])
 
@@ -80,6 +84,31 @@ class ButtonTests(unittest.TestCase):
         e._process_commands()
         self.assertEqual(b.positions(e.magic), [])
         self.assertIn("Dit signaal is niet meer actief.", e.tg.answers)
+
+    def test_test_buttons_never_order(self):
+        e, b = make_engine("SIGNAL_ONLY", BUY)
+        e.startup()
+        self.assertIn("verstuurd", e.handle_command("/testknop"))
+        self.assertIn("TESTBERICHT", e.tg.sent[-1])
+        t = e.db.get("btn_test")
+        e.tg.commands.put(("CB", f"tx:{t['id']}", "cb", 4242))
+        e._process_commands()
+        self.assertEqual(b.positions(e.magic), [])
+        self.assertTrue(any("Knoptest geslaagd" in m for m in e.tg.sent))
+        e.tg.commands.put(("CB", f"tx:{t['id']}", "cb", 4242))   # nogmaals: oude testknop
+        e._process_commands()
+        self.assertIn("Oude testknop.", e.tg.answers)
+
+    def test_testknop_file_trigger(self):
+        import tempfile
+        from pathlib import Path
+        e, b = make_engine("SIGNAL_ONLY", BUY)
+        e.stop_file = Path(tempfile.mkdtemp()) / "STOP"
+        (e.stop_file.parent / "TESTKNOP").write_text("")
+        e.startup()
+        e.step()
+        self.assertFalse((e.stop_file.parent / "TESTKNOP").exists())
+        self.assertTrue(any("TESTBERICHT" in m for m in e.tg.sent))
 
     def test_max_one_position(self):
         e, b = signal_with_buttons()

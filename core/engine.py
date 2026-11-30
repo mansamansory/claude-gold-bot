@@ -130,6 +130,9 @@ class Engine:
             self.running = False
             return
         self._process_commands()
+        if self.stop_file and (self.stop_file.parent / "TESTKNOP").exists():
+            (self.stop_file.parent / "TESTKNOP").unlink()
+            self.tg.send(self.send_test_buttons())
         if getattr(self.tg, "outbox", None):
             self.tg.flush()
         self._heartbeat()
@@ -458,19 +461,43 @@ class Engine:
 
     def _offer_buttons(self, sig: Signal, price: float, vol, risk_pct) -> None:
         pid = uuid.uuid4().hex[:8]
-        cfgb = self.cfg.get("telegram_buttons", {})
-        mins = int(cfgb.get("expiry_seconds", 300)) // 60
-        word = "KOOP" if sig.action == BUY else "VERKOOP"
-        text = (M.signal_msg(sig, "VOORGESTELD — bevestig met de knop", self.symbol, self.is_demo, vol, risk_pct)
-                + f"\n\nKnop geldig {mins} min. Eén tik = order op je DEMO-account met deze SL/TP.")
-        mid = self.tg.send_buttons(text, [[(f"✅ {word} nu (demo)", f"x:{pid}"), ("❌ Overslaan", f"s:{pid}")]])
+        expiry = utc_now() + timedelta(seconds=int(self.cfg.get("telegram_buttons", {}).get("expiry_seconds", 300)))
+        sl, tp = self._levels(sig, price)
+        text = M.button_signal_msg(sig, self.symbol, price, sl, tp, vol, risk_pct, expiry)
+        mid = self.tg.send_buttons(text, M.button_rows(sig.action, vol, pid))
         self.db.set("btn_pending", {"id": pid, "action": sig.action, "reason": sig.reason,
                                     "candle": iso(sig.candle_utc) if sig.candle_utc else None,
                                     "entry_ref": sig.entry_ref, "sl": sig.sl, "tp": sig.tp, "price": price,
                                     "created": iso(utc_now()), "msg_id": mid, "used": False})
 
+    def send_test_buttons(self) -> str:
+        """Testbericht met knoppen. Een tik plaatst NOOIT een order (aparte callback 'tx'/'ts')."""
+        pid = uuid.uuid4().hex[:8]
+        tick = self.broker.tick() if self.broker.is_connected() else None
+        price = tick.ask if tick else 3650.00
+        sig = Signal(BUY, "testbericht — controle van de knoppen", None, price, round(price - 15, 2), round(price + 30, 2))
+        expiry = utc_now() + timedelta(seconds=int(self.cfg.get("telegram_buttons", {}).get("expiry_seconds", 300)))
+        text = M.button_signal_msg(sig, self.symbol, price, sig.sl, sig.tp, 0.01, 0.25, expiry, test=True)
+        mid = self.tg.send_buttons(text, M.button_rows(BUY, 0.01, pid, test=True))
+        self.db.set("btn_test", {"id": pid, "msg_id": mid})
+        self.db.event("INFO", "BTN_TEST", f"testbericht {pid} (msg {mid})")
+        return "Testbericht met knoppen verstuurd." if mid else "Testbericht verstuurd zonder knoppen (Telegram-fout)."
+
     def _handle_callback(self, data: str, cb_id, msg_id) -> None:
         kind, _, pid = (data or "").partition(":")
+        if kind in ("tx", "ts"):
+            t = self.db.get("btn_test") or {}
+            self.tg.remove_buttons(msg_id)
+            if t.get("id") != pid:
+                self.tg.answer_callback(cb_id, "Oude testknop.")
+                return
+            self.db.set("btn_test", {})
+            what = "KOPEN" if kind == "tx" else "Overslaan"
+            self.db.event("INFO", "BTN_TEST_OK", f"{what} {pid}")
+            self.tg.answer_callback(cb_id, f"✅ Test geslaagd: '{what}' ontvangen. Geen order geplaatst.")
+            self.tg.send(f"{M.HEADER}\n\n🧪 Knoptest geslaagd: de bot ontving '{what}' van jouw account. "
+                         "Er is GEEN order geplaatst.")
+            return
         p = self.db.get("btn_pending")
         if not p or p.get("id") != pid:
             self.tg.answer_callback(cb_id, "Dit signaal is niet meer actief.")
@@ -596,6 +623,8 @@ class Engine:
             day = now.date().isoformat()
             nets = [r[3] + r[4] + r[5] for r in self.db.trades() if r[6].startswith(day)]
             return format_summary(summarize(nets), f"Dagrapport {day} (UTC-dag)")
+        if cmd == "/testknop":
+            return self.send_test_buttons()
         if cmd == "/btc":
             return self.btc.report(now) if self.btc else "BTC-meldingen staan uit."
         if cmd == "/s1":

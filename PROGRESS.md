@@ -372,7 +372,14 @@ haperingen (vanzelf hersteld). Verbeteringen (GETEST, actief na herstart):
 - Nieuws: per bron 60 min overslaan na HTTP 429 of serverfout (backoff); oude koppen blijven bewaard.
 - /status toont knoppen, S1-observatie en BTC-meldingen. 89/89 tests.
 
+## 30-11 04:05 NL: knoppen-opmaak verbeterd + testbericht
+Bericht compact voor telefoon (🟢 KOOP / 🔴 VERKOOP, instap/stop/doel met afstand en R, lot + risico, geldig-tot-tijd).
+Knoppen in 2 rijen: grote bevestigknop "🟢 KOPEN · 0.xx lot" boven, "❌ Overslaan" eronder (minder mis-tikken).
+Nieuw: /testknop en bestand data/TESTKNOP → testbericht met aparte callbacks (tx/ts) die NOOIT een order plaatsen.
+91/91 tests.
+
 ## Testresultaten
+- 2026-11-30 04:05: 91/91 unittests GESLAAGD
 - 2026-11-30 04:00: 89/89 unittests GESLAAGD (incl. 3 nieuwe stabiliteitstests)
 - 2026-11-30: 86/86 unittests GESLAAGD (incl. 9 knop-tests)
 - 2026-11-29: 77/77 unittests GESLAAGD (incl. 7 BTC-advies-tests)

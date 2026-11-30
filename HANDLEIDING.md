@@ -39,6 +39,7 @@ Je ziet er alleen statuswissels in, plus een "heartbeat" één keer per uur.
 | /report | dagrapport |
 | /week | weekrapport (komt ook vanzelf elke zondag 18:00) |
 | /s1 | stand van de S1-observatie |
+| /testknop | testbericht met knoppen — een tik plaatst GEEN order |
 | /btc | BTC-EUR-analyse nu: advies (BUY/SELL/HOLD), stop-loss, take-profit, steun/weerstand (informatief) |
 | /news | nieuwsbriefing goud en USD |
 | /strategy | actieve strategie |
