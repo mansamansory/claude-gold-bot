@@ -393,6 +393,19 @@ Nieuw: /testknop en bestand data/TESTKNOP → testbericht met aparte callbacks (
 Status fase 3: 4/6 (ongewijzigd). Fase 7: 7/9 — weekend-sluiting/heropening nu GEVERIFIEERD; weekduur en
 zomertijdwissel (8-3-2027) open.
 
+## Onderzoeksronde 3 (30-11 avond) — populaire YouTube/TradingView-goudstrategieën
+Voorgeregistreerd (commit 986de11 vóór de eerste run). M1 dec-2024 t/m nov-2026, kosten 0,32 USD/oz, 60/20/20.
+Codefout ná de eerste run in Y3 (eindtijd viel op de vorige avond → 0 trades) hersteld zonder regelwijziging; vermeld.
+- Y1 NY Opening Range Breakout (09:30-10:00 NY, M5-slot erbuiten, stop andere kant, 2R): ontw +0,044 R (t 0,71,
+  PF 1,11), valid +0,021 (PF 1,05), test +0,16 (t 1,38, PF 1,41). Positief in alle drie de delen maar NIET
+  significant (t ver onder 2,58) → ZAKT op criteria; ZWAKKE KANDIDAAT (450 trades, gem ≈ +0,06 R).
+- Y2 Londense sweep van de Aziatische range (fade): ontw −0,10 R, test −0,34 R → ZAKT.
+- Y3 Vorige-dag high/low sweep (CRT): −0,07 / −0,12 / −0,04 R → ZAKT.
+- Y4 "4-uursrange op 5 min" (YouTube-scalp): −0,12 / +0,02 / −0,11 R → ZAKT.
+- Y5 Short vóór de Londen-PM-fix: ≈ 0 R (t −0,03) → ZAKT.
+Conclusie: geen van de populaire strategieën haalt het criterium; alleen de NY-ORB is overal licht positief.
+Voorstel (alleen met akkoord): Y1 als observatie meelopen zoals S1 (geen orders), zodat vooruit gemeten wordt.
+
 ## Testresultaten
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
 - 2026-11-30 04:00: 89/89 unittests GESLAAGD (incl. 3 nieuwe stabiliteitstests)

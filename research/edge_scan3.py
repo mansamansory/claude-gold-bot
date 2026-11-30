@@ -168,7 +168,8 @@ def y3_pd_sweep(m1, d5):
             else:
                 continue
             tp = b.close + side * 2 * abs(b.close - sl)
-            r = simulate(m1, t + pd.Timedelta(minutes=5), side, sl, tp, at(g, 960) or g.index[-1])
+            gd = g[g.ny_day == ny_day]   # eindtijd op dezelfde NY-datum (fix 30-11: eerst viel 16:00 op de vorige avond)
+            r = simulate(m1, t + pd.Timedelta(minutes=5), side, sl, tp, at(gd, 960) or gd.index[-1])
             if r:
                 out.append((t, side, *r))
             break
