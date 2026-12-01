@@ -53,6 +53,21 @@ class S1ObserverTests(unittest.TestCase):
         self.assertEqual(len(r), 1)
         self.assertAlmostEqual(r[0], (3660.0 - 3650.2 - 0.07) / 15.0, places=6)
 
+    def test_regime_logged(self):
+        from strategy.s1_observer import regime
+        obs, b, db, tg = setup()
+        b.set_candles("H1", h1_candles(ENTRY))
+        # 300 dalende dagen, laatste dagen extra beweeglijk → trend neer, vol hoog
+        d1 = [Candle(ENTRY - timedelta(days=301 - i), 4000 - i, 4000 - i + (40 if i > 290 else 5),
+                     4000 - i - (40 if i > 290 else 5), 4000 - i) for i in range(1, 301)]
+        b.set_candles("D1", d1)
+        self.assertEqual(regime(d1), "trend_neer_vol_hoog")
+        b.set_tick(3650.0, 3650.2)
+        obs.step(ENTRY, b, True)
+        self.assertEqual(db.conn.execute("SELECT regime FROM s1_obs").fetchone()[0], "trend_neer_vol_hoog")
+        self.assertIn("Marktregime: trend neer vol hoog", tg.sent[0])
+        self.assertEqual(regime(d1[:100]), "onbekend")
+
     def test_stop_on_bid(self):
         obs, b, db, tg = setup()
         b.set_candles("H1", h1_candles(ENTRY))

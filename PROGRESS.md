@@ -441,7 +441,14 @@ Beschrijvend (geen criterium): S1-goud per regime — trend op/vol hoog +0,050% 
 trend neer/vol laag +0,044% (t 4,4), trend neer/vol HOOG +0,011% (t 0,6). Mogelijke zwakke plek: dalende markt
 met hoge volatiliteit → als nieuwe hypothese vooruit volgen (regime per S1-meting vastleggen), niet nu toepassen.
 
+## 01-12 14:18 NL: hypothese R1 vastgelegd (akkoord eigenaar) — regime bij elke S1-meting
+R1 (vooraf, vooruit te toetsen eind feb 2027): S1 presteert in het regime "trend neer + volatiliteit hoog" slechter
+dan in de andere regimes. Regime = slot vs SMA(200) D1; volatiliteit = ATR(14)/slot vs mediaan (±280 dagen).
+De S1-observatie legt het regime vast (kolom regime, ook in de Telegram-melding); er wordt NIET op gefilterd.
+Let op: in 3 maanden komen er weinig dagen per regime → R1 wordt mogelijk pas later beoordeelbaar. 92/92 tests.
+
 ## Testresultaten
+- 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
 - 2026-11-30 04:00: 89/89 unittests GESLAAGD (incl. 3 nieuwe stabiliteitstests)
 - 2026-11-30: 86/86 unittests GESLAAGD (incl. 9 knop-tests)

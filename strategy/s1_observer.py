@@ -46,10 +46,28 @@ def stats(rs: list[float]) -> dict:
             "PF": gw / gl if gl else None, "winrate": 100 * sum(x > 0 for x in rs) / n}
 
 
+def regime(daily) -> str:
+    """Marktregime bij instap (hypothese R1, vastgelegd 01-12-2026; alleen vastleggen, NIET filteren):
+    trend = slot vs SMA(200) op afgesloten dagcandles; volatiliteit = ATR(14)/slot vs mediaan daarvan over
+    de beschikbare dagen (max ±280). Geeft bv. 'trend_neer_vol_hoog' of 'onbekend'."""
+    if len(daily) < 215:
+        return "onbekend"
+    cl = [c.close for c in daily]
+    sma200 = sum(cl[-200:]) / 200
+    trs = [max(c.high - c.low, abs(c.high - p.close), abs(c.low - p.close)) for p, c in zip(daily[:-1], daily[1:])]
+    ap = [sum(trs[i - 14:i]) / 14 / daily[i].close for i in range(14, len(trs) + 1)]
+    cur, med = ap[-1], sorted(ap)[len(ap) // 2]
+    return f"trend_{'op' if cl[-1] > sma200 else 'neer'}_vol_{'hoog' if cur > med else 'laag'}"
+
+
 class S1Observer:
     def __init__(self, db, tg, symbol: str = "XAUUSD"):
         self.db, self.tg, self.symbol = db, tg, symbol
         db.conn.execute(SCHEMA)
+        try:
+            db.conn.execute("ALTER TABLE s1_obs ADD COLUMN regime TEXT")
+        except Exception:
+            pass  # kolom bestaat al
         db.conn.commit()
 
     # ------------------------------------------------------------------ opslag
@@ -83,14 +101,20 @@ class S1Observer:
             return
         r_usd = ATR_MULT * a
         sl = round(tick.ask - r_usd, 2)
-        self.db._x("INSERT INTO s1_obs(day,entry_utc,ask,bid,atr,r_usd,sl) VALUES(?,?,?,?,?,?,?)",
-                   (day, iso(now), tick.ask, tick.bid, a, r_usd, sl))
+        try:
+            d1 = [c for c in broker.candles("D1", 300) if c.open_utc + timedelta(days=1) <= now]
+            reg = regime(d1)
+        except Exception:
+            reg = "onbekend"
+        self.db._x("INSERT INTO s1_obs(day,entry_utc,ask,bid,atr,r_usd,sl,regime) VALUES(?,?,?,?,?,?,?,?)",
+                   (day, iso(now), tick.ask, tick.bid, a, r_usd, sl, reg))
         self.db.event("INFO", "S1_OBS_IN", f"{day} ask {tick.ask} sl {sl}")
         self.tg.send(
             "CLAUDE GOLD BOT\n\n🔭 S1-OBSERVATIE (GEEN order)\n"
             f"Zou nu KOPEN {self.symbol} — {fmt_nl(now)}\n"
             f"Ask {tick.ask:.2f} | spread {tick.ask - tick.bid:.2f}\n"
             f"Stop {sl:.2f} (1,5×ATR H1 = {r_usd:.2f})\n"
+            f"Marktregime: {reg.replace('_', ' ')}\n"
             "Meting sluit om 03:59 servertijd (≈ 03:00 NL).")
 
     def _monitor(self, row, now, srv, mins, broker) -> None:
