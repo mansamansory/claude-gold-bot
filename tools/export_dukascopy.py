@@ -51,7 +51,12 @@ def parse(raw: bytes, day: date, divisor: float) -> list[tuple]:
     return out
 
 
+class FetchError(RuntimeError):
+    pass
+
+
 def fetch(url: str, tries: int = 4) -> bytes:
+    reason = "?"
     for k in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (claude-gold-bot research)"})
@@ -60,10 +65,14 @@ def fetch(url: str, tries: int = 4) -> bytes:
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return b""
-            time.sleep(2 * (k + 1))
-        except (urllib.error.URLError, TimeoutError, OSError):
-            time.sleep(2 * (k + 1))
-    raise RuntimeError(f"download mislukt na {tries} pogingen: {url}")
+            reason = f"HTTP {e.code} {e.reason}"
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            reason = f"{type(e).__name__}: {getattr(e, 'reason', e)}"
+        time.sleep(2 * (k + 1))
+    raise FetchError(reason)
+
+
+MAX_CONSEC_FAIL = 10
 
 
 def days(y: int, until: date):
@@ -88,7 +97,8 @@ def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, paus
             last = date.fromisoformat(rows[-1][:10])
     lo, hi = PLAUSIBLE[sym]
     new = not path.exists()
-    n = bad = 0
+    n = bad = consec = 0
+    fails: list[date] = []
     with path.open("a", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         if new:
@@ -96,7 +106,16 @@ def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, paus
         for d in days(y, until):
             if last and d <= last:
                 continue
-            rows = parse(fetcher(url_for(sym, d)), d, DIVISOR[sym])
+            try:
+                rows = parse(fetcher(url_for(sym, d)), d, DIVISOR[sym])
+                consec = 0
+            except FetchError as e:
+                fails.append(d)
+                consec += 1
+                print(f"  {sym} {d}: download mislukt ({e}), dag overgeslagen")
+                if consec >= MAX_CONSEC_FAIL:
+                    raise FetchError(f"{consec} dagen achter elkaar mislukt, laatste reden: {e}")
+                continue
             if rows and not (lo <= rows[0][4] <= hi):
                 bad += 1
                 print(f"  LET OP {sym} {d}: prijs {rows[0][4]} buiten verwacht bereik, dag overgeslagen")
@@ -106,10 +125,33 @@ def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, paus
             if d.day == 1:
                 print(f"  {sym} {d:%Y-%m}: bezig…", flush=True)
             time.sleep(pause)
-    if until >= date(y, 12, 31):
+    if fails:
+        (folder / f"dukascopy_{sym}_{y}_mislukt.txt").write_text("\n".join(map(str, fails)))
+    if until >= date(y, 12, 31) and not fails:
         done.write_text(datetime.now(timezone.utc).isoformat())
     print(f"{sym} {y}: {n} minuten toegevoegd{f', {bad} dagen afgekeurd' if bad else ''} → {path.name}")
     return path
+
+
+def preflight(fetcher=None) -> bool:
+    """Test één bekende handelsdag, zodat een verbindingsprobleem meteen duidelijk is."""
+    fetcher = fetcher or (lambda u: fetch(u, tries=2))
+    d = date(2025, 1, 7)
+    u = url_for("XAUUSD", d)
+    print(f"Verbindingstest: {u}")
+    try:
+        rows = parse(fetcher(u), d, DIVISOR["XAUUSD"])
+    except FetchError as e:
+        print(f"Verbindingstest MISLUKT: {e}")
+        if "CERTIFICATE" in str(e).upper() or "SSL" in str(e).upper():
+            print("Oorzaak lijkt een certificaatprobleem van Python/Windows (geen fout in de bot).")
+        print("Stuur Claude een foto van dit venster.")
+        return False
+    if not rows:
+        print("Verbindingstest: server gaf geen gegevens terug. Stuur Claude een foto van dit venster.")
+        return False
+    print(f"Verbindingstest OK: {len(rows)} minuten, eerste: {rows[0]}")
+    return True
 
 
 def main(argv=None) -> int:
@@ -121,12 +163,19 @@ def main(argv=None) -> int:
     folder = Path(__file__).resolve().parent.parent / "data"
     folder.mkdir(exist_ok=True)
     until = datetime.now(timezone.utc).date() - timedelta(days=1)
+    if not preflight():
+        return 1
     for sym in a.symbolen:
         if sym not in DIVISOR:
             print(f"onbekend symbool {sym}; bekend: {', '.join(DIVISOR)}")
             continue
-        for y in range(a.van, a.tot + 1):
-            export_year(sym, y, folder, until)
+        for y in range(a.tot, a.van - 1, -1):          # nieuwste jaren eerst (belangrijkst)
+            try:
+                export_year(sym, y, folder, until)
+            except FetchError as e:
+                print(f"GESTOPT bij {sym} {y}: {e}")
+                print("Start later opnieuw; wat al binnen is blijft bewaard. Stuur Claude een foto van dit venster.")
+                return 1
     print("Klaar. Laat het Claude weten; de bestanden staan in de map data.")
     return 0
 

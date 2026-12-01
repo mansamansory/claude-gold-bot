@@ -504,7 +504,7 @@ Alles wat getest is staat nu ook in research/STRATEGIE_CATALOGUS.md (inclusief a
 ## 01-12 lange minuutdata: EXPORT_DUKASCOPY.bat klaargezet
 tools/export_dukascopy.py haalt gratis M1-bid-data (XAUUSD, XAGUSD, 2004 → gisteren) van de openbare Dukascopy-datafeed
 naar data/dukascopy_<SYMBOOL>_M1_<jaar>.csv; hervatbaar, prijs-sanitycheck per dag, geen account/sleutels, raakt de bot
-niet aan. 3 nieuwe tests (95/95). Nog NIET op de pc uitgevoerd; formaat/deler is pas na de eerste echte download geverifieerd.
+niet aan. 6 tests (98/98). 1e run op pc 01-12 18:15: download 2004-01-04 mislukt zonder reden → script toont nu de reden, slaat losse dagen over (lijst *_mislukt.txt), stopt na 10 op rij, doet eerst een verbindingstest en begint bij de nieuwste jaren. Nog geen data binnen; formaat/deler is pas na de eerste echte download geverifieerd.
 Let op: Dukascopy-prijzen ≠ Pepperstone-prijzen (kleine verschillen); alleen voor onderzoek.
 
 ## Testresultaten

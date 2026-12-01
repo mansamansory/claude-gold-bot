@@ -43,6 +43,31 @@ class TestDukascopy(unittest.TestCase):
             dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0)
             self.assertEqual(len(calls), n)            # hervatten: niets opnieuw (behalve na laatste dag)
 
+    def test_failing_day_is_skipped_and_logged(self):
+        good = bi5([(0, 2650000, 2651000, 2649000, 2652000, 1.0)])
+
+        def fetcher(url):
+            if "/00/02/" in url:
+                raise dk.FetchError("HTTP 503")
+            return good
+        with tempfile.TemporaryDirectory() as t:
+            folder = Path(t)
+            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0)
+            self.assertEqual(len(p.read_text().splitlines()), 3)
+            self.assertIn("2025-01-02", (folder / "dukascopy_XAUUSD_2025_mislukt.txt").read_text())
+
+    def test_many_failures_stop(self):
+        def fetcher(url):
+            raise dk.FetchError("URLError: geen verbinding")
+        with tempfile.TemporaryDirectory() as t:
+            with self.assertRaises(dk.FetchError):
+                dk.export_year("XAUUSD", 2025, Path(t), date(2025, 1, 31), fetcher, pause=0)
+
+    def test_preflight(self):
+        good = bi5([(0, 2650000, 2651000, 2649000, 2652000, 1.0)])
+        self.assertTrue(dk.preflight(lambda u: good))
+        self.assertFalse(dk.preflight(lambda u: (_ for _ in ()).throw(dk.FetchError("SSL CERTIFICATE_VERIFY_FAILED"))))
+
 
 if __name__ == "__main__":
     unittest.main()
