@@ -447,6 +447,14 @@ dan in de andere regimes. Regime = slot vs SMA(200) D1; volatiliteit = ATR(14)/s
 De S1-observatie legt het regime vast (kolom regime, ook in de Telegram-melding); er wordt NIET op gefilterd.
 Let op: in 3 maanden komen er weinig dagen per regime → R1 wordt mogelijk pas later beoordeelbaar. 92/92 tests.
 
+## 01-12 14:29 NL: eigenaarsbesluiten open opleverpunten
+- Fase 3 (eerste live signaal + ontvangst Telegram): VOORLOPIG afgevinkt op basis van het live S1-observatiesignaal
+  van 30-11 00:30 NL (aantoonbaar in Telegram ontvangen) + geslaagde knoptest 30-11 11:42. Eigenaar: "tel het mee
+  maar niet als definitieve uitslag" → status GETEST (voorlopig); GEVERIFIEERD pas bij het eerste live SMC-signaal.
+- Fase 7 weekduurtest: start herstart 01-12 13:22:22 UTC; bot bevroren (geen updates/herstarts) tot 08-12 14:30 NL.
+  Onderzoek mag door (raakt de draaiende bot niet). AI-filter-observatie (fase 6) wordt pas ná 08-12 geplaatst.
+Stand: 45/49 (waarvan F3 6/6 voorlopig).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
