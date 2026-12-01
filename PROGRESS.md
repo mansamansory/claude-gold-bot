@@ -406,6 +406,19 @@ Codefout ná de eerste run in Y3 (eindtijd viel op de vorige avond → 0 trades)
 Conclusie: geen van de populaire strategieën haalt het criterium; alleen de NY-ORB is overal licht positief.
 Voorstel (alleen met akkoord): Y1 als observatie meelopen zoals S1 (geen orders), zodat vooruit gemeten wordt.
 
+## Onderzoeksronde 4 (01-12) — methode VasilyTrader (TradingView, aangeleverd door eigenaar)
+Bronnen gelezen: "Best Trend-Following Strategies for Gold (XAUUSD) Day Trading" (EMA/SMA-cross, patronen, BOS; 4H/1H;
+alleen long; hij claimt 69-85% winst via een 1R-test op 13-37 setups sinds feb-2023) en "Pullback From Support"
+(steun + twee bullish imbalance-candles; geen stop gegeven). Profielpagina bevat geen regels.
+Voorgeregistreerd (commit 85b8c8f vóór run). Alleen long, 2R, kosten + swap meegeschaald, Bonferroni 8 → t ≥ 2,73.
+H1 (dec-2024 t/m nov-2026): alle vier positief in ontwikkeling (goudhausse 2025) en negatief in validatie/test (daling
+2026): V1 +0,59/−0,62/−0,27 R, V2 +0,24/+0,12/−0,32, V3 +0,62/+0,65/−0,64, V4 +0,50/−0,12/−0,72 → ZAKKEN.
+H4 (jun-2016 t/m nov-2026, goud +200%): V1 +0,11/−0,03/+0,30, V2 −0,12/+0,15/+0,22, V3 −0,21/+0,26/+0,60 → ZAKKEN.
+V4 H4 (pullback van steun + 2 imbalance-candles): +0,18 (t 1,12) / +0,62 / +0,45 R, 60 trades, 1R-winkans 66% →
+positief in alle delen maar NIET significant → ZWAKKE KANDIDAAT (long-only in een stijgende markt: bull-bias).
+Zijn geclaimde winkansen (69-85%) niet gehaald: onze 1R-test 51-66%. Bevestigt zijn eigen waarschuwing dat het alleen
+in sterke stijgende markten werkt.
+
 ## Testresultaten
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
 - 2026-11-30 04:00: 89/89 unittests GESLAAGD (incl. 3 nieuwe stabiliteitstests)
