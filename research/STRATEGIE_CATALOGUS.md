@@ -3,7 +3,7 @@
 Doel: elke geteste tactiek één keer vastleggen, zodat we weten wat niet werkt en niets dubbel testen.
 Werkwijze per idee: regels vooraf vastleggen en committen → één run → oordeel volgens vooraf gekozen criteria.
 Status: KANDIDAAT (wordt gevolgd) · VOLGLIJST (interessant, haalt criterium niet) · AFGEVALLEN.
-Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 langer. Kosten 0,32 USD/oz per trade.
+Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12 ook M1 2003-2026 (Forex Tester). Kosten 0,32 USD/oz per trade.
 
 | Datum | Idee (bron) | Script / rapport | Uitkomst | Status |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 langer. Kosten 0,32 USD
 | 01-12 | Z1 VWAP + EMA-stack ('ChartCode', TradingView) | edge_scan5 | −0,13 R, PF 0,76 | AFGEVALLEN |
 | 01-12 | Z2 RSI-extreem + EMA200 (TradingView 1-min scalp) | edge_scan5 | −0,18 R | AFGEVALLEN |
 | 01-12 | Z3 Londen-killzone FVG ('TG Capital 90% win rate') | edge_scan5 | −0,21 R, winkans 31% (niet 90%) | AFGEVALLEN |
-| 01-12 | Z4 Londen-openingsuur-uitbraak (Medium) | edge_scan5 | ontwikkeling −0,01 R; validatie +0,08; test +0,23 (t 1,58) | VOLGLIJST |
+| 01-12 | Z4 Londen-openingsuur-uitbraak (Medium) | edge_scan5 | ontwikkeling −0,01 R; validatie +0,08; test +0,23 (t 1,58). Bevestiging op 2003-2024 (z4_confirm): −0,054 R, t −2,83, alle 3 tijdvakken negatief, zilver ook | AFGEVALLEN (01-12, toeval in 2025-26) |
 | 01-12 | Z5 EMA 3/33 + RSI ('PTS Golden Edge') | edge_scan5 | −0,26 R, PF 0,65 | AFGEVALLEN |
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.

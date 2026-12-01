@@ -522,6 +522,21 @@ Status: GETEST in repo, NOG NIET op de pc (bevriezing). Uitrollen na 08-12 14:30
 strategy/s1_observer.py, models/s1_ai_filter.json, core/timeutil.py, tests/test_ai_observer.py, tests/test_dst_2027.py,
 research/ai_export.py; daarna herstart. Evaluatie (vooraf): eind feb 2027, gem. S1-R meedoen vs overslaan.
 
+## 01-12 23:10 lange historie binnen: Forex Tester M1 (gratis, door eigenaar gedownload)
+XAUUSD 06-05-2003 t/m 30-10-2026 (7.977.587 minuten), XAGUSD idem (7.367.600). Bid, GMT zonder zomertijd (= UTC).
+Omgezet met tools/convert_forextester.py (1 aan elkaar geplakte regel in XAUUSD overgeslagen = 2 minuten).
+Controle tegen Pepperstone M1 (dec-2024 t/m okt-2026): 99,97% van de minuten overlapt, tijd klopt (correlatie
+minuutrendement 0,978 bij 0 min verschuiving, ~0 bij ±60/120 min), Forex Tester ligt gem. 0,215 USD lager (bid-verschil
+tussen bronnen), 99% van de verschillen < 0,76 USD. Bruikbaar voor onderzoek; NIET voor de bot.
+Dukascopy-download gestopt (te sterk afgeremd: ±9 maanden in 4,5 uur); dukascopy_XAUUSD_M1_2026.csv blijft bewaard.
+Bestanden staan in de cloud-werkmap (te groot voor Git); de zips van de eigenaar zijn de bron.
+
+## 01-12 Z4-bevestiging op nieuwe data (voorgeregistreerd in 27c8019): AFGEVALLEN
+Londen-openingsuur-uitbraak op Forex Tester M1 2003-05 t/m 2024-11 (niet gebruikt bij de ontdekking):
+goud 4.505 trades, −0,054 R/trade, t −2,83, PF 0,91; tijdvakken 2003-10 −0,053 · 2011-17 −0,067 · 2018-24 −0,043;
+zilver bruto −0,075 R (t −3,82). Het positieve resultaat in 2025-26 was toeval. Van volglijst naar AFGEVALLEN.
+Les: een kandidaat uit 2 jaar data moet altijd op de lange historie bevestigd worden vóór hij iets betekent.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
