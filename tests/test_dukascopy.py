@@ -1,0 +1,48 @@
+import lzma
+import struct
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+
+from tools import export_dukascopy as dk
+
+
+def bi5(rows):
+    raw = b"".join(struct.pack(">IIIIIf", *r) for r in rows)
+    return lzma.compress(raw, format=lzma.FORMAT_ALONE)
+
+
+class TestDukascopy(unittest.TestCase):
+    def test_url_month_zero_based(self):
+        self.assertIn("/XAUUSD/2025/00/07/", dk.url_for("XAUUSD", date(2025, 1, 7)))
+
+    def test_parse_skips_zero_volume(self):
+        data = bi5([(0, 2650000, 2651000, 2649000, 2652000, 1.5), (60, 1, 1, 1, 1, 0.0)])
+        rows = dk.parse(data, date(2025, 1, 7), 1000.0)
+        self.assertEqual(len(rows), 1)
+        ts, o, h, l, c, v = rows[0]
+        self.assertEqual(ts, "2025-01-07T00:00:00+00:00")
+        self.assertEqual((o, h, l, c), (2650.0, 2652.0, 2649.0, 2651.0))
+
+    def test_export_resume_and_sanity(self):
+        good = bi5([(0, 2650000, 2651000, 2649000, 2652000, 1.0)])
+        bad = bi5([(0, 26, 26, 26, 26, 1.0)])
+        calls = []
+
+        def fetcher(url):
+            calls.append(url)
+            return bad if "/02/" in url else good
+        with tempfile.TemporaryDirectory() as t:
+            folder = Path(t)
+            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0)
+            lines = p.read_text().splitlines()
+            self.assertEqual(lines[0], "open_utc,open,high,low,close,tick_volume")
+            self.assertEqual(len(lines), 3)            # 1 en 3 jan; 2 jan afgekeurd
+            n = len(calls)
+            dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0)
+            self.assertEqual(len(calls), n)            # hervatten: niets opnieuw (behalve na laatste dag)
+
+
+if __name__ == "__main__":
+    unittest.main()

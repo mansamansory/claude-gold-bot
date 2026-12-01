@@ -501,6 +501,12 @@ positief); haalt het vooraf gekozen criterium NIET (ontwikkeling vlak) → VOLGL
 +0,19 R, LONG −0,05 R (alleen ter info, geen nieuwe regel).
 Alles wat getest is staat nu ook in research/STRATEGIE_CATALOGUS.md (inclusief afgevallen ideeën).
 
+## 01-12 lange minuutdata: EXPORT_DUKASCOPY.bat klaargezet
+tools/export_dukascopy.py haalt gratis M1-bid-data (XAUUSD, XAGUSD, 2004 → gisteren) van de openbare Dukascopy-datafeed
+naar data/dukascopy_<SYMBOOL>_M1_<jaar>.csv; hervatbaar, prijs-sanitycheck per dag, geen account/sleutels, raakt de bot
+niet aan. 3 nieuwe tests (95/95). Nog NIET op de pc uitgevoerd; formaat/deler is pas na de eerste echte download geverifieerd.
+Let op: Dukascopy-prijzen ≠ Pepperstone-prijzen (kleine verschillen); alleen voor onderzoek.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
