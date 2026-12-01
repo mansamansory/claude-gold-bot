@@ -180,7 +180,7 @@ niet-bezorgde berichten worden na herstel 'vertraagd bezorgd'. Telegram-pollingf
 HANDLEIDING.md opgeleverd (27-11). AUTOSTART_INSTALL.bat: ClaudeGoldBot.bat in Windows-map Opstarten (geen admin) → AUTOSTART.bat
 (wacht 45 s) → START_BOT.bat (bot start MT5 zelf). Eigenaar: slaapstand Nooit + actieve uren Windows Update.
 Live 27-11 12:14–16:40 NL: 264 beslissingen (elke minuut, geen gaten), 0 SMC-setups (rustige Thanksgiving-vrijdag), 380 koppen.
-Nog te doen fase 7: langdurige demotest (≥1 week), zomertijdwissel live (8 maart 2027), weekend-sluiting bevestigen.
+Nog te doen fase 7: langdurige demotest (≥1 week), zomertijdwissel live (14 maart 2027; eerder foutief 8 maart genoemd), weekend-sluiting bevestigen.
 
 ## Fase 6 — AI (27-11-2026) — research/ml_study.py
 Model: HistGradientBoosting (lokaal, compact), apart LONG/SHORT. Label: triple barrier op M15 (eerst +1,5×ATR of
@@ -391,7 +391,7 @@ Nieuw: /testknop en bestand data/TESTKNOP → testbericht met aparte callbacks (
    S1-observatie: 1 meting (30-11: STOP, −1,00 R). BTC: 0 signalen. Knoptest verstuurd 04:06 NL (msg 73), nog niet aangetikt.
 4. Briefings: alle 7 verstuurd (27-11 07:30 t/m 30-11 07:30), weekrapport zo 29-11 verstuurd, 1.544 nieuwskoppen.
 Status fase 3: 4/6 (ongewijzigd). Fase 7: 7/9 — weekend-sluiting/heropening nu GEVERIFIEERD; weekduur en
-zomertijdwissel (8-3-2027) open.
+zomertijdwissel (14-3-2027; eerder foutief 8-3 genoemd) open.
 
 ## Onderzoeksronde 3 (30-11 avond) — populaire YouTube/TradingView-goudstrategieën
 Voorgeregistreerd (commit 986de11 vóór de eerste run). M1 dec-2024 t/m nov-2026, kosten 0,32 USD/oz, 60/20/20.
@@ -506,6 +506,21 @@ tools/export_dukascopy.py haalt gratis M1-bid-data (XAUUSD, XAGUSD, 2004 → gis
 naar data/dukascopy_<SYMBOOL>_M1_<jaar>.csv; hervatbaar, prijs-sanitycheck per dag, geen account/sleutels, raakt de bot
 niet aan. 6 tests (98/98). 1e run op pc 01-12 18:15: download 2004-01-04 mislukt zonder reden → script toont nu de reden, slaat losse dagen over (lijst *_mislukt.txt), stopt na 10 op rij, doet eerst een verbindingstest en begint bij de nieuwste jaren. Nog geen data binnen; formaat/deler is pas na de eerste echte download geverifieerd.
 Let op: Dukascopy-prijzen ≠ Pepperstone-prijzen (kleine verschillen); alleen voor onderzoek.
+
+## 01-12 avond: open opleverpunten zoveel mogelijk voorbereid (bot blijft bevroren tot 08-12 14:30)
+F7 zomertijd: tests/test_dst_2027.py simuleert de VS-wissel van 14-03-2027 (tweede zondag maart; eerder foutief
+"8 maart" genoemd) en het 'gat' t/m 28-03 (EU-wissel): offsetregel NY+7, ServerClock herbevestigt 7200→10800,
+historische servertijden, NY-opening 14:30 NL in 15–26 maart, S1-instap 01:30 server = 23:30 NL in die weken.
+Daarbij gevonden en hersteld: teller ServerClock.changes telde een offsetwissel niet (alleen cosmetisch, nergens
+gebruikt). Status punt: GETEST (gesimuleerd); GEVERIFIEERD pas na de echte wissel (controle ma 15-03-2027).
+F6 observatiemodus: strategy/ai_observer.py + models/s1_ai_filter.json (zelfde HistGB-model als het onderzoek,
+getraind t/m 27-11-2026, 2.695 dagen, drempel 0,554). Pure Python, geen scikit-learn op de pc nodig.
+Controles bij export: Python == sklearn (verschil 0,0); live kenmerken == onderzoekskenmerken op 250 dagen (1,8e-15).
+S1-observatie legt per meting ai_p en ai_meedoen vast + regel in Telegram; /s1-rapport toont meedoen vs overslaan.
+Beslist NIETS; fouten worden WARNING AI_OBS_FOUT en blokkeren S1 nooit. 108/108 tests.
+Status: GETEST in repo, NOG NIET op de pc (bevriezing). Uitrollen na 08-12 14:30: strategy/ai_observer.py,
+strategy/s1_observer.py, models/s1_ai_filter.json, core/timeutil.py, tests/test_ai_observer.py, tests/test_dst_2027.py,
+research/ai_export.py; daarna herstart. Evaluatie (vooraf): eind feb 2027, gem. S1-R meedoen vs overslaan.
 
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)

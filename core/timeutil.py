@@ -82,7 +82,8 @@ class ServerClock:
         self._last_server_epoch: float | None = None
         self._samples: list[int] = []
         self._verified: int | None = None
-        self.changes = 0
+        self._last_confirmed: int | None = None
+        self.changes = 0  # aantal bevestigde offsetwijzigingen (bv. zomertijd)
 
     def observe(self, server_epoch: float, utc_epoch_now: float) -> bool:
         """Verwerk één tick-observatie. Geeft True als het een geldige meting was."""
@@ -97,9 +98,9 @@ class ServerClock:
         self._samples.append(rounded)
         self._samples = self._samples[-self.required_samples:]
         if len(self._samples) == self.required_samples and len(set(self._samples)) == 1:
-            if self._verified is not None and self._verified != rounded:
+            if self._last_confirmed is not None and self._last_confirmed != rounded:
                 self.changes += 1
-            self._verified = rounded
+            self._verified = self._last_confirmed = rounded
         elif self._verified is not None and rounded != self._verified:
             self._verified = None  # mogelijke offsetwijziging: eerst opnieuw bevestigen
         return True

@@ -16,6 +16,7 @@ import math
 from datetime import timedelta
 
 from core.timeutil import fmt_nl, iso, parse_iso
+from strategy import ai_observer
 
 log = logging.getLogger("cgb.s1")
 
@@ -64,10 +65,11 @@ class S1Observer:
     def __init__(self, db, tg, symbol: str = "XAUUSD"):
         self.db, self.tg, self.symbol = db, tg, symbol
         db.conn.execute(SCHEMA)
-        try:
-            db.conn.execute("ALTER TABLE s1_obs ADD COLUMN regime TEXT")
-        except Exception:
-            pass  # kolom bestaat al
+        for col in ("regime TEXT", "ai_p REAL", "ai_meedoen INTEGER"):
+            try:
+                db.conn.execute(f"ALTER TABLE s1_obs ADD COLUMN {col}")
+            except Exception:
+                pass  # kolom bestaat al
         db.conn.commit()
 
     # ------------------------------------------------------------------ opslag
@@ -105,9 +107,19 @@ class S1Observer:
             d1 = [c for c in broker.candles("D1", 300) if c.open_utc + timedelta(days=1) <= now]
             reg = regime(d1)
         except Exception:
-            reg = "onbekend"
-        self.db._x("INSERT INTO s1_obs(day,entry_utc,ask,bid,atr,r_usd,sl,regime) VALUES(?,?,?,?,?,?,?,?)",
-                   (day, iso(now), tick.ask, tick.bid, a, r_usd, sl, reg))
+            d1, reg = [], "onbekend"
+        ai = None
+        try:  # fase 6 OBSERVATIEMODUS: alleen vastleggen, beslist niets; fouten nooit fataal
+            h4 = [c for c in broker.candles("H4", 60) if c.open_utc + timedelta(hours=4) <= now]
+            ai = ai_observer.advise(d1, h4, now)
+        except Exception as e:
+            self.db.event("WARNING", "AI_OBS_FOUT", str(e)[:200])
+        self.db._x("INSERT INTO s1_obs(day,entry_utc,ask,bid,atr,r_usd,sl,regime,ai_p,ai_meedoen) "
+                   "VALUES(?,?,?,?,?,?,?,?,?,?)",
+                   (day, iso(now), tick.ask, tick.bid, a, r_usd, sl, reg,
+                    ai[0] if ai else None, (1 if ai[1] else 0) if ai else None))
+        ai_line = (f"AI-filter (observatie, beslist niets): zou {'MEEDOEN' if ai[1] else 'OVERSLAAN'} "
+                   f"(kans {ai[0]:.2f})\n") if ai else "AI-filter (observatie): geen advies (te weinig data)\n"
         self.db.event("INFO", "S1_OBS_IN", f"{day} ask {tick.ask} sl {sl}")
         self.tg.send(
             "CLAUDE GOLD BOT\n\n🔭 S1-OBSERVATIE (GEEN order)\n"
@@ -115,6 +127,7 @@ class S1Observer:
             f"Ask {tick.ask:.2f} | spread {tick.ask - tick.bid:.2f}\n"
             f"Stop {sl:.2f} (1,5×ATR H1 = {r_usd:.2f})\n"
             f"Marktregime: {reg.replace('_', ' ')}\n"
+            + ai_line +
             "Meting sluit om 03:59 servertijd (≈ 03:00 NL).")
 
     def _monitor(self, row, now, srv, mins, broker) -> None:
@@ -163,9 +176,21 @@ class S1Observer:
         return (f"S1 totaal: {s['n']} dagen | gem {s['gem_R']:+.3f} R | totaal {s['totaal_R']:+.1f} R | "
                 f"t {s['t']:.2f} | PF {pf} | winst {s['winrate']:.0f}%")
 
+    def ai_line(self) -> str:
+        rows = self.db.conn.execute(
+            "SELECT ai_meedoen, result_r FROM s1_obs WHERE result_r IS NOT NULL AND ai_meedoen IS NOT NULL").fetchall()
+        if not rows:
+            return "AI-filter (observatie): nog geen metingen met advies."
+        part = []
+        for flag, name in ((1, "meedoen"), (0, "overslaan")):
+            r = [x for f, x in rows if f == flag]
+            part.append(f"{name} {len(r)}× gem {sum(r) / len(r):+.3f} R" if r else f"{name} 0×")
+        return "AI-filter (observatie): " + " | ".join(part)
+
     def report(self) -> str:
         return ("CLAUDE GOLD BOT\n\n🔭 S1-OBSERVATIE (Aziatisch blok, geen orders)\n"
-                "Onderzoek verwacht ≈ +0,06 R per dag; pas na ±3 maanden betekenisvol.\n" + self.summary_line())
+                "Onderzoek verwacht ≈ +0,06 R per dag; pas na ±3 maanden betekenisvol.\n" + self.summary_line()
+                + "\n" + self.ai_line())
 
 
 def db_row(db, sql, args=()):
