@@ -164,15 +164,27 @@ def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, paus
     return path
 
 
-def preflight(fetcher=None) -> bool:
+def preflight(fetcher=None, cooldown: float = COOLDOWN_S, sleep=time.sleep) -> bool:
     """Test één bekende handelsdag, zodat een verbindingsprobleem meteen duidelijk is."""
     fetcher = fetcher or (lambda u: fetch(u, tries=2))
     d = date(2025, 1, 7)
     u = url_for("XAUUSD", d)
     print(f"Verbindingstest: {u}")
-    try:
-        rows = parse(fetcher(u), d, DIVISOR["XAUUSD"])
-    except FetchError as e:
+    for attempt in range(MAX_COOLDOWNS + 1):
+        try:
+            rows = parse(fetcher(u), d, DIVISOR["XAUUSD"])
+            break
+        except FetchError as e:
+            err = e
+            if attempt < MAX_COOLDOWNS and ("503" in str(e) or "10060" in str(e) or "imed out" in str(e)):
+                print(f"Server weigert nog ({e}). {int(cooldown // 60)} minuten wachten en opnieuw "
+                      f"({attempt + 1}/{MAX_COOLDOWNS}). Laat dit venster gewoon openstaan.", flush=True)
+                sleep(cooldown)
+                continue
+            rows = None
+            break
+    if rows is None:
+        e = err
         print(f"Verbindingstest MISLUKT: {e}")
         if "CERTIFICATE" in str(e).upper() or "SSL" in str(e).upper():
             print("Oorzaak lijkt een certificaatprobleem van Python/Windows (geen fout in de bot).")

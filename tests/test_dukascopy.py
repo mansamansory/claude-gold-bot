@@ -88,6 +88,16 @@ class TestDukascopy(unittest.TestCase):
         good = bi5([(0, 2650000, 2651000, 2649000, 2652000, 1.0)])
         self.assertTrue(dk.preflight(lambda u: good))
         self.assertFalse(dk.preflight(lambda u: (_ for _ in ()).throw(dk.FetchError("SSL CERTIFICATE_VERIFY_FAILED"))))
+        state = {"n": 0}
+
+        def flaky(u):
+            state["n"] += 1
+            if state["n"] < 3:
+                raise dk.FetchError("HTTP 503 Service Unavailable")
+            return good
+        waits = []
+        self.assertTrue(dk.preflight(flaky, cooldown=300, sleep=waits.append))
+        self.assertEqual(waits, [300, 300])
 
 
 if __name__ == "__main__":
