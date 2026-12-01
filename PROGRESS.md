@@ -419,6 +419,16 @@ positief in alle delen maar NIET significant → ZWAKKE KANDIDAAT (long-only in 
 Zijn geclaimde winkansen (69-85%) niet gehaald: onze 1R-test 51-66%. Bevestigt zijn eigen waarschuwing dat het alleen
 in sterke stijgende markten werkt.
 
+## 01-12 13:41 NL: eigenaar — kennis van andere markten meenemen in onze eigen tactische basis
+Vaste werkwijze vanaf nu (eigen "tactische basis"): een kandidaat telt pas als hij (1) op XAUUSD de vooraf
+vastgelegde criteria haalt én (2) bruto in dezelfde richting zichtbaar is op minstens één verwante markt (zilver,
+platina, US500 of BTC-EUR). Effecten die alleen in goud in één periode bestaan, zijn waarschijnlijk toeval.
+Kruistoets zwakke kandidaten (verkennend, kosten relatief: zilver 0,08%, platina 0,10%, BTC 0,5%; reports/crossmarket_r34.json):
+- V4 pullback+imbalance (H4): zilver −0,06/+0,23/+0,26 R, platina −0,13/−0,20/−0,25, BTC −0,01/−0,04/−0,26 → NIET bevestigd.
+- V1 SMA/EMA-cross (H4): zilver +0,05/+0,03/+0,30, platina −0,02/+0,04/+0,12, BTC −0,19/+0,02/−0,25 → niet overtuigend.
+- NY-ORB (M1): zilver −0,03/−0,03/−0,09 R, US500 +0,03/0,00/−0,07 → NIET bevestigd.
+Conclusie: NY-ORB en V4 vervallen als kandidaat. Alleen S1 (Aziatisch blok) heeft bruto bevestiging op zilver.
+
 ## Testresultaten
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
 - 2026-11-30 04:00: 89/89 unittests GESLAAGD (incl. 3 nieuwe stabiliteitstests)
