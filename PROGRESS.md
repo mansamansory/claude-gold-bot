@@ -429,6 +429,18 @@ Kruistoets zwakke kandidaten (verkennend, kosten relatief: zilver 0,08%, platina
 - NY-ORB (M1): zilver −0,03/−0,03/−0,09 R, US500 +0,03/0,00/−0,07 → NIET bevestigd.
 Conclusie: NY-ORB en V4 vervallen als kandidaat. Alleen S1 (Aziatisch blok) heeft bruto bevestiging op zilver.
 
+## 01-12 AI-filter voor S1 (meta-labeling + regime) — akkoord eigenaar 14:13, gebouwd met Opus
+Voorgeregistreerd (commit 1c86883 vóór run; daarna alleen een naamfout in de code hersteld: kolom 'take' botste met
+pandas-functie, geen regelwijziging). research/s1_ai_filter.py, reports/s1_ai_filter.json.
+11 kenmerken (alleen info vóór instap), HistGradientBoosting, walk-forward per jaar 2019-2026 (2.031 S1-dagen).
+- S1 zonder filter, buiten steekproef 2019-2026: +0,038%/blok na kosten, t 5,05 (bevestigt S1 opnieuw).
+- Met filter: meedoen +0,048% vs overslaan +0,028%; beter in 6 van 8 jaren, maar verschil t 1,39 (< 2,0) → ZAKT.
+- Kruistoets zilver (realistische kosten 0,031 USD/oz): geen verbetering (t −0,18); zilver-S1 na kosten ≈ 0.
+OORDEEL: AI-filter NIET gebruiken; S1 blijft ongefilterd gemeten.
+Beschrijvend (geen criterium): S1-goud per regime — trend op/vol hoog +0,050% (t 3,8), trend op/vol laag +0,038% (t 6,7),
+trend neer/vol laag +0,044% (t 4,4), trend neer/vol HOOG +0,011% (t 0,6). Mogelijke zwakke plek: dalende markt
+met hoge volatiliteit → als nieuwe hypothese vooruit volgen (regime per S1-meting vastleggen), niet nu toepassen.
+
 ## Testresultaten
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
 - 2026-11-30 04:00: 89/89 unittests GESLAAGD (incl. 3 nieuwe stabiliteitstests)

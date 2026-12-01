@@ -120,16 +120,16 @@ def walk_forward(g: pd.DataFrame):
         m = model().fit(tr[FEATS], (tr.ret > 0).astype(int))
         thr = float(np.median(m.predict_proba(tr[FEATS])[:, 1]))
         p = m.predict_proba(te[FEATS])[:, 1]
-        preds.append(te.assign(p=p, take=p >= thr))
+        preds.append(te.assign(p=p, meedoen=p >= thr))
         models[year] = (m, thr)
     return pd.concat(preds), models
 
 
 def summarize(o: pd.DataFrame) -> dict:
-    t, s = o[o.take].ret * 100, o[~o.take].ret * 100
+    t, s = o[o.meedoen].ret * 100, o[~o.meedoen].ret * 100
     per_year = {}
     for y, g in o.groupby(o.index.year):
-        a, b = g[g.take].ret, g[~g.take].ret
+        a, b = g[g.meedoen].ret, g[~g.meedoen].ret
         per_year[int(y)] = {"meedoen_gem_pct": round(float(a.mean() * 100), 4), "overslaan_gem_pct": round(float(b.mean() * 100), 4),
                             "beter": bool(a.mean() > b.mean())}
     return {"alle_dagen": {"n": int(len(o)), "gem_pct": round(float(o.ret.mean() * 100), 4), "t": round(tstat(o.ret), 2)},
@@ -161,7 +161,7 @@ def main():
     for year, (m, thr) in models.items():
         te = silver[silver.index.year == year]
         if len(te):
-            sv.append(te.assign(take=m.predict_proba(te[FEATS])[:, 1] >= thr))
+            sv.append(te.assign(meedoen=m.predict_proba(te[FEATS])[:, 1] >= thr))
     res["zilver_kruistoets"] = summarize(pd.concat(sv))
     g = res["goud_buiten_steekproef"]
     res["geslaagd"] = bool(g["meedoen"]["gem_pct"] > g["overslaan"]["gem_pct"] and g["verschil_t"] >= 2.0
