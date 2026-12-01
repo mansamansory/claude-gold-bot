@@ -478,6 +478,21 @@ instapprijs stond (benadering). reports/owner_trades_reconstructie.csv. Totaal +
   gereconstrueerd: M1-data loopt tot 27-11 03:00). Voor 25/26-11 vielen de winsten in Londen/New York.
 Conclusie: winst kwam vooral van meegaan met één sterke trenddag, niet van de vaste regel. Kleine steekproef.
 
+## 01-12 martingale / bijkopen bij verlies getoetst (video 'TWP Robot', voorgeregistreerd in 7149fd9)
+Regels: openingskader 09:30–09:44 NY, M5-slot buiten kader → instap; V0 zonder bijkoop, V1 video (1 bijkoop ×2 bij
+andere kaderkant, doel halverwege gemiddelde en eerste instap), V2 volle martingale (tot 4× verdubbelen),
+V3 begrensd (bijkoop even groot). R = winst / maximaal verlies van de hele ladder. Data: M1 dec-2024 t/m nov-2026,
+499 dagen goud. Na de eerste run één rekenfout hersteld (teken van 'max. verlies' → alles 0); regels ongewijzigd.
+- Goud gem. R per dag (alles / test): V0 −0,011 / −0,057 · V1 −0,023 / −0,065 · V2 −0,004 / −0,001 · V3 −0,019 / −0,062.
+  Geen enkele variant positief in de test; alle t-waarden < 1,5. Zilver bruto: alle negatief. US500 bruto: test ≈ 0.
+- Winstpercentage stijgt door bijkopen (V0 55% → V1 71% → V2 77%), maar de winsten worden kleiner:
+  V2 gem. winst 0,028 R tegen een volle ladderstop van −1 R (6× in 2 jaar; ±36 winstdagen nodig om één te herstellen).
+- V2 raakte 14× alle 4 bijkopen (31× de beginpositie open).
+Conclusie: bijkopen bij verlies maakt een instap zonder voorsprong niet winstgevend; het verschuift alleen de
+verdeling (vaak klein winst, soms groot verlies). Uitslag: GEEN VOORSPRONG. Regel 'max. 1 positie' blijft.
+Steunpilaar: bijkopen is alleen zinvol bovenop een instap die zelf al een bewezen voorsprong heeft, en dan binnen
+één vast risicobudget (V3-vorm). Rapport: reports/martingale_study.json, trades: reports/martingale_trades_XAUUSD.csv.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

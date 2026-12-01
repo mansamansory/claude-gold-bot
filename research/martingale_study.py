@@ -91,7 +91,7 @@ def simulate(d, entry, w, opp, path, max_adds, growth, cost_unit):
     hard = (levels[-1] - d * w) if max_adds else opp              # harde stop
     # maximaal verlies van volle ladder
     full = [entry] + levels
-    max_loss = sum(s * d * (p - hard) for s, p in zip(sizes, full)) * -1 + sum(sizes) * cost_unit
+    max_loss = sum(s * d * (p - hard) for s, p in zip(sizes, full)) + sum(sizes) * cost_unit
     pos = [(1.0, entry)]
     target = entry + d * w
     adds = 0
