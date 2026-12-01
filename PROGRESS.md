@@ -467,6 +467,17 @@ Conclusie: de mechanische versie van zijn methode heeft geen voorsprong; zijn po
 eigen selectie/gevoel, de sterke Aziatische stijgingen (S1-effect) en kleine steekproef. Gevoel is niet te toetsen
 zonder vastlegging → voorstel: handelsdagboek (per trade reden vooraf noteren) zodat zijn oordeel meetbaar wordt.
 
+## 01-12 reconstructie eigen trades eigenaar (accounts verlopen; uit screenshots + M1-data, t/m 27-11 03:00)
+33 van de ±45 trades (25-11 en 26-11) gereconstrueerd: instaptijd = laatste minuut vóór sluiting waarin de koers op de
+instapprijs stond (benadering). reports/owner_trades_reconstructie.csv. Totaal +1.250.
+- Slechts 7 van 33 trades voldeden aan zijn eigen regel (sweep vorige H4); die 7: +350 (gem +50). De overige 26 (gevoel/
+  meegaan met de beweging): +900 (gem +35). Te weinig trades om verschil te beoordelen.
+- Winst kwam vooral van KOOP-trades (21: +1.114) op 25-11, een zeer sterke stijgdag (±3435 → 3570). Verkopen 12: +135.
+- Sessies (servertijd): Londen 9 trades +528, New York 22 trades +1.006, Azië 2 trades −285.
+  CORRECTIE: eerdere opmerking "grootste winsten in het Aziatische blok" geldt alleen voor 27-11 en 30-11 (nog niet
+  gereconstrueerd: M1-data loopt tot 27-11 03:00). Voor 25/26-11 vielen de winsten in Londen/New York.
+Conclusie: winst kwam vooral van meegaan met één sterke trenddag, niet van de vaste regel. Kleine steekproef.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
