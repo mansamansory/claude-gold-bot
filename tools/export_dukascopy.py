@@ -86,6 +86,8 @@ def days(y: int, until: date):
 def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, pause: float = 0.05) -> Path:
     path = folder / f"dukascopy_{sym}_M1_{y}.csv"
     done = folder / f".dukascopy_{sym}_{y}.klaar"
+    failed_file = folder / f"dukascopy_{sym}_{y}_mislukt.txt"
+    retry = [date.fromisoformat(x) for x in failed_file.read_text().split()] if failed_file.exists() else []
     if done.exists():
         print(f"{sym} {y}: al compleet, overgeslagen")
         return path
@@ -103,9 +105,10 @@ def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, paus
         w = csv.writer(f)
         if new:
             w.writerow(["open_utc", "open", "high", "low", "close", "tick_volume"])
-        for d in days(y, until):
-            if last and d <= last:
-                continue
+        todo = [d for d in days(y, until) if not (last and d <= last)]
+        if retry:
+            print(f"  {sym} {y}: {len(retry)} eerder mislukte dagen opnieuw proberen")
+        for d in retry + todo:
             try:
                 rows = parse(fetcher(url_for(sym, d)), d, DIVISOR[sym])
                 consec = 0
@@ -126,7 +129,9 @@ def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, paus
                 print(f"  {sym} {d:%Y-%m}: bezig…", flush=True)
             time.sleep(pause)
     if fails:
-        (folder / f"dukascopy_{sym}_{y}_mislukt.txt").write_text("\n".join(map(str, fails)))
+        failed_file.write_text("\n".join(map(str, fails)))
+    elif failed_file.exists():
+        failed_file.unlink()
     if until >= date(y, 12, 31) and not fails:
         done.write_text(datetime.now(timezone.utc).isoformat())
     print(f"{sym} {y}: {n} minuten toegevoegd{f', {bad} dagen afgekeurd' if bad else ''} → {path.name}")

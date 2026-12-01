@@ -55,6 +55,10 @@ class TestDukascopy(unittest.TestCase):
             p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0)
             self.assertEqual(len(p.read_text().splitlines()), 3)
             self.assertIn("2025-01-02", (folder / "dukascopy_XAUUSD_2025_mislukt.txt").read_text())
+            # tweede run: mislukte dag wordt hersteld, lijst verdwijnt
+            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), lambda u: good, pause=0)
+            self.assertEqual(len(p.read_text().splitlines()), 4)
+            self.assertFalse((folder / "dukascopy_XAUUSD_2025_mislukt.txt").exists())
 
     def test_many_failures_stop(self):
         def fetcher(url):
