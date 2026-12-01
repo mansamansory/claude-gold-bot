@@ -29,6 +29,7 @@ Stand van zaken: 27-11-2026. Alle cijfers zijn reproduceerbaar; bronnen staan in
 | Aziatische range-breakout | PF 0,96 in ontwikkeling, niet doorgezet |
 | Candlepatronen (12 patronen, goud/zilver/S&P) | 2 kandidaten, allebei negatief in de test |
 | AI (gradient boosting, 25 features) | overfitting; walk-forward 18 mnd: +0,04 R/trade, t 0,3 |
+| Methode eigenaar: H4-high/low-sweep met M15-bevestiging, SL 10,80 / TP 27 USD | mechanisch geen voorsprong (test −0,21 R); alleen Azië licht positief; zilver negatief |
 | AI-filter op S1 (meta-labeling, 11 kenmerken, walk-forward 2019-2026) | filter iets beter maar niet significant; niet bevestigd op zilver |
 | Methode VasilyTrader (EMA/SMA-cross, BOS, patroon-uitbraak, pullback+imbalance; H1 en H4, ronde 4) | geen haalt het criterium; werkt alleen in de goudhausse; pullback+imbalance op H4 zwak positief |
 | Populaire YouTube/TradingView-strategieën: NY-ORB, Londen-sweep, vorige-dag-sweep (CRT), 4-uursrange-scalp, fix-short (ronde 3) | geen haalt het criterium; NY-ORB licht positief maar niet significant |

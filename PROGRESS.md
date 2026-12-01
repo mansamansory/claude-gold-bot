@@ -455,6 +455,18 @@ Let op: in 3 maanden komen er weinig dagen per regime → R1 wordt mogelijk pas 
   Onderzoek mag door (raakt de draaiende bot niet). AI-filter-observatie (fase 6) wordt pas ná 08-12 geplaatst.
 Stand: 45/49 (waarvan F3 6/6 voorlopig).
 
+## 01-12 strategie van de eigenaar getoetst (eigen handmatige demo-trades 25-11 t/m 01-12)
+Eigen trades (3 demo-accounts, 0,1 lot): +13,8% / +6,4% / +2,5% in enkele dagen; grootste winnaars in het
+Aziatische blok (27-11 en 30-11 nacht), grote verliezers vooral in de New York-middag/avond. Eigenaar: "H4 hoogste/
+laagste punt, inzoomen tot M15, instap na prik erboven en terug (of omgekeerd); SL €100, TP €250; soms op gevoel".
+Voorgeregistreerd (commit 80b6744 vóór run): research/owner_sweep.py, SL 10,80 / TP 27,00 USD (2,5R), kosten 0,32.
+- U1 (vorige H4-candle): ontw −0,01 R (t −0,13), valid −0,12, test −0,21 (t −2,6) → ZAKT. Azië-sessie +0,06 R (t 0,8),
+  Londen −0,11, New York −0,13 (t −2,5). Trefkans 24-31% (nodig ≈ 30% incl. kosten).
+- U2 (laatste 6 H4): −0,12 / −0,15 / −0,28 R → ZAKT.  Zilver: beide negatief.
+Conclusie: de mechanische versie van zijn methode heeft geen voorsprong; zijn positieve week komt waarschijnlijk uit
+eigen selectie/gevoel, de sterke Aziatische stijgingen (S1-effect) en kleine steekproef. Gevoel is niet te toetsen
+zonder vastlegging → voorstel: handelsdagboek (per trade reden vooraf noteren) zodat zijn oordeel meetbaar wordt.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
