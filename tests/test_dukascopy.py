@@ -35,12 +35,12 @@ class TestDukascopy(unittest.TestCase):
             return bad if "/02/" in url else good
         with tempfile.TemporaryDirectory() as t:
             folder = Path(t)
-            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0)
+            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0, sleep=lambda x: None)
             lines = p.read_text().splitlines()
             self.assertEqual(lines[0], "open_utc,open,high,low,close,tick_volume")
             self.assertEqual(len(lines), 3)            # 1 en 3 jan; 2 jan afgekeurd
             n = len(calls)
-            dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0)
+            dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0, sleep=lambda x: None)
             self.assertEqual(len(calls), n)            # hervatten: niets opnieuw (behalve na laatste dag)
 
     def test_failing_day_is_skipped_and_logged(self):
@@ -52,11 +52,11 @@ class TestDukascopy(unittest.TestCase):
             return good
         with tempfile.TemporaryDirectory() as t:
             folder = Path(t)
-            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0)
+            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), fetcher, pause=0, sleep=lambda x: None)
             self.assertEqual(len(p.read_text().splitlines()), 3)
             self.assertIn("2025-01-02", (folder / "dukascopy_XAUUSD_2025_mislukt.txt").read_text())
             # tweede run: mislukte dag wordt hersteld, lijst verdwijnt
-            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), lambda u: good, pause=0)
+            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 3), lambda u: good, pause=0, sleep=lambda x: None)
             self.assertEqual(len(p.read_text().splitlines()), 4)
             self.assertFalse((folder / "dukascopy_XAUUSD_2025_mislukt.txt").exists())
 
@@ -65,7 +65,24 @@ class TestDukascopy(unittest.TestCase):
             raise dk.FetchError("URLError: geen verbinding")
         with tempfile.TemporaryDirectory() as t:
             with self.assertRaises(dk.FetchError):
-                dk.export_year("XAUUSD", 2025, Path(t), date(2025, 1, 31), fetcher, pause=0)
+                dk.export_year("XAUUSD", 2025, Path(t), date(2025, 1, 31), fetcher, pause=0, sleep=lambda x: None)
+
+    def test_cooldown_then_recovers(self):
+        good = bi5([(0, 2650000, 2651000, 2649000, 2652000, 1.0)])
+        state = {"n": 0}
+        pauses = []
+
+        def fetcher(url):
+            state["n"] += 1
+            if 2 <= state["n"] <= 4:
+                raise dk.FetchError("WinError 10060")
+            return good
+        with tempfile.TemporaryDirectory() as t:
+            folder = Path(t)
+            p = dk.export_year("XAUUSD", 2025, folder, date(2025, 1, 6), fetcher, pause=0,
+                               cooldown=300, sleep=pauses.append)
+            self.assertIn(300, pauses)                      # afkoelpauze genomen
+            self.assertEqual(len(p.read_text().splitlines()), 1 + 5)   # 1,2,3,5,6 jan (4 = zaterdag)
 
     def test_preflight(self):
         good = bi5([(0, 2650000, 2651000, 2649000, 2652000, 1.0)])

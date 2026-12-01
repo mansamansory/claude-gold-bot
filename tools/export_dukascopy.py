@@ -55,7 +55,7 @@ class FetchError(RuntimeError):
     pass
 
 
-def fetch(url: str, tries: int = 4) -> bytes:
+def fetch(url: str, tries: int = 2) -> bytes:
     reason = "?"
     for k in range(tries):
         try:
@@ -72,7 +72,9 @@ def fetch(url: str, tries: int = 4) -> bytes:
     raise FetchError(reason)
 
 
-MAX_CONSEC_FAIL = 10
+MAX_CONSEC_FAIL = 3      # daarna afkoelpauze
+COOLDOWN_S = 300
+MAX_COOLDOWNS = 6        # 6 × 5 min zonder succes → stoppen
 
 
 def days(y: int, until: date):
@@ -83,7 +85,8 @@ def days(y: int, until: date):
         d += timedelta(days=1)
 
 
-def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, pause: float = 0.05) -> Path:
+def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, pause: float = 0.7,
+                cooldown: float = COOLDOWN_S, sleep=time.sleep) -> Path:
     path = folder / f"dukascopy_{sym}_M1_{y}.csv"
     done = folder / f".dukascopy_{sym}_{y}.klaar"
     failed_file = folder / f"dukascopy_{sym}_{y}_mislukt.txt"
@@ -108,17 +111,40 @@ def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, paus
         todo = [d for d in days(y, until) if not (last and d <= last)]
         if retry:
             print(f"  {sym} {y}: {len(retry)} eerder mislukte dagen opnieuw proberen")
-        for d in retry + todo:
+        queue = retry + [d for d in todo if d not in retry]
+        cooldowns = 0
+        streak: list[date] = []
+        while queue:
+            d = queue.pop(0)
             try:
                 rows = parse(fetcher(url_for(sym, d)), d, DIVISOR[sym])
-                consec = 0
+                consec = cooldowns = 0
+                streak = []
             except FetchError as e:
-                fails.append(d)
                 consec += 1
-                print(f"  {sym} {d}: download mislukt ({e}), dag overgeslagen")
+                streak.append(d)
+                print(f"  {sym} {d}: download mislukt ({e})")
                 if consec >= MAX_CONSEC_FAIL:
-                    raise FetchError(f"{consec} dagen achter elkaar mislukt, laatste reden: {e}")
+                    cooldowns += 1
+                    if cooldowns > MAX_COOLDOWNS:
+                        fails.extend(x for x in streak + queue if x not in fails)
+                        failed_file.write_text("\n".join(map(str, fails)))
+                        raise FetchError(f"server blijft weigeren na {MAX_COOLDOWNS} pauzes; laatste reden: {e}")
+                    print(f"  Server remt ons af: {int(cooldown // 60)} minuten pauze, daarna verder "
+                          f"(pauze {cooldowns}/{MAX_COOLDOWNS})", flush=True)
+                    sleep(cooldown)
+                    consec = 0
+                    for x in streak:            # de hele reeks mislukte dagen opnieuw
+                        if x in fails:
+                            fails.remove(x)
+                    queue = streak + queue
+                    streak = []
+                else:
+                    fails.append(d)
+                    sleep(5)
                 continue
+            if d in fails:
+                fails.remove(d)
             if rows and not (lo <= rows[0][4] <= hi):
                 bad += 1
                 print(f"  LET OP {sym} {d}: prijs {rows[0][4]} buiten verwacht bereik, dag overgeslagen")
@@ -127,7 +153,7 @@ def export_year(sym: str, y: int, folder: Path, until: date, fetcher=fetch, paus
             n += len(rows)
             if d.day == 1:
                 print(f"  {sym} {d:%Y-%m}: bezig…", flush=True)
-            time.sleep(pause)
+            sleep(pause)
     if fails:
         failed_file.write_text("\n".join(map(str, fails)))
     elif failed_file.exists():
