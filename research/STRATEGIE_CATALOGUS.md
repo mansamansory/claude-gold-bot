@@ -1,0 +1,32 @@
+# Strategie-catalogus — alles wat getest is (ook wat afviel)
+
+Doel: elke geteste tactiek één keer vastleggen, zodat we weten wat niet werkt en niets dubbel testen.
+Werkwijze per idee: regels vooraf vastleggen en committen → één run → oordeel volgens vooraf gekozen criteria.
+Status: KANDIDAAT (wordt gevolgd) · VOLGLIJST (interessant, haalt criterium niet) · AFGEVALLEN.
+Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 langer. Kosten 0,32 USD/oz per trade.
+
+| Datum | Idee (bron) | Script / rapport | Uitkomst | Status |
+|---|---|---|---|---|
+| 27-11 | EMA-trend-pullback | backtest/ | −17,8% over 2 jaar | AFGEVALLEN |
+| 27-11 | Smart Money Concepts (sweep+CHoCH+FVG) | backtest/ | PF 0,89 in ontwikkeling | AFGEVALLEN |
+| 27-11 | Aziatische range-breakout | backtest/ | PF 0,96 in ontwikkeling | AFGEVALLEN |
+| 27-11 | 12 candlepatronen (goud/zilver/S&P) | pattern_study | 2 kandidaten negatief in test | AFGEVALLEN |
+| 27-11 | AI (gradient boosting, 25 kenmerken) | ml_study | walk-forward t 0,3 | AFGEVALLEN |
+| 28-11 | S1: NY 17-21 u (server 00-04) koopblok | asia_session / s1_* | OOS t 5,05; handelbare regel +0,061 R t 2,01 | KANDIDAAT (live observatie tot 22-02-2027) |
+| 28-11 | Trendvolgen meerdere dagen (Donchian, momentum) | swing_study | alleen positief in goudhausse; swap eet het op | AFGEVALLEN |
+| 29-11 | Turn-of-month, goud/zilver-ratio, S1 op zilver | edge_scan2 | geen voorsprong na kosten | AFGEVALLEN |
+| 29-11 | Januari-effect | edge_scan2 | zwak, 20 waarnemingen | VOLGLIJST |
+| 30-11 | Y1 NY-openingsuitbraak (YouTube/TradingView) | edge_scan3 | licht positief, niet significant; faalt op andere markten | AFGEVALLEN |
+| 30-11 | Y2 Londen-sweep Azië, Y3 vorige-dag-sweep (CRT), Y4 4-uursrange-scalp, Y5 fix-short | edge_scan3 | geen haalt criterium | AFGEVALLEN |
+| 30-11 | VasilyTrader V1–V4 (TradingView) | edge_scan4 | alleen goed in de hausse; V4 H4 zwak | AFGEVALLEN |
+| 30-11 | BTC-EUR trend+RSI | btc_backtest | −0,20 R/signaal | ONBEWEZEN (informatief, read-only) |
+| 30-11 | AI-filter op S1 | s1_ai_filter | verschil t 1,39 | AFGEVALLEN (observatie na 08-12) |
+| 01-12 | Methode eigenaar: H4-sweep + M15 (U1/U2) | owner_sweep | test −0,21 R | AFGEVALLEN |
+| 01-12 | Martingale / bijkopen (video 'TWP Robot') V0–V3 | martingale_study | geen variant positief in test | AFGEVALLEN |
+| 01-12 | Z1 VWAP + EMA-stack ('ChartCode', TradingView) | edge_scan5 | −0,13 R, PF 0,76 | AFGEVALLEN |
+| 01-12 | Z2 RSI-extreem + EMA200 (TradingView 1-min scalp) | edge_scan5 | −0,18 R | AFGEVALLEN |
+| 01-12 | Z3 Londen-killzone FVG ('TG Capital 90% win rate') | edge_scan5 | −0,21 R, winkans 31% (niet 90%) | AFGEVALLEN |
+| 01-12 | Z4 Londen-openingsuur-uitbraak (Medium) | edge_scan5 | ontwikkeling −0,01 R; validatie +0,08; test +0,23 (t 1,58) | VOLGLIJST |
+| 01-12 | Z5 EMA 3/33 + RSI ('PTS Golden Edge') | edge_scan5 | −0,26 R, PF 0,65 | AFGEVALLEN |
+
+Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.

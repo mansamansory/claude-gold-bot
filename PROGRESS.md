@@ -493,6 +493,14 @@ verdeling (vaak klein winst, soms groot verlies). Uitslag: GEEN VOORSPRONG. Rege
 Steunpilaar: bijkopen is alleen zinvol bovenop een instap die zelf al een bewezen voorsprong heeft, en dan binnen
 één vast risicobudget (V3-vorm). Rapport: reports/martingale_study.json, trades: reports/martingale_trades_XAUUSD.csv.
 
+## 01-12 ronde 5: strategieën uit video's/TradingView-scripts (voorgeregistreerd in 14135ca)
+Z1 VWAP+EMA-stack −0,13 R (PF 0,76) · Z2 RSI-extreem+EMA200 −0,18 R · Z3 Londen-killzone FVG ('90% win rate')
+−0,21 R, winkans 31% · Z5 EMA3/33+RSI −0,26 R (PF 0,65): AFGEVALLEN.
+Z4 Londen-openingsuur-uitbraak: ontwikkeling −0,01 R, validatie +0,08, test +0,23 R (t 1,58, PF 1,43, ook bij 2× kosten
+positief); haalt het vooraf gekozen criterium NIET (ontwikkeling vlak) → VOLGLIJST. Achteraf gezien: SHORT-kant
++0,19 R, LONG −0,05 R (alleen ter info, geen nieuwe regel).
+Alles wat getest is staat nu ook in research/STRATEGIE_CATALOGUS.md (inclusief afgevallen ideeën).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

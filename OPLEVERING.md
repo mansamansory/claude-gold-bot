@@ -34,6 +34,8 @@ Stand van zaken: 27-11-2026. Alle cijfers zijn reproduceerbaar; bronnen staan in
 | Methode VasilyTrader (EMA/SMA-cross, BOS, patroon-uitbraak, pullback+imbalance; H1 en H4, ronde 4) | geen haalt het criterium; werkt alleen in de goudhausse; pullback+imbalance op H4 zwak positief |
 | Populaire YouTube/TradingView-strategieën: NY-ORB, Londen-sweep, vorige-dag-sweep (CRT), 4-uursrange-scalp, fix-short (ronde 3) | geen haalt het criterium; NY-ORB licht positief maar niet significant |
 | Turn-of-month, goud/zilver-ratio, S1 op zilver (ronde 2) | geen voorsprong na kosten; januari-effect zwakke kandidaat (20 waarnemingen) |
+| Martingale/bijkopen bij verlies (video TWP Robot, 4 varianten) | geen variant positief in de test; meer kleine winsten, af en toe een groot verlies |
+| Video/TradingView-strategieën ronde 5 (VWAP+EMA, RSI-extreem, killzone-FVG, Londen-openingsuur, EMA 3/33) | geen haalt het criterium; Londen-openingsuur op de volglijst |
 | Trendvolgen meerdere dagen (Donchian 55/20, momentum 63d; 20 jaar D1) | alleen positief in de goudhausse 2022-26; ontwikkeling vlak/negatief, t < 2; swap (long ≈ 5%/jaar) eet het op; kopen-en-houden was beter |
 
 Lopend onderzoek: route 1 (nieuwssentiment, eindmeting 14-12-2026).
