@@ -29,4 +29,7 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 01-12 | Z4 Londen-openingsuur-uitbraak (Medium) | edge_scan5 | ontwikkeling −0,01 R; validatie +0,08; test +0,23 (t 1,58). Bevestiging op 2003-2024 (z4_confirm): −0,054 R, t −2,83, alle 3 tijdvakken negatief, zilver ook | AFGEVALLEN (01-12, toeval in 2025-26) |
 | 01-12 | Z5 EMA 3/33 + RSI ('PTS Golden Edge') | edge_scan5 | −0,26 R, PF 0,65 | AFGEVALLEN |
 
+| 02-12 | S1-dip: S1-melding, limiet 0,5·D lager, SL 1,25·D, TP 1·D, tot 11:59 server (methode eigenaar 02-12) | owner_s1dip | 2003-24: +0,023 R, t 1,18; 2018-24 −0,006; Pepperstone 2025-26 −0,085 | AFGEVALLEN |
+| 02-12 | S1-hold: zelfde zonder dip | owner_s1dip | −0,034 R, t −3,56 | AFGEVALLEN |
+
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.

@@ -545,6 +545,14 @@ Verschil met S1: 1 uur later en ±15 USD lager ingestapt, en gehouden tot ná he
 Risico: SL-afstand ±34,5 USD × 14 oz ≈ 483 per trade, samen ≈ 966 = 32% van het account (regel bot: 0,25%).
 Eén nacht = anekdote, geen bewijs. Genoteerd als handmatige trade (niet door de bot).
 
+## 02-12 toets S1-dip (methode eigenaar, voorgeregistreerd in 371aaeb): AFGEVALLEN
+Eerste run had een rekenfout: de ATR werd gezocht in het H1-uur 00:00 server, dat na ±2017 ontbreekt (dagelijkse
+handelspauze 17-18 u NY) → alle dagen na 2017 en heel Pepperstone vielen weg en de uitslag leek 'geslaagd'.
+Hersteld (laatste afgesloten H1 vóór 01:30), regels ongewijzigd. Uitslag 2003-2024 (Forex Tester):
+O1 S1-dip +0,023 R, t 1,18, PF 1,08 (2003-10 +0,062 · 2011-17 +0,015 · 2018-24 −0,006); zilver bruto +0,077;
+Pepperstone 2025-26 −0,085 R. O2 S1-hold −0,034 R (t −3,56). Geen van beide haalt het criterium.
+Eigenaar meldde ook een H4-trade dezelfde nacht, uitgecasht op ±1.100 (details nog niet ontvangen).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

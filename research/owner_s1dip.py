@@ -53,7 +53,7 @@ def trades(m: pd.DataFrame, cost: float, dip: float):
         if day.weekday() > 4:
             continue
         t0, t_lim, t_end = day + pd.Timedelta("1h30min"), day + pd.Timedelta("3h59min"), day + pd.Timedelta("11h59min")
-        a = atr.get(day + pd.Timedelta("0h"))          # H1 00:00–00:59 = laatste afgesloten vóór 01:30
+        a = atr.asof(day + pd.Timedelta("59min"))      # laatste afgesloten H1 vóór 01:30 (00:00-uur ontbreekt vaak: dagpauze)
         if a is None or not np.isfinite(a):
             continue
         lo_i = pos[k]
