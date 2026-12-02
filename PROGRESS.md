@@ -537,6 +537,14 @@ goud 4.505 trades, −0,054 R/trade, t −2,83, PF 0,91; tijdvakken 2003-10 −0
 zilver bruto −0,075 R (t −3,82). Het positieve resultaat in 2025-26 was toeval. Van volglijst naar AFGEVALLEN.
 Les: een kandidaat uit 2 jaar data moet altijd op de lange historie bevestigd worden vóór hij iets betekent.
 
+## 02-12 handmatige trades eigenaar n.a.v. S1-melding (nieuwe demo, storting 3.000 om 02:43 server)
+2× BUY 0,14 lot: 02:44 server @3588,01 (SL 3553,46 / TP 3615,11) en 02:49 @3584,84 (SL 3549,17 / TP 3611,29);
+beide TP geraakt 07:25–07:29 server → +690,17 (+23% van het account). S1-meting zelf die nacht: instap 01:30 @3601,90,
+uit 03:59 @3582,72 → −0,70 R (S1 na 3 dagen: −2,7 R, alles verlies; nog betekenisloos klein).
+Verschil met S1: 1 uur later en ±15 USD lager ingestapt, en gehouden tot ná het S1-blok (London-ochtend).
+Risico: SL-afstand ±34,5 USD × 14 oz ≈ 483 per trade, samen ≈ 966 = 32% van het account (regel bot: 0,25%).
+Eén nacht = anekdote, geen bewijs. Genoteerd als handmatige trade (niet door de bot).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
