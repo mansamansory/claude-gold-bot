@@ -553,6 +553,19 @@ O1 S1-dip +0,023 R, t 1,18, PF 1,08 (2003-10 +0,062 · 2011-17 +0,015 · 2018-24
 Pepperstone 2025-26 −0,085 R. O2 S1-hold −0,034 R (t −3,56). Geen van beide haalt het criterium.
 Eigenaar meldde ook een H4-trade dezelfde nacht, uitgecasht op ±1.100 (details nog niet ontvangen).
 
+## 04-12 logboekcontrole + eerste live SMC-signaal
+- 04-12 06:26–06:28 UTC: bot stopte zonder STOP-event (onschoon) en startte 06:28:37 opnieuw; eigenaar was niet thuis →
+  vrijwel zeker Windows-update + herstart, bot via AUTOSTART weer op. Geen S1-meting of signaal gemist.
+  Gevolg: weektest F7 telt opnieuw vanaf 04-12 07:28 NL → einde vr 11-12 07:28 (controle 11-12 07:40 ingepland).
+  Bevriezing bot daarom verlengd tot 11-12; uitrol AI-observatie/klokteller pas daarna.
+- 04-12 00:01 NL VEROUDERD 2 s (heropening na dagpauze) en 18:03 GEEN_VERBINDING 3 s (terminal leefde, geen login):
+  correct afgehandeld. 18:04 verlopen knop (521 min) correct geweigerd.
+- Eerste live SMC-signaal 04-12 08:23 UTC: SELL 3646,29, SL 3653,92, TP 3627,21 (sweep + CHoCH + FVG/OB), met knop.
+  Afloop (Pepperstone M1, vers geëxporteerd 04-12 19:40 UTC): koers zakte tot 3630,74 (3,5 USD vóór TP),
+  daarna SL geraakt 11:23 UTC → zou −1 R zijn geweest (niet uitgevoerd; knop verlopen). Technische keten
+  (signaal → melding → knop → weigering na verloop) live bevestigd → F3 definitief.
+- Verbeterpunt (na 11-12, met akkoord eigenaar): haperingen < 30 s alleen loggen, geen Telegram-melding.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
