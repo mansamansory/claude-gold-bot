@@ -638,6 +638,16 @@ V3 (zonder tweede prik) −0,03 / +0,03 / −0,06 R. De tweede bevestiging voegt
 ±30% bij 2,5R ≈ break-even vóór kosten. Kanttekening: dit toetst de vaste vertaling; context-inschatting van de
 eigenaar is niet vangbaar zonder concretere regels → tradedagboek (/trade) vanaf 11-12.
 
+## 06-12 automatisch onderzoek ingericht (akkoord eigenaar 06-12 21:19)
+- research/PROTOCOL.md: wekelijkse ronde (zondagavond, max 5 hypothesen, voorregistratie, kluis = Pepperstone/live-data
+  pas als slotcontrole, nooit automatisch naar de bot). research/teller.py + hypothesen_teller.json: totaal ooit getoetst
+  (nu 100) → vereiste t ontwikkelingsperiode = max(2,58; Bonferroni) = 3,48.
+- Data-back-up op de pc: C:\Claude-Gold-Bot\data\ft\ (Forex Tester-zips in stukken van 24 MB + CHECKSUMS.md5);
+  teruggehaald en gecontroleerd: md5 identiek.
+- Ronde 10 (forums/open scripts, voorgeregistreerd in 3f42d93): F1 rondgetallen, F2 power hours, F3 NY-middernacht,
+  F4 power-of-3, F5 Londen-uitbraak MQL5 → alle AFGEVALLEN.
+- Volgende rondes: elke zondag ±20:00 NL via geplande taak in deze sessie; elke ronde plant de volgende.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

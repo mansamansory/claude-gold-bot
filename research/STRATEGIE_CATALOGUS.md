@@ -50,6 +50,11 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 06-12 | H5 kopen na 3 dalende dagen | edge_scan8 | +0,115% t 1,3 / −0,068% / −0,034% | AFGEVALLEN |
 | 06-12 | Raster horizon (dag / 3 dagen / week) × richting (long/short) × regime (altijd / trend mee / tegen de trend), 18 cellen | edge_scan9 | geen enkele cel haalt het: beste ontwikkeling t 1,0; shorts in een dalend regime (SMA50<SMA200) verdienden zelfs in 2011-15 nauwelijks (+0,10%/3 dagen, t 0,8) — het regime-signaal is te traag | ALLE AFGEVALLEN |
 | 06-12 | Methode eigenaar 'dubbele sweep': H1 hoog/laag (24 u) + 2e prik met hoger laag en lange wiek op M15/M5, SL onder 1e prik, TP 2,5R | owner_double_sweep | V1 M15: −0,04 / +0,15 / −0,14 R (885 trades, winst 30–41%); V2 M5: −0,10 / −0,23 / −0,05 R; V3 zonder 2e prik: −0,03 / +0,03 / −0,06 R; Pepperstone 2025-26 negatief | AFGEVALLEN (vertaling naar vaste regels; discretionaire inschatting eigenaar niet meetbaar) |
+| 06-12 | F1 rondgetal-uitbraak M15 (TradingView 'TZ_Gold_Round_Levels') | edge_scan10 | +0,024 R t 1,4 / −0,003 / −0,008 R | AFGEVALLEN |
+| 06-12 | F2 'Gold Power Hours' NY-ochtend SMA50+RSI, 1:3 (TradingView) | edge_scan10 | −0,13 R / +0,02 / −0,16 R | AFGEVALLEN |
+| 06-12 | F3 NY-middernachtniveau (ForexFactory) | edge_scan10 | −0,13 / −0,20 / −0,22 R | AFGEVALLEN |
+| 06-12 | F4 'Power of 3': Azië-sweep in Londen, terug naar andere kant (TradingView) | edge_scan10 | −0,12 / −0,06 / −0,09 R | AFGEVALLEN |
+| 06-12 | F5 Londen-uitbraak met BE 1,5R / TP 2,5R (MQL5-blog) | edge_scan10 | +0,003 / +0,036 / +0,019 R; zilver −0,21 R | AFGEVALLEN |
 
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 

@@ -1,5 +1,5 @@
 {
- "totaal": 95,
+ "totaal": 100,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -7,6 +7,13 @@
    "datum": "2026-12-06",
    "totaal_na": 95,
    "opmerking": "schatting op basis van de catalogus: oude rondes ±30, Z1-5, martingale 4, G1-5, R1-6, H1-5, raster 18, eigenaar 3+2+2, bevestigingen; bewust naar boven afgerond"
+  },
+  {
+   "ronde": "ronde 10 (forums/open scripts)",
+   "aantal": 5,
+   "datum": "2026-12-06",
+   "totaal_na": 100,
+   "vereiste_t": 3.48
   }
  ]
 }
