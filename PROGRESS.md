@@ -613,6 +613,15 @@ maar zilver −0,060% → criterium niet gehaald → VOLGLIJST.
 Let op meervoudig toetsen: na 8 rondes (±45 hypothesen) is één toevallige 'winnaar' te verwachten; daarom blijft elke
 kandidaat eerst in observatie (vooruit meten) voordat hij iets mag.
 
+## 06-12 ronde 9: horizon × richting × regime (voorgeregistreerd in 5e4856d): niets
+18 cellen (dag 01:30→23:00, 3 dagen niet-overlappend, week ma→vr; long/short; altijd / alleen met de trend /
+alleen tegen de trend, regime SMA50/SMA200 op D1). Geen cel haalt het criterium; hoogste ontwikkelings-t 1,0.
+Inzichten: (1) zonder tijdsanker (weekend/feestdag) is er na kosten geen richting-voordeel op dag-, 3-daagse of
+weekhorizon; (2) trendregime als filter helpt niet — in de daling 2011-15 verdienden shorts 'met de trend' weinig,
+omdat het SMA-regime pas laat omslaat (shorts 'tegen de trend' deden het in die periode beter: +0,51%/3d, t 2,1);
+(3) shorts hebben over 2003-24 structureel tegenwind (goud ×7), long-swap kost structureel ±5%/jaar.
+Conclusie: het enige standhoudende voordeel tot nu toe is tijdgebonden (G1 weekend), niet richting- of trendgebonden.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

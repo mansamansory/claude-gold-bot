@@ -48,6 +48,7 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 06-12 | H3 maandag-gap-terugval | edge_scan8 | +0,016% t 0,3 / +0,031% / +0,076%; Pepperstone −0,40% | AFGEVALLEN |
 | 06-12 | H4 binnen-dag-uitbraak D1 | edge_scan8 | ontw +0,175% t 3,22 · val +0,013% · test +0,073% (PF 1,24) · zilver −0,060% · Pepperstone +0,26% | VOLGLIJST (faalt alleen op zilver) |
 | 06-12 | H5 kopen na 3 dalende dagen | edge_scan8 | +0,115% t 1,3 / −0,068% / −0,034% | AFGEVALLEN |
+| 06-12 | Raster horizon (dag / 3 dagen / week) × richting (long/short) × regime (altijd / trend mee / tegen de trend), 18 cellen | edge_scan9 | geen enkele cel haalt het: beste ontwikkeling t 1,0; shorts in een dalend regime (SMA50<SMA200) verdienden zelfs in 2011-15 nauwelijks (+0,10%/3 dagen, t 0,8) — het regime-signaal is te traag | ALLE AFGEVALLEN |
 
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
