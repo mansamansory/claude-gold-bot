@@ -343,6 +343,17 @@ class Engine:
                 except Exception as e:
                     log.exception("Back-up mislukt")
                     self.db.event("WARNING", "BACKUP_FAILED", repr(e))
+        if nl.strftime("%H:%M") >= "06:10" and not self.db.get(f"disk_{nl.date()}"):
+            self.db.set(f"disk_{nl.date()}", True)
+            try:
+                import shutil
+                from core.config import ROOT
+                free = shutil.disk_usage(ROOT).free / 1e9
+                if free < 2:
+                    self.tg.send(M.alert("SCHIJF BIJNA VOL", f"Nog {free:.1f} GB vrij op de pc. Back-ups en logboek "
+                                         "kunnen mislukken; ruim wat ruimte op."))
+            except Exception as e:
+                self.db.event("WARNING", "SCHIJFCONTROLE_FOUT", repr(e))
         keep = self.cfg.get("data", {}).get("keep_hold_signals_days", 120)
         if keep and nl.strftime("%H:%M") >= "06:05" and not self.db.get(f"prune_{nl.date()}"):
             self.db.set(f"prune_{nl.date()}", True)
@@ -615,6 +626,8 @@ class Engine:
             return False, "knoppen niet actief in deze modus / geen demo-account"
         if not self.broker.is_connected():
             return False, "geen MT5-verbinding"
+        if self.broker.algo_trading_allowed() is False:
+            return False, "de knop 'Algo Trading' staat UIT in MT5 — zet hem aan en tik opnieuw (binnen de geldigheid)"
         acc = self.broker.account()
         if acc is None or not acc.is_demo:
             return False, "geen demo-account (live is geblokkeerd)"
@@ -690,6 +703,43 @@ class Engine:
             return "Je tradedagboek is nog leeg. Noteer met /trade <reden>."
         return "📝 TRADEDAGBOEK (laatste 10)\n\n" + "\n".join(f"{fmt_nl(parse_iso(ts))}: {tx}" for ts, tx in rows)
 
+    def health(self, now) -> str:
+        """Gezondheidsoverzicht: draaitijd, data, database, back-ups, schijfruimte, waakhond."""
+        import shutil
+        from core.config import ROOT
+        lines = [M.HEADER, "", "🩺 GEZONDHEID"]
+        try:
+            st = self.db.conn.execute("SELECT ts_utc FROM events WHERE kind='START' ORDER BY id DESC LIMIT 1").fetchone()
+            if st:
+                up = now - parse_iso(st[0])
+                lines.append(f"Draait sinds: {fmt_nl(parse_iso(st[0]))} ({up.days} d {up.seconds // 3600} u)")
+        except Exception:
+            pass
+        t = self.broker.tick() if self.broker.is_connected() else None
+        age = f"{(now - t.time_utc).total_seconds():.0f} s" if t and t.time_utc else "onbekend"
+        lines.append(f"Markt: {self.status} | laatste koers {age} oud | MT5 {'verbonden' if self.broker.is_connected() else 'NIET verbonden'}")
+        algo = self.broker.algo_trading_allowed()
+        lines.append(f"Algo Trading in MT5: {'aan' if algo else 'UIT' if algo is False else 'onbekend'}")
+        db_path = ROOT / "data" / "bot.sqlite"
+        if db_path.exists():
+            lines.append(f"Database: {db_path.stat().st_size / 1e6:.1f} MB")
+        if self.backup_dir is not None and self.backup_dir.exists():
+            bk = sorted(self.backup_dir.glob("bot_*.sqlite"))
+            lines.append(f"Back-ups: {len(bk)} (laatste {bk[-1].stem[4:] if bk else '—'})")
+        try:
+            free = shutil.disk_usage(ROOT).free / 1e9
+            lines.append(f"Vrije schijfruimte: {free:.1f} GB" + (" ⚠️ LAAG" if free < 2 else ""))
+        except Exception:
+            pass
+        wd = ROOT / "logs" / "watchdog.log"
+        if wd.exists():
+            last = wd.read_text(encoding="utf-8", errors="ignore").strip().splitlines()[-1:] or ["—"]
+            lines.append(f"Waakhond: {last[0][:80]}")
+        else:
+            lines.append("Waakhond: niet geïnstalleerd")
+        lines.append(f"Tijd: {fmt_nl(now)}")
+        return "\n".join(lines)
+
     def handle_command(self, cmd: str) -> str:
         now = utc_now()
         if cmd == "/help" or cmd == "/start":
@@ -700,7 +750,8 @@ class Engine:
                     f"Veiligheidsstop: {'JA' if self.safety_stop else 'nee'}\n"
                     f"MT5 verbonden: {'ja' if self.broker.is_connected() else 'NEE'}\n"
                     f"Klok geverifieerd: {'ja' if self.broker.clock_verified else 'nee'}\n"
-                    f"Knoppen in signalen: {'aan (demo)' if self._buttons_on() else 'uit'}\n"
+                    f"Knoppen in signalen: {'aan (demo)' if self._buttons_on() else 'uit'}"
+                    f"{' — ⚠️ Algo Trading staat UIT in MT5' if self._buttons_on() and self.broker.algo_trading_allowed() is False else ''}\n"
                     f"S1-observatie: {'aan' if self.s1 else 'uit'} | G1-weekend: {'aan' if self.g1 else 'uit'} | "
                     f"BTC-meldingen: {'aan' if self.btc else 'uit'}\n"
                     f"Tijd: {fmt_nl(now)}")
@@ -731,6 +782,8 @@ class Engine:
             return self.send_test_buttons()
         if cmd == "/btc":
             return self.btc.report(now) if self.btc else "BTC-meldingen staan uit."
+        if cmd == "/health":
+            return self.health(now)
         if cmd == "/g1":
             return self.g1.report() if self.g1 else "G1-weekendobservatie staat uit."
         if cmd == "/s1":

@@ -70,6 +70,13 @@ class MT5Adapter(BrokerAdapter):
         ti = self.mt5.terminal_info()
         return bool(ti and ti.connected)
 
+    def algo_trading_allowed(self) -> bool | None:
+        try:
+            ti = self.mt5.terminal_info()
+            return None if ti is None else bool(getattr(ti, "trade_allowed", True))
+        except Exception:
+            return None
+
     def terminal_alive(self) -> bool:
         """Terminal reageert (IPC werkt) maar is mogelijk niet met de server verbonden.
         In dat geval herstelt MT5 de serververbinding zelf; opnieuw inloggen is dan schadelijk

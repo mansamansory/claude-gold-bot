@@ -668,6 +668,14 @@ herstarts per 6 u, daarna alleen 'kom kijken'. Logboek logs/watchdog.log, status
 Plaatst nooit orders, raakt geen risico-instellingen. Tests 125/125. NIET vóór 11-12 installeren (weektest).
 Installeren na de uitrol: dubbelklik WATCHDOG_INSTALL.bat (kan ook door Claude via het scherm).
 
+## 06-12 verbeteringen ronde 2 — uitrol 11-12
+1. Algo Trading-controle: knop-orders worden vooraf geweigerd met duidelijke reden als 'Algo Trading' in MT5 uit
+   staat (terminal_info().trade_allowed); /status toont een waarschuwing. (Eigenaar vroeg eerder of het aan moet blijven.)
+2. /health: draaitijd sinds laatste start, marktstatus + leeftijd laatste koers, MT5-verbinding, Algo Trading,
+   databasegrootte, aantal/laatste back-up, vrije schijfruimte, laatste waakhondregel.
+3. Dagelijkse schijfcontrole (06:10 NL): < 2 GB vrij → Telegram 'SCHIJF BIJNA VOL'.
+Tests 127/127. In uitrolpakket v_1112.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

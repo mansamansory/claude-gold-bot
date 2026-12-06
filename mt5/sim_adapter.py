@@ -39,6 +39,8 @@ class SimBroker(BrokerAdapter):
     def is_connected(self): return self.connected
     term_alive = False
     def terminal_alive(self): return self.term_alive
+    algo_allowed = None
+    def algo_trading_allowed(self): return self.algo_allowed
 
     def account(self):
         return AccountInfo(1, "SIM", "USD", self.equity, self.equity, self.equity, self.demo)

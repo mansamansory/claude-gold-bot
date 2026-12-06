@@ -23,6 +23,10 @@ class BrokerAdapter(ABC):
     def terminal_alive(self) -> bool:
         """True als de terminal zelf bereikbaar is (alleen de serververbinding is weg). Standaard: onbekend."""
         return False
+
+    def algo_trading_allowed(self) -> bool | None:
+        """Knop 'Algo Trading' in MT5 aan? None = onbekend (bijv. simulator zonder instelling)."""
+        return None
     @abstractmethod
     def account(self) -> AccountInfo | None: ...
     @abstractmethod
