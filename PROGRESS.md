@@ -660,6 +660,14 @@ eigenaar is niet vangbaar zonder concretere regels → tradedagboek (/trade) van
 Tests 121/121. Meegenomen in het uitrolpakket v_1112 (core/engine.py, core/holidays.py, config/settings.json,
 tests/test_system_improvements.py). Geplande taken niet aangeraakt.
 
+## 06-12 waakhond (akkoord eigenaar 'ga maar van start') — uitrol + installatie na 11-12
+tools/watchdog.py + WATCHDOG_INSTALL.bat / WATCHDOG_REMOVE.bat. Windows-taak elke 15 min (pythonw, geen venster):
+bot draait (lock bezet) maar > 90 min geen logregel → Telegram 'BOT HANGT?' (max 1×/3 u); bot draait niet en laatste
+afmelding = STOP → niets (bewust gestopt); bot draait niet zonder STOP → START_BOT.bat + Telegram-melding, max 3
+herstarts per 6 u, daarna alleen 'kom kijken'. Logboek logs/watchdog.log, status data/watchdog_state.json.
+Plaatst nooit orders, raakt geen risico-instellingen. Tests 125/125. NIET vóór 11-12 installeren (weektest).
+Installeren na de uitrol: dubbelklik WATCHDOG_INSTALL.bat (kan ook door Claude via het scherm).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
