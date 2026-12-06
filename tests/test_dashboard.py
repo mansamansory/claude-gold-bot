@@ -106,6 +106,18 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("afloop", s["signalen"][0])
         self.assertIn("nl_ts", s["signalen"][0])
 
+    def test_day_and_equity(self):
+        d1 = [(datetime(2026, 12, 3, tzinfo=timezone.utc), 1, 2, 0.5, 1.5),
+              (datetime(2026, 12, 4, tzinfo=timezone.utc), 3640, 3680, 3620, 3660)]
+        src = dash.StaticSource({"D1": d1})
+        d = dash.api_day(src)
+        self.assertEqual((d["open"], d["hoog"], d["laag"]), (3640, 3680, 3620))
+        self.assertAlmostEqual(d["verschil"], 20)
+        src.deals = [(datetime(2026, 12, 2, 6, 25, tzinfo=timezone.utc), 340.89),
+                     (datetime(2026, 12, 2, 6, 29, tzinfo=timezone.utc), 349.28)]
+        eq = dash.api_equity(src)
+        self.assertEqual(eq[-1]["value"], 690.17)
+
 
 if __name__ == "__main__":
     unittest.main()

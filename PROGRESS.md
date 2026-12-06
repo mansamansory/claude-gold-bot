@@ -700,6 +700,13 @@ Browsertest (headless Chromium met grafiek-stub): geen JS-fouten, markeringen/li
   waarschuwt als zelfs 0,01 lot meer riskeert dan gekozen (bv. stop 34,5 USD bij 3.000 → 1,15%).
 Browsertest: geen JS-fouten; calculator en sprong werken. Tests 134/134.
 
+## 06-12 dashboard v4 (inspiratie trading-apps)
+Koptekst met grote koers + verandering t.o.v. dagopening (groen/rood, %); afteller tot candle-sluiting; sneltoetsen 1–6
+voor tijdframes; kaart 'Vandaag' met dagbereik-schuif (laag–hoog, positie van de koers); 'Wereldbeurzen' Tokio/Londen/
+New York met open/dicht en lokale tijd; positiekaarten met resultaat in kleur en balk SL→TP met huidige koers;
+mini-grafiek 'Resultaat 30 dagen' uit gesloten MT5-deals (alleen lezen); melding (pop-up + browsermelding na
+toestemming) bij een nieuw signaal. Browsertest: geen JS-fouten, alle onderdelen werken. Tests 135/135.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

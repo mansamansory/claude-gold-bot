@@ -33,6 +33,21 @@
   .err { color:var(--dn); font-size:12px; }
   input[type=number] { background:#111317; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
   .sig.click { cursor:pointer; } .sig.click:hover { background:#20242b; }
+  .quote { display:flex; align-items:baseline; gap:10px; }
+  .quote .big { font-size:22px; font-weight:600; font-variant-numeric: tabular-nums; }
+  .chg { font-size:13px; font-weight:600; padding:2px 8px; border-radius:6px; }
+  .chg.up { color:var(--up); background:rgba(10,172,35,.12); } .chg.dn { color:var(--dn); background:rgba(220,60,61,.12); }
+  .range { position:relative; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--dn),#fbb315,var(--up)); margin:8px 0 4px; }
+  .range .dot { position:absolute; top:-4px; width:14px; height:14px; border-radius:50%; background:#fff; border:2px solid var(--bg); transform:translateX(-50%); }
+  .sessions { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .sess { background:#111317; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; }
+  .sess b { display:block; font-size:13px; } .sess.open { border-color:var(--up); } .sess.open .st { color:var(--up); } .st { color:var(--mut); }
+  .pcard { background:#111317; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:8px; font-size:12px; }
+  .pbar { position:relative; height:6px; border-radius:3px; background:#2a2e36; margin:6px 0 2px; overflow:hidden; }
+  .pbar span { position:absolute; top:0; bottom:0; }
+  #spark { height:70px; }
+  .toast { position:fixed; right:16px; bottom:16px; background:#20242b; border:1px solid var(--acc); color:var(--txt); padding:12px 16px; border-radius:10px; max-width:320px; box-shadow:0 6px 24px rgba(0,0,0,.4); font-size:13px; display:none; z-index:10; }
+  .kbd { font-size:11px; color:var(--mut); }
   .pill.ok b { color:var(--up); } .pill.warn b { color:#fbb315; } .pill.bad b { color:var(--dn); }
   .chk { display:flex; flex-wrap:wrap; gap:8px 14px; font-size:12px; color:var(--mut); }
   .chk label { cursor:pointer; } .chk input { vertical-align:middle; margin-right:4px; }
@@ -42,12 +57,16 @@
 <body>
 <header>
   <h1>CLAUDE GOLD BOT · XAUUSD</h1>
+  <div class="quote"><span class="big" id="last">—</span><span class="chg" id="chg">—</span></div>
   <div class="tfs" id="tfs"></div>
   <span class="pill">Markt <b id="mkt">…</b></span>
   <span class="pill">Bid/Ask <b id="px">…</b></span>
   <span class="pill">Bijgewerkt <b id="upd">…</b></span>
   <span class="pill" id="ohlc">O — H — L — C —</span>
+  <span class="pill">Candle sluit over <b id="cd">—</b></span>
+  <span class="kbd">Toetsen 1–6 = tijdframe</span>
 </header>
+<div class="toast" id="toast"></div>
 <main>
   <div id="chart"></div>
   <aside>
@@ -55,6 +74,16 @@
       <h2>Auto-trade</h2>
       <div class="auto"><span>Automatisch handelen</span><div class="toggle" title="Geblokkeerd" aria-disabled="true"></div></div>
       <div class="note" id="autonote">Geblokkeerd.</div>
+    </div>
+    <div class="card">
+      <h2>Vandaag</h2>
+      <div class="row"><span>Laag</span><span id="dlo">—</span></div>
+      <div class="range"><div class="dot" id="ddot" style="left:50%"></div></div>
+      <div class="row"><span>Opening <b id="dop">—</b></span><span>Hoog <b id="dhi">—</b></span></div>
+    </div>
+    <div class="card">
+      <h2>Wereldbeurzen</h2>
+      <div class="sessions" id="sessions"></div>
     </div>
     <div class="card">
       <h2>Weergave</h2>
@@ -83,6 +112,11 @@
     <div class="card">
       <h2>Volgende momenten</h2>
       <div id="next"></div>
+    </div>
+    <div class="card">
+      <h2>Resultaat 30 dagen (gesloten)</h2>
+      <div id="spark"></div>
+      <div class="note" id="sparknote">Nog geen gesloten trades.</div>
     </div>
     <div class="card">
       <h2>Open posities</h2>
@@ -164,6 +198,7 @@ async function load() {
     }
     if (first && c.length) { chart.timeScale().fitContent(); first = false; }
     lines.forEach(l => series.removePriceLine(l)); lines = [];
+    const sig = s.signalen || [];
     const lv = s.niveaus || {};
     const lvl = (v, t, col) => v && lines.push(series.createPriceLine({ price:v, color:col, lineStyle:3, lineWidth:1, title:t }));
     if (on("h1range")) { lvl(lv.h1_hoog, "H1-hoog 24u", "#d4a72c"); lvl(lv.h1_laag, "H1-laag 24u", "#d4a72c"); }
@@ -188,14 +223,47 @@ async function load() {
        <div class="row"><span>Soort</span><span>${a.demo ? "DEMO" : "LIVE"}</span></div>
        <div class="row"><span>Vandaag gesloten</span><span>${s.vandaag ? `${s.vandaag.trades} trades · <b class="${s.vandaag.resultaat>=0?'buy':'sell'}">${f2(s.vandaag.resultaat)}</b>` : "—"}</span></div>
        <div class="row"><span>Laatste botactiviteit</span><span>${esc(s.laatste_activiteit)}</span></div>` : `<div class="note">—</div>`;
-    document.getElementById("pos").innerHTML = pos.length ? pos.map(p =>
-      `<div class="sig"><b class="${p.side==='BUY'?'buy':'sell'}">${p.side} ${p.volume}</b> @ ${f2(p.open)} ·
-       SL ${f2(p.sl)} · TP ${f2(p.tp)} · <b>${f2(p.profit)}</b>${p.bot ? "" : " <span class='note'>(handmatig)</span>"}</div>`).join("")
-      : `<div class="note">Geen.</div>`;
+    const cur = a.bid || (c.length ? c[c.length - 1].close : null);
+    document.getElementById("pos").innerHTML = pos.length ? pos.map(p => {
+      let bar = "";
+      if (p.sl && p.tp && cur) {
+        const lo = Math.min(p.sl, p.tp), hi = Math.max(p.sl, p.tp), x = Math.max(0, Math.min(1, (cur - lo) / (hi - lo)));
+        const e = (p.open - lo) / (hi - lo);
+        bar = `<div class="pbar"><span style="left:0;width:${(p.side==='BUY'?e:1-e)*100}%;background:rgba(220,60,61,.5)"></span>
+               <span style="left:${x*100}%;width:2px;background:#fff"></span></div>
+               <div class="row"><span>${p.side==='BUY'?'SL':'TP'} ${f2(lo)}</span><span>${p.side==='BUY'?'TP':'SL'} ${f2(hi)}</span></div>`;
+      }
+      return `<div class="pcard"><div class="row"><span><b class="${p.side==='BUY'?'buy':'sell'}">${p.side} ${p.volume}</b> @ ${f2(p.open)}
+        ${p.bot ? "" : "<span class='note'>(handmatig)</span>"}</span><b class="${p.profit>=0?'buy':'sell'}">${f2(p.profit)}</b></div>${bar}</div>`;
+    }).join("") : `<div class="note">Geen.</div>`;
+    const dg = s.dag || {};
+    if (dg.open) {
+      const last = cur || dg.laatst, ch = last - dg.open, pct = ch / dg.open * 100;
+      document.getElementById("last").textContent = f2(last);
+      const el = document.getElementById("chg");
+      el.textContent = `${ch >= 0 ? "+" : ""}${f2(ch)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
+      el.className = "chg " + (ch >= 0 ? "up" : "dn");
+      document.getElementById("dlo").textContent = f2(dg.laag);
+      document.getElementById("dop").textContent = f2(dg.open);
+      document.getElementById("dhi").textContent = f2(dg.hoog);
+      const r = dg.hoog > dg.laag ? (last - dg.laag) / (dg.hoog - dg.laag) : .5;
+      document.getElementById("ddot").style.left = Math.max(0, Math.min(1, r)) * 100 + "%";
+    }
+    const eqc = s.equity_curve || [];
+    if (eqc.length) {
+      spark.setData(eqc);
+      const lastv = eqc[eqc.length - 1].value;
+      sparkSeries.applyOptions({ color: lastv >= 0 ? "#0aac23" : "#dc3c3d" });
+      document.getElementById("sparknote").textContent = `${eqc.length} gesloten deals · totaal ${lastv >= 0 ? "+" : ""}${f2(lastv)}`;
+    }
+    if (sig.length) {
+      const newest = sig[0].tijd + sig[0].actie;
+      if (window.__lastSig && window.__lastSig !== newest) notify(`Nieuw signaal: ${sig[0].actie} ${f2(sig[0].instap)} · SL ${f2(sig[0].sl)} · TP ${f2(sig[0].tp)}`);
+      window.__lastSig = newest;
+    }
     document.getElementById("obs").innerHTML =
       `<div class="row"><span>S1</span><span>${esc(s.s1 || "—")}</span></div>
        <div class="row"><span>G1 weekend</span><span>${esc(s.g1 || "nog niet actief")}</span></div>`;
-    const sig = s.signalen || [];
     document.getElementById("sigs").innerHTML = sig.length ? sig.map(x =>
       `<div class="sig click" onclick="jump(${x.nl_ts})" title="Klik: grafiek naar dit signaal"><b class="${x.actie==='BUY'?'buy':'sell'}">${x.actie}</b> ${f2(x.instap)} · SL ${f2(x.sl)} · TP ${f2(x.tp)}
        <div class="note">${esc(x.tijd)} — ${esc(x.reden)}</div><div class="note">Afloop: <b>${esc(x.afloop)}</b></div></div>`).join("") : `<div class="note">Nog geen BUY/SELL-signalen.</div>`;
@@ -207,6 +275,46 @@ async function load() {
     document.getElementById("err").textContent = "Dashboard kan de gegevens nu niet ophalen: " + e;
   }
 }
+const spark = (() => {
+  const ch = LightweightCharts.createChart(document.getElementById("spark"), {
+    layout: { background: { color: "#1a1d23" }, textColor: "#9c9c9c" }, grid: { vertLines: { visible: false }, horzLines: { visible: false } },
+    rightPriceScale: { visible: false }, timeScale: { visible: false }, handleScroll: false, handleScale: false, crosshair: { mode: 2 } });
+  window.sparkSeries = ch.addLineSeries({ color: "#0aac23", lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+  new ResizeObserver(() => ch.applyOptions({ width: document.getElementById("spark").clientWidth, height: 70 })).observe(document.getElementById("spark"));
+  return sparkSeries;
+})();
+function notify(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text; t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 12000);
+  try { if (window.Notification && Notification.permission === "granted") new Notification("Claude Gold Bot", { body: text }); } catch (e) {}
+}
+document.addEventListener("click", () => { try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {} }, { once: true });
+const SESS = [["Tokio", "Asia/Tokyo", 9, 18], ["Londen", "Europe/London", 8, 17], ["New York", "America/New_York", 8, 17]];
+function sessions() {
+  const now = new Date();
+  document.getElementById("sessions").innerHTML = SESS.map(([n, tz, a, b]) => {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", weekday: "short", hour12: false }).formatToParts(now);
+    const get = k => parts.find(p => p.type === k).value;
+    const h = parseInt(get("hour"), 10) % 24, m = parseInt(get("minute"), 10), wd = get("weekday");
+    const open = !["Sat", "Sun"].includes(wd) && h >= a && h < b;
+    return `<div class="sess ${open ? "open" : ""}"><b>${n}</b><span class="st">${open ? "open" : "dicht"}</span> · ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}</div>`;
+  }).join("");
+}
+function countdown() {
+  const secs = { M1: 60, M5: 300, M15: 900, H1: 3600, H4: 14400, D1: 86400 }[tf];
+  const now = Math.floor(Date.now() / 1000);
+  let left = secs - (now % secs);
+  if (tf === "H4" || tf === "D1") { document.getElementById("cd").textContent = "—"; return; }   // brokergrenzen wijken af
+  const mm = Math.floor(left / 60), ss = left % 60;
+  document.getElementById("cd").textContent = `${mm}:${String(ss).padStart(2, "0")}`;
+}
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const i = parseInt(e.key, 10);
+  if (i >= 1 && i <= TFS.length) setTf(TFS[i - 1]);
+});
+setInterval(() => { sessions(); countdown(); }, 1000); sessions(); countdown();
 function jump(t) {
   const span = { M1: 3600, M5: 4 * 3600, M15: 12 * 3600, H1: 3 * 86400, H4: 12 * 86400, D1: 90 * 86400 }[tf];
   chart.timeScale().setVisibleRange({ from: t - span / 2, to: t + span / 2 });

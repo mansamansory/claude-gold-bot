@@ -90,6 +90,16 @@ class MT5Source:
                  "open": p.price_open, "sl": p.sl, "tp": p.tp, "profit": p.profit,
                  "bot": p.magic == self.magic} for p in ps]
 
+    def deal_history(self, days: int = 30):
+        now = datetime.now(timezone.utc)
+        with self.lock:
+            deals = self.mt5.history_deals_get(now - timedelta(days=days), now + timedelta(hours=3)) or []
+        out = []
+        for d in deals:
+            if d.entry in (1, 2, 3):
+                out.append((datetime.fromtimestamp(d.time, tz=timezone.utc), d.profit + d.commission + d.swap))
+        return sorted(out)
+
     def today_result(self):
         start = to_nl(datetime.now(timezone.utc)).replace(hour=0, minute=0, second=0, microsecond=0)
         with self.lock:
@@ -123,6 +133,9 @@ class StaticSource:
 
     def account(self):
         return self.a
+
+    def deal_history(self, days=30):
+        return getattr(self, "deals", [])
 
 
 # ---------------------------------------------------------------------------------------------- API
@@ -267,6 +280,28 @@ def session_strip(candles_nl: list[dict]) -> list[dict]:
     return out
 
 
+def api_day(src) -> dict:
+    """Dagstatistiek zoals in trading-apps: opening, hoog, laag, verandering t.o.v. opening."""
+    d1 = src.candles("D1", 2)
+    if not d1:
+        return {}
+    t, o, h, l, c = d1[-1]
+    return {"open": o, "hoog": h, "laag": l, "laatst": c, "verschil": c - o, "pct": (c / o - 1) * 100 if o else 0}
+
+
+def api_equity(src, days: int = 30) -> list[dict]:
+    """Cumulatief resultaat van gesloten deals (laatste 30 dagen) voor de mini-grafiek."""
+    try:
+        deals = src.deal_history(days)
+    except Exception:
+        return []
+    cum, out = 0.0, []
+    for t, pnl in deals:
+        cum += pnl
+        out.append({"time": nl_ts(t), "value": round(cum, 2)})
+    return out
+
+
 def api_status(db_path: Path, src) -> dict:
     st = {"tijd": fmt_nl(datetime.now(timezone.utc)), "auto_trade": {"beschikbaar": False,
           "reden": "Geblokkeerd: nog geen strategie met aangetoonde voorsprong. Wordt alleen vrijgegeven na bewijs + akkoord "
@@ -301,6 +336,11 @@ def api_status(db_path: Path, src) -> dict:
         finally:
             c.close()
     st["volgende"] = next_moments(datetime.now(timezone.utc))
+    try:
+        st["dag"] = api_day(src)
+        st["equity_curve"] = api_equity(src)
+    except Exception:
+        st["dag"], st["equity_curve"] = {}, []
     try:
         st["niveaus"] = api_levels(src)
     except Exception:
