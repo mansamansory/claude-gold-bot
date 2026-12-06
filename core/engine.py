@@ -59,6 +59,10 @@ class Engine:
         if cfg.get("s1_observer", {}).get("enabled"):
             from strategy.s1_observer import S1Observer
             self.s1 = S1Observer(db, tg, self.symbol)
+        self.g1 = None              # G1 weekend-observatie (alleen meten/melden, nooit orders)
+        if cfg.get("weekend_observer", {}).get("enabled"):
+            from strategy.weekend_observer import WeekendObserver
+            self.g1 = WeekendObserver(db, tg, self.symbol)
         self._news_seen = None
 
     # ------------------------------------------------------------------ modus
@@ -180,6 +184,12 @@ class Engine:
             except Exception as e:
                 log.exception("S1-observatie fout")
                 self.db.event("WARNING", "S1_OBS_ERROR", repr(e))
+        if self.g1 is not None:
+            try:  # observatie mag de bot nooit hinderen
+                self.g1.step(now, self.broker, status == market.OPEN)
+            except Exception as e:
+                log.exception("G1-observatie fout")
+                self.db.event("WARNING", "G1_OBS_ERROR", repr(e))
 
         acc = self.broker.account()
         if acc is None:
@@ -328,6 +338,8 @@ class Engine:
             lines.append("Soorten: " + ", ".join(f"{k} {v}×" for k, v in sorted(kinds.items(), key=lambda x: -x[1])[:6]))
         if self.s1 is not None:
             lines.append(self.s1.summary_line())
+        if self.g1 is not None:
+            lines.append(self.g1.summary_line())
         lines += [f"Nieuwskoppen opgeslagen: {w['news']}",
                   f"Veiligheidsstop: {'JA' if self.safety_stop else 'nee'} | gepauzeerd: {'ja' if self.paused else 'nee'}"]
         return "\n".join(lines)
@@ -640,7 +652,8 @@ class Engine:
                     f"MT5 verbonden: {'ja' if self.broker.is_connected() else 'NEE'}\n"
                     f"Klok geverifieerd: {'ja' if self.broker.clock_verified else 'nee'}\n"
                     f"Knoppen in signalen: {'aan (demo)' if self._buttons_on() else 'uit'}\n"
-                    f"S1-observatie: {'aan' if self.s1 else 'uit'} | BTC-meldingen: {'aan' if self.btc else 'uit'}\n"
+                    f"S1-observatie: {'aan' if self.s1 else 'uit'} | G1-weekend: {'aan' if self.g1 else 'uit'} | "
+                    f"BTC-meldingen: {'aan' if self.btc else 'uit'}\n"
                     f"Tijd: {fmt_nl(now)}")
         if cmd == "/price":
             t = self.broker.tick()
@@ -669,6 +682,8 @@ class Engine:
             return self.send_test_buttons()
         if cmd == "/btc":
             return self.btc.report(now) if self.btc else "BTC-meldingen staan uit."
+        if cmd == "/g1":
+            return self.g1.report() if self.g1 else "G1-weekendobservatie staat uit."
         if cmd == "/s1":
             return self.s1.report() if self.s1 else "S1-observatie staat uit."
         if cmd == "/week":

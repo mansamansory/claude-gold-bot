@@ -83,6 +83,7 @@ HELP = """CLAUDE GOLD BOT — commando's
 /report — dagrapport
 /week — weekrapport (ook elke zondag 18:00)
 /s1 — stand S1-observatie (Aziatisch blok, geen orders)
+/g1 — stand G1-weekendobservatie (geen orders)
 /btc — BTC-EUR analyse (informatief, alleen lezen)
 /testknop — testbericht met knoppen (plaatst geen order)
 /trade <reden> — noteer waarom je een handmatige trade zet

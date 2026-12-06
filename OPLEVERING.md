@@ -36,6 +36,7 @@ Stand van zaken: 27-11-2026. Alle cijfers zijn reproduceerbaar; bronnen staan in
 | Turn-of-month, goud/zilver-ratio, S1 op zilver (ronde 2) | geen voorsprong na kosten; januari-effect zwakke kandidaat (20 waarnemingen) |
 | Martingale/bijkopen bij verlies (video TWP Robot, 4 varianten) | geen variant positief in de test; meer kleine winsten, af en toe een groot verlies |
 | Video/TradingView-strategieën ronde 5 (VWAP+EMA, RSI-extreem, killzone-FVG, Londen-openingsuur, EMA 3/33) | geen haalt het criterium; Londen-openingsuur viel daarna af op 21 jaar nieuwe data (−0,054 R, t −2,83) |
+| Ronde 6 op 23 jaar minuutdata (weekend-hold, Azië-long, VS-short, terugval, London-fix) | weekend-hold haalt het criterium → kandidaat voor observatie; de rest afgevallen |
 | Trendvolgen meerdere dagen (Donchian 55/20, momentum 63d; 20 jaar D1) | alleen positief in de goudhausse 2022-26; ontwikkeling vlak/negatief, t < 2; swap (long ≈ 5%/jaar) eet het op; kopen-en-houden was beter |
 
 Lopend onderzoek: route 1 (nieuwssentiment, eindmeting 14-12-2026).

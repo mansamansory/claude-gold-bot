@@ -31,5 +31,10 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 
 | 02-12 | S1-dip: S1-melding, limiet 0,5·D lager, SL 1,25·D, TP 1·D, tot 11:59 server (methode eigenaar 02-12) | owner_s1dip | 2003-24: +0,023 R, t 1,18; 2018-24 −0,006; Pepperstone 2025-26 −0,085 | AFGEVALLEN |
 | 02-12 | S1-hold: zelfde zonder dip | owner_s1dip | −0,034 R, t −3,56 | AFGEVALLEN |
+| 06-12 | G1 weekend-hold: koop vr 21:00 server, verkoop ma 01:30 (handelen eigenaar 27-11) | edge_scan6 | 2003-14 +0,071%/weekend t 4,2 · 2015-19 +0,003% · 2020-24 +0,060% t 2,39 PF 1,71 · zilver +0,149% t 5,95 · Pepperstone 2025-26 +0,025% (t 0,3); robuust voor instap 18–23 u en uitstap 01:30–09:00 | KANDIDAAT (observatie G1 na akkoord) |
+| 06-12 | G2 Azië-long 01:05–09:00 server | edge_scan6 | ontw +0,028% t 3,37, val +0,025%, test +0,007% (t 0,65), zilver −0,023% | AFGEVALLEN |
+| 06-12 | G3 VS-uren-short 15:30–23:00 server | edge_scan6 | −0,023% / +0,003% / −0,018% | AFGEVALLEN |
+| 06-12 | G4 terugval na extreme dag | edge_scan6 | −0,20% / −0,11% / −0,14% | AFGEVALLEN |
+| 06-12 | G5 London-AM-fix-short | edge_scan6 | +0,008% (t 1,2) / −0,005% / −0,006% | AFGEVALLEN |
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.

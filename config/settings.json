@@ -156,5 +156,8 @@
   },
   "alerts": {
     "short_glitch_seconds": 30
+  },
+  "weekend_observer": {
+    "enabled": true
   }
 }

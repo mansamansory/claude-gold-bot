@@ -589,6 +589,16 @@ Tests 112/112. Punten 4–5 + AI-observatie + klokteller: GETEST in repo, uitrol
 Uitrol-bestanden na 11-12: core/engine.py, core/timeutil.py, telegram/messages.py, config/settings.json,
 strategy/ai_observer.py, strategy/s1_observer.py, models/s1_ai_filter.json, tests/*, research/*.
 
+## 06-12 avond ronde 6 op 23 jaar M1 (voorgeregistreerd in 04d4357): G1 weekend-hold = KANDIDAAT
+G1 koop vr 21:00 server (20:00 NL), verkoop ma 01:30 server (00:30 NL), geen stop, kosten + 1 nacht swap:
+ontwikkeling 2003-14 +0,071%/weekend (t 4,20, PF 1,75), validatie 2015-19 +0,003% (t 0,14), test 2020-24 +0,060%
+(t 2,39, PF 1,71), zilver bruto +0,149% (t 5,95); Pepperstone dec-24 t/m nov-26 +0,025% (t 0,32, n 97).
+Haalt het vooraf gestelde criterium. Verkennende robuustheid (geen nieuwe regel): positief voor elke instap 18–23 u
+en uitstap ma 01:30/03:00/09:00 (t 2,9–6,0); 14/22 jaren positief; slechtste weekend −1,47% (gaprisico, geen stop
+mogelijk over het weekend). Kanttekeningen: validatie ≈ 0; voordeel klein (≈ 2 USD/oz per weekend); weekendgap-risico.
+G2–G5 afgevallen (zie catalogus). Volgende stap: G1 als OBSERVATIE (geen orders) — strategy/weekend_observer.py,
+/g1, regel in /status en weekrapport, 3 tests (115/115). Activeren alleen na akkoord eigenaar, bij uitrol na 11-12.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
