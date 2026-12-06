@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Gold Bot — live dashboard</title>
+<style>
+  :root { --bg:#111317; --panel:#1a1d23; --line:#2a2e36; --txt:#e7e7e7; --mut:#9c9c9c; --up:#0aac23; --dn:#dc3c3d; --acc:#d4a72c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:16px; font-weight:600; margin:0; color:var(--acc); letter-spacing:.3px; }
+  .pill { padding:3px 10px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--mut); font-size:12px; }
+  .pill b { color:var(--txt); font-weight:500; }
+  .tfs button { background:var(--panel); color:var(--mut); border:1px solid var(--line); padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .tfs button.on { color:var(--txt); border-color:var(--acc); }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 320px; gap:12px; padding:12px; }
+  #chart { height: calc(100vh - 90px); min-height:420px; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+  aside { display:flex; flex-direction:column; gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .card h2 { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--mut); margin:0 0 8px; font-weight:600; }
+  .row { display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:2px 0; }
+  .row span:first-child { color:var(--mut); }
+  .sig { font-size:12px; padding:5px 0; border-bottom:1px solid var(--line); }
+  .sig:last-child { border-bottom:0; }
+  .buy { color:var(--up); } .sell { color:var(--dn); }
+  .auto { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .toggle { width:46px; height:26px; border-radius:13px; background:#3a3f48; position:relative; opacity:.55; cursor:not-allowed; flex:none; }
+  .toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#777; }
+  .note { font-size:12px; color:var(--mut); margin-top:8px; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--mut); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .err { color:var(--dn); font-size:12px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } #chart { height:60vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>CLAUDE GOLD BOT · XAUUSD</h1>
+  <div class="tfs" id="tfs"></div>
+  <span class="pill">Markt <b id="mkt">…</b></span>
+  <span class="pill">Bid/Ask <b id="px">…</b></span>
+  <span class="pill">Bijgewerkt <b id="upd">…</b></span>
+</header>
+<main>
+  <div id="chart"></div>
+  <aside>
+    <div class="card">
+      <h2>Auto-trade</h2>
+      <div class="auto"><span>Automatisch handelen</span><div class="toggle" title="Geblokkeerd" aria-disabled="true"></div></div>
+      <div class="note" id="autonote">Geblokkeerd.</div>
+    </div>
+    <div class="card">
+      <h2>Account</h2>
+      <div id="acc"></div>
+    </div>
+    <div class="card">
+      <h2>Open posities</h2>
+      <div id="pos"><div class="note">Geen.</div></div>
+    </div>
+    <div class="card">
+      <h2>Observaties</h2>
+      <div id="obs"></div>
+    </div>
+    <div class="card">
+      <h2>Laatste signalen</h2>
+      <div id="sigs"><div class="note">Nog geen BUY/SELL-signalen.</div></div>
+    </div>
+    <div class="card">
+      <div class="legend">
+        <span><i style="background:#0aac23"></i>BUY-signaal</span><span><i style="background:#dc3c3d"></i>SELL-signaal</span>
+        <span><i style="background:#257de0"></i>S1</span><span><i style="background:#6a4ce2"></i>G1 weekend</span>
+        <span><i style="background:#f2a600"></i>order</span>
+      </div>
+      <div class="note">Alleen lezen. Tijden in NL-tijd. Dit dashboard kan geen orders plaatsen of instellingen wijzigen.</div>
+      <div class="err" id="err"></div>
+    </div>
+  </aside>
+</main>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+const TFS = ["M1","M5","M15","H1","H4","D1"];
+let tf = localStorage.getItem("cgb_tf") || "M15";
+const chart = LightweightCharts.createChart(document.getElementById("chart"), {
+  layout: { background: { color: "#1a1d23" }, textColor: "#9c9c9c" },
+  grid: { vertLines: { color: "#22262d" }, horzLines: { color: "#22262d" } },
+  timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#2a2e36" },
+  rightPriceScale: { borderColor: "#2a2e36" },
+  crosshair: { mode: 0 },
+});
+const series = chart.addCandlestickSeries({ upColor:"#0aac23", downColor:"#dc3c3d", borderVisible:false,
+  wickUpColor:"#0aac23", wickDownColor:"#dc3c3d" });
+new ResizeObserver(() => chart.applyOptions({ width: document.getElementById("chart").clientWidth,
+  height: document.getElementById("chart").clientHeight })).observe(document.getElementById("chart"));
+let lines = [], first = true;
+
+function tfButtons() {
+  document.getElementById("tfs").innerHTML = TFS.map(t =>
+    `<button class="${t===tf?'on':''}" onclick="setTf('${t}')">${t}</button>`).join(" ");
+}
+function setTf(t) { tf = t; localStorage.setItem("cgb_tf", t); first = true; tfButtons(); load(); }
+const f2 = v => (v === null || v === undefined) ? "—" : Number(v).toFixed(2);
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+async function load() {
+  try {
+    const [c, m, s] = await Promise.all([
+      fetch(`/api/candles?tf=${tf}&n=500`).then(r => r.json()),
+      fetch(`/api/markers?tf=${tf}`).then(r => r.json()),
+      fetch(`/api/status`).then(r => r.json()),
+    ]);
+    if (Array.isArray(c)) series.setData(c);
+    if (Array.isArray(m) && Array.isArray(c) && c.length) {
+      const t0 = c[0].time;
+      series.setMarkers(m.filter(x => x.time >= t0).map(({kind, ...x}) => x));
+    }
+    if (first && Array.isArray(c) && c.length) { chart.timeScale().fitContent(); first = false; }
+    lines.forEach(l => series.removePriceLine(l)); lines = [];
+    const pos = s.posities || [];
+    pos.forEach(p => {
+      const col = p.side === "BUY" ? "#0aac23" : "#dc3c3d";
+      lines.push(series.createPriceLine({ price:p.open, color:col, lineWidth:2, title:`${p.side} ${p.volume}` }));
+      if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#dc3c3d", lineStyle:2, title:"SL" }));
+      if (p.tp) lines.push(series.createPriceLine({ price:p.tp, color:"#0aac23", lineStyle:2, title:"TP" }));
+    });
+    document.getElementById("mkt").textContent = s.marktstatus || "onbekend";
+    const a = s.account || {};
+    document.getElementById("px").textContent = a.bid ? `${f2(a.bid)} / ${f2(a.ask)}` : "—";
+    document.getElementById("upd").textContent = new Date().toLocaleTimeString("nl-NL");
+    document.getElementById("acc").innerHTML = a.equity !== undefined ?
+      `<div class="row"><span>Equity</span><span>${f2(a.equity)} ${esc(a.currency)}</span></div>
+       <div class="row"><span>Saldo</span><span>${f2(a.balance)}</span></div>
+       <div class="row"><span>Soort</span><span>${a.demo ? "DEMO" : "LIVE"}</span></div>
+       <div class="row"><span>Laatste botactiviteit</span><span>${esc(s.laatste_activiteit)}</span></div>` : `<div class="note">—</div>`;
+    document.getElementById("pos").innerHTML = pos.length ? pos.map(p =>
+      `<div class="sig"><b class="${p.side==='BUY'?'buy':'sell'}">${p.side} ${p.volume}</b> @ ${f2(p.open)} ·
+       SL ${f2(p.sl)} · TP ${f2(p.tp)} · <b>${f2(p.profit)}</b>${p.bot ? "" : " <span class='note'>(handmatig)</span>"}</div>`).join("")
+      : `<div class="note">Geen.</div>`;
+    document.getElementById("obs").innerHTML =
+      `<div class="row"><span>S1</span><span>${esc(s.s1 || "—")}</span></div>
+       <div class="row"><span>G1 weekend</span><span>${esc(s.g1 || "nog niet actief")}</span></div>`;
+    const sig = s.signalen || [];
+    document.getElementById("sigs").innerHTML = sig.length ? sig.map(x =>
+      `<div class="sig"><b class="${x.actie==='BUY'?'buy':'sell'}">${x.actie}</b> ${f2(x.instap)} · SL ${f2(x.sl)} · TP ${f2(x.tp)}
+       <div class="note">${esc(x.tijd)} — ${esc(x.reden)}</div></div>`).join("") : `<div class="note">Nog geen BUY/SELL-signalen.</div>`;
+    document.getElementById("autonote").textContent = (s.auto_trade && s.auto_trade.reden) || "Geblokkeerd.";
+    document.getElementById("err").textContent = s.fout || "";
+  } catch (e) {
+    document.getElementById("err").textContent = "Dashboard kan de gegevens nu niet ophalen: " + e;
+  }
+}
+tfButtons(); load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

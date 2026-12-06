@@ -676,6 +676,15 @@ Installeren na de uitrol: dubbelklik WATCHDOG_INSTALL.bat (kan ook door Claude v
 3. Dagelijkse schijfcontrole (06:10 NL): < 2 GB vrij → Telegram 'SCHIJF BIJNA VOL'.
 Tests 127/127. In uitrolpakket v_1112.
 
+## 06-12 live dashboard v1 (alleen lezen) — uitrol/test na 11-12
+tools/dashboard.py + tools/dashboard.html + DASHBOARD.bat → http://127.0.0.1:8765 (alleen vanaf de pc).
+Candles M1–D1 uit de draaiende MT5-terminal (alleen lezen, geen login), NL-tijd; markeringen: BUY/SELL-signalen,
+S1- en G1-in/uit, orders; lijnen voor instap/SL/TP van open posities (ook handmatige, gelabeld); zijpanelen: account,
+posities, observaties, laatste 10 signalen; ververst elke 5 s. Grafiekbibliotheek: TradingView lightweight-charts
+(open source, via unpkg). AUTO-TRADE-schakelaar zichtbaar maar GEBLOKKEERD; er bestaat geen schrijf-endpoint
+(POST → 405). Tests 4/4 (API + webserver). Niet visueel gecontroleerd in de cloud (CDN daar niet bereikbaar) →
+controle op de pc na 11-12. Niet vóór 11-12 starten (tweede MT5-koppeling tijdens de weektest vermijden).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

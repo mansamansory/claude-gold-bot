@@ -1,0 +1,84 @@
+import json
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+from data.db import Database
+from strategy.s1_observer import S1Observer
+from tests.test_core import FakeTG
+from tools import dashboard as dash
+
+
+def make_db():
+    p = Path(tempfile.mkdtemp()) / "bot.sqlite"
+    db = Database(p)
+    S1Observer(db, FakeTG())
+    t = datetime(2026, 12, 4, 8, 23, 30, tzinfo=timezone.utc)
+    db._x("INSERT INTO signals(ts_utc, action, reason, entry_ref, sl, tp) VALUES(?,?,?,?,?,?)",
+          (t.isoformat(), "SELL", "sweep+CHoCH", 3646.29, 3653.92, 3627.21))
+    db._x("INSERT INTO signals(ts_utc, action) VALUES(?, 'HOLD')", (t.isoformat(),))
+    db._x("INSERT INTO s1_obs(day, entry_utc, ask, exit_utc, exit_bid, result_r) VALUES(?,?,?,?,?,?)",
+          ("2026-12-04", "2026-12-03T23:30:00+00:00", 3733.25, "2026-12-04T01:59:00+00:00", 3730.0, -0.12))
+    db.event("INFO", "STATUS", "VEROUDERD->OPEN")
+    return p
+
+
+def candles():
+    t0 = datetime(2026, 12, 4, 0, 0, tzinfo=timezone.utc)
+    return [(t0 + timedelta(minutes=15 * k), 3640 + k, 3642 + k, 3639 + k, 3641 + k) for k in range(60)]
+
+
+class DashboardTests(unittest.TestCase):
+    def setUp(self):
+        self.db = make_db()
+        self.src = dash.StaticSource({"M15": candles()},
+                                     positions=[{"ticket": 1, "side": "BUY", "volume": 0.1, "open": 3650, "sl": 3640,
+                                                 "tp": 3670, "profit": 5.0, "bot": False}],
+                                     account={"equity": 3000, "balance": 3000, "currency": "USD", "demo": True})
+
+    def test_candles_in_nl_time(self):
+        c = dash.api_candles(self.src, "M15", 10)
+        self.assertEqual(len(c), 10)
+        first = dash.api_candles(self.src, "M15", 60)[0]["time"]
+        self.assertEqual(first, int(datetime(2026, 12, 4, 1, 0, tzinfo=timezone.utc).timestamp()))   # 00:00 UTC = 01:00 NL
+
+    def test_markers_on_candle(self):
+        m = dash.api_markers(self.db, "M15", datetime(2026, 11, 1, tzinfo=timezone.utc))
+        kinds = [x["kind"] for x in m]
+        self.assertIn("signaal", kinds)
+        self.assertEqual(kinds.count("s1"), 2)
+        sell = next(x for x in m if x["kind"] == "signaal")
+        self.assertEqual(sell["time"] % 900, 0)                 # op het begin van de M15-candle
+        self.assertEqual(sell["shape"], "arrowDown")
+
+    def test_status_and_auto_trade_blocked(self):
+        s = dash.api_status(self.db, self.src)
+        self.assertEqual(s["marktstatus"], "OPEN")
+        self.assertFalse(s["auto_trade"]["beschikbaar"])
+        self.assertEqual(s["signalen"][0]["actie"], "SELL")
+        self.assertEqual(len(s["posities"]), 1)
+
+    def test_http_read_only(self):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), dash.make_handler(self.src, self.db))
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        try:
+            html = urllib.request.urlopen(base + "/").read().decode()
+            self.assertIn("lightweight-charts", html)
+            c = json.loads(urllib.request.urlopen(base + "/api/candles?tf=M15&n=5").read())
+            self.assertEqual(len(c), 5)
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(urllib.request.Request(base + "/api/status", data=b"x", method="POST"))
+            self.assertEqual(ctx.exception.code, 405)
+        finally:
+            srv.shutdown()
+
+
+if __name__ == "__main__":
+    unittest.main()
