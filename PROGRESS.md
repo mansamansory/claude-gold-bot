@@ -599,6 +599,13 @@ mogelijk over het weekend). Kanttekeningen: validatie ≈ 0; voordeel klein (≈
 G2–G5 afgevallen (zie catalogus). Volgende stap: G1 als OBSERVATIE (geen orders) — strategy/weekend_observer.py,
 /g1, regel in /status en weekrapport, 3 tests (115/115). AKKOORD eigenaar 06-12 20:25 ("Ja dat mag"): meenemen in de uitrol na 11-12 (strategy/weekend_observer.py + engine/messages/settings). Eerste meting vr 11-12 20:00 NL als de uitrol vóór 21:00 server klaar is, anders vr 18-12.
 
+## 06-12 ronde 7 open bronnen/literatuur (voorgeregistreerd in bd21532): niets nieuw geslaagd
+R1 sep/nov-seizoen, R2 12m-momentum, R3 10-maands-trendfilter, R4 Friday-anomaly, R5 Kerst-drift, R6 Bollinger+SMA200:
+geen enkele haalt het criterium. R4 net niet (ontwikkeling t 2,48 < 2,64; test +0,027%). R5 Kerst sterk in recente jaren
+(2015-24 8 van 10 vensters positief, +2%) maar 22 waarnemingen → VOLGLIJST. Datakwaliteit: Forex Tester-zilver had
+25 foute minuten (jan-2011); opgeschoond hergecontroleerd: oordelen ongewijzigd, ook G1 (zilver +0,149%, t 5,95).
+Stand bibliotheek: 1 kandidaat (G1 weekend-hold, observatie vanaf 11-12), volglijst: januari-effect, Kerst-drift.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

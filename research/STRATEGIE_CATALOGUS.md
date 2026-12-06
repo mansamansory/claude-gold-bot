@@ -36,5 +36,13 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 06-12 | G3 VS-uren-short 15:30–23:00 server | edge_scan6 | −0,023% / +0,003% / −0,018% | AFGEVALLEN |
 | 06-12 | G4 terugval na extreme dag | edge_scan6 | −0,20% / −0,11% / −0,14% | AFGEVALLEN |
 | 06-12 | G5 London-AM-fix-short | edge_scan6 | +0,008% (t 1,2) / −0,005% / −0,006% | AFGEVALLEN |
+| 06-12 | R1 seizoen sep+nov (Baur 2013) | edge_scan7 | ontw +0,05%/dag t 0,8 · val −0,20% · test −0,12% | AFGEVALLEN |
+| 06-12 | R2 12-maands tijdreeksmomentum (Moskowitz e.a.) | edge_scan7 | geen meerwaarde boven altijd-long (−0,01/−0,05/−0,04%) | AFGEVALLEN |
+| 06-12 | R3 10-maands-gemiddelde trendfilter (Bartsch e.a.) | edge_scan7 | −0,03/−0,04/−0,06% t.o.v. altijd-long | AFGEVALLEN |
+| 06-12 | R4 'Gold Friday anomaly' do-avond → vr-slot (TradingView) | edge_scan7 | ontw +0,125% t 2,48 (< 2,64) · val +0,063% · test +0,027% | AFGEVALLEN (net) |
+| 06-12 | R5 Kerst-drift D−5..D+5 (Quantpedia 2025) | edge_scan7 | 22 vensters: ontw +0,97% t 1,64 · val +2,33% · test +1,82% · zilver +2,59% t 3,24 | VOLGLIJST (te weinig waarnemingen) |
+| 06-12 | R6 Bollinger-terugkeer + SMA200 op H1 ('Gold Strategy v10') | edge_scan7 | −0,024 / +0,008 / −0,056% per trade | AFGEVALLEN |
+
+Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.
