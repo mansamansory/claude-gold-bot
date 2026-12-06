@@ -606,6 +606,13 @@ geen enkele haalt het criterium. R4 net niet (ontwikkeling t 2,48 < 2,64; test +
 25 foute minuten (jan-2011); opgeschoond hergecontroleerd: oordelen ongewijzigd, ook G1 (zilver +0,149%, t 5,95).
 Stand bibliotheek: 1 kandidaat (G1 weekend-hold, observatie vanaf 11-12), volglijst: januari-effect, Kerst-drift.
 
+## 06-12 ronde 8 (voorgeregistreerd in 3050b1c): niets geslaagd
+H1 pre-feestdag, H2 pre-banenrapport, H3 maandag-gap-terugval, H5 na 3 dalende dagen: AFGEVALLEN.
+H4 binnen-dag-uitbraak D1: ontwikkeling +0,175% t 3,22, validatie +0,013%, test +0,073% (PF 1,24), Pepperstone +0,26%,
+maar zilver −0,060% → criterium niet gehaald → VOLGLIJST.
+Let op meervoudig toetsen: na 8 rondes (±45 hypothesen) is één toevallige 'winnaar' te verwachten; daarom blijft elke
+kandidaat eerst in observatie (vooruit meten) voordat hij iets mag.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

@@ -43,6 +43,12 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 06-12 | R5 Kerst-drift D−5..D+5 (Quantpedia 2025) | edge_scan7 | 22 vensters: ontw +0,97% t 1,64 · val +2,33% · test +1,82% · zilver +2,59% t 3,24 | VOLGLIJST (te weinig waarnemingen) |
 | 06-12 | R6 Bollinger-terugkeer + SMA200 op H1 ('Gold Strategy v10') | edge_scan7 | −0,024 / +0,008 / −0,056% per trade | AFGEVALLEN |
 
+| 06-12 | H1 vóór Amerikaanse beursfeestdag | edge_scan8 | ontw +0,027% t 0,3 · val +0,10% · test +0,20% t 2,26 · Pepperstone −0,13% | AFGEVALLEN |
+| 06-12 | H2 vóór banenrapport (do-avond → vr 08:25 NY) | edge_scan8 | −0,086% / −0,076% / +0,006% | AFGEVALLEN |
+| 06-12 | H3 maandag-gap-terugval | edge_scan8 | +0,016% t 0,3 / +0,031% / +0,076%; Pepperstone −0,40% | AFGEVALLEN |
+| 06-12 | H4 binnen-dag-uitbraak D1 | edge_scan8 | ontw +0,175% t 3,22 · val +0,013% · test +0,073% (PF 1,24) · zilver −0,060% · Pepperstone +0,26% | VOLGLIJST (faalt alleen op zilver) |
+| 06-12 | H5 kopen na 3 dalende dagen | edge_scan8 | +0,115% t 1,3 / −0,068% / −0,034% | AFGEVALLEN |
+
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.
