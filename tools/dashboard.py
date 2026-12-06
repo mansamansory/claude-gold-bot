@@ -355,27 +355,84 @@ def api_status(db_path: Path, src) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------- webserver
-def make_handler(src, db_path: Path):
+def make_handler(src, db_path: Path, auth=None):
+    from tools.dashboard_auth import LOGIN_HTML, allowed_client
     html = (Path(__file__).with_name("dashboard.html")).read_text(encoding="utf-8")
+    csp = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline'; "
+           "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'")
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):  # stil
             pass
 
-        def _send(self, code, body, ctype):
+        def _headers(self):
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy", csp)
+
+        def _send(self, code, body, ctype, extra=None):
             b = body.encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(b)))
-            self.send_header("Cache-Control", "no-store")
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self._headers()
             self.end_headers()
             self.wfile.write(b)
+
+        def _cookie(self):
+            for part in (self.headers.get("Cookie") or "").split(";"):
+                k, _, v = part.strip().partition("=")
+                if k == "cgb_sessie":
+                    return v
+            return None
+
+        def _gate(self, path) -> bool:
+            """True = doorgaan. Anders is er al een antwoord gestuurd."""
+            ip = self.client_address[0]
+            if not allowed_client(ip):
+                self._send(403, "geen toegang", "text/plain")
+                return False
+            if auth is None or not auth.needs_login(ip) or auth.session_ok(self._cookie()):
+                return True
+            if path == "/":
+                self._send(200, LOGIN_HTML.replace("{msg}", ""), "text/html; charset=utf-8")
+            else:
+                self._send(401, "inloggen vereist", "text/plain")
+            return False
+
+        def do_POST(self):
+            u = urlparse(self.path)
+            ip = self.client_address[0]
+            if u.path != "/login" or auth is None or not allowed_client(ip):
+                return self._send(405, "alleen lezen", "text/plain")       # er bestaat GEEN schrijf-endpoint
+            n = min(int(self.headers.get("Content-Length") or 0), 4096)
+            pw = parse_qs(self.rfile.read(n).decode("utf-8", "ignore")).get("pw", [""])[0]
+            tok = auth.login(ip, pw)
+            if not tok:
+                msg = "Te veel pogingen: 15 minuten geblokkeerd." if auth.locked(ip) else "Onjuist wachtwoord."
+                return self._send(401, LOGIN_HTML.replace("{msg}", msg), "text/html; charset=utf-8")
+            self.send_response(303)
+            self.send_header("Location", "/")
+            self.send_header("Set-Cookie", f"cgb_sessie={tok}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200")
+            self.send_header("Content-Length", "0")
+            self._headers()
+            self.end_headers()
 
         def do_GET(self):
             u = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             tf = q.get("tf", "M15") if q.get("tf") in TFS else "M15"
+            if not self._gate(u.path):
+                return None
             try:
+                if u.path == "/logout":
+                    if auth:
+                        auth.sessions.pop(self._cookie() or "", None)
+                    return self._send(303, "", "text/plain", {"Location": "/", "Set-Cookie": "cgb_sessie=; Max-Age=0; Path=/"})
                 if u.path == "/":
                     return self._send(200, html, "text/html; charset=utf-8")
                 if u.path == "/api/candles":
@@ -390,6 +447,7 @@ def make_handler(src, db_path: Path):
                     self.send_response(200)
                     self.send_header("Content-Type", "application/javascript")
                     self.send_header("Content-Length", str(len(b)))
+                    self._headers()
                     self.end_headers()
                     self.wfile.write(b)
                     return None
@@ -399,20 +457,30 @@ def make_handler(src, db_path: Path):
             except Exception as e:
                 return self._send(500, json.dumps({"fout": repr(e)}), "application/json")
 
-        def do_POST(self):  # er bestaat bewust GEEN schrijf-endpoint
-            self._send(405, "alleen lezen", "text/plain")
-
     return H
 
 
 def main() -> int:
     from core.config import load_config
+    from tools.dashboard_auth import Auth
     cfg = load_config()
+    dc = cfg.get("dashboard", {})
+    port = int(dc.get("port", PORT))
+    remote = bool(dc.get("remote", False))
+    pw_hash = cfg["secrets"].get("DASHBOARD_PASSWORD_HASH")
+    if remote and not pw_hash:
+        print("Telefoontoegang staat aan, maar er is nog geen wachtwoord. Start eerst DASHBOARD_WACHTWOORD.bat.")
+        remote = False
     ensure_library()
     src = MT5Source(cfg["symbol"], cfg["magic_number"])
-    srv = ThreadingHTTPServer((HOST, PORT), make_handler(src, ROOT / "data" / "bot.sqlite"))
-    url = f"http://{HOST}:{PORT}"
+    auth = Auth(pw_hash) if pw_hash else None
+    bind = "0.0.0.0" if remote else HOST
+    srv = ThreadingHTTPServer((bind, port), make_handler(src, ROOT / "data" / "bot.sqlite", auth))
+    url = f"http://{HOST}:{port}"
     print(f"Dashboard draait op {url} (alleen lezen). Sluit dit venster om te stoppen.")
+    if remote:
+        print(f"Telefoon: via Tailscale op http://<Tailscale-naam-van-deze-pc>:{port} (wachtwoord vereist). "
+              "Andere adressen worden geweigerd.")
     threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     srv.serve_forever()
     return 0

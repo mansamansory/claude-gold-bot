@@ -117,3 +117,22 @@ Rond belangrijke Amerikaanse cijfers, zoals CPI, NFP en FOMC, geeft de bot 30 mi
 | EXPORT_MARKETS.bat | haalt historie van andere markten op |
 | DEMO_TRADE_TEST.bat | één gecontroleerde demotrade (typ **JA**) |
 | INSTALL.bat | (her)installatie |
+
+
+## Dashboard op je telefoon (veilig, via Tailscale)
+
+Het dashboard is standaard alleen op de pc zelf te openen. Voor de telefoon gebruiken we **Tailscale**: een gratis
+privé-netwerk tussen jouw eigen apparaten (versleuteld). Er komt niets open te staan op internet.
+
+1. Maak een gratis Tailscale-account (persoonlijk gebruik is gratis) en installeer Tailscale op de **pc** en op je
+   **telefoon** (App Store / Play Store). Log op beide in met hetzelfde account.
+2. Dubbelklik op de pc op **DASHBOARD_WACHTWOORD.bat** en kies een wachtwoord van minstens 10 tekens.
+   Alleen een versleutelde versie wordt opgeslagen in `config/secrets.env` (gaat nooit naar GitHub).
+3. Zet in `config/settings.json` bij `"dashboard"` de waarde `"remote": true` (of vraag Claude dat te doen).
+4. Start **DASHBOARD.bat**. Windows kan vragen of Python netwerktoegang mag krijgen: kies alleen **Privé netwerken**.
+5. Open op je telefoon (met Tailscale aan) `http://<naam-van-je-pc>:8765` — de naam staat in de Tailscale-app.
+   Log in met je wachtwoord.
+
+Beveiliging: alleen de pc zelf en apparaten in jouw Tailscale-netwerk worden toegelaten (andere wifi-apparaten en
+internet worden geweigerd), wachtwoord met versleutelde opslag, sessie van 12 uur, na 5 foute pogingen 15 minuten
+blokkade. Het dashboard blijft **alleen lezen**: ook ingelogd kan niemand handelen of instellingen wijzigen.

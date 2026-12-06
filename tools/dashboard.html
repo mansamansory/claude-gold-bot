@@ -51,7 +51,8 @@
   .pill.ok b { color:var(--up); } .pill.warn b { color:#fbb315; } .pill.bad b { color:var(--dn); }
   .chk { display:flex; flex-wrap:wrap; gap:8px 14px; font-size:12px; color:var(--mut); }
   .chk label { cursor:pointer; } .chk input { vertical-align:middle; margin-right:4px; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } #chart { height:60vh; } }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding:8px; } #chart { height:58vh; min-height:320px; }
+    header { gap:8px; padding:8px; } .kbd { display:none; } .quote .big { font-size:20px; } .pill { font-size:11px; } }
 </style>
 </head>
 <body>
@@ -65,6 +66,7 @@
   <span class="pill" id="ohlc">O — H — L — C —</span>
   <span class="pill">Candle sluit over <b id="cd">—</b></span>
   <span class="kbd">Toetsen 1–6 = tijdframe</span>
+  <a href="/logout" class="kbd" style="margin-left:auto">Uitloggen</a>
 </header>
 <div class="toast" id="toast"></div>
 <main>

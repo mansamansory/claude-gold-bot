@@ -707,6 +707,13 @@ New York met open/dicht en lokale tijd; positiekaarten met resultaat in kleur en
 mini-grafiek 'Resultaat 30 dagen' uit gesloten MT5-deals (alleen lezen); melding (pop-up + browsermelding na
 toestemming) bij een nieuw signaal. Browsertest: geen JS-fouten, alle onderdelen werken. Tests 135/135.
 
+## 06-12 dashboard beveiligd + telefoon (via Tailscale)
+tools/dashboard_auth.py: toegang alleen vanaf 127.0.0.1 of het eigen Tailscale-netwerk (100.64.0.0/10), wachtwoord
+(PBKDF2-hash in secrets.env via DASHBOARD_WACHTWOORD.bat), sessie-cookie HttpOnly/SameSite=Strict 12 u, blokkade 15 min
+na 5 fouten, beveiligingskoppen (CSP, X-Frame-Options, nosniff, no-referrer), /logout. Config dashboard.remote
+(standaard false = alleen pc). Telefoonlayout verbeterd. HANDLEIDING: stappenplan Tailscale (gratis persoonlijk plan;
+account + app-installatie door eigenaar). Dashboard blijft alleen lezen. Tests 139/139.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

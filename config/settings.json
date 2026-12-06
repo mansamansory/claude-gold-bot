@@ -160,5 +160,9 @@
   },
   "weekend_observer": {
     "enabled": true
+  },
+  "dashboard": {
+    "remote": false,
+    "port": 8765
   }
 }
