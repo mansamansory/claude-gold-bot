@@ -153,5 +153,8 @@
     "expiry_seconds": 300,
     "max_drift_r": 0.25,
     "_uitleg": "Alleen in SIGNAL_ONLY én op een DEMO-account: signaalbericht met knoppen KOOP/VERKOOP en Overslaan. Eén tik = marktorder met verplichte SL/TP; alle risicocontroles opnieuw op het moment van de tik. Akkoord eigenaar 30-11-2026."
+  },
+  "alerts": {
+    "short_glitch_seconds": 30
   }
 }

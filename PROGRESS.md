@@ -566,6 +566,29 @@ Eigenaar meldde ook een H4-trade dezelfde nacht, uitgecasht op ±1.100 (details 
   (signaal → melding → knop → weigering na verloop) live bevestigd → F3 definitief.
 - Verbeterpunt (na 11-12, met akkoord eigenaar): haperingen < 30 s alleen loggen, geen Telegram-melding.
 
+## 06-12 drie onderzoekstaken + twee verbeteringen (bot blijft bevroren tot 11-12)
+1. S1 exacte live-regel op 21 jaar M1 (voorgeregistreerd 06-12): 2003-24 −0,029 R/dag, t −4,34, PF 0,85, alle drie
+   tijdvakken negatief; 2× kosten −0,080 R; zilver bruto +0,003 R; Pepperstone 2025-26 +0,061 R (t 1,97, = ontdekperiode).
+   → GEEN voorsprong. Diagnose (verkennend, geen nieuwe regel): het blokrendement 01:00→03:59 server is wel steeds positief
+   (+0,035–0,049%, t 4–7), maar dat zit bijna geheel in de EERSTE minuut na de dagelijkse heropening; vanaf 01:02 is het
+   na kosten ≈ 0 (alle tijdvakken vóór 2025). Waarschijnlijk een bid-artefact van de brede spread bij heropening →
+   niet handelbaar. 2025-26 is overal positief door de goudhausse. S1-observatie loopt (zoals vooraf afgesproken) door.
+2. Trades eigenaar 27-11 t/m 01-12 (15 trades, +1.035,85) gereconstrueerd: Aziatisch/S1-blok 6 trades +615,54;
+   2 kooptrades vrijdagavond geopend en over het weekend gehouden +774,20 (weekend-gap omhoog); NY (vrijdag-shorts)
+   5 trades −33,40; Londen 1 trade −419,40; overig +98,91. Bewering 'grootste winsten in Aziatisch blok' klopt
+   voor 27-11/30-11/01-12 deels; samen met 25–26 nov (Azië −285) niet als patroon.
+   Bestand: reports/owner_trades_reconstructie_27nov_01dec.csv (lokaal; reports/*.csv staat in .gitignore).
+3. AI-filter buiten-steekproef 2004 t/m mei 2016 (voorgeregistreerd): blok meedoen +0,035% vs overslaan +0,008%,
+   t 2,26, 12 van 13 jaar positief → criterium GEHAALD; maar op de handelbare S1-regel beide negatief
+   (−0,021 vs −0,038 R) en 2019-26 eerder t 1,39. Oordeel: onderscheidend vermogen aanwezig, geen winstgevende
+   toepassing. Blijft ONBEWEZEN/observatie.
+4. Korte haperingen (eigenaar akkoord 06-12): dataproblemen/verbindingsverlies < 30 s alleen loggen
+   (event KORTE_HAPERING); pas na 30 s een Telegram-melding (config alerts.short_glitch_seconds).
+5. Tradedagboek (eigenaar akkoord 06-12): /trade <reden> (met actuele bid) en /dagboek (laatste 10), tabel journal.
+Tests 112/112. Punten 4–5 + AI-observatie + klokteller: GETEST in repo, uitrol na 11-12 07:28 (weektest).
+Uitrol-bestanden na 11-12: core/engine.py, core/timeutil.py, telegram/messages.py, config/settings.json,
+strategy/ai_observer.py, strategy/s1_observer.py, models/s1_ai_filter.json, tests/*, research/*.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

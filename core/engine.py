@@ -41,6 +41,9 @@ class Engine:
         self.known_tickets: set[int] = set()
         self.last_eval_candle = None
         self.status = None
+        self.alert_delay = cfg.get("alerts", {}).get("short_glitch_seconds", 30)
+        self._problem = None          # (status, sinds) van een lopend dataprobleem
+        self._problem_alerted = False
         self.stop_confirm_until = None
         self.running = True
         self.is_demo = False
@@ -130,6 +133,7 @@ class Engine:
             self.running = False
             return
         self._process_commands()
+        self._maybe_raise_problem()
         if self.stop_file and (self.stop_file.parent / "TESTKNOP").exists():
             (self.stop_file.parent / "TESTKNOP").unlink()
             self.tg.send(self.send_test_buttons())
@@ -150,7 +154,10 @@ class Engine:
             return
         if self.reconnect_failures or self.waiting_terminal:
             secs = int(time.time() - self.disconnected_since) if self.disconnected_since else 0
-            self.tg.send(M.alert("VERBINDING HERSTELD", f"MT5 is weer verbonden (na {secs} s)."))
+            if self._problem_alerted:
+                self.tg.send(M.alert("VERBINDING HERSTELD", f"MT5 is weer verbonden (na {secs} s)."))
+            else:
+                self.db.event("INFO", "KORTE_HAPERING", f"verbinding {secs} s weg, zonder melding hersteld")
             self.reconnect_failures = 0
         self.waiting_terminal = False
         self.disconnected_since = 0.0
@@ -206,10 +213,26 @@ class Engine:
         prev, self.status = self.status, status
         log.info("Marktstatus %s -> %s", prev, status)
         self.db.event("INFO", "STATUS", f"{prev}->{status}")
-        if prev is not None and status in (market.STALE, market.DISCONNECTED):
-            self.tg.send(M.alert("DATAPROBLEEM", f"Status: {status}. Geen nieuwe trades."))
-        elif prev in (market.STALE, market.DISCONNECTED) and status == market.OPEN:
-            self.tg.send(M.alert("DATA HERSTELD", "Actuele marktdata ontvangen."))
+        bad = (market.STALE, market.DISCONNECTED)
+        if prev is not None and status in bad:
+            if self._problem is None:
+                self._problem, self._problem_alerted = (status, time.time()), False
+            else:
+                self._problem = (status, self._problem[1])
+            self._maybe_raise_problem()
+        elif prev in bad:
+            if status == market.OPEN and self._problem_alerted:
+                self.tg.send(M.alert("DATA HERSTELD", "Actuele marktdata ontvangen."))
+            elif self._problem:
+                dur = time.time() - self._problem[1]
+                self.db.event("INFO", "KORTE_HAPERING", f"{prev} {dur:.0f} s, zonder melding hersteld")
+            self._problem, self._problem_alerted = None, False
+
+    def _maybe_raise_problem(self) -> None:
+        """Haperingen korter dan alert_delay (standaard 30 s) alleen loggen; daarna pas Telegram-melding."""
+        if self._problem and not self._problem_alerted and time.time() - self._problem[1] >= self.alert_delay:
+            self._problem_alerted = True
+            self.tg.send(M.alert("DATAPROBLEEM", f"Status: {self.status}. Geen nieuwe trades."))
 
     def _heartbeat(self) -> None:
         if time.time() - self.last_heartbeat >= self.cfg["loop"]["heartbeat_minutes"] * 60:
@@ -582,10 +605,29 @@ class Engine:
                 continue
             cmd = item.split()[0].split("@")[0].lower()
             try:
+                if cmd in ("/trade", "/dagboek"):
+                    self.tg.send(self.journal(cmd, item))
+                    continue
                 self.tg.send(self.handle_command(cmd))
             except Exception as e:
                 log.exception("Commando %s mislukt", cmd)
                 self.tg.send(f"Commando {cmd} mislukt: {e}")
+
+    def journal(self, cmd: str, text: str) -> str:
+        """Tradedagboek eigenaar: '/trade <reden>' bewaart één regel; '/dagboek' toont de laatste 10."""
+        self.db.conn.execute("CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY, ts_utc TEXT, text TEXT)")
+        if cmd == "/trade":
+            note = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+            if not note:
+                return "Gebruik: /trade <waarom je instapt>, bijv. /trade koop na dip onder H4-low, SL 30 TP 30"
+            t = self.broker.tick() if self.broker.is_connected() else None
+            px = f" (bid {t.bid:.2f})" if t else ""
+            self.db._x("INSERT INTO journal(ts_utc,text) VALUES(?,?)", (iso(utc_now()), note[:500] + px))
+            return f"📝 Genoteerd in je tradedagboek{px}."
+        rows = self.db.conn.execute("SELECT ts_utc,text FROM journal ORDER BY id DESC LIMIT 10").fetchall()
+        if not rows:
+            return "Je tradedagboek is nog leeg. Noteer met /trade <reden>."
+        return "📝 TRADEDAGBOEK (laatste 10)\n\n" + "\n".join(f"{fmt_nl(parse_iso(ts))}: {tx}" for ts, tx in rows)
 
     def handle_command(self, cmd: str) -> str:
         now = utc_now()

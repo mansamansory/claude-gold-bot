@@ -197,6 +197,7 @@ def make_engine(mode="AUTO_DEMO", action=BUY, demo=True):
     cfg["mode"] = mode
     # tests moeten op elk moment slagen: in de simulator is de markt altijd open
     cfg["data"]["sessions_server_time"] = {d: [["00:00", "24:00"]] for d in market.DAYS}
+    cfg["alerts"] = {"short_glitch_seconds": 0}   # bestaande tests: melding direct (vertraging apart getest)
     tmp = Path(tempfile.mkdtemp())
     b = SimBroker(demo=demo)
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)

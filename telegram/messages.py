@@ -85,6 +85,8 @@ HELP = """CLAUDE GOLD BOT — commando's
 /s1 — stand S1-observatie (Aziatisch blok, geen orders)
 /btc — BTC-EUR analyse (informatief, alleen lezen)
 /testknop — testbericht met knoppen (plaatst geen order)
+/trade <reden> — noteer waarom je een handmatige trade zet
+/dagboek — laatste 10 notities uit je tradedagboek
 /strategy — actieve strategie
 /news — nieuwsbriefing goud en USD
 /mode — huidige handelsmodus
