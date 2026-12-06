@@ -692,6 +692,14 @@ H1-range 24 u = methode eigenaar, vorige dag hoog/laag), keuze wordt onthouden; 
 'Vandaag gesloten' (MT5-deals sinds NL-middernacht, alleen lezen); 'Volgende momenten' (S1 00:30, G1 vr 20:00).
 Browsertest (headless Chromium met grafiek-stub): geen JS-fouten, markeringen/lijnen/panelen correct. Tests 132/132.
 
+## 06-12 dashboard v3
+- Afloop per signaal in de lijst ('TP geraakt (+2,5 R)' / 'SL geraakt (−1 R)' / 'nog open (+x R)') uit M15-candles,
+  ter leering (zelfde candle → SL eerst). Klik op een signaal → grafiek springt naar dat moment.
+- Sessiebalk onderaan de grafiek: Azië / Londen / New York (aan/uit).
+- Risicocalculator (alleen rekenen, client-side): risico% + stopafstand → lotgrootte op basis van equity;
+  waarschuwt als zelfs 0,01 lot meer riskeert dan gekozen (bv. stop 34,5 USD bij 3.000 → 1,15%).
+Browsertest: geen JS-fouten; calculator en sprong werken. Tests 134/134.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

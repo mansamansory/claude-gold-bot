@@ -234,6 +234,39 @@ def api_journal(db_path: Path, tf: str) -> list[dict]:
         c.close()
 
 
+def signal_outcome(side: str, entry: float, sl: float, tp: float, after: list) -> str:
+    """Wat zou het signaal hebben gedaan? Eerst geraakt: SL of TP (zelfde candle → SL eerst). Alleen ter leering."""
+    if not (entry and sl and tp) or not after:
+        return "loopt nog / geen data"
+    risk = abs(entry - sl)
+    for _, o, h, l, c in after:
+        if side == "BUY":
+            if l <= sl:
+                return "SL geraakt (−1 R)"
+            if h >= tp:
+                return f"TP geraakt (+{abs(tp - entry) / risk:.1f} R)"
+        else:
+            if h >= sl:
+                return "SL geraakt (−1 R)"
+            if l <= tp:
+                return f"TP geraakt (+{abs(entry - tp) / risk:.1f} R)"
+    last = after[-1][4]
+    r = ((last - entry) if side == "BUY" else (entry - last)) / risk if risk else 0
+    return f"nog open ({r:+.2f} R)"
+
+
+def session_strip(candles_nl: list[dict]) -> list[dict]:
+    """Gekleurde balk per candle: Azië / Londen / New York (op basis van UTC-uur; grof, alleen ter oriëntatie)."""
+    out = []
+    for c in candles_nl:
+        utc_h = datetime.fromtimestamp(c["time"], tz=timezone.utc)
+        d = utc_h - (to_nl(utc_h).utcoffset() or timedelta(0))     # terug naar echte UTC
+        h = d.hour
+        color = "rgba(37,125,224,0.35)" if (h >= 23 or h < 7) else "rgba(212,167,44,0.35)" if h < 13 else "rgba(10,172,35,0.35)"
+        out.append({"time": c["time"], "value": 1, "color": color})
+    return out
+
+
 def api_status(db_path: Path, src) -> dict:
     st = {"tijd": fmt_nl(datetime.now(timezone.utc)), "auto_trade": {"beschikbaar": False,
           "reden": "Geblokkeerd: nog geen strategie met aangetoonde voorsprong. Wordt alleen vrijgegeven na bewijs + akkoord "
@@ -245,10 +278,18 @@ def api_status(db_path: Path, src) -> dict:
             st["marktstatus"] = row[1].split("->")[-1] if row else "onbekend"
             hb = c.execute("SELECT MAX(ts_utc) FROM events").fetchone()[0]
             st["laatste_activiteit"] = fmt_nl(parse_utc(hb)) if hb else "—"
-            st["signalen"] = [{"tijd": fmt_nl(parse_utc(t)), "actie": a, "reden": r, "instap": e, "sl": s, "tp": p}
-                              for t, a, r, e, s, p in c.execute(
-                                  "SELECT ts_utc, action, reason, entry_ref, sl, tp FROM signals WHERE action IN "
-                                  "('BUY','SELL') ORDER BY ts_utc DESC LIMIT 10")]
+            rows = c.execute("SELECT ts_utc, action, reason, entry_ref, sl, tp FROM signals WHERE action IN "
+                             "('BUY','SELL') ORDER BY ts_utc DESC LIMIT 10").fetchall()
+            try:
+                m15 = src.candles("M15", 2000)
+            except Exception:
+                m15 = []
+            st["signalen"] = []
+            for t, a, r, e, s_, p in rows:
+                d = parse_utc(t)
+                after = [x for x in m15 if x[0] >= d - timedelta(minutes=14)]
+                st["signalen"].append({"tijd": fmt_nl(d), "nl_ts": nl_ts(d), "actie": a, "reden": r, "instap": e,
+                                       "sl": s_, "tp": p, "afloop": signal_outcome(a, e, s_, p, after)})
             if _has(c, "s1_obs"):
                 rs = [r[0] for r in c.execute("SELECT result_r FROM s1_obs WHERE result_r IS NOT NULL")]
                 st["s1"] = (f"{len(rs)} meting{'en' if len(rs) != 1 else ''}, gem {sum(rs) / len(rs):+.3f} R"
@@ -298,7 +339,8 @@ def make_handler(src, db_path: Path):
                 if u.path == "/":
                     return self._send(200, html, "text/html; charset=utf-8")
                 if u.path == "/api/candles":
-                    return self._send(200, json.dumps(api_candles(src, tf, min(int(q.get("n", 400)), 2000))),
+                    cs = api_candles(src, tf, min(int(q.get("n", 400)), 2000))
+                    return self._send(200, json.dumps({"candles": cs, "sessies": session_strip(cs)}),
                                       "application/json")
                 if u.path == "/api/markers":
                     return self._send(200, json.dumps(api_markers(db_path, tf, None) + api_journal(db_path, tf)),

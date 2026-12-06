@@ -31,6 +31,8 @@
   .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--mut); }
   .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
   .err { color:var(--dn); font-size:12px; }
+  input[type=number] { background:#111317; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
+  .sig.click { cursor:pointer; } .sig.click:hover { background:#20242b; }
   .pill.ok b { color:var(--up); } .pill.warn b { color:#fbb315; } .pill.bad b { color:var(--dn); }
   .chk { display:flex; flex-wrap:wrap; gap:8px 14px; font-size:12px; color:var(--mut); }
   .chk label { cursor:pointer; } .chk input { vertical-align:middle; margin-right:4px; }
@@ -64,11 +66,19 @@
         <label><input type="checkbox" data-k="dagboek" checked>Dagboek</label>
         <label><input type="checkbox" data-k="h1range" checked>H1-range 24 u</label>
         <label><input type="checkbox" data-k="dagrange">Vorige dag hoog/laag</label>
+        <label><input type="checkbox" data-k="sessies" checked>Sessiebalk</label>
       </div>
     </div>
     <div class="card">
       <h2>Account</h2>
       <div id="acc"></div>
+    </div>
+    <div class="card">
+      <h2>Risicocalculator (alleen rekenen)</h2>
+      <div class="row"><span>Risico per trade</span><span><input id="rk" type="number" value="0.25" step="0.05" min="0.05" max="2" style="width:70px"> %</span></div>
+      <div class="row"><span>Stopafstand</span><span><input id="sd" type="number" value="10" step="0.5" min="0.5" style="width:70px"> USD</span></div>
+      <div class="row"><span>Lotgrootte</span><span><b id="lot">—</b></span></div>
+      <div class="note" id="lotnote">1 lot goud = 100 oz → 1 USD koersbeweging = 100 USD per lot.</div>
     </div>
     <div class="card">
       <h2>Volgende momenten</h2>
@@ -92,6 +102,7 @@
         <span><i style="background:#257de0"></i>S1</span><span><i style="background:#6a4ce2"></i>G1 weekend</span>
         <span><i style="background:#f2a600"></i>order</span><span><i style="background:#ee7fac"></i>dagboek</span>
         <span><i style="background:#d4a72c"></i>H1-range</span>
+        <span>Sessiebalk: <i style="background:rgba(37,125,224,.6)"></i>Azië <i style="background:rgba(212,167,44,.6)"></i>Londen <i style="background:rgba(10,172,35,.6)"></i>New York</span>
       </div>
       <div class="note">Alleen lezen. Tijden in NL-tijd. Dit dashboard kan geen orders plaatsen of instellingen wijzigen.</div>
       <div class="err" id="err"></div>
@@ -110,6 +121,8 @@ const chart = LightweightCharts.createChart(document.getElementById("chart"), {
   rightPriceScale: { borderColor: "#2a2e36" },
   crosshair: { mode: 0 },
 });
+const sess = chart.addHistogramSeries({ priceScaleId: "sess", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
+chart.priceScale("sess").applyOptions({ scaleMargins: { top: 0.97, bottom: 0 }, visible: false });
 const series = chart.addCandlestickSeries({ upColor:"#0aac23", downColor:"#dc3c3d", borderVisible:false,
   wickUpColor:"#0aac23", wickDownColor:"#dc3c3d" });
 new ResizeObserver(() => chart.applyOptions({ width: document.getElementById("chart").clientWidth,
@@ -136,17 +149,20 @@ const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;"
 
 async function load() {
   try {
-    const [c, m, s] = await Promise.all([
+    let [c, m, s] = await Promise.all([
       fetch(`/api/candles?tf=${tf}&n=500`).then(r => r.json()),
       fetch(`/api/markers?tf=${tf}`).then(r => r.json()),
       fetch(`/api/status`).then(r => r.json()),
     ]);
-    if (Array.isArray(c)) series.setData(c);
-    if (Array.isArray(m) && Array.isArray(c) && c.length) {
+    const sessData = (c && c.sessies) || [];
+    c = (c && c.candles) || [];
+    series.setData(c);
+    sess.setData(on("sessies") ? sessData : []);
+    if (Array.isArray(m) && c.length) {
       const t0 = c[0].time;
       series.setMarkers(m.filter(x => x.time >= t0 && on(x.kind)).map(({kind, ...x}) => x));
     }
-    if (first && Array.isArray(c) && c.length) { chart.timeScale().fitContent(); first = false; }
+    if (first && c.length) { chart.timeScale().fitContent(); first = false; }
     lines.forEach(l => series.removePriceLine(l)); lines = [];
     const lv = s.niveaus || {};
     const lvl = (v, t, col) => v && lines.push(series.createPriceLine({ price:v, color:col, lineStyle:3, lineWidth:1, title:t }));
@@ -181,14 +197,30 @@ async function load() {
        <div class="row"><span>G1 weekend</span><span>${esc(s.g1 || "nog niet actief")}</span></div>`;
     const sig = s.signalen || [];
     document.getElementById("sigs").innerHTML = sig.length ? sig.map(x =>
-      `<div class="sig"><b class="${x.actie==='BUY'?'buy':'sell'}">${x.actie}</b> ${f2(x.instap)} · SL ${f2(x.sl)} · TP ${f2(x.tp)}
-       <div class="note">${esc(x.tijd)} — ${esc(x.reden)}</div></div>`).join("") : `<div class="note">Nog geen BUY/SELL-signalen.</div>`;
+      `<div class="sig click" onclick="jump(${x.nl_ts})" title="Klik: grafiek naar dit signaal"><b class="${x.actie==='BUY'?'buy':'sell'}">${x.actie}</b> ${f2(x.instap)} · SL ${f2(x.sl)} · TP ${f2(x.tp)}
+       <div class="note">${esc(x.tijd)} — ${esc(x.reden)}</div><div class="note">Afloop: <b>${esc(x.afloop)}</b></div></div>`).join("") : `<div class="note">Nog geen BUY/SELL-signalen.</div>`;
+    window.__equity = (s.account || {}).equity;
+    calc();
     document.getElementById("autonote").textContent = (s.auto_trade && s.auto_trade.reden) || "Geblokkeerd.";
     document.getElementById("err").textContent = s.fout || "";
   } catch (e) {
     document.getElementById("err").textContent = "Dashboard kan de gegevens nu niet ophalen: " + e;
   }
 }
+function jump(t) {
+  const span = { M1: 3600, M5: 4 * 3600, M15: 12 * 3600, H1: 3 * 86400, H4: 12 * 86400, D1: 90 * 86400 }[tf];
+  chart.timeScale().setVisibleRange({ from: t - span / 2, to: t + span / 2 });
+}
+function calc() {
+  const eq = window.__equity, rk = parseFloat(document.getElementById("rk").value), sd = parseFloat(document.getElementById("sd").value);
+  if (!eq || !rk || !sd) { document.getElementById("lot").textContent = "—"; return; }
+  const money = eq * rk / 100, lot = money / (sd * 100);
+  const rounded = Math.floor(lot * 100) / 100;
+  document.getElementById("lot").textContent = rounded >= 0.01 ? `${rounded.toFixed(2)} lot` : "te klein (< 0,01)";
+  document.getElementById("lotnote").textContent = `Risico ${money.toFixed(2)} bij equity ${Number(eq).toFixed(0)}. ` +
+    (rounded < 0.01 ? `Minimum 0,01 lot riskeert ${(sd).toFixed(2)} = ${(sd / eq * 100).toFixed(2)}% — kies een kleinere stop of sla over.` : "Afgerond naar beneden.");
+}
+["rk", "sd"].forEach(id => document.getElementById(id).addEventListener("input", calc));
 tfButtons(); load(); setInterval(load, 5000);
 </script>
 </body>

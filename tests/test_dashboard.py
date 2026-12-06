@@ -72,7 +72,8 @@ class DashboardTests(unittest.TestCase):
             html = urllib.request.urlopen(base + "/").read().decode()
             self.assertIn("lightweight-charts", html)
             c = json.loads(urllib.request.urlopen(base + "/api/candles?tf=M15&n=5").read())
-            self.assertEqual(len(c), 5)
+            self.assertEqual(len(c["candles"]), 5)
+            self.assertEqual(len(c["sessies"]), 5)
             with self.assertRaises(urllib.error.HTTPError) as ctx:
                 urllib.request.urlopen(urllib.request.Request(base + "/api/status", data=b"x", method="POST"))
             self.assertEqual(ctx.exception.code, 405)
@@ -89,6 +90,21 @@ class DashboardTests(unittest.TestCase):
         nm = dash.next_moments(datetime(2026, 12, 6, 20, 0, tzinfo=timezone.utc))   # zondagavond
         self.assertIn("07-12-2026 00:30", nm[0])
         self.assertIn("11-12-2026 20:00", nm[1])
+
+    def test_signal_outcome(self):
+        t = datetime(2026, 12, 4, 8, 15, tzinfo=timezone.utc)
+        down = [(t, 3646, 3647, 3630, 3631)]
+        self.assertTrue(dash.signal_outcome("SELL", 3646.29, 3653.92, 3627.21, down).startswith("nog open"))
+        hit_sl = down + [(t, 3631, 3655, 3630, 3654)]
+        self.assertEqual(dash.signal_outcome("SELL", 3646.29, 3653.92, 3627.21, hit_sl), "SL geraakt (−1 R)")
+        hit_tp = [(t, 3646, 3647, 3620, 3625)]
+        self.assertIn("TP geraakt (+2.5 R)", dash.signal_outcome("SELL", 3646.29, 3653.92, 3627.21, hit_tp))
+        self.assertEqual(dash.signal_outcome("BUY", 0, 0, 0, []), "loopt nog / geen data")
+
+    def test_status_signal_has_outcome(self):
+        s = dash.api_status(self.db, self.src)
+        self.assertIn("afloop", s["signalen"][0])
+        self.assertIn("nl_ts", s["signalen"][0])
 
 
 if __name__ == "__main__":
