@@ -597,7 +597,7 @@ Haalt het vooraf gestelde criterium. Verkennende robuustheid (geen nieuwe regel)
 en uitstap ma 01:30/03:00/09:00 (t 2,9–6,0); 14/22 jaren positief; slechtste weekend −1,47% (gaprisico, geen stop
 mogelijk over het weekend). Kanttekeningen: validatie ≈ 0; voordeel klein (≈ 2 USD/oz per weekend); weekendgap-risico.
 G2–G5 afgevallen (zie catalogus). Volgende stap: G1 als OBSERVATIE (geen orders) — strategy/weekend_observer.py,
-/g1, regel in /status en weekrapport, 3 tests (115/115). Activeren alleen na akkoord eigenaar, bij uitrol na 11-12.
+/g1, regel in /status en weekrapport, 3 tests (115/115). AKKOORD eigenaar 06-12 20:25 ("Ja dat mag"): meenemen in de uitrol na 11-12 (strategy/weekend_observer.py + engine/messages/settings). Eerste meting vr 11-12 20:00 NL als de uitrol vóór 21:00 server klaar is, anders vr 18-12.
 
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
