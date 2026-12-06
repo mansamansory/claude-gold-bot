@@ -26,6 +26,24 @@ from core.timeutil import fmt_nl, server_epoch_to_utc_ny_close, to_nl  # noqa: E
 
 TFS = {"M1": 60, "M5": 300, "M15": 900, "H1": 3600, "H4": 14400, "D1": 86400}
 HOST, PORT = "127.0.0.1", 8765
+LWC_URL = "https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"
+LWC_LOCAL = Path(__file__).resolve().parent / "static" / "lightweight-charts.js"
+
+
+def ensure_library() -> bool:
+    """Grafiekbibliotheek (open source, TradingView) één keer lokaal bewaren, zodat het dashboard niet van een CDN afhangt."""
+    if LWC_LOCAL.exists() and LWC_LOCAL.stat().st_size > 50_000:
+        return True
+    try:
+        import urllib.request
+        LWC_LOCAL.parent.mkdir(exist_ok=True)
+        data = urllib.request.urlopen(LWC_URL, timeout=20).read()
+        if len(data) > 50_000:
+            LWC_LOCAL.write_bytes(data)
+            return True
+    except Exception as e:
+        print(f"Grafiekbibliotheek niet lokaal opgeslagen ({e}); de browser laadt hem van internet.")
+    return False
 
 
 def nl_ts(dt: datetime) -> int:
@@ -71,6 +89,14 @@ class MT5Source:
         return [{"ticket": p.ticket, "side": "BUY" if p.type == 0 else "SELL", "volume": p.volume,
                  "open": p.price_open, "sl": p.sl, "tp": p.tp, "profit": p.profit,
                  "bot": p.magic == self.magic} for p in ps]
+
+    def today_result(self):
+        start = to_nl(datetime.now(timezone.utc)).replace(hour=0, minute=0, second=0, microsecond=0)
+        with self.lock:
+            deals = self.mt5.history_deals_get(start.astimezone(timezone.utc) - timedelta(hours=3),
+                                               datetime.now(timezone.utc) + timedelta(hours=3)) or []
+        rel = [d for d in deals if d.symbol == self.symbol and d.entry in (1, 3)]   # uitgaande deals
+        return {"trades": len(rel), "resultaat": round(sum(d.profit + d.commission + d.swap for d in rel), 2)}
 
     def account(self):
         with self.lock:
@@ -158,6 +184,56 @@ def api_markers(db_path: Path, tf: str, start_utc: datetime | None) -> list[dict
     return out
 
 
+def api_levels(src) -> dict:
+    """Hoogste hoog / laagste laag van de laatste 24 afgesloten H1-candles (methode eigenaar) + vorige dag."""
+    h1 = src.candles("H1", 26)
+    d1 = src.candles("D1", 3)
+    out = {}
+    if len(h1) >= 25:
+        last = h1[-25:-1]
+        out["h1_hoog"], out["h1_laag"] = max(c[2] for c in last), min(c[3] for c in last)
+    if len(d1) >= 2:
+        out["vorige_dag_hoog"], out["vorige_dag_laag"] = d1[-2][2], d1[-2][3]
+    return out
+
+
+def next_moments(now: datetime) -> list[str]:
+    """Volgende vaste momenten (servertijd = New York + 7 u), in NL-tijd."""
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    srv_now = now.astimezone(ny).replace(tzinfo=None) + timedelta(hours=7)
+
+    def to_utc(srv):
+        return (srv - timedelta(hours=7)).replace(tzinfo=ny).astimezone(timezone.utc)
+
+    s1 = srv_now.replace(hour=1, minute=30, second=0, microsecond=0)
+    while s1 <= srv_now or s1.weekday() > 4:
+        s1 += timedelta(days=1)
+    g1 = srv_now.replace(hour=21, minute=0, second=0, microsecond=0)
+    while g1 <= srv_now or g1.weekday() != 4:
+        g1 += timedelta(days=1)
+    return [f"S1-meting: {fmt_nl(to_utc(s1))[:16]}", f"G1 weekend-meting: {fmt_nl(to_utc(g1))[:16]}"]
+
+
+def api_journal(db_path: Path, tf: str) -> list[dict]:
+    if not db_path.exists():
+        return []
+    c = _db(db_path)
+    try:
+        if not _has(c, "journal"):
+            return []
+        step = TFS[tf]
+        out = []
+        for ts, text in c.execute("SELECT ts_utc, text FROM journal ORDER BY id DESC LIMIT 50"):
+            d = parse_utc(ts)
+            t = nl_ts(d)
+            out.append({"time": t - t % step, "position": "aboveBar", "shape": "circle", "color": "#ee7fac",
+                        "text": "📝 " + text[:40], "kind": "dagboek"})
+        return sorted(out, key=lambda m: m["time"])
+    finally:
+        c.close()
+
+
 def api_status(db_path: Path, src) -> dict:
     st = {"tijd": fmt_nl(datetime.now(timezone.utc)), "auto_trade": {"beschikbaar": False,
           "reden": "Geblokkeerd: nog geen strategie met aangetoonde voorsprong. Wordt alleen vrijgegeven na bewijs + akkoord "
@@ -175,15 +251,23 @@ def api_status(db_path: Path, src) -> dict:
                                   "('BUY','SELL') ORDER BY ts_utc DESC LIMIT 10")]
             if _has(c, "s1_obs"):
                 rs = [r[0] for r in c.execute("SELECT result_r FROM s1_obs WHERE result_r IS NOT NULL")]
-                st["s1"] = f"{len(rs)} metingen, gem {sum(rs) / len(rs):+.3f} R" if rs else "nog geen metingen"
+                st["s1"] = (f"{len(rs)} meting{'en' if len(rs) != 1 else ''}, gem {sum(rs) / len(rs):+.3f} R"
+                            if rs else "nog geen metingen")
             if _has(c, "g1_obs"):
                 rs = [r[0] for r in c.execute("SELECT result_pct FROM g1_obs WHERE result_pct IS NOT NULL")]
-                st["g1"] = f"{len(rs)} weekenden, gem {sum(rs) / len(rs):+.3f}%" if rs else "nog geen metingen"
+                st["g1"] = (f"{len(rs)} weekend{'en' if len(rs) != 1 else ''}, gem {sum(rs) / len(rs):+.3f}%"
+                            if rs else "nog geen metingen")
         finally:
             c.close()
+    st["volgende"] = next_moments(datetime.now(timezone.utc))
+    try:
+        st["niveaus"] = api_levels(src)
+    except Exception:
+        st["niveaus"] = {}
     try:
         st["account"] = src.account()
         st["posities"] = src.positions()
+        st["vandaag"] = src.today_result() if hasattr(src, "today_result") else None
     except Exception as e:  # MT5 even weg: dashboard blijft werken
         st["fout"] = f"MT5 niet bereikbaar: {e}"
     return st
@@ -217,7 +301,16 @@ def make_handler(src, db_path: Path):
                     return self._send(200, json.dumps(api_candles(src, tf, min(int(q.get("n", 400)), 2000))),
                                       "application/json")
                 if u.path == "/api/markers":
-                    return self._send(200, json.dumps(api_markers(db_path, tf, None)), "application/json")
+                    return self._send(200, json.dumps(api_markers(db_path, tf, None) + api_journal(db_path, tf)),
+                                      "application/json")
+                if u.path == "/static/lwc.js" and LWC_LOCAL.exists():
+                    b = LWC_LOCAL.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/javascript")
+                    self.send_header("Content-Length", str(len(b)))
+                    self.end_headers()
+                    self.wfile.write(b)
+                    return None
                 if u.path == "/api/status":
                     return self._send(200, json.dumps(api_status(db_path, src), default=str), "application/json")
                 return self._send(404, "niet gevonden", "text/plain")
@@ -233,6 +326,7 @@ def make_handler(src, db_path: Path):
 def main() -> int:
     from core.config import load_config
     cfg = load_config()
+    ensure_library()
     src = MT5Source(cfg["symbol"], cfg["magic_number"])
     srv = ThreadingHTTPServer((HOST, PORT), make_handler(src, ROOT / "data" / "bot.sqlite"))
     url = f"http://{HOST}:{PORT}"

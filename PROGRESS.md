@@ -685,6 +685,13 @@ posities, observaties, laatste 10 signalen; ververst elke 5 s. Grafiekbibliothee
 (POST → 405). Tests 4/4 (API + webserver). Niet visueel gecontroleerd in de cloud (CDN daar niet bereikbaar) →
 controle op de pc na 11-12. Niet vóór 11-12 starten (tweede MT5-koppeling tijdens de weektest vermijden).
 
+## 06-12 dashboard v2
+Lokale kopie grafiekbibliotheek (wordt bij eerste start op de pc in tools/static opgeslagen; CDN alleen als reserve);
+OHLC-weergave onder de muis; gekleurde marktstatus; schakelaars per laag (signalen, S1, G1, orders, dagboek,
+H1-range 24 u = methode eigenaar, vorige dag hoog/laag), keuze wordt onthouden; /trade-notities als roze markeringen;
+'Vandaag gesloten' (MT5-deals sinds NL-middernacht, alleen lezen); 'Volgende momenten' (S1 00:30, G1 vr 20:00).
+Browsertest (headless Chromium met grafiek-stub): geen JS-fouten, markeringen/lijnen/panelen correct. Tests 132/132.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

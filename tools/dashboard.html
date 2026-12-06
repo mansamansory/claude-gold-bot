@@ -31,6 +31,9 @@
   .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--mut); }
   .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
   .err { color:var(--dn); font-size:12px; }
+  .pill.ok b { color:var(--up); } .pill.warn b { color:#fbb315; } .pill.bad b { color:var(--dn); }
+  .chk { display:flex; flex-wrap:wrap; gap:8px 14px; font-size:12px; color:var(--mut); }
+  .chk label { cursor:pointer; } .chk input { vertical-align:middle; margin-right:4px; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } #chart { height:60vh; } }
 </style>
 </head>
@@ -41,6 +44,7 @@
   <span class="pill">Markt <b id="mkt">…</b></span>
   <span class="pill">Bid/Ask <b id="px">…</b></span>
   <span class="pill">Bijgewerkt <b id="upd">…</b></span>
+  <span class="pill" id="ohlc">O — H — L — C —</span>
 </header>
 <main>
   <div id="chart"></div>
@@ -51,8 +55,24 @@
       <div class="note" id="autonote">Geblokkeerd.</div>
     </div>
     <div class="card">
+      <h2>Weergave</h2>
+      <div class="chk" id="chk">
+        <label><input type="checkbox" data-k="signaal" checked>Signalen</label>
+        <label><input type="checkbox" data-k="s1" checked>S1</label>
+        <label><input type="checkbox" data-k="g1" checked>G1</label>
+        <label><input type="checkbox" data-k="order" checked>Orders</label>
+        <label><input type="checkbox" data-k="dagboek" checked>Dagboek</label>
+        <label><input type="checkbox" data-k="h1range" checked>H1-range 24 u</label>
+        <label><input type="checkbox" data-k="dagrange">Vorige dag hoog/laag</label>
+      </div>
+    </div>
+    <div class="card">
       <h2>Account</h2>
       <div id="acc"></div>
+    </div>
+    <div class="card">
+      <h2>Volgende momenten</h2>
+      <div id="next"></div>
     </div>
     <div class="card">
       <h2>Open posities</h2>
@@ -70,14 +90,16 @@
       <div class="legend">
         <span><i style="background:#0aac23"></i>BUY-signaal</span><span><i style="background:#dc3c3d"></i>SELL-signaal</span>
         <span><i style="background:#257de0"></i>S1</span><span><i style="background:#6a4ce2"></i>G1 weekend</span>
-        <span><i style="background:#f2a600"></i>order</span>
+        <span><i style="background:#f2a600"></i>order</span><span><i style="background:#ee7fac"></i>dagboek</span>
+        <span><i style="background:#d4a72c"></i>H1-range</span>
       </div>
       <div class="note">Alleen lezen. Tijden in NL-tijd. Dit dashboard kan geen orders plaatsen of instellingen wijzigen.</div>
       <div class="err" id="err"></div>
     </div>
   </aside>
 </main>
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="/static/lwc.js"></script>
+<script>if (!window.LightweightCharts) document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>');</script>
 <script>
 const TFS = ["M1","M5","M15","H1","H4","D1"];
 let tf = localStorage.getItem("cgb_tf") || "M15";
@@ -93,6 +115,16 @@ const series = chart.addCandlestickSeries({ upColor:"#0aac23", downColor:"#dc3c3
 new ResizeObserver(() => chart.applyOptions({ width: document.getElementById("chart").clientWidth,
   height: document.getElementById("chart").clientHeight })).observe(document.getElementById("chart"));
 let lines = [], first = true;
+const show = JSON.parse(localStorage.getItem("cgb_show") || "{}");
+document.querySelectorAll("#chk input").forEach(el => {
+  if (show[el.dataset.k] !== undefined) el.checked = show[el.dataset.k];
+  el.addEventListener("change", () => { show[el.dataset.k] = el.checked; localStorage.setItem("cgb_show", JSON.stringify(show)); load(); });
+});
+const on = k => { const el = document.querySelector(`#chk input[data-k="${k}"]`); return el ? el.checked : true; };
+chart.subscribeCrosshairMove(p => {
+  const d = p && p.seriesData ? p.seriesData.get(series) : null;
+  document.getElementById("ohlc").textContent = d ? `O ${f2(d.open)} H ${f2(d.high)} L ${f2(d.low)} C ${f2(d.close)}` : "O — H — L — C —";
+});
 
 function tfButtons() {
   document.getElementById("tfs").innerHTML = TFS.map(t =>
@@ -112,10 +144,14 @@ async function load() {
     if (Array.isArray(c)) series.setData(c);
     if (Array.isArray(m) && Array.isArray(c) && c.length) {
       const t0 = c[0].time;
-      series.setMarkers(m.filter(x => x.time >= t0).map(({kind, ...x}) => x));
+      series.setMarkers(m.filter(x => x.time >= t0 && on(x.kind)).map(({kind, ...x}) => x));
     }
     if (first && Array.isArray(c) && c.length) { chart.timeScale().fitContent(); first = false; }
     lines.forEach(l => series.removePriceLine(l)); lines = [];
+    const lv = s.niveaus || {};
+    const lvl = (v, t, col) => v && lines.push(series.createPriceLine({ price:v, color:col, lineStyle:3, lineWidth:1, title:t }));
+    if (on("h1range")) { lvl(lv.h1_hoog, "H1-hoog 24u", "#d4a72c"); lvl(lv.h1_laag, "H1-laag 24u", "#d4a72c"); }
+    if (on("dagrange")) { lvl(lv.vorige_dag_hoog, "gisteren hoog", "#9c9c9c"); lvl(lv.vorige_dag_laag, "gisteren laag", "#9c9c9c"); }
     const pos = s.posities || [];
     pos.forEach(p => {
       const col = p.side === "BUY" ? "#0aac23" : "#dc3c3d";
@@ -123,7 +159,10 @@ async function load() {
       if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#dc3c3d", lineStyle:2, title:"SL" }));
       if (p.tp) lines.push(series.createPriceLine({ price:p.tp, color:"#0aac23", lineStyle:2, title:"TP" }));
     });
-    document.getElementById("mkt").textContent = s.marktstatus || "onbekend";
+    const ms = s.marktstatus || "onbekend";
+    document.getElementById("mkt").textContent = ms;
+    document.getElementById("mkt").parentElement.className = "pill " + (ms === "OPEN" ? "ok" : ms === "GESLOTEN" ? "warn" : "bad");
+    document.getElementById("next").innerHTML = (s.volgende || []).map(x => `<div class="row"><span>${esc(x.split(": ")[0])}</span><span>${esc(x.split(": ")[1])}</span></div>`).join("");
     const a = s.account || {};
     document.getElementById("px").textContent = a.bid ? `${f2(a.bid)} / ${f2(a.ask)}` : "—";
     document.getElementById("upd").textContent = new Date().toLocaleTimeString("nl-NL");
@@ -131,6 +170,7 @@ async function load() {
       `<div class="row"><span>Equity</span><span>${f2(a.equity)} ${esc(a.currency)}</span></div>
        <div class="row"><span>Saldo</span><span>${f2(a.balance)}</span></div>
        <div class="row"><span>Soort</span><span>${a.demo ? "DEMO" : "LIVE"}</span></div>
+       <div class="row"><span>Vandaag gesloten</span><span>${s.vandaag ? `${s.vandaag.trades} trades · <b class="${s.vandaag.resultaat>=0?'buy':'sell'}">${f2(s.vandaag.resultaat)}</b>` : "—"}</span></div>
        <div class="row"><span>Laatste botactiviteit</span><span>${esc(s.laatste_activiteit)}</span></div>` : `<div class="note">—</div>`;
     document.getElementById("pos").innerHTML = pos.length ? pos.map(p =>
       `<div class="sig"><b class="${p.side==='BUY'?'buy':'sell'}">${p.side} ${p.volume}</b> @ ${f2(p.open)} ·

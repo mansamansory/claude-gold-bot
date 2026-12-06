@@ -79,6 +79,17 @@ class DashboardTests(unittest.TestCase):
         finally:
             srv.shutdown()
 
+    def test_levels_and_next_moments(self):
+        h1 = [(datetime(2026, 12, 3, tzinfo=timezone.utc) + timedelta(hours=k), 3600, 3600 + k, 3500 - k, 3600)
+              for k in range(30)]
+        src = dash.StaticSource({"H1": h1})
+        lv = dash.api_levels(src)
+        self.assertEqual(lv["h1_hoog"], 3600 + 28)              # laatste 24 AFGESLOTEN (zonder de lopende)
+        self.assertEqual(lv["h1_laag"], 3500 - 28)
+        nm = dash.next_moments(datetime(2026, 12, 6, 20, 0, tzinfo=timezone.utc))   # zondagavond
+        self.assertIn("07-12-2026 00:30", nm[0])
+        self.assertIn("11-12-2026 20:00", nm[1])
+
 
 if __name__ == "__main__":
     unittest.main()
