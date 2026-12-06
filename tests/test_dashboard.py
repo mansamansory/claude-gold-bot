@@ -118,6 +118,19 @@ class DashboardTests(unittest.TestCase):
         eq = dash.api_equity(src)
         self.assertEqual(eq[-1]["value"], 690.17)
 
+    def test_phone_gets_mobile_page(self):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), dash.make_handler(self.src, self.db))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        try:
+            rq = urllib.request.Request(base + "/", headers={"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)"})
+            self.assertIn("<nav>", urllib.request.urlopen(rq).read().decode())
+            rq = urllib.request.Request(base + "/?desktop=1", headers={"User-Agent": "iPhone"})
+            self.assertNotIn("<nav>", urllib.request.urlopen(rq).read().decode())
+            self.assertIn("standalone", urllib.request.urlopen(base + "/manifest.json").read().decode())
+        finally:
+            srv.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#111317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gold Bot">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>Gold Bot</title>
+<style>
+  :root { --bg:#111317; --panel:#1a1d23; --line:#2a2e36; --txt:#e7e7e7; --mut:#9c9c9c; --up:#0aac23; --dn:#dc3c3d; --acc:#d4a72c; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom)); }
+  .top { padding:12px 14px 6px; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
+  .sym { font-size:13px; color:var(--acc); font-weight:600; letter-spacing:.4px; }
+  .price { font-size:30px; font-weight:600; font-variant-numeric: tabular-nums; line-height:1.1; }
+  .chg { display:inline-block; margin-top:4px; font-size:13px; font-weight:600; padding:2px 8px; border-radius:6px; }
+  .chg.up { color:var(--up); background:rgba(10,172,35,.14); } .chg.dn { color:var(--dn); background:rgba(220,60,61,.14); }
+  .status { text-align:right; font-size:12px; color:var(--mut); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--mut); margin-right:5px; vertical-align:middle; }
+  .dot.ok { background:var(--up); } .dot.warn { background:#fbb315; } .dot.bad { background:var(--dn); }
+  .tfs { display:flex; gap:6px; padding:6px 14px; overflow-x:auto; }
+  .tfs button { flex:1; min-width:44px; height:34px; background:var(--panel); color:var(--mut); border:1px solid var(--line); border-radius:8px; font-size:13px; }
+  .tfs button.on { color:var(--txt); border-color:var(--acc); }
+  #chart { height:52vh; min-height:280px; margin:4px 8px; border-radius:12px; overflow:hidden; background:var(--panel); border:1px solid var(--line); }
+  .meta { display:flex; justify-content:space-between; padding:4px 16px; font-size:12px; color:var(--mut); }
+  .panel { display:none; padding:6px 10px 12px; } .panel.on { display:block; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; }
+  .card h2 { font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--mut); margin:0 0 8px; font-weight:600; }
+  .row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; font-size:14px; }
+  .row span:first-child { color:var(--mut); }
+  .buy { color:var(--up); } .sell { color:var(--dn); }
+  .item { padding:10px 0; border-bottom:1px solid var(--line); } .item:last-child { border-bottom:0; }
+  .note { font-size:12px; color:var(--mut); }
+  .pbar { position:relative; height:6px; border-radius:3px; background:#2a2e36; margin:8px 0 4px; overflow:hidden; }
+  .pbar span { position:absolute; top:0; bottom:0; }
+  .range { position:relative; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--dn),#fbb315,var(--up)); margin:10px 0 6px; }
+  .range .k { position:absolute; top:-5px; width:16px; height:16px; border-radius:50%; background:#fff; border:2px solid var(--bg); transform:translateX(-50%); }
+  input[type=number] { width:84px; font-size:16px; background:#111317; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+  .lock { display:flex; align-items:center; justify-content:space-between; }
+  .toggle { width:50px; height:30px; border-radius:15px; background:#3a3f48; position:relative; opacity:.55; }
+  .toggle::after { content:""; position:absolute; top:4px; left:4px; width:22px; height:22px; border-radius:50%; background:#777; }
+  nav { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4,1fr); background:#15171c;
+        border-top:1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index:5; }
+  nav button { height:58px; background:none; border:0; color:var(--mut); font-size:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+  nav button svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; }
+  nav button.on { color:var(--acc); }
+  .badge { background:var(--dn); color:#fff; border-radius:9px; font-size:10px; padding:0 6px; margin-left:4px; }
+  .toast { position:fixed; left:12px; right:12px; top:calc(10px + env(safe-area-inset-top)); background:#20242b; border:1px solid var(--acc);
+           padding:12px 14px; border-radius:12px; font-size:14px; display:none; z-index:10; box-shadow:0 8px 30px rgba(0,0,0,.5); }
+  .err { color:var(--dn); font-size:12px; padding:0 16px; }
+  a { color:var(--mut); }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="top">
+  <div>
+    <div class="sym">XAUUSD · GOUD</div>
+    <div class="price" id="last">—</div>
+    <span class="chg" id="chg">—</span>
+  </div>
+  <div class="status">
+    <div><span class="dot" id="dot"></span><span id="mkt">…</span></div>
+    <div id="px">—</div>
+    <div>Candle <b id="cd">—</b></div>
+  </div>
+</div>
+<div class="tfs" id="tfs"></div>
+<div id="chart"></div>
+<div class="meta"><span id="ohlc">Tik op een candle voor details</span><span id="upd">—</span></div>
+<div class="err" id="err"></div>
+
+<section class="panel on" id="p-markt">
+  <div class="card">
+    <h2>Vandaag</h2>
+    <div class="range"><div class="k" id="dk" style="left:50%"></div></div>
+    <div class="row"><span>Laag</span><span id="dlo">—</span></div>
+    <div class="row"><span>Opening</span><span id="dop">—</span></div>
+    <div class="row"><span>Hoog</span><span id="dhi">—</span></div>
+  </div>
+  <div class="card">
+    <h2>Volgende momenten</h2>
+    <div id="next"></div>
+  </div>
+  <div class="card">
+    <h2>Observaties</h2>
+    <div id="obs"></div>
+  </div>
+</section>
+
+<section class="panel" id="p-pos">
+  <div class="card"><h2>Open posities</h2><div id="pos"><div class="note">Geen.</div></div></div>
+  <div class="card"><h2>Resultaat 30 dagen (gesloten)</h2><div class="row"><span>Totaal</span><span id="r30">—</span></div>
+    <div class="row"><span>Vandaag gesloten</span><span id="today">—</span></div></div>
+</section>
+
+<section class="panel" id="p-sig">
+  <div class="card"><h2>Laatste signalen</h2><div id="sigs"><div class="note">Nog geen BUY/SELL-signalen.</div></div></div>
+</section>
+
+<section class="panel" id="p-acc">
+  <div class="card">
+    <h2>Account</h2>
+    <div id="acc"></div>
+  </div>
+  <div class="card">
+    <h2>Risicocalculator</h2>
+    <div class="row"><span>Risico per trade</span><span><input id="rk" type="number" inputmode="decimal" value="0.25" step="0.05"> %</span></div>
+    <div class="row"><span>Stopafstand (USD)</span><span><input id="sd" type="number" inputmode="decimal" value="10" step="0.5"></span></div>
+    <div class="row"><span>Lotgrootte</span><b id="lot">—</b></div>
+    <div class="note" id="lotnote"></div>
+  </div>
+  <div class="card">
+    <h2>Auto-trade</h2>
+    <div class="lock"><span>Automatisch handelen</span><div class="toggle" aria-disabled="true"></div></div>
+    <div class="note" id="autonote">Geblokkeerd.</div>
+  </div>
+  <div class="card"><div class="note">Alleen lezen — dit scherm kan niet handelen. Tijden in NL-tijd.</div>
+    <div class="row"><a href="/?desktop=1">Desktopweergave</a><a href="/logout">Uitloggen</a></div></div>
+</section>
+
+<nav>
+  <button class="on" data-p="markt"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/></svg>Markt</button>
+  <button data-p="pos"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2"/></svg>Posities</button>
+  <button data-p="sig"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M5 12H2m20 0h-3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2"/></svg>Signalen<span class="badge" id="nb" style="display:none">!</span></button>
+  <button data-p="acc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
+</nav>
+
+<script src="/static/lwc.js"></script>
+<script>if (!window.LightweightCharts) document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>');</script>
+<script>
+const TFS = ["M1","M5","M15","H1","H4"];
+let tf = localStorage.getItem("cgb_m_tf") || "M15", first = true, lines = [], lastSig = null;
+const f2 = v => (v === null || v === undefined || v === "") ? "—" : Number(v).toFixed(2);
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const el = id => document.getElementById(id);
+
+const chart = LightweightCharts.createChart(el("chart"), {
+  layout: { background: { color: "#1a1d23" }, textColor: "#9c9c9c", fontSize: 11 },
+  grid: { vertLines: { visible: false }, horzLines: { color: "#22262d" } },
+  timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#2a2e36", rightOffset: 3 },
+  rightPriceScale: { borderColor: "#2a2e36" },
+  handleScale: { pinch: true, mouseWheel: true }, handleScroll: { horzTouchDrag: true, vertTouchDrag: false },
+  crosshair: { mode: 0 },
+});
+const series = chart.addCandlestickSeries({ upColor:"#0aac23", downColor:"#dc3c3d", borderVisible:false, wickUpColor:"#0aac23", wickDownColor:"#dc3c3d" });
+new ResizeObserver(() => chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight })).observe(el("chart"));
+chart.subscribeCrosshairMove(p => {
+  const d = p && p.seriesData ? p.seriesData.get(series) : null;
+  el("ohlc").textContent = d ? `O ${f2(d.open)}  H ${f2(d.high)}  L ${f2(d.low)}  C ${f2(d.close)}` : "Tik op een candle voor details";
+});
+
+function tfButtons() {
+  el("tfs").innerHTML = TFS.map(t => `<button class="${t===tf?'on':''}" data-tf="${t}">${t}</button>`).join("");
+  el("tfs").querySelectorAll("button").forEach(b => b.onclick = () => { tf = b.dataset.tf; localStorage.setItem("cgb_m_tf", tf); first = true; tfButtons(); load(); });
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
+  if (b.dataset.p === "sig") el("nb").style.display = "none";
+});
+function toast(t) { el("toast").textContent = t; el("toast").style.display = "block"; setTimeout(() => el("toast").style.display = "none", 8000);
+  try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
+
+async function load() {
+  try {
+    const [cd, m, s] = await Promise.all([
+      fetch(`/api/candles?tf=${tf}&n=300`).then(r => { if (r.status === 401) location.href = "/"; return r.json(); }),
+      fetch(`/api/markers?tf=${tf}`).then(r => r.json()),
+      fetch(`/api/status`).then(r => r.json()),
+    ]);
+    const c = (cd && cd.candles) || [];
+    series.setData(c);
+    if (c.length) series.setMarkers((m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text})));
+    if (first && c.length) { chart.timeScale().fitContent(); first = false; }
+    lines.forEach(l => series.removePriceLine(l)); lines = [];
+    const pos = s.posities || [];
+    pos.forEach(p => {
+      lines.push(series.createPriceLine({ price:p.open, color: p.side === "BUY" ? "#0aac23" : "#dc3c3d", lineWidth:2, title:p.side }));
+      if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#dc3c3d", lineStyle:2, title:"SL" }));
+      if (p.tp) lines.push(series.createPriceLine({ price:p.tp, color:"#0aac23", lineStyle:2, title:"TP" }));
+    });
+    const lv = s.niveaus || {};
+    [[lv.h1_hoog, "H1 hoog"], [lv.h1_laag, "H1 laag"]].forEach(([v, t]) => v && lines.push(series.createPriceLine({ price:v, color:"#d4a72c", lineStyle:3, lineWidth:1, title:t })));
+
+    const a = s.account || {}, dg = s.dag || {};
+    const cur = a.bid || (c.length ? c[c.length - 1].close : null);
+    el("last").textContent = f2(cur);
+    if (dg.open && cur) {
+      const ch = cur - dg.open, pct = ch / dg.open * 100;
+      el("chg").textContent = `${ch >= 0 ? "+" : ""}${f2(ch)}  (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
+      el("chg").className = "chg " + (ch >= 0 ? "up" : "dn");
+      el("dlo").textContent = f2(dg.laag); el("dop").textContent = f2(dg.open); el("dhi").textContent = f2(dg.hoog);
+      el("dk").style.left = (dg.hoog > dg.laag ? Math.max(0, Math.min(1, (cur - dg.laag) / (dg.hoog - dg.laag))) : .5) * 100 + "%";
+    }
+    const ms = s.marktstatus || "onbekend";
+    el("mkt").textContent = ms;
+    el("dot").className = "dot " + (ms === "OPEN" ? "ok" : ms === "GESLOTEN" ? "warn" : "bad");
+    el("px").textContent = a.bid ? `${f2(a.bid)} / ${f2(a.ask)}` : "—";
+    el("upd").textContent = new Date().toLocaleTimeString("nl-NL");
+    el("next").innerHTML = (s.volgende || []).map(x => `<div class="row"><span>${esc(x.split(": ")[0])}</span><span>${esc(x.split(": ")[1])}</span></div>`).join("");
+    el("obs").innerHTML = `<div class="row"><span>S1</span><span>${esc(s.s1 || "—")}</span></div><div class="row"><span>G1 weekend</span><span>${esc(s.g1 || "nog niet actief")}</span></div>`;
+    el("pos").innerHTML = pos.length ? pos.map(p => {
+      let bar = "";
+      if (p.sl && p.tp && cur) {
+        const lo = Math.min(p.sl, p.tp), hi = Math.max(p.sl, p.tp), x = Math.max(0, Math.min(1, (cur - lo) / (hi - lo)));
+        bar = `<div class="pbar"><span style="left:${x*100}%;width:3px;background:#fff"></span></div>
+               <div class="row note"><span>${p.side==='BUY'?'SL':'TP'} ${f2(lo)}</span><span>${p.side==='BUY'?'TP':'SL'} ${f2(hi)}</span></div>`;
+      }
+      return `<div class="item"><div class="row"><span><b class="${p.side==='BUY'?'buy':'sell'}">${p.side} ${p.volume}</b> @ ${f2(p.open)}${p.bot ? "" : " · handmatig"}</span>
+              <b class="${p.profit>=0?'buy':'sell'}">${f2(p.profit)}</b></div>${bar}</div>`;
+    }).join("") : `<div class="note">Geen.</div>`;
+    const eqc = s.equity_curve || [];
+    el("r30").innerHTML = eqc.length ? `<b class="${eqc[eqc.length-1].value>=0?'buy':'sell'}">${f2(eqc[eqc.length-1].value)}</b> (${eqc.length} deals)` : "—";
+    el("today").textContent = s.vandaag ? `${s.vandaag.trades} trades · ${f2(s.vandaag.resultaat)}` : "—";
+    const sig = s.signalen || [];
+    el("sigs").innerHTML = sig.length ? sig.map(x => `<div class="item"><div class="row"><b class="${x.actie==='BUY'?'buy':'sell'}">${x.actie} ${f2(x.instap)}</b><span class="note">${esc(x.tijd).slice(0, 16)}</span></div>
+        <div class="note">SL ${f2(x.sl)} · TP ${f2(x.tp)} · ${esc(x.reden)}</div><div class="note">Afloop: <b>${esc(x.afloop)}</b></div></div>`).join("")
+      : `<div class="note">Nog geen BUY/SELL-signalen.</div>`;
+    if (sig.length) {
+      const k = sig[0].tijd + sig[0].actie;
+      if (lastSig && lastSig !== k) { toast(`Nieuw signaal: ${sig[0].actie} ${f2(sig[0].instap)} · SL ${f2(sig[0].sl)} · TP ${f2(sig[0].tp)}`); el("nb").style.display = "inline"; }
+      lastSig = k;
+    }
+    el("acc").innerHTML = a.equity !== undefined ? `<div class="row"><span>Equity</span><span>${f2(a.equity)} ${esc(a.currency)}</span></div>
+      <div class="row"><span>Saldo</span><span>${f2(a.balance)}</span></div><div class="row"><span>Soort</span><span>${a.demo ? "DEMO" : "LIVE"}</span></div>
+      <div class="row"><span>Laatste botactiviteit</span><span>${esc(s.laatste_activiteit)}</span></div>` : `<div class="note">—</div>`;
+    el("autonote").textContent = (s.auto_trade && s.auto_trade.reden) || "Geblokkeerd.";
+    window.__eq = a.equity; calc();
+    el("err").textContent = s.fout || "";
+  } catch (e) { el("err").textContent = "Geen verbinding met het dashboard: " + e; }
+}
+function calc() {
+  const eq = window.__eq, rk = parseFloat(el("rk").value), sd = parseFloat(el("sd").value);
+  if (!eq || !rk || !sd) { el("lot").textContent = "—"; return; }
+  const money = eq * rk / 100, lot = Math.floor(money / (sd * 100) * 100) / 100;
+  el("lot").textContent = lot >= 0.01 ? `${lot.toFixed(2)} lot` : "te klein";
+  el("lotnote").textContent = lot >= 0.01 ? `Risico ${money.toFixed(2)} bij equity ${Number(eq).toFixed(0)}.` :
+    `0,01 lot riskeert al ${sd.toFixed(2)} (${(sd / eq * 100).toFixed(2)}%). Kleinere stop of overslaan.`;
+}
+["rk", "sd"].forEach(id => el(id).addEventListener("input", calc));
+function countdown() {
+  const secs = { M1: 60, M5: 300, M15: 900, H1: 3600, H4: 14400 }[tf];
+  if (tf === "H4") { el("cd").textContent = "—"; return; }
+  const left = secs - (Math.floor(Date.now() / 1000) % secs);
+  el("cd").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+tfButtons(); load(); setInterval(load, 5000); setInterval(countdown, 1000); countdown();
+</script>
+</body>
+</html>

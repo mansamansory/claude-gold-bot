@@ -714,6 +714,13 @@ na 5 fouten, beveiligingskoppen (CSP, X-Frame-Options, nosniff, no-referrer), /l
 (standaard false = alleen pc). Telefoonlayout verbeterd. HANDLEIDING: stappenplan Tailscale (gratis persoonlijk plan;
 account + app-installatie door eigenaar). Dashboard blijft alleen lezen. Tests 139/139.
 
+## 06-12 telefoonversie dashboard
+tools/mobile.html op /m (telefoons krijgen hem automatisch op /; ?desktop=1 = grote versie): grote koers + dagverandering,
+marktstatus-stip, bied/laat, candle-afteller; tijdframe-knoppen; grafiek met knijp-zoom en veegbeweging; tabbalk onderin
+(Markt / Posities / Signalen / Account) met dagbereik, volgende momenten, observaties, positiekaarten met SL→TP-balk,
+30-dagenresultaat, signalen met afloop, account, risicocalculator, geblokkeerde auto-trade; melding + trilling bij nieuw
+signaal; 'Zet op beginscherm' (manifest + icoon, werkt als app). Getest in iPhone 13-emulatie: geen fouten. Tests 140/140.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

@@ -358,6 +358,13 @@ def api_status(db_path: Path, src) -> dict:
 def make_handler(src, db_path: Path, auth=None):
     from tools.dashboard_auth import LOGIN_HTML, allowed_client
     html = (Path(__file__).with_name("dashboard.html")).read_text(encoding="utf-8")
+    mobile = (Path(__file__).with_name("mobile.html")).read_text(encoding="utf-8")
+    manifest = json.dumps({"name": "Claude Gold Bot", "short_name": "Gold Bot", "start_url": "/m", "display": "standalone",
+                           "background_color": "#111317", "theme_color": "#111317",
+                           "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}]})
+    icon = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" '
+            'fill="#111317"/><path d="M110 360 L200 250 L270 300 L400 150" stroke="#d4a72c" stroke-width="44" fill="none" '
+            'stroke-linecap="round" stroke-linejoin="round"/><circle cx="400" cy="150" r="30" fill="#0aac23"/></svg>')
     csp = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline'; "
            "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'")
 
@@ -396,9 +403,10 @@ def make_handler(src, db_path: Path, auth=None):
             if not allowed_client(ip):
                 self._send(403, "geen toegang", "text/plain")
                 return False
-            if auth is None or not auth.needs_login(ip) or auth.session_ok(self._cookie()):
+            if auth is None or not auth.needs_login(ip) or auth.session_ok(self._cookie()) \
+                    or path in ("/manifest.json", "/icon.svg"):
                 return True
-            if path == "/":
+            if path in ("/", "/m"):
                 self._send(200, LOGIN_HTML.replace("{msg}", ""), "text/html; charset=utf-8")
             else:
                 self._send(401, "inloggen vereist", "text/plain")
@@ -433,8 +441,16 @@ def make_handler(src, db_path: Path, auth=None):
                     if auth:
                         auth.sessions.pop(self._cookie() or "", None)
                     return self._send(303, "", "text/plain", {"Location": "/", "Set-Cookie": "cgb_sessie=; Max-Age=0; Path=/"})
+                if u.path == "/manifest.json":
+                    return self._send(200, manifest, "application/manifest+json")
+                if u.path == "/icon.svg":
+                    return self._send(200, icon, "image/svg+xml")
+                if u.path == "/m":
+                    return self._send(200, mobile, "text/html; charset=utf-8")
                 if u.path == "/":
-                    return self._send(200, html, "text/html; charset=utf-8")
+                    ua = (self.headers.get("User-Agent") or "").lower()
+                    phone = any(k in ua for k in ("iphone", "android", "mobile")) and q.get("desktop") != "1"
+                    return self._send(200, mobile if phone else html, "text/html; charset=utf-8")
                 if u.path == "/api/candles":
                     cs = api_candles(src, tf, min(int(q.get("n", 400)), 2000))
                     return self._send(200, json.dumps({"candles": cs, "sessies": session_strip(cs)}),
