@@ -631,6 +631,13 @@ Conclusie: het enige standhoudende voordeel tot nu toe is tijdgebonden (G1 weeke
   huidige pc-database: S1 5 metingen, gem −0,442 R (t −1,48); AI en G1 nog niet actief.
 - F7 resterend: weektest (11-12 07:28) en zomertijd live (15-03-2027, al GETEST in simulatie). Niets meer te versnellen.
 
+## 06-12 methode eigenaar 'dubbele sweep' getoetst (voorgeregistreerd in 219897d): AFGEVALLEN
+H1-grenzen (24 u), M15/M5 eerste prik met lange wiek, tweede prik met hoger laag (dubbele bevestiging), SL onder eerste
+prik, TP 2,5R, max 12 u. 2003-24 + Pepperstone: V1 M15 ontw −0,04 R, val +0,15 R, test −0,14 R; V2 M5 overal negatief;
+V3 (zonder tweede prik) −0,03 / +0,03 / −0,06 R. De tweede bevestiging voegt geen meetbaar voordeel toe; winstkans
+±30% bij 2,5R ≈ break-even vóór kosten. Kanttekening: dit toetst de vaste vertaling; context-inschatting van de
+eigenaar is niet vangbaar zonder concretere regels → tradedagboek (/trade) vanaf 11-12.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
