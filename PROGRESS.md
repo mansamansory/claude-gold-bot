@@ -622,6 +622,15 @@ omdat het SMA-regime pas laat omslaat (shorts 'tegen de trend' deden het in die 
 (3) shorts hebben over 2003-24 structureel tegenwind (goud ×7), long-swap kost structureel ±5%/jaar.
 Conclusie: het enige standhoudende voordeel tot nu toe is tijdgebonden (G1 weekend), niet richting- of trendgebonden.
 
+## 06-12 uitrol 11-12 voorbereid (geen wijziging op de pc)
+- Pc-stand gecontroleerd: bot-bestanden op de pc = commit 71c0d40 (S1 met regime), precies zoals verwacht; geen afwijkingen.
+- Uitrolpakket /mnt/user-data/outputs/v_1112 (18 bestanden + MANIFEST.md5) = alle wijzigingen 71c0d40 → HEAD:
+  AI-observatie, klokteller, meldingen < 30 s alleen loggen, /trade + /dagboek, G1-weekendobservatie, tools/obs_report.py.
+- Proefdraai in schone checkout: 116/116 tests OK. Bot-runtime gebruikt alleen standaardbibliotheek (geen pandas/sklearn nodig).
+- Nieuw: tools/obs_report.py — vooraf vastgelegde AI-evaluatie (S1-R meedoen vs overslaan, Welch-t) + G1 + dagboek;
+  huidige pc-database: S1 5 metingen, gem −0,442 R (t −1,48); AI en G1 nog niet actief.
+- F7 resterend: weektest (11-12 07:28) en zomertijd live (15-03-2027, al GETEST in simulatie). Niets meer te versnellen.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
