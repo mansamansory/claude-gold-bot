@@ -53,7 +53,8 @@
           "23:55"
         ]
       ]
-    }
+    },
+    "keep_hold_signals_days": 120
   },
   "strategy": {
     "name": "SMC_SWEEP_CHOCH_V1",

@@ -648,6 +648,18 @@ eigenaar is niet vangbaar zonder concretere regels → tradedagboek (/trade) van
   F4 power-of-3, F5 Londen-uitbraak MQL5 → alle AFGEVALLEN.
 - Volgende rondes: elke zondag ±20:00 NL via geplande taak in deze sessie; elke ronde plant de volgende.
 
+## 06-12 systeemverbeteringen (eigenaar: 'verbeter het systeem zonder geplande taken te raken') — uitrol 11-12
+1. Onverwachte herstart: bij opstarten na een run zonder STOP-afmelding → Telegram-melding 'ONVERWACHTE HERSTART'
+   met laatste activiteit (had 04-12 de Windows-update direct gemeld). Event ONVERWACHTE_HERSTART.
+2. Feestdagen/halve dagen (core/holidays.py, pure Python): op Amerikaanse feest- en halve dagen geldt 'geen ticks na
+   12:00 NY' als GESLOTEN i.p.v. VEROUDERD → geen valse DATAPROBLEEM-meldingen zoals op Black Friday 27-11.
+   Handel blijft in beide gevallen geblokkeerd. Event FEESTDAG_SLUITING.
+3. Weekrapport: nu ook AI-observatie (meedoen vs overslaan) en aantal dagboeknotities.
+4. Database klein houden: dagelijks HOLD-signalen ouder dan 120 dagen verwijderen (config data.keep_hold_signals_days);
+   BUY/SELL-signalen, trades en events blijven altijd.
+Tests 121/121. Meegenomen in het uitrolpakket v_1112 (core/engine.py, core/holidays.py, config/settings.json,
+tests/test_system_improvements.py). Geplande taken niet aangeraakt.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

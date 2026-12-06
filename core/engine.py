@@ -13,7 +13,8 @@ from datetime import timedelta
 from core import market
 from core.metrics import format_summary, summarize
 from core.models import BUY, CLOSE, HOLD, SELL, Signal
-from core.timeutil import fmt_nl, iso, parse_iso, to_nl, utc_now
+from core.holidays import special_day
+from core.timeutil import NY_TZ, fmt_nl, iso, parse_iso, to_nl, utc_now
 from mt5.base import TIMEFRAMES
 from risk.risk_manager import RiskContext, RiskManager
 from telegram import messages as M
@@ -92,6 +93,7 @@ class Engine:
         if self.db.get("initial_equity") is None:
             self.db.set("initial_equity", acc.equity)
         self.known_tickets = {p.ticket for p in self.broker.positions(self.magic)}
+        self._check_unclean_restart()
         self.db.event("INFO", "START", f"mode={self.mode} login={acc.login} server={acc.server}")
         self.tg.send("\n".join([M.HEADER, "", "Bot GESTART", f"Modus: {self.mode}",
                                 f"Account: {'DEMO' if acc.is_demo else 'LIVE'} {acc.login} @ {acc.server}",
@@ -104,6 +106,24 @@ class Engine:
         if self.btc is not None:
             self.btc.feed.start()
         return True
+
+    def _check_unclean_restart(self) -> None:
+        """Vorige run zonder STOP-afmelding beëindigd (crash, Windows-update, stroom)? Dan één melding."""
+        try:
+            row = self.db.conn.execute(
+                "SELECT kind, ts_utc FROM events WHERE kind IN ('START','STOP') ORDER BY id DESC LIMIT 1").fetchone()
+            if not row or row[0] != "START":
+                return
+            last = self.db.conn.execute("SELECT MAX(ts_utc) FROM events").fetchone()[0]
+            when = fmt_nl(parse_iso(last)) if last else "onbekend"
+            self.db.event("WARNING", "ONVERWACHTE_HERSTART", f"vorige run zonder STOP; laatste activiteit {last}")
+            self.tg.send(M.alert("ONVERWACHTE HERSTART",
+                                 f"De vorige run stopte zonder afmelding (laatste activiteit {when}).\n"
+                                 "Mogelijke oorzaak: Windows-update, stroomuitval of crash. Open posities blijven "
+                                 "beschermd door broker-side SL/TP."))
+        except Exception as e:
+            log.exception("Herstartcontrole mislukt")
+            self.db.event("WARNING", "HERSTARTCONTROLE_FOUT", repr(e))
 
     def shutdown(self, reason: str = "normaal") -> None:
         self.running = False
@@ -177,6 +197,15 @@ class Engine:
             offset = self.db.get("server_offset")
         status = market.classify(True, self.broker.clock_verified, age, d["max_tick_age_seconds"],
                                  now, d["sessions_server_time"], offset)
+        if status == market.STALE:
+            ny = now.astimezone(NY_TZ)
+            hday = special_day(ny.date())
+            if hday and ny.hour >= 12:
+                status = market.CLOSED
+                key = f"feestdag_{ny.date()}"
+                if not self.db.get(key):
+                    self.db.set(key, True)
+                    self.db.event("INFO", "FEESTDAG_SLUITING", f"{hday}: geen ticks na 12:00 NY → GESLOTEN")
         self._set_status(status)
         if self.s1 is not None:
             try:  # observatie mag de bot nooit hinderen
@@ -314,6 +343,17 @@ class Engine:
                 except Exception as e:
                     log.exception("Back-up mislukt")
                     self.db.event("WARNING", "BACKUP_FAILED", repr(e))
+        keep = self.cfg.get("data", {}).get("keep_hold_signals_days", 120)
+        if keep and nl.strftime("%H:%M") >= "06:05" and not self.db.get(f"prune_{nl.date()}"):
+            self.db.set(f"prune_{nl.date()}", True)
+            try:
+                cut = iso(now - timedelta(days=keep))
+                n = self.db._x("DELETE FROM signals WHERE action=? AND ts_utc<?", (HOLD, cut)).rowcount
+                self.db.conn.commit()
+                if n:
+                    self.db.event("INFO", "OPGESCHOOND", f"{n} oude HOLD-signalen (> {keep} dagen) verwijderd")
+            except Exception as e:
+                self.db.event("WARNING", "OPSCHONEN_FOUT", repr(e))
         if nl.weekday() == 6 and nl.strftime("%H:%M") >= "18:00":
             key = f"weekreport_{nl.date()}"
             if not self.db.get(key):
@@ -338,8 +378,17 @@ class Engine:
             lines.append("Soorten: " + ", ".join(f"{k} {v}×" for k, v in sorted(kinds.items(), key=lambda x: -x[1])[:6]))
         if self.s1 is not None:
             lines.append(self.s1.summary_line())
+            try:
+                lines.append(self.s1.ai_line())
+            except Exception:
+                pass
         if self.g1 is not None:
             lines.append(self.g1.summary_line())
+        try:
+            n = self.db.conn.execute("SELECT COUNT(*) FROM journal WHERE ts_utc>=?", (iso(since),)).fetchone()[0]
+            lines.append(f"Tradedagboek deze week: {n} notities")
+        except Exception:
+            pass                                   # tabel bestaat pas na de eerste /trade
         lines += [f"Nieuwskoppen opgeslagen: {w['news']}",
                   f"Veiligheidsstop: {'JA' if self.safety_stop else 'nee'} | gepauzeerd: {'ja' if self.paused else 'nee'}"]
         return "\n".join(lines)
