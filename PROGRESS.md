@@ -721,6 +721,28 @@ marktstatus-stip, bied/laat, candle-afteller; tijdframe-knoppen; grafiek met kni
 30-dagenresultaat, signalen met afloop, account, risicocalculator, geblokkeerde auto-trade; melding + trilling bij nieuw
 signaal; 'Zet op beginscherm' (manifest + icoon, werkt als app). Getest in iPhone 13-emulatie: geen fouten. Tests 140/140.
 
+## Weekcheck 2 — 07-12-2026 09:20 NL (geplande controle route 1)
+Bron: bot.sqlite + bot.log van de pc (gestaged 07-12 08:21 UTC). Alleen gelezen; geen orders, modus ongewijzigd (SIGNAL_ONLY).
+1. Uptime sinds weekcheck 1 (30-11 08:20 → 07-12 08:20 UTC): 6.885 beslissingen. Enige gaten > 6 min: de dagelijkse
+   goudpauze (21:58→23:01 UTC, server 00:00-01:00, verwacht) en het weekend (vr 04-12 21:54 → zo 06-12 23:01 UTC).
+   Herstarts: 01-12 13:22 (geplande versiewissel, nette STOP) en 04-12 06:26→06:28 (onverwacht, geen STOP; waarschijnlijk
+   Windows-update; terug via AUTOSTART, 2 min 43 s gat). Sindsdien ononderbroken (≈ 3 d 2 u).
+2. Storingen: 0 ERROR/CRITICAL sinds weekcheck 1. 5× korte serveronderbreking (terminal leefde, herstel binnen 3-63 s).
+   Telegram-polling 10054-resets (onschuldig, automatisch herstel); 1 verzendfout 01-12 00:44 → bericht in wachtrij,
+   later verstuurd. Nieuwsbronnen: FXStreet geeft structureel HTTP 403, Google News af en toe 429 (backoff werkt).
+3. Weekend 04-12 → 07-12: vr 21:55 UTC OPEN→GESLOTEN, zo 23:01 UTC VEROUDERD→OPEN (2 s). Correct.
+4. Signalen: 1 niet-HOLD (SELL 04-12 08:23 UTC, al gemeld; zou SL geraakt hebben). Knop verliep na 521 min (correct
+   geweigerd). BTC: 1 signaal (SELL 01-12 16:00, ONBEWEZEN). S1-observatie: 6 metingen, samen −3,21 R
+   (30-11 −1,00; 01-12 −1,00; 02-12 −0,70; 03-12 +0,51; 04-12 −0,02; 07-12 −1,00). Orders/trades: alleen de testtrade 27-11.
+5. Briefings: alle 07:30/21:30 verstuurd t/m 07-12 07:30; weekrapport 06-12 verstuurd; dagelijkse back-ups 28-11 t/m
+   07-12 aanwezig; 3.709 nieuwe koppen (totaal 5.330).
+6. Fase-7 duurtest (≥ 1 week onafgebroken sinds 27-11): NIET GEHAALD — onderbroken door de versiewissel 01-12 en de
+   onverwachte herstart 04-12. Lopende reeks sinds 04-12 06:28 UTC; eindigt vr 11-12 07:28 NL als er niets gebeurt
+   (controle door geplande taak 11-12 07:40). Fase 7 blijft 7/9.
+7. Opgemerkt: EXPORT_DUKASCOPY draait op de pc nog door en schrijft nu (langzaam) jaarbestanden (2026 → 2019, laatste
+   08:20 UTC) met mislukt-lijsten per jaar. Raakt de bot niet; niet nodig sinds de Forex Tester-data. Eigenaar mag
+   het venster laten lopen of sluiten.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
