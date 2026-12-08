@@ -1,5 +1,5 @@
 {
- "totaal": 122,
+ "totaal": 126,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -49,6 +49,13 @@
    "datum": "2026-12-08",
    "totaal_na": 122,
    "vereiste_t": 3.53
+  },
+  {
+   "ronde": "ronde X (andere markten: zilver, platina, US500) 08-12",
+   "aantal": 4,
+   "datum": "2026-12-08",
+   "totaal_na": 126,
+   "vereiste_t": 3.54
   }
  ]
 }

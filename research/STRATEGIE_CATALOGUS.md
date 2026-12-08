@@ -79,6 +79,11 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 08-12 | W2 'Forecast-to-Fill' trend/momentum (arXiv 2511.08571, claimt Sharpe 2,9) | edge_scan_w | +0,16 / +0,01 / +0,14 R — slechter dan altijd-long (+0,08 / +0,07 / +0,10 R per dag-instap) · zilver +0,06 | AFGEVALLEN (geen meerwaarde boven kopen; geclaimde Sharpe niet terug te zien) |
 | 08-12 | W3 Short maandag (Tully & Lucey 2005, Blose 2011), instap 15 min na heropening | edge_scan_w | ontw −0,005 R · val +0,062 (t 1,7) · test +0,070 (t 1,7, PF 1,37) · zilver +0,052 t 2,9 | VOLGLIJST (pas na 2014 en op zilver positief; spiegelbeeld van G1: weekendstijging, maandag teruggave) |
 
+| 08-12 | X1 G1-weekend op zilver apart | edge_scan_x | zoals vastgelegd (swap 0,08%/nacht — te hoog geschat): −0,14 / −0,24 / −0,14%. Diagnose: bruto +0,17 / +0,07 / +0,17% (t 4,2 / 2,7 / 3,9); met swap 0,021%/nacht netto +0,04 / −0,06 / +0,04% | AFGEVALLEN — effect bestaat op zilver, maar spread + financiering eten het op; opnieuw bekijken met echte Pepperstone-spread zilver |
+| 08-12 | X2 G1-weekend op platina (H4 2012-26) | edge_scan_x | −0,15 / −0,05 / −0,14% (kosten 0,15%) | AFGEVALLEN |
+| 08-12 | X3 Short maandag op zilver / platina | edge_scan_x | zilver +0,08 / +0,09 / +0,02% (t ≤ 1,3); platina −0,06 / +0,12 / −0,11% | AFGEVALLEN |
+| 08-12 | X4 US500 nachteffect (Pepperstone, 2 jaar, indicatief) | edge_scan_x | nacht −0,002%, dag −0,011% per dag na kosten/financiering | GEEN BESLUIT (te kort; lange data nodig) |
+
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.

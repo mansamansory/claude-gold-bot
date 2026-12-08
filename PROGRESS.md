@@ -812,6 +812,22 @@ op 2003-14, de 5 beste één keer getoetst op 2015-24 + zilver.
   +0,052 R (t 2,9) → VOLGLIJST. Past bij G1 (weekend long): goud stijgt over het weekend en geeft maandag een deel
   terug. Voorstel: na de uitrol naast G1 meten (alleen observatie, geen orders) — alleen met akkoord eigenaar.
 
+## 08-12 ronde X: andere markten (voorgeregistreerd in 1589190), teller 126
+Opdracht eigenaar: 'kijk of naast goud andere koersen winstgevend zijn; zoek strategieën om overal op te handelen'.
+- Alleen data die er al was: zilver 23 j (Forex Tester), platina 14 j (Pepperstone H4), US500 2 j (Pepperstone M1).
+- G1 (weekend long) op zilver: bruto in alle drie de periodes positief (t 4,2 / 2,7 / 3,9), maar na spread (≈ 0,07%)
+  en financiering ≈ 0. De in de voorregistratie aangenomen zilverswap (0,08%/nacht) was te hoog; ook met een
+  realistische 0,021% blijft het ≈ 0 → AFGEVALLEN, opnieuw met echte spread zodra die geëxporteerd is.
+- Platina G1 en maandag-short: negatief (kosten 0,15%). US500 nacht/dag: ≈ 0 over 2 jaar (te kort).
+- Literatuur: het best gedocumenteerde breed werkende effect is trendvolgen (time-series momentum) over een MAND van
+  tientallen markten (AQR: 67 markten, 1880-2016) — werkt als portefeuille, niet per losse markt. Daarvoor is lange
+  data van veel markten nodig.
+- Klaargezet: EXPORT_MARKTEN_BREED.bat (D1/H4 tot 25 jaar + spreads van 22 symbolen, alleen lezen). Pas NA de uitrol
+  van 11-12 starten (eigenaar).
+- Eerlijk kader voor 'autonome bot op alle markten': de bot is al broker-onafhankelijk opgezet (mt5/base.py) en kan
+  later meer symbolen aan, maar AUTO_LIVE blijft geblokkeerd en elke markt heeft eerst een eigen bewezen voorsprong
+  nodig (zelfde protocol). Volgorde: data → trend-mand-onderzoek → observatie → demo → pas daarna besluit eigenaar.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
