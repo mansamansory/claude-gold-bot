@@ -1,5 +1,5 @@
 {
- "totaal": 100,
+ "totaal": 104,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -14,6 +14,13 @@
    "datum": "2026-12-06",
    "totaal_na": 100,
    "vereiste_t": 3.48
+  },
+  {
+   "ronde": "ronde S (seizoen + herkansing Y1/V4) 08-12",
+   "aantal": 4,
+   "datum": "2026-12-08",
+   "totaal_na": 104,
+   "vereiste_t": 3.49
   }
  ]
 }

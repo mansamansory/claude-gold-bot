@@ -679,6 +679,13 @@ class Engine:
                 continue
             cmd = item.split()[0].split("@")[0].lower()
             try:
+                if cmd == "/grafiek":
+                    png, caption = self.chart(item)
+                    if png:
+                        self.tg.send_photo(png, caption)
+                    else:
+                        self.tg.send(caption)
+                    continue
                 if cmd in ("/trade", "/dagboek"):
                     self.tg.send(self.journal(cmd, item))
                     continue
@@ -686,6 +693,33 @@ class Engine:
             except Exception as e:
                 log.exception("Commando %s mislukt", cmd)
                 self.tg.send(f"Commando {cmd} mislukt: {e}")
+
+    def chart(self, text: str) -> tuple[bytes | None, str]:
+        """'/grafiek [M5|M15|H1|H4]': candles + open posities (instap/SL/TP) + signalen als PNG. Alleen lezen."""
+        from telegram.chart_png import render, UP, DN, GOLD, WHITE
+        parts = text.split()
+        tf = parts[1].upper() if len(parts) > 1 and parts[1].upper() in ("M5", "M15", "H1", "H4") else "M15"
+        if not self.broker.is_connected():
+            return None, "Grafiek niet beschikbaar: geen verbinding met MT5."
+        cs = self.broker.candles(tf, 96)
+        if not cs:
+            return None, f"Grafiek niet beschikbaar: geen {tf}-candles."
+        levels, lines = [], []
+        for p in self.broker.positions(self.magic):
+            levels += [(p.price_open, WHITE, False), (p.sl, DN, True), (p.tp, UP, True)]
+            lines.append(f"{p.side} {p.volume} @ {p.price_open:.2f} SL {p.sl:.2f} TP {p.tp:.2f} ({p.profit:+.2f})")
+        markers, start = [], iso(cs[0].open_utc)
+        rows = self.db.conn.execute("SELECT ts_utc, action, entry_ref FROM signals WHERE action != 'HOLD' AND ts_utc >= ? "
+                                    "ORDER BY ts_utc", (start,)).fetchall()
+        for ts, action, entry in rows:
+            idx = max([i for i, c in enumerate(cs) if iso(c.open_utc) <= ts] or [0])
+            markers.append((idx, entry, UP if action == "BUY" else DN, action == "BUY"))
+            lines.append(f"Signaal {action} {entry:.2f} om {fmt_nl(parse_iso(ts))[11:16]} NL")
+        last = cs[-1]
+        caption = (f"XAUUSD {tf} · laatste {last.close:.2f} · {len(cs)} candles t/m {fmt_nl(last.open_utc)[:16]} NL\n"
+                   + ("\n".join(lines) if lines else "Geen open botposities of signalen in beeld.")
+                   + "\nWit = instap, rood/groen gestreept = SL/TP, goud = laatste koers. Alleen lezen.")
+        return render(cs, levels, markers), caption
 
     def journal(self, cmd: str, text: str) -> str:
         """Tradedagboek eigenaar: '/trade <reden>' bewaart één regel; '/dagboek' toont de laatste 10."""

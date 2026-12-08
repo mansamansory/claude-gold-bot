@@ -127,8 +127,8 @@
         "url": "https://news.google.com/rss/search?q=%22Federal+Reserve%22+OR+%22US+dollar%22+OR+%22Treasury+yields%22+when:1d&hl=en-US&gl=US&ceid=US:en"
       },
       {
-        "name": "FXStreet",
-        "url": "https://www.fxstreet.com/rss/news"
+        "name": "investingLive",
+        "url": "https://investinglive.com/feed/news"
       }
     ],
     "refresh_minutes": 10,

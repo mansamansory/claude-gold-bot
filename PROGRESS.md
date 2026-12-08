@@ -743,6 +743,39 @@ Bron: bot.sqlite + bot.log van de pc (gestaged 07-12 08:21 UTC). Alleen gelezen;
    08:20 UTC) met mislukt-lijsten per jaar. Raakt de bot niet; niet nodig sinds de Forex Tester-data. Eigenaar mag
    het venster laten lopen of sluiten.
 
+## 08-12 uitrol 11-12: generale repetitie + terugdraaiplan (geen wijziging aan de bot op de pc)
+- Pc opnieuw gecontroleerd 08-12: alle 13 te wijzigen bestanden op de pc = 71c0d40 (md5 zonder CR gelijk). Overschrijven is veilig.
+- Pakket /mnt/user-data/outputs/v_1112 opnieuw gebouwd: 43 bestanden + MANIFEST.md5 (nu ook news/feed.py; die ontbrak in
+  de eerdere lus). Inhoud: alles 71c0d40 → HEAD (AI/G1-observatie, waakhond, dashboard pc+telefoon, /grafiek, nieuwe nieuwsbron).
+- Generale repetitie: schone checkout 71c0d40 + pakket erover → 146/146 tests OK; `main.py --sim` start, briefing en
+  heartbeat werken (netwerkfouten in de sandbox verwacht).
+- Terugdraaipakket /mnt/user-data/outputs/rollback_71c0d40 (12 bestanden + MANIFEST.md5) = de oude versies van alle
+  gewijzigde bestanden. Nieuwe bestanden hoeven bij terugdraaien niet weg (worden door de oude code niet gebruikt).
+- Volgorde 11-12 (na 07:28 NL, alleen als de duurtest gehaald is of beoordeeld):
+  1. STOP_BOT (nette STOP) → 2. pakket v_1112 naar C:\Claude-Gold-Bot (device_commit, force) → 3. md5 tegen MANIFEST
+  → 4. tests op de pc (eigenaar of waakhond-start) → 5. START_BOT → 6. /status, /health, /grafiek in Telegram
+  → 7. WATCHDOG_INSTALL.bat (eigenaar, één klik) → 8. DASHBOARD.bat testen.
+  Faalt stap 4-6: STOP_BOT → rollback_71c0d40 terugzetten → md5 → START_BOT → melden.
+- Eigenaar 08-12: akkoord om Windows Update 1 week te pauzeren (kon niet via schermbediening: Instellingen-venster is
+  niet toe te staan → eigenaar doet dit zelf) en Tailscale-installer gedownload via de ingebouwde browser (installeren +
+  inloggen doet de eigenaar).
+
+## 08-12 /grafiek + nieuwe nieuwsbron — uitrol 11-12
+- /grafiek [M5|M15|H1|H4]: PNG (96 candles) met open botposities (wit = instap, rood/groen gestreept = SL/TP), signalen
+  als pijltjes en laatste koers; bijschrift met NL-tijd. Alleen lezen. PNG-maker telegram/chart_png.py gebruikt alleen
+  zlib/struct (geen matplotlib op de pc nodig); versturen via sendPhoto (multipart, stdlib). Bij fout: tekst als bericht.
+- FXStreet (al > 1 week HTTP 403) vervangen door investingLive (voorheen ForexLive) https://investinglive.com/feed/news;
+  op 08-12 via de browser op de pc gecontroleerd: geldige RSS, 25 koppen, actueel. Of Python-urllib ook toegelaten wordt,
+  blijkt pas na de uitrol. Nieuw: een bron die 3× achter elkaar 401/403 geeft wordt 6 uur overgeslagen (minder logruis).
+- Tests 146/146 (nieuw: test_chart, test_news_sources).
+
+## 08-12 ronde S: seizoen + herkansing (voorgeregistreerd in 8a4c640), teller 104 → vereiste t 3,49
+- S1 kerstdrift (15-12 → eind dec, long): 15 van 23 jaar positief, recent sterk (2015-23 op 2024 na), ontwikkeling
+  niet significant (t 0,63) → VOLGLIJST. S2 januari-effect: 15 van 23 jaar positief, wisselvallig → VOLGLIJST.
+- S3 Y1 NY-ORB op 23 jaar: ≈ 0 en zilver negatief → AFGEVALLEN (zwakke kandidaat vervalt).
+- S4 V4 H4-pullback op 23 jaar: ontwikkeling +0,41 R (t 2,70 < 3,49), validatie 0, zilver negatief → AFGEVALLEN.
+- Geen KANDIDAAT erbij. G1 (weekend) blijft de enige kandidaat. Kerst 2026 wordt alleen achteraf gemeten (geen orders).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

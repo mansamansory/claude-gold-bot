@@ -56,6 +56,11 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 06-12 | F4 'Power of 3': Azië-sweep in Londen, terug naar andere kant (TradingView) | edge_scan10 | −0,12 / −0,06 / −0,09 R | AFGEVALLEN |
 | 06-12 | F5 Londen-uitbraak met BE 1,5R / TP 2,5R (MQL5-blog) | edge_scan10 | +0,003 / +0,036 / +0,019 R; zilver −0,21 R | AFGEVALLEN |
 
+| 08-12 | S1 Kerstdrift long 15-12 → eind december (23 jaar) | edge_scan_s | per jaar in ATR: ontw +0,27 t 0,63 · val +2,18 · test +1,09 (PF 6,7) · zilver +0,45; 15 van 23 jaar positief, 2015-2023 9 van 9 op één na | VOLGLIJST (te weinig jaren voor t 3,49) |
+| 08-12 | S2 Januari-effect long eind dec → eind jan (23 jaar) | edge_scan_s | ontw +0,86 t 0,80 · val +3,65 · test +0,45 · zilver +1,12 t 2,79; 15 van 23 jaar positief | VOLGLIJST |
+| 08-12 | S3 Y1 NY-openingsuitbraak, herkansing op 23 jaar | edge_scan_s | −0,033 R t −1,56 / +0,015 / −0,009 R (4.800 trades) · zilver −0,044 | AFGEVALLEN (definitief) |
+| 08-12 | S4 V4 H4-pullback van steun, herkansing op 23 jaar | edge_scan_s | ontw +0,41 R t 2,70 (< 3,49) · val +0,00 · test +0,18 · zilver −0,11 | AFGEVALLEN (definitief) |
+
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.

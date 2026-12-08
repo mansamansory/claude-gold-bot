@@ -75,6 +75,30 @@ class TelegramClient:
                 return
             self.outbox.pop(0)
 
+    def send_photo(self, png: bytes, caption: str = "") -> bool:
+        """Verstuurt een PNG (multipart, alleen stdlib). Mislukt nooit hard; bij een fout gaat de tekst als bericht."""
+        if not self.enabled:
+            log.info("[Telegram uit] foto: %s", caption.replace("\n", " | "))
+            return False
+        boundary = "cgb" + str(int(time.time() * 1000))
+        parts = []
+        for k, v in (("chat_id", self.chat_id), ("caption", caption[:1000])):
+            parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="grafiek.png"\r\n'
+                     f'Content-Type: image/png\r\n\r\n'.encode() + png + b"\r\n")
+        body = b"".join(parts) + f"--{boundary}--\r\n".encode()
+        req = urllib.request.Request(API.format(token=self.token, method="sendPhoto"), data=body,
+                                     headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                if json.loads(r.read().decode()).get("ok"):
+                    self.failures = 0
+                    return True
+        except Exception as e:
+            log.warning("Telegram foto mislukt: %s", e)
+        self.send(caption + "\n(grafiek kon niet worden verstuurd)")
+        return False
+
     # ------------------------------------------------------------------ knoppen (inline keyboard)
     def send_buttons(self, text: str, buttons: list[list[tuple[str, str]]]) -> int | None:
         """Verstuurt een bericht met knoppen. Geeft message_id terug, of None (dan zonder knoppen in de wachtrij)."""

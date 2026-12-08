@@ -127,17 +127,26 @@ class NewsService:
         self._snap = NewsSnapshot()
         self._stop = threading.Event()
         self._skip_until: dict[str, float] = {}   # bron → tijdstip (time.time) tot wanneer overslaan
+        self._refused: dict[str, int] = {}        # bron → aantal opeenvolgende 401/403-weigeringen
 
     BACKOFF_S = 3600   # na 'te veel aanvragen' (HTTP 429) of serverfout een bron 60 min overslaan
+    BLOCKED_S = 6 * 3600   # na 3× achter elkaar 'geweigerd' (HTTP 401/403) een bron 6 uur overslaan
 
     def _get(self, key: str, url: str) -> bytes:
         if time.time() < self._skip_until.get(key, 0):
             raise RuntimeError("tijdelijk overgeslagen na eerdere weigering (backoff)")
         try:
-            return self._fetch(url)
+            data = self._fetch(url)
+            self._refused.pop(key, None)
+            return data
         except urllib.error.HTTPError as e:
             if e.code == 429 or e.code >= 500:
                 self._skip_until[key] = time.time() + self.BACKOFF_S
+            elif e.code in (401, 403):
+                self._refused[key] = self._refused.get(key, 0) + 1
+                if self._refused[key] >= 3:
+                    self._skip_until[key] = time.time() + self.BLOCKED_S
+                    self._refused[key] = 0
             raise
 
     @staticmethod

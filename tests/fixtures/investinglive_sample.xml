@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Investinglive RSS Breaking news Feed</title>
+        <link>https://investinglive.com/</link>
+        <item>
+            <title><![CDATA[The US treasury sells $39B of 10 year notes at a high yield of 4.977%]]></title>
+            <pubDate>Tue, 08 Dec 2026 18:07:31 GMT</pubDate>
+            <dc:creator><![CDATA[Greg Michalowski]]></dc:creator>
+            <category><![CDATA[News]]></category>
+            <guid isPermaLink="true">https://investinglive.com/news/the-us-treasury-sells-39-b-of-10-year-notes-at-a-high-yield-of-4-977/</guid>
+            <link>https://investinglive.com/news/the-us-treasury-sells-39-b-of-10-year-notes-at-a-high-yield-of-4-977/</link>
+        </item>
+        <item>
+            <title><![CDATA[Canada Trade Balance ($C) for October +4.55B vs +4.95B estimate]]></title>
+            <pubDate>Tue, 08 Dec 2026 13:30:29 GMT</pubDate>
+            <link>https://investinglive.com/news/canada-trade-balance-c-for-october-4-55b-vs-4-95b-estimate/</link>
+        </item>
+    </channel>
+</rss>
