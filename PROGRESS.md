@@ -630,6 +630,7 @@ Conclusie: het enige standhoudende voordeel tot nu toe is tijdgebonden (G1 weeke
 - Nieuw: tools/obs_report.py — vooraf vastgelegde AI-evaluatie (S1-R meedoen vs overslaan, Welch-t) + G1 + dagboek;
   huidige pc-database: S1 5 metingen, gem −0,442 R (t −1,48); AI en G1 nog niet actief.
 - F7 resterend: weektest (11-12 07:28) en zomertijd live (15-03-2027, al GETEST in simulatie). Niets meer te versnellen.
+- LET OP (08-12): het actuele pakket, de volgorde en het terugdraaiplan staan in '08-12 uitrol 11-12: generale repetitie'.
 
 ## 06-12 methode eigenaar 'dubbele sweep' getoetst (voorgeregistreerd in 219897d): AFGEVALLEN
 H1-grenzen (24 u), M15/M5 eerste prik met lange wiek, tweede prik met hoger laag (dubbele bevestiging), SL onder eerste
