@@ -786,6 +786,15 @@ Bronnen: Gao e.a. 2018 en Baltussen e.a. 2021 (intraday momentum), Connors & Alv
   +0,20 R, niet significant. T5 NR7: alleen vóór 2015 sterk (t 2,80), daarna ≈ 0, zilver negatief.
 - Patroon over rondes: uitbraak-ideeën (H4 binnen-dag, V4, NR7) werkten tot ±2014 en zijn daarna verdwenen.
 
+## 08-12 ronde U: short + daytrade (voorgeregistreerd in 8e727fd), teller 114
+Eigenaar: 'zoek ook short- en daytradestrategieën'. Alle vijf AFGEVALLEN:
+- U1 short COMEX-dag (Blose & Gondhalekar): negatief (−0,14 / −0,03 / −0,08 R) — het oude effect bestaat niet meer.
+- U2 short westerse uren (CBS-scriptie): ≈ 0. U3 VWAP-2σ: ≈ 0 / negatief (zilver +0,33 R verdacht, data-artefact).
+- U4 EMA-pullback H1: short én long negatief. U5 climax-omkeer M15: short −0,20 R (t −5,0) — tegen een uitschieter in
+  shorten verliest structureel.
+Conclusie shorts (met ronde 9): shorten van goud heeft over 23 jaar in geen enkele vaste vorm een voorsprong gehad;
+de sterkste negatieve uitslagen zijn juist shorts tegen kracht in.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

@@ -67,6 +67,12 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 08-12 | T4 Maandwisseling: 3e-laatste dag → 1e dag (Seasonax) | edge_scan_t | +0,11 R t 1,18 / −0,14 / +0,20 R · zilver +0,04 | AFGEVALLEN (zwak, wisselvallig) |
 | 08-12 | T5 NR7-uitbraak D1 (Crabel) | edge_scan_t | ontw +0,37 R t 2,80 (< 3,51) · val −0,05 · test +0,08 · zilver −0,03 | AFGEVALLEN (zelfde beeld als H4 binnen-dag-uitbraak: alleen sterk vóór 2015) |
 
+| 08-12 | U1 Short COMEX-dagzitting 08:20-13:30 NY (Blose & Gondhalekar 2014/2018) | edge_scan_u | −0,14 R t −2,2 / −0,03 / −0,08 R · zilver −0,03 | AFGEVALLEN (het oude 'dag negatief'-effect is weg) |
+| 08-12 | U2 Short westerse uren 03:00-16:55 NY (CBS-scriptie) | edge_scan_u | −0,007 / −0,005 / −0,016 R · zilver +0,009 | AFGEVALLEN (≈ 0) |
+| 08-12 | U3 VWAP-2σ terugkeer M15 (TradingView RVWAP) | edge_scan_u | +0,013 / −0,10 / −0,04 R; short ≈ 0, long −0,07 · zilver +0,33 R t 14,7 (verdacht: waarschijnlijk bied-sprongen in dunne zilverdata) | AFGEVALLEN |
+| 08-12 | U4 EMA20/50/200-pullback H1, short in daling / long in stijging (TradingView-ideeën) | edge_scan_u | −0,02 / −0,08 / −0,06 R; short −0,05, long −0,04 · zilver −0,08 | AFGEVALLEN |
+| 08-12 | U5 Climax-candle omkeer M15 | edge_scan_u | −0,01 / −0,26 / −0,18 R; short −0,20 R t −5,0 · zilver −0,08 | AFGEVALLEN (shorten tegen een grote stijger kost juist geld) |
+
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.

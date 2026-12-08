@@ -1,5 +1,5 @@
 {
- "totaal": 109,
+ "totaal": 114,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -28,6 +28,13 @@
    "datum": "2026-12-08",
    "totaal_na": 109,
    "vereiste_t": 3.5
+  },
+  {
+   "ronde": "ronde U (short + daytrade) 08-12",
+   "aantal": 5,
+   "datum": "2026-12-08",
+   "totaal_na": 114,
+   "vereiste_t": 3.52
   }
  ]
 }
