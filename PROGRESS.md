@@ -795,6 +795,23 @@ Eigenaar: 'zoek ook short- en daytradestrategieën'. Alle vijf AFGEVALLEN:
 Conclusie shorts (met ronde 9): shorten van goud heeft over 23 jaar in geen enkele vaste vorm een voorsprong gehad;
 de sterkste negatieve uitslagen zijn juist shorts tegen kracht in.
 
+## 08-12 ronde V: eigen bouw (voorgeregistreerd in 86e616d), teller 119
+Opdracht eigenaar: 'probeer zelf een werkende strategie te bouwen'. Methode: 1.536 vaste tijdregels doorzocht alleen
+op 2003-14, de 5 beste één keer getoetst op 2015-24 + zilver.
+- 'LONG 01:00 server, 6 u' haalde alle eisen (ongezien t 5,0, zilver t 4,9). Robuustheidscontrole (diagnose, geen nieuwe
+  hypothese): bij instap 5 / 15 / 30 min later verdwijnt het (+0,011 / +0,006 / +0,001%). De winst zit volledig in de
+  eerste minuten na de dagpauze: de eerste biedkoers na heropening ligt stelselmatig te laag (brede spread). In
+  Pepperstone-spreaddata ontbreekt minuut 01:00 zelfs; 01:01-01:04 gemiddeld 0,16 tegen 0,09 USD normaal.
+  Niet uitvoerbaar → AFGEVALLEN (artefact). Verklaart ook waarom 'Aziatisch blok'-ideeën op papier soms goed lijken.
+- Les: elke regel die rond 01:00 server instapt wordt voortaan pas na 01:15 gemeten.
+
+## 08-12 ronde W: archieven (voorgeregistreerd in 7fa737b), teller 122 → vereiste t ≈ 3,6
+- W1 goud/zilver-ratio-regel: ≈ 0 → AFGEVALLEN. W2 'Forecast-to-Fill' (arXiv, claimt Sharpe 2,9): niet beter dan
+  gewoon long zijn → AFGEVALLEN.
+- W3 short maandag (oude COMEX-studies): ontwikkeling 0, maar 2015-19 +0,062 R, 2020-24 +0,070 R (PF 1,37), zilver
+  +0,052 R (t 2,9) → VOLGLIJST. Past bij G1 (weekend long): goud stijgt over het weekend en geeft maandag een deel
+  terug. Voorstel: na de uitrol naast G1 meten (alleen observatie, geen orders) — alleen met akkoord eigenaar.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

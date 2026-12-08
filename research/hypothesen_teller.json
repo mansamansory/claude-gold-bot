@@ -1,5 +1,5 @@
 {
- "totaal": 114,
+ "totaal": 122,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -35,6 +35,20 @@
    "datum": "2026-12-08",
    "totaal_na": 114,
    "vereiste_t": 3.52
+  },
+  {
+   "ronde": "ronde V (eigen bouw, 5 gekozen uit 1.536) 08-12",
+   "aantal": 5,
+   "datum": "2026-12-08",
+   "totaal_na": 119,
+   "vereiste_t": 3.53
+  },
+  {
+   "ronde": "ronde W (archieven: GSR, Forecast-to-Fill, maandag-short) 08-12",
+   "aantal": 3,
+   "datum": "2026-12-08",
+   "totaal_na": 122,
+   "vereiste_t": 3.53
   }
  ]
 }

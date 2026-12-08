@@ -73,6 +73,12 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 08-12 | U4 EMA20/50/200-pullback H1, short in daling / long in stijging (TradingView-ideeën) | edge_scan_u | −0,02 / −0,08 / −0,06 R; short −0,05, long −0,04 · zilver −0,08 | AFGEVALLEN |
 | 08-12 | U5 Climax-candle omkeer M15 | edge_scan_u | −0,01 / −0,26 / −0,18 R; short −0,20 R t −5,0 · zilver −0,08 | AFGEVALLEN (shorten tegen een grote stijger kost juist geld) |
 
+| 08-12 | V eigen bouw: 1.536 tijdregels (uur × duur × richting × filter) gezocht op 2003-14, top-5 getoetst op 2015-24 | own_build_v | beste: LONG 01:00 server 6 u: ongezien +0,034% t 5,0, zilver +0,05% t 4,9 — MAAR controle: instap 01:05 → +0,011%, 01:15 → +0,006%, 01:30 → +0,001% (t 0,2). Hele winst zit in de eerste minuten na de dagpauze = heropeningskoers (brede spread, vertekende eerste bied). Overige 4: ongezien ≈ 0 | AFGEVALLEN (meetartefact) |
+
+| 08-12 | W1 Goud/zilver-ratio-regel (TradingView GSR-strategie) | edge_scan_w | +0,017 / +0,023 / +0,020 R per dag, t ≤ 0,6 | AFGEVALLEN (≈ 0) |
+| 08-12 | W2 'Forecast-to-Fill' trend/momentum (arXiv 2511.08571, claimt Sharpe 2,9) | edge_scan_w | +0,16 / +0,01 / +0,14 R — slechter dan altijd-long (+0,08 / +0,07 / +0,10 R per dag-instap) · zilver +0,06 | AFGEVALLEN (geen meerwaarde boven kopen; geclaimde Sharpe niet terug te zien) |
+| 08-12 | W3 Short maandag (Tully & Lucey 2005, Blose 2011), instap 15 min na heropening | edge_scan_w | ontw −0,005 R · val +0,062 (t 1,7) · test +0,070 (t 1,7, PF 1,37) · zilver +0,052 t 2,9 | VOLGLIJST (pas na 2014 en op zilver positief; spiegelbeeld van G1: weekendstijging, maandag teruggave) |
+
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.
