@@ -777,6 +777,15 @@ Bron: bot.sqlite + bot.log van de pc (gestaged 07-12 08:21 UTC). Alleen gelezen;
 - S4 V4 H4-pullback op 23 jaar: ontwikkeling +0,41 R (t 2,70 < 3,49), validatie 0, zilver negatief → AFGEVALLEN.
 - Geen KANDIDAAT erbij. G1 (weekend) blijft de enige kandidaat. Kerst 2026 wordt alleen achteraf gemeten (geen orders).
 
+## 08-12 ronde T: literatuur + klassiekers (voorgeregistreerd in cbc681d), teller 109 → vereiste t 3,51
+Bronnen: Gao e.a. 2018 en Baltussen e.a. 2021 (intraday momentum), Connors & Alvarez 2008 (RSI-2), Seasonax 2023
+(maandwisseling goud), Crabel 1990 (NR7). Alle vijf AFGEVALLEN:
+- T1 intraday momentum: bij goud juist licht negatief (test t −4,9; zilver t −9,0). Omgekeerd handelen helpt niet:
+  bruto maar +0,016 R per trade tegen 0,042 R kosten (diagnose, geen nieuwe hypothese).
+- T2 eerste → laatste half uur: negatief. T3 RSI(2): negatief na 2014, zilver −0,31 R. T4 maandwisseling: +0,11 / −0,14 /
+  +0,20 R, niet significant. T5 NR7: alleen vóór 2015 sterk (t 2,80), daarna ≈ 0, zilver negatief.
+- Patroon over rondes: uitbraak-ideeën (H4 binnen-dag, V4, NR7) werkten tot ±2014 en zijn daarna verdwenen.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

@@ -61,6 +61,12 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 08-12 | S3 Y1 NY-openingsuitbraak, herkansing op 23 jaar | edge_scan_s | −0,033 R t −1,56 / +0,015 / −0,009 R (4.800 trades) · zilver −0,044 | AFGEVALLEN (definitief) |
 | 08-12 | S4 V4 H4-pullback van steun, herkansing op 23 jaar | edge_scan_s | ontw +0,41 R t 2,70 (< 3,49) · val +0,00 · test +0,18 · zilver −0,11 | AFGEVALLEN (definitief) |
 
+| 08-12 | T1 Intraday momentum: gisteren 13:30 → 13:00 NY voorspelt 13:00-13:30 (Baltussen e.a. 2021) | edge_scan_t | −0,020 R t −1,98 / −0,055 / −0,061 R t −4,9 · zilver −0,056 t −9,0 | AFGEVALLEN — bij goud eerder lichte omkeer, maar bruto maar +0,016 R tegen 0,042 R kosten: ook omgekeerd verliesgevend |
+| 08-12 | T2 Eerste half uur COMEX → laatste half uur (Gao e.a. 2018) | edge_scan_t | −0,017 / −0,036 / −0,049 R · zilver −0,012 | AFGEVALLEN |
+| 08-12 | T3 Connors RSI(2) D1 met SMA200/SMA5 | edge_scan_t | +0,07 R t 0,76 / −0,33 / −0,12 R · zilver −0,31 | AFGEVALLEN |
+| 08-12 | T4 Maandwisseling: 3e-laatste dag → 1e dag (Seasonax) | edge_scan_t | +0,11 R t 1,18 / −0,14 / +0,20 R · zilver +0,04 | AFGEVALLEN (zwak, wisselvallig) |
+| 08-12 | T5 NR7-uitbraak D1 (Crabel) | edge_scan_t | ontw +0,37 R t 2,80 (< 3,51) · val −0,05 · test +0,08 · zilver −0,03 | AFGEVALLEN (zelfde beeld als H4 binnen-dag-uitbraak: alleen sterk vóór 2015) |
+
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.
