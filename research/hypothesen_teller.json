@@ -1,5 +1,5 @@
 {
- "totaal": 126,
+ "totaal": 129,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -56,6 +56,13 @@
    "datum": "2026-12-08",
    "totaal_na": 126,
    "vereiste_t": 3.54
+  },
+  {
+   "ronde": "ronde Y (trendvolgen multi-markt, 3 portefeuilles) 10-12",
+   "aantal": 3,
+   "datum": "2026-12-10",
+   "totaal_na": 129,
+   "vereiste_t": 3.55
   }
  ]
 }

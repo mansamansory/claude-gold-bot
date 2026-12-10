@@ -828,6 +828,17 @@ Opdracht eigenaar: 'kijk of naast goud andere koersen winstgevend zijn; zoek str
   later meer symbolen aan, maar AUTO_LIVE blijft geblokkeerd en elke markt heeft eerst een eigen bewezen voorsprong
   nodig (zelfde protocol). Volgorde: data → trend-mand-onderzoek → observatie → demo → pas daarna besluit eigenaar.
 
+## 10-12 ronde Y: trendvolgen op 13 markten (voorgeregistreerd in 9c14972), teller 129
+Pc was niet bereikbaar → MT5-export kon niet; in plaats daarvan openbare lange dagdata via GitHub (Fed H.10-valuta
+1971-2026, EIA-olie 1986-2026, aardgas 1997-2026) + Pepperstone D1/H4 goud, zilver, platina.
+- Portefeuille (gelijk gewicht, 10% vol-doel, CFD-kosten + financiering): Y1 TSMOM, Y2 MA50/200, Y3 Donchian —
+  alle drie licht positief t/m 2014 en negatief in 2015-19 en 2020-24 → AFGEVALLEN. Ook zonder financiering ≈ 0 na 2014.
+- Ranglijst per markt: geen enkele markt/regel 'sterk'. Relatief het best: Brent-Donchian, NZD- en JPY-TSMOM (zwak).
+- Kanttekening: de literatuur-mand bevat ook obligaties en aandelenindices (daar zat veel van het trendrendement);
+  die ontbreken hier. Volgt na EXPORT_MARKTEN_BREED.bat (indices) — obligaties heeft Pepperstone vermoedelijk niet.
+- Conclusie voor de eigenaar: met deze regels is geen markt aantoonbaar winstgevend na kosten; goud (G1-weekend)
+  blijft het sterkste spoor.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

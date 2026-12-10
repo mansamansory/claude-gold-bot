@@ -84,6 +84,11 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 08-12 | X3 Short maandag op zilver / platina | edge_scan_x | zilver +0,08 / +0,09 / +0,02% (t ≤ 1,3); platina −0,06 / +0,12 / −0,11% | AFGEVALLEN |
 | 08-12 | X4 US500 nachteffect (Pepperstone, 2 jaar, indicatief) | edge_scan_x | nacht −0,002%, dag −0,011% per dag na kosten/financiering | GEEN BESLUIT (te kort; lange data nodig) |
 
+| 10-12 | Y1 trendvolgen TSMOM-12m, portefeuille 13 markten (7 FX, WTI, Brent, gas, goud, zilver, platina), 10% vol-doel, CFD-kosten + financiering | multi_market_y | Sharpe 0,16 / −0,31 / −0,44 (t/m 2014 / 2015-19 / 2020-24); zonder financiering 0,46 / 0,04 / −0,12 | AFGEVALLEN |
+| 10-12 | Y2 MA50/200-kruising, zelfde portefeuille | multi_market_y | Sharpe 0,07 / −0,60 / −0,14 | AFGEVALLEN |
+| 10-12 | Y3 Donchian 55/20 (turtle), zelfde portefeuille | multi_market_y | Sharpe 0,20 / −0,56 / −0,39; zonder financiering 0,43 / −0,29 / −0,16 | AFGEVALLEN |
+| 10-12 | Ranglijst per markt (39 combinaties, beschrijvend) | multi_market_y | beste: Brent-Donchian (val 0,02 / test 0,27), NZD-TSMOM (−0,07 / 0,28), JPY-TSMOM (−0,17 / 0,35); géén markt 'sterk' (val én test ≥ 0,3) | GEEN WINNAAR |
+
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.
