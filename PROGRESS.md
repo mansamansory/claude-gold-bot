@@ -839,6 +839,12 @@ Pc was niet bereikbaar → MT5-export kon niet; in plaats daarvan openbare lange
 - Conclusie voor de eigenaar: met deze regels is geen markt aantoonbaar winstgevend na kosten; goud (G1-weekend)
   blijft het sterkste spoor.
 
+## 11-12 uitrol UITGESTELD — pc de hele dag niet bereikbaar
+Geplande taak 07:40 NL + 5 herpogingen (08:42, 10:43, 12:44, 14:45, 18:45 NL): de pc was niet verbonden (slaapstand,
+uit of Claude-app dicht). Niets gecontroleerd, niets gewijzigd. Weektest: NIET BEOORDEELD (bot.sqlite niet bereikbaar).
+G1-weekendobservatie begint daardoor niet op 11-12. Uitrol (pakket v_1112, 44 bestanden; plan in '08-12 uitrol 11-12')
+wacht tot de eigenaar meldt dat de pc aan staat; geen nieuwe automatische poging gepland.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
