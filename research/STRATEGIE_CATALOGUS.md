@@ -89,6 +89,11 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 | 10-12 | Y3 Donchian 55/20 (turtle), zelfde portefeuille | multi_market_y | Sharpe 0,20 / −0,56 / −0,39; zonder financiering 0,43 / −0,29 / −0,16 | AFGEVALLEN |
 | 10-12 | Ranglijst per markt (39 combinaties, beschrijvend) | multi_market_y | beste: Brent-Donchian (val 0,02 / test 0,27), NZD-TSMOM (−0,07 / 0,28), JPY-TSMOM (−0,17 / 0,35); géén markt 'sterk' (val én test ≥ 0,3) | GEEN WINNAAR |
 
+| 13-12 | Z1 Short vóór COMEX first notice (doorrol-druk; WGC GoldHub) | edge_scan11 | −0,007 / +0,015 / +0,177 R · zilver −0,02 | AFGEVALLEN |
+| 13-12 | Z2 Long na het doorrollen (FND−1 → FND+3) | edge_scan11 | −0,011 / +0,353 (t 1,4) / +0,097 R · zilver +0,07 | AFGEVALLEN (ontwikkeling 0) |
+| 13-12 | Z3 Rebound na grote dagdaling (≤ −2 ATR) 2 dagen long | edge_scan11 | +0,10 (n 18) / −0,69 (n 3) / +0,26 (n 11) R · zilver −0,39 | AFGEVALLEN (te weinig gevallen, zilver negatief) |
+| 13-12 | Z4 Verkopen in de rebound na grote daling | edge_scan11 | +0,09 (n 14) / n 1 / −0,22 (n 7) R | AFGEVALLEN |
+
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.

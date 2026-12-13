@@ -906,6 +906,13 @@ Stand: 47/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 7/9).
 - watchdog.log alleen bij bijzonderheden (anders 1.440 regels per dag).
 - Vereist: WATCHDOG_INSTALL.bat één keer opnieuw dubbelklikken (zet het interval op 1 minuut). Tests +3, suite OK.
 
+## 13-12 wekelijkse onderzoeksronde 11 (voorgeregistreerd in 7904180), teller 133
+Bronnen: WGC GoldHub (doorrol-druk vóór first notice), Barchart/NinjaTrader (longs sluiten vóór FND),
+analyses van grote dagdalingen (rebound vs 'verkoop in de rebound'). Journal leeg (v_1112 nog niet gestart).
+Z1 short vóór FND, Z2 long na doorrol, Z3 rebound na daling ≤ −2 ATR, Z4 short in de rebound: alle AFGEVALLEN
+(ontwikkeling ≈ 0; Z3/Z4 te weinig gevallen en zilver tegen). Geen nieuwe kandidaat.
+Let op: de bot draaide om 19:43 NL nog NIET (laatste event STOP 15:25 NL); wacht op START_BOT/WATCHDOG door eigenaar.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
