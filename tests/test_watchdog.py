@@ -55,3 +55,28 @@ class LockTests(unittest.TestCase):
         a.release()
         self.assertTrue(b.acquire())
         b.release()
+
+
+class PowerTests(unittest.TestCase):
+    def test_power_never_runs_once(self):
+        import tools.watchdog as W
+        calls = []
+
+        class R:
+            returncode, stderr, stdout = 0, "", ""
+        flag = W.ROOT / "data" / "POWER_NOOIT"
+        flag.parent.mkdir(exist_ok=True)
+        flag.write_text("")
+        sent = []
+        orig_tg, orig_log = W.telegram, W.log
+        W.telegram, W.log = sent.append, lambda m: None
+        try:
+            msg = W.power_never(run=lambda c, **k: calls.append(c) or R())
+            self.assertEqual(len(calls), 4)
+            self.assertIn("standby-timeout-ac 0: OK", msg)
+            self.assertFalse(flag.exists())
+            self.assertEqual(W.power_never(run=lambda c, **k: calls.append(c) or R()), "")   # tweede keer niets
+        finally:
+            W.telegram, W.log = orig_tg, orig_log
+            if flag.exists():
+                flag.unlink()

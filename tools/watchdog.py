@@ -141,7 +141,32 @@ def start_bot(state: dict, now_s: float) -> None:
         subprocess.Popen(["cmd", "/c", "start", "", str(ROOT / "START_BOT.bat")], cwd=str(ROOT))
 
 
+POWER_CMDS = (["powercfg", "/change", "standby-timeout-ac", "0"], ["powercfg", "/change", "hibernate-timeout-ac", "0"],
+              ["powercfg", "/change", "standby-timeout-dc", "0"], ["powercfg", "/change", "hibernate-timeout-dc", "0"])
+
+
+def power_never(run=subprocess.run) -> str:
+    """Eenmalige opdracht van de eigenaar (bestand data/POWER_NOOIT): slaapstand en sluimerstand op 'nooit'."""
+    flag = ROOT / "data" / "POWER_NOOIT"
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    out = []
+    for cmd in POWER_CMDS:
+        try:
+            r = run(cmd, capture_output=True, text=True, timeout=20)
+            out.append(f"{' '.join(cmd[2:])}: {'OK' if r.returncode == 0 else 'FOUT ' + (r.stderr or r.stdout).strip()[:80]}")
+        except Exception as e:
+            out.append(f"{' '.join(cmd[2:])}: FOUT {e!r}"[:100])
+    msg = "Slaapstand/sluimerstand op NOOIT gezet:\n" + "\n".join(out)
+    log(msg.replace("\n", " | "))
+    telegram(msg)
+    return msg
+
+
 def main() -> int:
+    if sys.platform == "win32":
+        power_never()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()

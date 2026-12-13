@@ -931,6 +931,12 @@ Knoppen eronder: 📊 Grafiek · ▶️/⏹ Auto · 🧠 Leren · 🩺 Gezondhei
 Waakhondregel in /health en /alles nu op basis van watchdog_state.json (watchdog.log is stil sinds 1-minuut-ritme).
 Tests +1, suite OK. Geplaatst; actief na /botuit + /botaan.
 
+## 13-12 20:33 slaapstand op NOOIT (opdracht eigenaar) + bot herstart via Telegram
+- Instellingen niet via schermbediening te bedienen → waakhond voert eenmalig powercfg uit als data/POWER_NOOIT bestaat.
+  20:33:02 NL: standby-timeout-ac/dc 0 en hibernate-timeout-ac/dc 0 → alle vier OK (logs/watchdog.log).
+- 20:33:03 NL eigenaar /botuit + /botaan → waakhond startte de bot; 19:33:04 UTC START AUTO_DEMO met /alles.
+  Eerste test van bot aan/uit via Telegram: GESLAAGD. Weektest telt vanaf deze START (controle 21-12 10:17).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
