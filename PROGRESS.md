@@ -985,3 +985,13 @@ Daarna export_history → backtest op echte data (fase 4) vóór enige AUTO_DEMO
 - Op de pc draaien meerdere MT5-terminals (FTMO, C:\mt5-readonly = ander project). De bot verbindt UITSLUITEND met broker.terminal_path (Pepperstone) en stopt bij verkeerde terminal of ander loginnummer.
 - Telegram-token en demo-wachtwoord zijn op 27-11 in de chat gedeeld; eigenaar kiest bewust om later te vervangen. Vóór langdurig zelfstandig draaien: /revoke bij BotFather + nieuw demo-wachtwoord.
 Modus standaard READ_ONLY. AUTO_LIVE technisch geblokkeerd. Geheimen alleen in config/secrets.env (gitignored).
+
+## 13-12 20:45 NL: dashboard vernieuwd (opdracht eigenaar "professioneel en overzichtelijk")
+- tools/dashboard.html opnieuw opgebouwd: statusbalk (bot online/offline, markt, modus, waakhond), 6 kerncijfers
+  (koers+dagverandering, equity, vandaag gesloten, open P/L, aftellen volgende G1/W3-trade, 30 dagen), grafiek met
+  lagenmenu, rechterkolom Strategie (G1/W3 met aftelklok, leerlus-tabel, rem-status), Open posities (SL/TP-balk),
+  Signalen-tabel; onderrij Dag & markten, Resultaat 30 dagen, Risicocalculator.
+- tools/dashboard.py: `bot_info()` (modus incl. mode_override, auto, strategie, online, waakhond, leerlus, rem) en
+  `next_g1w3()`; verouderde tekst "auto-trade geblokkeerd" vervangen. Blijft ALLEEN-LEZEN (geen schrijf-endpoints).
+- Tests: tests/test_dashboard_bot.py; volledige suite OK. Status: GETEST (render in headless Chromium met stub-grafiek;
+  echte grafiekbibliotheek alleen op de pc).

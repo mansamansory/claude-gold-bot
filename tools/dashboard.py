@@ -302,10 +302,56 @@ def api_equity(src, days: int = 30) -> list[dict]:
     return out
 
 
+def next_g1w3(now: datetime) -> dict:
+    """Volgende G1-instap (vr 14:00 NY) en W3-instap (zo 18:31 NY) als NL-tijd + unix-tijd (voor aftellen)."""
+    from zoneinfo import ZoneInfo
+    ny = now.astimezone(ZoneInfo("America/New_York"))
+    out = {}
+    for key, wd, hh, mm in (("g1", 4, 14, 0), ("w3", 6, 18, 31)):
+        d = ny.replace(hour=hh, minute=mm, second=0, microsecond=0) + timedelta(days=(wd - ny.weekday()) % 7)
+        if d <= ny:
+            d += timedelta(days=7)
+        out[key] = {"nl": fmt_nl(d)[:16], "ts": int(d.timestamp())}
+    return out
+
+
+def bot_info(db_path: Path, c) -> dict:
+    """Modus, auto aan/uit, strategie, online-status, waakhond en G1/W3-leerlus (alleen lezen)."""
+    root = db_path.parent.parent
+    info = {"modus": "onbekend", "auto": False, "strategie": "—", "online": False, "waakhond": "niet geïnstalleerd"}
+    try:
+        cfg = json.loads((root / "config" / "settings.json").read_text(encoding="utf-8"))
+        mode, info["strategie"] = cfg.get("mode", "—"), cfg.get("strategy", {}).get("name", "—")
+        row = c.execute("SELECT value FROM state WHERE key='mode_override'").fetchone() if _has(c, "state") else None
+        ov = json.loads(row[0]) if row else None
+        rank = {"READ_ONLY": 0, "SIGNAL_ONLY": 1, "AUTO_DEMO": 2}
+        if ov and rank.get(ov, 9) < rank.get(mode, 9):
+            mode = ov
+        info["modus"], info["auto"] = mode, mode == "AUTO_DEMO"
+    except Exception:
+        pass
+    last = c.execute("SELECT MAX(ts_utc) FROM events").fetchone()[0]
+    kind = c.execute("SELECT kind FROM events WHERE kind IN ('START','STOP') ORDER BY id DESC LIMIT 1").fetchone()
+    info["online"] = bool(kind and kind[0] == "START" and last
+                          and (datetime.now(timezone.utc) - parse_utc(last)).total_seconds() < 2 * 3600)
+    wd = root / "data" / "watchdog_state.json"
+    if wd.exists():
+        age = (datetime.now(timezone.utc).timestamp() - wd.stat().st_mtime) / 60
+        info["waakhond"] = "actief" if age < 3 else f"stil ({age:.0f} min)"
+    if _has(c, "g1w3_shadow"):
+        rows = c.execute("SELECT variant, COUNT(result_r), AVG(result_r), SUM(result_r) FROM g1w3_shadow "
+                         "WHERE result_r IS NOT NULL GROUP BY variant").fetchall()
+        info["leerlus"] = [{"variant": v, "n": n, "gem": round(a or 0, 3), "totaal": round(t or 0, 2)} for v, n, a, t in rows]
+        if _has(c, "state"):
+            info["rem"] = {leg: bool(json.loads(r[0])) if (r := c.execute("SELECT value FROM state WHERE key=?",
+                                                                            (f"leren_rem_{leg}",)).fetchone()) else False
+                           for leg in ("G1", "W3")}
+    return info
+
+
 def api_status(db_path: Path, src) -> dict:
     st = {"tijd": fmt_nl(datetime.now(timezone.utc)), "auto_trade": {"beschikbaar": False,
-          "reden": "Geblokkeerd: nog geen strategie met aangetoonde voorsprong. Wordt alleen vrijgegeven na bewijs + akkoord "
-                   "eigenaar (AUTO_DEMO); AUTO_LIVE blijft technisch geblokkeerd."}}
+          "reden": "Aan/uit via Telegram (/auto). Dit dashboard is alleen-lezen. AUTO_LIVE blijft technisch geblokkeerd."}}
     if db_path.exists():
         c = _db(db_path)
         try:
@@ -329,6 +375,7 @@ def api_status(db_path: Path, src) -> dict:
                 rs = [r[0] for r in c.execute("SELECT result_r FROM s1_obs WHERE result_r IS NOT NULL")]
                 st["s1"] = (f"{len(rs)} meting{'en' if len(rs) != 1 else ''}, gem {sum(rs) / len(rs):+.3f} R"
                             if rs else "nog geen metingen")
+            st["bot"] = bot_info(db_path, c)
             if _has(c, "g1_obs"):
                 rs = [r[0] for r in c.execute("SELECT result_pct FROM g1_obs WHERE result_pct IS NOT NULL")]
                 st["g1"] = (f"{len(rs)} weekend{'en' if len(rs) != 1 else ''}, gem {sum(rs) / len(rs):+.3f}%"
@@ -336,6 +383,7 @@ def api_status(db_path: Path, src) -> dict:
         finally:
             c.close()
     st["volgende"] = next_moments(datetime.now(timezone.utc))
+    st["g1w3"] = next_g1w3(datetime.now(timezone.utc))
     try:
         st["dag"] = api_day(src)
         st["equity_curve"] = api_equity(src)
