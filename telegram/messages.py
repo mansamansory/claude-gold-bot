@@ -75,11 +75,18 @@ def alert(kind: str, text: str) -> str:
 
 
 HELP = """CLAUDE GOLD BOT — commando's
+⭐ /alles — ALLES IN ÉÉN BERICHT (status, account, posities, resultaat, strategie, gezondheid) + knoppen
+
+BEDIENING
+/botuit · /botaan — hele bot uit / aan
+/auto — automatische handel AAN/UIT (alleen demo)
+/pause · /resume — nieuwe trades blokkeren / hervatten
+/stop — automatische handel uit (vraagt /confirm)
+
+INFORMATIE
 /status — systeemstatus
 /price — actuele goudprijs
 /grafiek [M5|M15|H1|H4] — koersgrafiek met posities en signalen
-/botuit — hele bot uitzetten (met bevestiging) · /botaan — weer aanzetten (via waakhond, ±1 min)
-/auto — automatische handel AAN/UIT (knop, alleen demo)
 /leren — leerlus G1/W3 (varianten, rem, voorstellen); /leren aan G1|W3 = rem uit
 /balance — saldo en equity
 /positions — open botposities
@@ -96,9 +103,6 @@ HELP = """CLAUDE GOLD BOT — commando's
 /strategy — actieve strategie
 /news — nieuwsbriefing goud en USD
 /mode — huidige handelsmodus
-/pause — nieuwe trades blokkeren
-/resume — gecontroleerd hervatten
-/stop — automatische handel uitschakelen (vraagt bevestiging)
 /help — dit overzicht"""
 
 

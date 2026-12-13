@@ -923,6 +923,14 @@ Let op: de bot draaide om 19:43 NL nog NIET (laatste event STOP 15:25 NL); wacht
   (md5 OK); waakhond 19:25 UTC: bot correct als draaiend gezien, geen nieuwe herstart. Test toegevoegd, suite OK.
   De lopende bot hoefde hiervoor niet te herstarten (waakhond start elke minuut een nieuw proces met de nieuwe code).
 
+## 13-12 /alles: alle informatie in één Telegram-bericht (opdracht eigenaar)
+/alles (of /overzicht): bot (markt, MT5, modus, auto aan/uit, pauze/veiligheidsstop, waakhond), account (koers,
+saldo, equity, demo), open botposities, resultaat vandaag/totaal, strategie (volgende G1/W3-moment in NL-tijd,
+leerlus, laatste signaal), observaties S1/G1, nieuwssentiment, gezondheid (draait sinds, laatste heartbeat, schijf).
+Knoppen eronder: 📊 Grafiek · ▶️/⏹ Auto · 🧠 Leren · 🩺 Gezondheid. /help opnieuw ingedeeld (bediening / informatie).
+Waakhondregel in /health en /alles nu op basis van watchdog_state.json (watchdog.log is stil sinds 1-minuut-ritme).
+Tests +1, suite OK. Geplaatst; actief na /botuit + /botaan.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

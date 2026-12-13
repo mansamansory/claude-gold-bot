@@ -606,6 +606,16 @@ class Engine:
         if kind == "am":
             self._auto_callback(pid, cb_id, msg_id)
             return
+        if kind == "al":
+            self.tg.answer_callback(cb_id, "Komt eraan.")
+            if pid == "chart":
+                png, cap = self.chart("/grafiek M15")
+                self.tg.send_photo(png, cap) if png else self.tg.send(cap)
+            elif pid == "leren":
+                self.tg.send(self.learner.command("/leren") if self.learner else "Leerlus staat uit.")
+            elif pid == "health":
+                self.tg.send(self.health(utc_now()))
+            return
         if kind == "bs":
             self.tg.remove_buttons(msg_id)
             if pid == "off2":
@@ -730,6 +740,11 @@ class Engine:
                     continue
                 if cmd in ("/trade", "/dagboek"):
                     self.tg.send(self.journal(cmd, item))
+                    continue
+                if cmd in ("/alles", "/overzicht"):
+                    btn = [("📊 Grafiek", "al:chart"), ("⏹ Auto UIT" if self.mode == "AUTO_DEMO" else "▶️ Auto AAN",
+                                                       "am:off" if self.mode == "AUTO_DEMO" else "am:on")]
+                    self.tg.send_buttons(self.overview(), [btn, [("🧠 Leren", "al:leren"), ("🩺 Gezondheid", "al:health")]])
                     continue
                 if cmd == "/botuit":
                     self.tg.send_buttons(f"{M.HEADER}\n\nDe hele bot UITZETTEN? Er worden dan geen signalen, trades of "
@@ -873,14 +888,81 @@ class Engine:
             lines.append(f"Vrije schijfruimte: {free:.1f} GB" + (" ⚠️ LAAG" if free < 2 else ""))
         except Exception:
             pass
-        wd = ROOT / "logs" / "watchdog.log"
-        if wd.exists():
-            last = wd.read_text(encoding="utf-8", errors="ignore").strip().splitlines()[-1:] or ["—"]
-            lines.append(f"Waakhond: {last[0][:80]}")
-        else:
-            lines.append("Waakhond: niet geïnstalleerd")
+        lines.append(f"Waakhond: {self._watchdog_line()}")
         lines.append(f"Tijd: {fmt_nl(now)}")
         return "\n".join(lines)
+
+    def _watchdog_line(self) -> str:
+        from core.config import ROOT
+        st = ROOT / "data" / "watchdog_state.json"
+        if not st.exists():
+            return "niet geïnstalleerd"
+        age = (time.time() - st.stat().st_mtime) / 60
+        return "actief (elke minuut)" if age < 3 else f"⚠️ laatste controle {age:.0f} min geleden"
+
+    @staticmethod
+    def _next_ny(now, weekday: int, hh: int, mm: int) -> str:
+        ny = now.astimezone(NY_TZ)
+        d = ny.replace(hour=hh, minute=mm, second=0, microsecond=0) + timedelta(days=(weekday - ny.weekday()) % 7)
+        if d <= ny:
+            d += timedelta(days=7)
+        return fmt_nl(d)[:16]
+
+    def overview(self) -> str:
+        """/alles: alle informatie in één bericht."""
+        import shutil
+        from core.config import ROOT
+        now = utc_now()
+        L = [f"{M.HEADER} — OVERZICHT {fmt_nl(now)[:16]}", ""]
+        auto = self.mode == "AUTO_DEMO"
+        L.append("🟢 BOT")
+        L.append(f"Markt: {self.status} · MT5: {'verbonden' if self.broker.is_connected() else 'NIET verbonden'}")
+        L.append(f"Modus: {self.mode} · automatisch handelen: {'AAN' if auto else 'UIT'}"
+                 + (" · ⏸ gepauzeerd" if self.paused else "") + (" · ⛔ VEILIGHEIDSSTOP" if self.safety_stop else ""))
+        L.append(f"Waakhond: {self._watchdog_line()}")
+        t = self.broker.tick() if self.broker.is_connected() else None
+        a = self.broker.account() if self.broker.is_connected() else None
+        L += ["", "💰 ACCOUNT"]
+        if t:
+            L.append(f"Goud: bied {t.bid:.2f} / laat {t.ask:.2f} (spread {t.spread:.2f})")
+        if a:
+            L.append(f"Saldo {a.balance:.2f} {a.currency} · equity {a.equity:.2f} · {'DEMO' if self.is_demo else 'LIVE'}")
+        ps = self.broker.positions(self.magic) if self.broker.is_connected() else []
+        L += ["", "📈 POSITIES (bot)"]
+        L += [f"{p.side} {p.volume} @ {p.price_open:.2f} · SL {p.sl:.2f} · TP {p.tp:.2f} · {p.profit:+.2f}" for p in ps] or ["Geen."]
+        trades = self.db.trades()
+        nets = [r[3] + r[4] + r[5] for r in trades]
+        today = [r[3] + r[4] + r[5] for r in trades if r[6].startswith(now.date().isoformat())]
+        L += ["", "📊 RESULTAAT", f"Vandaag: {len(today)} trades, {sum(today):+.2f} · totaal: {len(nets)} trades, {sum(nets):+.2f}"]
+        L += ["", f"🎯 STRATEGIE {self.strategy.name}"]
+        if getattr(self.strategy, "name", "") == "WEEKEND_G1_W3_V1":
+            L.append(f"Volgende G1 (weekend long): {self._next_ny(now, 4, 14, 0)} NL")
+            L.append(f"Volgende W3 (maandag short): {self._next_ny(now, 6, 18, 31)} NL")
+        if self.learner is not None:
+            L.append(self.learner.summary_line())
+        last = self.db.conn.execute("SELECT ts_utc, action, entry_ref FROM signals WHERE action != 'HOLD' "
+                                    "ORDER BY ts_utc DESC LIMIT 1").fetchone()
+        if last:
+            L.append(f"Laatste signaal: {last[1]} {last[2]:.2f} op {fmt_nl(parse_iso(last[0]))[:16]} NL")
+        obs = [x.summary_line() for x in (self.s1, self.g1) if x is not None]
+        if obs:
+            L += ["", "👁 OBSERVATIES (geen orders)"] + obs
+        if self.news:
+            try:
+                sc, n = self.news.sentiment(now)
+                L += ["", f"📰 NIEUWS: sentiment goud {sc:+.2f} ({n} koppen, 6 u)"]
+            except Exception:
+                pass
+        hb = self.db.conn.execute("SELECT MAX(ts_utc) FROM events WHERE kind='HEARTBEAT'").fetchone()[0]
+        st = self.db.conn.execute("SELECT MAX(ts_utc) FROM events WHERE kind='START'").fetchone()[0]
+        L += ["", "🩺 GEZONDHEID",
+              f"Draait sinds: {fmt_nl(parse_iso(st))[:16] if st else '—'} · laatste heartbeat: {fmt_nl(parse_iso(hb))[11:16] if hb else '—'}"]
+        try:
+            L.append(f"Vrije schijf: {shutil.disk_usage(ROOT).free / 1e9:.0f} GB")
+        except Exception:
+            pass
+        L += ["", "Alle commando's: /help"]
+        return "\n".join(L)
 
     def handle_command(self, cmd: str) -> str:
         now = utc_now()

@@ -72,3 +72,21 @@ class TestBotOff(unittest.TestCase):
         eng._handle_callback("bs:off2", "c", 1)
         self.assertTrue(eng.stop_file.exists())
         self.assertTrue(any("/botaan" in t for t in eng.tg.sent))
+
+
+class TestOverview(unittest.TestCase):
+    def test_alles_contains_all_sections(self):
+        from strategy.factory import make_strategy
+        from strategy.g1w3_learning import G1W3Learner
+        eng, _ = make_engine("AUTO_DEMO")
+        eng.is_demo = True
+        eng.tg = TG()
+        eng.strategy = make_strategy({"name": "WEEKEND_G1_W3_V1"})
+        eng.learner = G1W3Learner(eng.db, eng.tg)
+        txt = eng.overview()
+        for part in ("BOT", "ACCOUNT", "POSITIES", "RESULTAAT", "STRATEGIE", "Volgende G1", "Volgende W3",
+                     "Leerlus", "GEZONDHEID", "/help"):
+            self.assertIn(part, txt)
+        self.assertLess(len(txt), 4000)            # past in één Telegram-bericht
+        eng._handle_callback("al:leren", "c", 1)
+        self.assertTrue(any("LEERLUS" in t for t in eng.tg.sent))
