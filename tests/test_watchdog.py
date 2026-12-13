@@ -22,5 +22,21 @@ class WatchdogTests(unittest.TestCase):
         self.assertEqual(decide(False, "START", 30, old, 1e6)[0], "restart")
 
 
+class TelegramStartTests(unittest.TestCase):
+    def test_only_owner_botaan_starts(self):
+        from tools.watchdog import wants_start
+        msg = lambda uid, chat, text, upd: {"update_id": upd, "message": {"chat": {"id": chat}, "from": {"id": uid}, "text": text}}
+        self.assertEqual(wants_start([msg(7, 5, "/botaan", 10)], "5", "7"), (True, 10, False))
+        self.assertEqual(wants_start([msg(9, 5, "/botaan", 11)], "5", "7"), (False, 11, False))   # vreemde gebruiker
+        self.assertEqual(wants_start([msg(7, 5, "/status", 12)], "5", "7"), (False, 12, True))
+        self.assertEqual(wants_start([], "5", "7"), (False, None, False))
+
+    def test_start_guard_prevents_double_start(self):
+        st = {"starting_until": 1e6 + 100}
+        self.assertEqual(decide(False, "START", 30, st, 1e6)[0], "starting")
+        self.assertEqual(decide(False, "STOP", 30, st, 1e6)[0], "starting")
+        self.assertEqual(decide(False, "START", 30, st, 1e6 + 200)[0], "restart")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -897,6 +897,15 @@ Stand: 47/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 7/9).
   Uit te zetten met config telegram_charts.enabled=false. Fouten bij de grafiek blokkeren nooit iets.
 - Tests: 3 nieuw (test_auto_toggle_charts), volledige suite OK.
 
+## 13-12 bot AAN/UIT vanuit Telegram (opdracht eigenaar)
+- /botuit → bevestigknop '⏻ Ja, bot UIT' → bot zet zelf data/STOP → nette STOP (open posities houden SL/TP).
+- /botaan → wordt gelezen door de WAAKHOND (Windows-taak, nu elke minuut i.p.v. elk kwartier), alleen zolang de bot
+  bewust uit staat (laatste = STOP); zo leest nooit meer dan één proces Telegram. Alleen het geautoriseerde account
+  (chat + gebruiker) telt; andere berichten krijgen 'bot staat UIT, stuur /botaan'. Daarna START_BOT.bat.
+- Startbeveiliging: na elke (her)start 4 min niets doen (START_BOT installeert eerst pakketten) → geen dubbele start.
+- watchdog.log alleen bij bijzonderheden (anders 1.440 regels per dag).
+- Vereist: WATCHDOG_INSTALL.bat één keer opnieuw dubbelklikken (zet het interval op 1 minuut). Tests +3, suite OK.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

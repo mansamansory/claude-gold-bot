@@ -78,6 +78,7 @@ HELP = """CLAUDE GOLD BOT — commando's
 /status — systeemstatus
 /price — actuele goudprijs
 /grafiek [M5|M15|H1|H4] — koersgrafiek met posities en signalen
+/botuit — hele bot uitzetten (met bevestiging) · /botaan — weer aanzetten (via waakhond, ±1 min)
 /auto — automatische handel AAN/UIT (knop, alleen demo)
 /leren — leerlus G1/W3 (varianten, rem, voorstellen); /leren aan G1|W3 = rem uit
 /balance — saldo en equity

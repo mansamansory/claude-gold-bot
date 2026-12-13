@@ -57,3 +57,18 @@ class TestAutoToggle(unittest.TestCase):
         self.eng.chart = lambda t: (b"\\x89PNG", "c")
         self.eng._send_chart_quiet("cap")
         self.assertEqual(self.eng.tg.photos, ["cap"])
+
+
+class TestBotOff(unittest.TestCase):
+    def test_botuit_confirm_creates_stop(self):
+        import tempfile
+        from pathlib import Path
+        eng, _ = make_engine("SIGNAL_ONLY")
+        eng.tg = TG()
+        d = Path(tempfile.mkdtemp())
+        eng.stop_file = d / "STOP"
+        eng._handle_callback("bs:x", "c", 1)
+        self.assertFalse(eng.stop_file.exists())
+        eng._handle_callback("bs:off2", "c", 1)
+        self.assertTrue(eng.stop_file.exists())
+        self.assertTrue(any("/botaan" in t for t in eng.tg.sent))

@@ -4,7 +4,10 @@
 - Bot draait niet en de laatste START/STOP was een STOP → bewust gestopt → niets doen.
 - Bot draait niet zonder STOP-afmelding (crash, Windows-update) → START_BOT.bat starten + Telegram-melding.
   Maximaal 3 herstarts per 6 uur; daarna alleen een melding 'kom kijken'.
-Installeren: WATCHDOG_INSTALL.bat (Windows-taak elke 15 min) · verwijderen: WATCHDOG_REMOVE.bat.
+- Bot bewust uit (laatste = STOP)? Dan leest de waakhond Telegram: /botaan van het geautoriseerde account → START_BOT.bat.
+  Alleen als de bot NIET draait (anders leest de bot zelf Telegram; zo nooit twee lezers tegelijk).
+- Na elke start 4 minuten niets doen (START_BOT installeert eerst pakketten; voorkomt dubbel starten).
+Installeren: WATCHDOG_INSTALL.bat (Windows-taak elke minuut) · verwijderen: WATCHDOG_REMOVE.bat.
 """
 from __future__ import annotations
 
@@ -23,10 +26,14 @@ sys.path.insert(0, str(ROOT))
 
 HANG_MIN, HANG_REPEAT_S = 90, 3 * 3600
 MAX_RESTARTS, WINDOW_S = 3, 6 * 3600
+START_GUARD_S = 240
 
 
 def decide(bot_running: bool, last_kind: str | None, last_event_age_min: float | None, state: dict, now_s: float):
-    """Pure beslisregel → (actie, toelichting). Acties: 'ok', 'hang_alert', 'restart', 'limit_alert', 'stopped'."""
+    """Pure beslisregel → (actie, toelichting). Acties: 'ok', 'hang_alert', 'restart', 'limit_alert', 'stopped',
+    'starting'."""
+    if not bot_running and now_s < state.get("starting_until", 0):
+        return "starting", "bot wordt net gestart"
     if bot_running:
         if last_event_age_min is not None and last_event_age_min > HANG_MIN:
             if now_s - state.get("last_hang_alert", 0) >= HANG_REPEAT_S:
@@ -69,9 +76,7 @@ def last_activity():
 
 def telegram(text: str) -> None:
     try:
-        from core.config import load_config
-        s = load_config()["secrets"]
-        tok, chat = s.get("TELEGRAM_TOKEN", ""), s.get("TELEGRAM_CHAT_ID", "")
+        tok, chat, _ = secrets()
         if not tok or not chat:
             return
         data = urllib.parse.urlencode({"chat_id": chat, "text": "CLAUDE GOLD BOT\n\n🐕 WAAKHOND\n" + text}).encode()
@@ -80,10 +85,60 @@ def telegram(text: str) -> None:
         log(f"Telegram mislukt: {e!r}")
 
 
+def secrets() -> tuple[str, str, str]:
+    from core.config import load_config
+    s = load_config()["secrets"]
+    chat = str(s.get("TELEGRAM_CHAT_ID", ""))
+    return s.get("TELEGRAM_TOKEN", ""), chat, str(s.get("TELEGRAM_USER_ID", "") or chat)
+
+
+def wants_start(updates: list[dict], chat: str, user: str) -> tuple[bool, int | None, bool]:
+    """Pure: (startverzoek?, hoogste update_id, andere berichten van eigenaar?). Alleen het geautoriseerde account telt."""
+    start, other, last = False, False, None
+    for u in updates:
+        last = max(last or 0, u.get("update_id", 0))
+        m = u.get("message") or {}
+        if str(m.get("chat", {}).get("id")) != chat or str(m.get("from", {}).get("id")) != user:
+            continue
+        cmd = (m.get("text") or "").strip().split(" ")[0].split("@")[0].lower()
+        if cmd in ("/botaan", "/start_bot", "/startbot"):
+            start = True
+        elif cmd:
+            other = True
+    return start, last, other
+
+
+def telegram_start_request(state: dict) -> bool:
+    """Leest openstaande Telegram-berichten (alleen als de bot bewust uit staat). True = eigenaar vroeg /botaan."""
+    try:
+        tok, chat, user = secrets()
+        if not tok or not chat:
+            return False
+        q = urllib.parse.urlencode({"timeout": 0, "offset": state.get("tg_offset", 0), "allowed_updates": '["message"]'})
+        r = json.loads(urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/getUpdates?{q}", timeout=15).read())
+        start, last, other = wants_start(r.get("result", []), chat, user)
+        if last is not None:
+            state["tg_offset"] = last + 1
+            urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/getUpdates?"
+                                   + urllib.parse.urlencode({"timeout": 0, "offset": last + 1}), timeout=15).read()
+        if other and not start:
+            telegram("De bot staat UIT. Stuur /botaan om hem te starten (duurt ±1-2 minuten).")
+        return start
+    except Exception as e:
+        log(f"Telegram lezen mislukt: {e!r}")
+        return False
+
+
 def log(msg: str) -> None:
     (ROOT / "logs").mkdir(exist_ok=True)
     with open(ROOT / "logs" / "watchdog.log", "a", encoding="utf-8") as f:
         f.write(f"{datetime.now().isoformat(timespec='seconds')} {msg}\n")
+
+
+def start_bot(state: dict, now_s: float) -> None:
+    state["starting_until"] = now_s + START_GUARD_S
+    if sys.platform == "win32":
+        subprocess.Popen(["cmd", "/c", "start", "", str(ROOT / "START_BOT.bat")], cwd=str(ROOT))
 
 
 def main() -> int:
@@ -97,7 +152,8 @@ def main() -> int:
     except Exception as e:
         log(f"database niet leesbaar: {e!r}")
     action, why = decide(running, kind, age, state, now_s)
-    log(f"{action}: {why}")
+    if action not in ("ok", "stopped", "starting"):   # elke minuut: alleen bijzonderheden loggen
+        log(f"{action}: {why}")
     if action == "hang_alert":
         state["last_hang_alert"] = now_s
         telegram(f"De bot draait, maar {why}. Kijk even op de pc (MT5 en het botvenster).")
@@ -108,9 +164,12 @@ def main() -> int:
     elif action == "restart":
         state.setdefault("restarts", []).append(now_s)
         state["restarts"] = [t for t in state["restarts"] if now_s - t < WINDOW_S]
-        if sys.platform == "win32":
-            subprocess.Popen(["cmd", "/c", "start", "", str(ROOT / "START_BOT.bat")], cwd=str(ROOT))
+        start_bot(state, now_s)
         telegram("De bot draaide niet en had zich niet afgemeld (crash, update of stroom). Ik heb hem opnieuw gestart.")
+    elif action == "stopped" and telegram_start_request(state):
+        start_bot(state, now_s)
+        log("gestart op verzoek via Telegram (/botaan)")
+        telegram("▶️ /botaan ontvangen: de bot wordt gestart. Over ±1-2 minuten komt de melding 'Bot GESTART'.")
     sp.write_text(json.dumps(state))
     return 0
 

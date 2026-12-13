@@ -606,6 +606,22 @@ class Engine:
         if kind == "am":
             self._auto_callback(pid, cb_id, msg_id)
             return
+        if kind == "bs":
+            self.tg.remove_buttons(msg_id)
+            if pid == "off2":
+                self.db.event("INFO", "STOP_VERZOEK", "via Telegram")
+                self.tg.answer_callback(cb_id, "Bot gaat uit.")
+                self.tg.send(f"{M.HEADER}\n\n⏻ Bot gaat UIT (via Telegram). Open posities houden hun SL/TP bij de broker.\n"
+                             "Weer aanzetten: stuur /botaan — de waakhond op de pc start hem binnen ±1 minuut.")
+                if getattr(self.tg, "outbox", None):
+                    self.tg.flush()
+                if self.stop_file:
+                    self.stop_file.touch()
+                else:
+                    self.running = False
+            else:
+                self.tg.answer_callback(cb_id, "Geannuleerd, bot blijft aan.")
+            return
         if kind in ("tx", "ts"):
             t = self.db.get("btn_test") or {}
             self.tg.remove_buttons(msg_id)
@@ -714,6 +730,14 @@ class Engine:
                     continue
                 if cmd in ("/trade", "/dagboek"):
                     self.tg.send(self.journal(cmd, item))
+                    continue
+                if cmd == "/botuit":
+                    self.tg.send_buttons(f"{M.HEADER}\n\nDe hele bot UITZETTEN? Er worden dan geen signalen, trades of "
+                                         "meldingen meer gedaan tot je /botaan stuurt.",
+                                         [[("⏻ Ja, bot UIT", "bs:off2"), ("Annuleren", "bs:x")]])
+                    continue
+                if cmd == "/botaan":
+                    self.tg.send("De bot staat al aan.")
                     continue
                 if cmd == "/auto":
                     self.auto_panel()
