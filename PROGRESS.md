@@ -845,6 +845,21 @@ uit of Claude-app dicht). Niets gecontroleerd, niets gewijzigd. Weektest: NIET B
 G1-weekendobservatie begint daardoor niet op 11-12. Uitrol (pakket v_1112, 44 bestanden; plan in '08-12 uitrol 11-12')
 wacht tot de eigenaar meldt dat de pc aan staat; geen nieuwe automatische poging gepland.
 
+## 13-12 automatische demo-handel G1 + W3 (opdracht eigenaar) — uitrol samen met v_1112
+Eigenaar 12-12: 'regels aanpassen voor €100-200 winst per trade, ±12 uur'; 13-12: 'ik wil dat je geautomatiseerd
+trades creëert'. Risicovraag (0,25% houden of verhogen) beantwoord met 'oké duidelijk' = GEEN akkoord voor verhoging
+→ limieten ongewijzigd (0,25% / 1 positie / 1% dag / 3% terugval / SL bij broker).
+- Nieuw: strategy/weekend_g1_w3.py (WEEKEND_G1_W3_V1): G1 long vr 14:00 NY → zo 18:30 NY, W3 short zo 18:31 NY →
+  ma 16:50 NY; broker-SL 0,6%, TP 2× (zelden geraakt). Config: mode AUTO_DEMO + deze strategie (SMC was afgevallen).
+  Werkt alleen op een demo-account (engine weigert anders). Tests 5 nieuw.
+- Waarom 0,6%: bij 0,25% van $10.000 = $25 past alleen 0,01 lot met een stop ≤ $25 (0,6% bij ±4000). Boven ±4.160
+  past ook dat niet meer en blokkeert de risicocontrole de trade (zo bedoeld).
+- Verwachting (FT 2015-24, netto): G1 met 0,6%-stop +0,016%/trade (t 1,1), zonder stop +0,030% (t 1,95); W3 +0,022%
+  (t 0,8). Bij 0,01 lot ≈ +$0,65 / +$0,89 per trade. €100-200 per trade is met deze sporen bij 0,25% risico NIET
+  haalbaar; daarvoor is ±100× zoveel positie nodig (≈ 1 lot, schommeling ±$4.000 per weekend). Eerlijk gemeld.
+- Correctie eigen rekenfout tijdens deze analyse: weekendswap eerst als 3 nachten gerekend; volgens ons eigen model
+  (rollover di-za, woensdag 3×) is vrijdag→maandag 1 nacht. Cijfers hierboven zijn de gecorrigeerde.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

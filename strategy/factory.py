@@ -13,4 +13,7 @@ def make_strategy(cfg: dict):
     if name == "ASIAN_RANGE_BREAKOUT_V1":
         from strategy.asian_breakout import AsianBreakoutStrategy
         return AsianBreakoutStrategy(cfg)
+    if name == "WEEKEND_G1_W3_V1":
+        from strategy.weekend_g1_w3 import WeekendG1W3Strategy
+        return WeekendG1W3Strategy(cfg)
     raise SystemExit(f"Onbekende strategie {name!r}")

@@ -1,6 +1,6 @@
 {
   "project": "CLAUDE GOLD BOT V1.0",
-  "mode": "SIGNAL_ONLY",
+  "mode": "AUTO_DEMO",
   "broker": {
     "name": "Pepperstone EU (demo, Razor, USD)",
     "symbol": "XAUUSD",
@@ -57,7 +57,11 @@
     "keep_hold_signals_days": 120
   },
   "strategy": {
-    "name": "SMC_SWEEP_CHOCH_V1",
+    "name": "WEEKEND_G1_W3_V1",
+    "_g1w3": "13-12-2026 op verzoek eigenaar: automatische demo-handel G1 (weekend long) + W3 (maandag short), ONBEWEZEN",
+    "g1_sl_pct": 0.6,
+    "w3_sl_pct": 0.6,
+    "g1w3_reward_risk": 2.0,
     "ema_fast": 20,
     "ema_slow": 50,
     "rsi_period": 14,
