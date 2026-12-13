@@ -888,6 +888,15 @@ strategy/g1w3_learning.py + koppeling in engine; /leren in Telegram; regel in we
   controle 15-03-2027 (trig_01E6rSb1fYdBXxzgZXxcorjE, al gepland).
 Stand: 47/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 7/9).
 
+## 13-12 Telegram: knop automatische handel AAN/UIT + grafieken in berichten (opdracht eigenaar) — geplaatst vóór START_BOT
+- /auto toont de stand met één knop: '⏹ Automatisch UIT' (direct: mode_override SIGNAL_ONLY, blijft na herstart) of
+  '▶️ Automatisch AAN' → bevestigingsknop 'Ja, AAN' (alleen bij demo-account + config AUTO_DEMO + geen veiligheidsstop).
+  Knoppen werken alleen vanaf het geautoriseerde Telegram-account (bestaande controle in client.py).
+- Grafiek (M15, 96 candles, posities + signalen) wordt nu automatisch meegestuurd bij: voorgesteld signaal,
+  uitgevoerde order, door de bot gesloten positie (nieuw: ook een sluitbericht) en de ochtend-/avondbriefing.
+  Uit te zetten met config telegram_charts.enabled=false. Fouten bij de grafiek blokkeren nooit iets.
+- Tests: 3 nieuw (test_auto_toggle_charts), volledige suite OK.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

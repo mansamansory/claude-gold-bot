@@ -335,6 +335,8 @@ class Engine:
                 t = self.broker.tick() if self.broker.is_connected() else None
                 title = "OCHTENDBRIEFING" if hhmm < "12:00" else "AVONDBRIEFING"
                 self.tg.send(M.news_briefing(self.news, now, t.bid if t else None, title))
+                if self.broker.is_connected():
+                    self._send_chart_quiet(f"{title.capitalize()} · koers laatste 24 uur (M15)")
 
     backup_dir = None  # map voor dagelijkse DB-kopieën (main.py zet data/backups)
     BACKUPS_KEEP = 14
@@ -484,6 +486,11 @@ class Engine:
                 self.db.signal(sig, mode, f"CLOSE {r.status}")
                 if not r.ok:
                     self.tg.send(M.alert("SLUITEN MISLUKT", f"{r.status} {r.retcode} {r.message}"))
+                else:
+                    p0 = positions[0]
+                    self.tg.send(f"{M.HEADER}\n\n✅ Positie GESLOTEN door de bot: {p0.side} {p0.volume} @ {p0.price_open:.2f}"
+                                 f" · resultaat ≈ {p0.profit:+.2f}\nReden: {sig.reason}")
+                    self._send_chart_quiet("Grafiek bij sluiting (M15)")
             else:
                 self.db.signal(sig, mode, "CLOSE voorgesteld")
                 if mode == "SIGNAL_ONLY":
@@ -521,6 +528,7 @@ class Engine:
                 self._offer_buttons(sig, price, vol, risk_pct)
             else:
                 self.tg.send(M.signal_msg(sig, "VOORGESTELD (geen order)", self.symbol, self.is_demo, vol, risk_pct))
+            self._send_chart_quiet(f"Grafiek bij signaal {sig.action} (M15)")
             return
 
         # ---- AUTO_DEMO
@@ -552,6 +560,7 @@ class Engine:
             self.tg.send(M.signal_msg(Signal(sig.action, sig.reason, sig.candle_utc, sig.entry_ref, p.sl, p.tp),
                                       "UITGEVOERD", self.symbol, self.is_demo, p.volume, risk_pct,
                                       p.price_open, p.ticket))
+            self._send_chart_quiet(f"Grafiek bij uitgevoerde {sig.action} ticket {p.ticket} (M15)")
             return True
         elif r.status == "REJECTED":
             self.db.order_update(cid, "REJECTED", retcode=r.retcode, detail=r.message)
@@ -594,6 +603,9 @@ class Engine:
 
     def _handle_callback(self, data: str, cb_id, msg_id) -> None:
         kind, _, pid = (data or "").partition(":")
+        if kind == "am":
+            self._auto_callback(pid, cb_id, msg_id)
+            return
         if kind in ("tx", "ts"):
             t = self.db.get("btn_test") or {}
             self.tg.remove_buttons(msg_id)
@@ -703,6 +715,9 @@ class Engine:
                 if cmd in ("/trade", "/dagboek"):
                     self.tg.send(self.journal(cmd, item))
                     continue
+                if cmd == "/auto":
+                    self.auto_panel()
+                    continue
                 if cmd == "/leren":
                     self.tg.send(self.learner.command(item) if self.learner else
                                  "Leerlus staat uit (alleen bij strategie WEEKEND_G1_W3_V1).")
@@ -711,6 +726,57 @@ class Engine:
             except Exception as e:
                 log.exception("Commando %s mislukt", cmd)
                 self.tg.send(f"Commando {cmd} mislukt: {e}")
+
+    def _send_chart_quiet(self, caption: str) -> None:
+        """Stuurt een M15-grafiek (posities + signalen) mee met een bericht. Mag nooit iets blokkeren."""
+        if not self.cfg.get("telegram_charts", {}).get("enabled", True):
+            return
+        try:
+            png, _ = self.chart("/grafiek M15")
+            if png:
+                self.tg.send_photo(png, caption)
+        except Exception as e:
+            log.warning("Grafiek bij bericht mislukt: %s", e)
+
+    def auto_panel(self) -> None:
+        """/auto: toont de stand van automatische (demo)handel met een AAN/UIT-knop."""
+        on = self.mode == "AUTO_DEMO"
+        txt = (f"{M.HEADER}\n\nAutomatische handel: {'AAN' if on else 'UIT'} (modus {self.mode})\n"
+               f"Strategie: {self.strategy.name} · alleen demo · risico {self.risk.cfg['risk_per_trade_pct']}% per trade")
+        if self.config_mode != "AUTO_DEMO":
+            self.tg.send(txt + "\nAanzetten kan niet: config staat niet op AUTO_DEMO.")
+            return
+        btn = [("⏹ Automatisch UIT", "am:off")] if on else [("▶️ Automatisch AAN", "am:on")]
+        self.tg.send_buttons(txt, [btn])
+
+    def _auto_callback(self, kind: str, cb_id, msg_id) -> None:
+        self.tg.remove_buttons(msg_id)
+        if kind == "off":
+            self.db.set("mode_override", "SIGNAL_ONLY")
+            self.db.event("INFO", "AUTO_UIT", "via Telegram-knop")
+            self.tg.answer_callback(cb_id, "Automatische handel UIT.")
+            self.tg.send(f"{M.HEADER}\n\n⏹ Automatische handel UIT. Modus nu {self.mode}. Open posities houden hun SL/TP.")
+            return
+        if kind == "on":
+            self.tg.answer_callback(cb_id, "Bevestig hieronder.")
+            self.tg.send_buttons(f"{M.HEADER}\n\nAutomatische DEMO-handel aanzetten? ({self.strategy.name}, "
+                                 f"{self.risk.cfg['risk_per_trade_pct']}% risico per trade)",
+                                 [[("✅ Ja, AAN", "am:on2"), ("Annuleren", "am:x")]])
+            return
+        if kind == "x":
+            self.tg.answer_callback(cb_id, "Geannuleerd.")
+            return
+        if kind == "on2":
+            if not self.is_demo or self.config_mode != "AUTO_DEMO":
+                self.tg.answer_callback(cb_id, "Niet toegestaan: alleen op demo met config AUTO_DEMO.")
+                return
+            if self.safety_stop:
+                self.tg.answer_callback(cb_id, "Veiligheidsstop actief: eerst handmatig resetten.")
+                return
+            self.db.set("mode_override", None)
+            self.db.event("INFO", "AUTO_AAN", "via Telegram-knop")
+            self.tg.answer_callback(cb_id, "Automatische handel AAN.")
+            self.tg.send(f"{M.HEADER}\n\n▶️ Automatische DEMO-handel AAN. Modus nu {self.mode}.")
 
     def chart(self, text: str) -> tuple[bytes | None, str]:
         """'/grafiek [M5|M15|H1|H4]': candles + open posities (instap/SL/TP) + signalen als PNG. Alleen lezen."""
