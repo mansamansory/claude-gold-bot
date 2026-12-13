@@ -878,6 +878,16 @@ strategy/g1w3_learning.py + koppeling in engine; /leren in Telegram; regel in we
 - VOORSTEL na ≥ 30 metingen als variant ≥ 0,10R/trade beter is (t verschil ≥ 2,0); overschakelen alleen na akkoord
   eigenaar (AI wijzigt nooit zelfstandig regels of productiecode). Tests: 5 nieuw, volledige suite OK.
 
+## 13-12 eigenaarsbesluit: F6 afgesloten, F7 ingepland
+- F6 (AI) → 6/6 AFGEROND op besluit eigenaar (13-12, 'nu afsluiten met oordeel'). Eindoordeel: acceptatiecriterium
+  'aantoonbare meerwaarde buiten de trainingsdata' NIET gehaald (vaste split + walk-forward, zie 'Fase 6'); AI krijgt
+  geen invloed op beslissingen. AI-observatiemodus staat op de pc (v_1112) en meet door; evaluatie eind feb 2027 blijft
+  informatief (kan het oordeel alleen herzien via nieuw voorstel + akkoord).
+- F7 → 7/9. Weektest opnieuw vanaf de START na deze uitrol (eigenaar start START_BOT.bat); geplande controle
+  21-12 10:17 NL (trig_01F6TwooJ2p96ZenkdsoQgPV) die zichzelf verplaatst tot 7 dagen vol zijn. Zomertijd live:
+  controle 15-03-2027 (trig_01E6rSb1fYdBXxzgZXxcorjE, al gepland).
+Stand: 47/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 7/9).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
