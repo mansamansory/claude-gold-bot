@@ -64,6 +64,11 @@ class Engine:
         if cfg.get("weekend_observer", {}).get("enabled"):
             from strategy.weekend_observer import WeekendObserver
             self.g1 = WeekendObserver(db, tg, self.symbol)
+        self.learner = None         # G1/W3-leerlus: schaduwvarianten + automatische rem + voorstellen (nooit orders)
+        if getattr(self.strategy, "name", "") == "WEEKEND_G1_W3_V1":
+            from strategy.g1w3_learning import G1W3Learner
+            self.learner = G1W3Learner(db, tg)
+            self.strategy.brake = self.learner.braked
         self._news_seen = None
 
     # ------------------------------------------------------------------ modus
@@ -219,6 +224,12 @@ class Engine:
             except Exception as e:
                 log.exception("G1-observatie fout")
                 self.db.event("WARNING", "G1_OBS_ERROR", repr(e))
+        if self.learner is not None:
+            try:  # leerlus mag de bot nooit hinderen
+                self.learner.step(now, self.broker, status == market.OPEN)
+            except Exception as e:
+                log.exception("Leerlus fout")
+                self.db.event("WARNING", "LEREN_ERROR", repr(e))
 
         acc = self.broker.account()
         if acc is None:
@@ -395,6 +406,9 @@ class Engine:
                 pass
         if self.g1 is not None:
             lines.append(self.g1.summary_line())
+        if self.learner is not None:
+            lines.append(self.learner.summary_line())
+            lines += self.learner.proposals()
         try:
             n = self.db.conn.execute("SELECT COUNT(*) FROM journal WHERE ts_utc>=?", (iso(since),)).fetchone()[0]
             lines.append(f"Tradedagboek deze week: {n} notities")
@@ -688,6 +702,10 @@ class Engine:
                     continue
                 if cmd in ("/trade", "/dagboek"):
                     self.tg.send(self.journal(cmd, item))
+                    continue
+                if cmd == "/leren":
+                    self.tg.send(self.learner.command(item) if self.learner else
+                                 "Leerlus staat uit (alleen bij strategie WEEKEND_G1_W3_V1).")
                     continue
                 self.tg.send(self.handle_command(cmd))
             except Exception as e:

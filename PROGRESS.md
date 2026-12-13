@@ -869,6 +869,15 @@ trades creëert'. Risicovraag (0,25% houden of verhogen) beantwoord met 'oké du
 - Herstart via schermbediening lukte niet (Verkenner alleen klik-toegang, Taakbeheer stond vooraan) → eigenaar
   dubbelklikt START_BOT.bat. Daarna: /status, /mode, /strategy in Telegram; WATCHDOG_INSTALL.bat (eigenaar, één klik).
 
+## 13-12 leerlus G1/W3 ('zichzelf slimmer maken', opdracht eigenaar) — geplaatst vóór START_BOT
+strategy/g1w3_learning.py + koppeling in engine; /leren in Telegram; regel in weekrapport.
+- Schaduwvarianten (vooraf vastgelegd, nooit orders): G1_basis / _zonder_stop / _na_daling / _na_stijging;
+  W3_basis / _na_gap_op / _na_gap_neer. Live meten met echte ask/bid, commissie, swap; stop via M1-historie.
+- Automatische REM (alleen risico omlaag): basis van een poot laatste 12 samen ≤ −6R of 8 verliezen op rij →
+  die poot pauzeert zelf + melding; /leren aan G1|W3 zet hem terug.
+- VOORSTEL na ≥ 30 metingen als variant ≥ 0,10R/trade beter is (t verschil ≥ 2,0); overschakelen alleen na akkoord
+  eigenaar (AI wijzigt nooit zelfstandig regels of productiecode). Tests: 5 nieuw, volledige suite OK.
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD

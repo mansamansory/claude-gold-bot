@@ -31,6 +31,7 @@ class WeekendG1W3Strategy:
         self.rr = cfg.get("g1w3_reward_risk", 2.0)
         self._done: set[tuple] = set()
         self._open_leg: str | None = None
+        self.brake = lambda leg: False   # gezet door de engine (leerlus): True = poot automatisch gepauzeerd
 
     @staticmethod
     def _in(t: dtime, a: str, b: str) -> bool:
@@ -53,6 +54,12 @@ class WeekendG1W3Strategy:
                 return Signal(CLOSE, "W3: maandag voorbij (16:50 NY)", bar.open_utc)
             return Signal(HOLD, f"{leg}-positie open", bar.open_utc)
         e = bar.close
+        if wd == 4 and self._in(t, "14:00", "14:15") and ("G1", day) not in self._done and self.brake("G1"):
+            self._done.add(("G1", day))
+            return Signal(HOLD, "G1 overgeslagen: automatische rem actief (/leren)", bar.open_utc)
+        if wd == 6 and self._in(t, "18:31", "18:46") and ("W3", day) not in self._done and self.brake("W3"):
+            self._done.add(("W3", day))
+            return Signal(HOLD, "W3 overgeslagen: automatische rem actief (/leren)", bar.open_utc)
         if wd == 4 and self._in(t, "14:00", "14:15") and ("G1", day) not in self._done:
             self._done.add(("G1", day))
             self._open_leg = "G1"
