@@ -860,6 +860,15 @@ trades creëert'. Risicovraag (0,25% houden of verhogen) beantwoord met 'oké du
 - Correctie eigen rekenfout tijdens deze analyse: weekendswap eerst als 3 nachten gerekend; volgens ons eigen model
   (rollover di-za, woensdag 3×) is vrijdag→maandag 1 nacht. Cijfers hierboven zijn de gecorrigeerde.
 
+## 13-12 weektest + uitrol v_1112 (pc weer bereikbaar 13-12 15:22 NL)
+- Weektest fase 7: NIET GEHAALD. Ononderbroken 04-12 06:28 → 09-12 02:29 UTC (4 d 20 u); daarna abrupt geen
+  activiteit meer tot 13-12 14:22 UTC, zonder STOP en zonder foutmelding → pc uit/slaapstand (geen botfout).
+  Nieuwe poging start bij de herstart met v_1112 (nu met waakhond-ondersteuning en ONVERWACHTE-HERSTART-melding).
+- Uitrol: bot netjes gestopt via data/STOP (STOP-event 14:25:50 UTC), 47 bestanden geplaatst, md5 47/47 gelijk aan
+  MANIFEST, tests op exacte replica (71c0d40 + pakket) OK. Config op pc: AUTO_DEMO, WEEKEND_G1_W3_V1, risico 0,25%.
+- Herstart via schermbediening lukte niet (Verkenner alleen klik-toegang, Taakbeheer stond vooraan) → eigenaar
+  dubbelklikt START_BOT.bat. Daarna: /status, /mode, /strategy in Telegram; WATCHDOG_INSTALL.bat (eigenaar, één klik).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
