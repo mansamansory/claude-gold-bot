@@ -40,3 +40,18 @@ class TelegramStartTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LockTests(unittest.TestCase):
+    def test_second_lock_refused_even_if_file_has_content(self):
+        import tempfile
+        from pathlib import Path
+        from core.lock import SingleInstance
+        p = Path(tempfile.mkdtemp()) / "bot.lock"
+        p.write_text("1234")                         # oud pid van een vorige run
+        a, b = SingleInstance(p), SingleInstance(p)
+        self.assertTrue(a.acquire())
+        self.assertFalse(b.acquire())
+        a.release()
+        self.assertTrue(b.acquire())
+        b.release()

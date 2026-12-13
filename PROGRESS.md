@@ -913,6 +913,16 @@ Z1 short vóór FND, Z2 long na doorrol, Z3 rebound na daling ≤ −2 ATR, Z4 s
 (ontwikkeling ≈ 0; Z3/Z4 te weinig gevallen en zilver tegen). Geen nieuwe kandidaat.
 Let op: de bot draaide om 19:43 NL nog NIET (laatste event STOP 15:25 NL); wacht op START_BOT/WATCHDOG door eigenaar.
 
+## 13-12 20:20 bot draait (AUTO_DEMO) + waakhond actief; vergrendelingsfout gevonden en hersteld
+- 19:20:11 UTC START mode=AUTO_DEMO, Pepperstone demo 62160924. Waakhond (elke minuut) actief sinds ±19:20 UTC.
+  Weektest (F7) loopt vanaf deze START; controle 21-12 10:17 NL.
+- FOUT: 19:21 UTC dacht de waakhond dat de bot niet draaide → 'herstart' → tweede proces netjes geweigerd
+  ('lockbestand bezet'), maar wel een onterechte Telegram-melding 'opnieuw gestart'. Oorzaak core/lock.py: msvcrt.locking
+  vergrendelt vanaf de huidige positie en 'a+' staat aan het eind van het bestand → elk proces vergrendelde een ander
+  byte. Hersteld: seek(0) + 64 bytes vergrendelen (overlapt ook het slot van de lopende bot). Geplaatst 19:23 UTC
+  (md5 OK); waakhond 19:25 UTC: bot correct als draaiend gezien, geen nieuwe herstart. Test toegevoegd, suite OK.
+  De lopende bot hoefde hiervoor niet te herstarten (waakhond start elke minuut een nieuw proces met de nieuwe code).
+
 ## Testresultaten
 - 2026-12-01: 92/92 unittests GESLAAGD (incl. regime-test S1)
 - 2026-11-30 04:05: 91/91 unittests GESLAAGD
