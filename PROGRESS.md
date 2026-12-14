@@ -1020,3 +1020,14 @@ Modus standaard READ_ONLY. AUTO_LIVE technisch geblokkeerd. Geheimen alleen in c
 - Oordeel: GEEN aanwijzing voor meerwaarde (volgen is negatief; criterium t ≥ 2 positief én consistent niet gehaald).
   Omgekeerd (tegen het sentiment in) is niet vooraf gesteld en berust op ±7 handelsdagen → geen voorstel.
   Sentiment blijft alleen observatie in de berichten. Geen orders, modus ongewijzigd.
+
+## 14-12 09:35 NL: leren van handmatige trades (opdracht eigenaar)
+- strategy/manual_learning.py: de bot legt elke handmatige XAUUSD-trade vast (ALLEEN LEZEN, nooit aanpassen/sluiten):
+  instap, SL/TP, MT5-commentaar, context (trend uur/dag, sessie, ATR H1, sentiment, spread), momentopname tekeningen,
+  en de reden via /trade of /dagboek <reden> (gekoppeld aan de laatste trade, ≤ 24 u). Na sluiting: resultaat + R.
+- /handmatig = analyse per sessie, richting, mee/tegen uurtrend, dagtrend, met/zonder notitie (waarschuwing < 30 trades).
+  Ook in /alles en het weekrapport.
+- mt5/CGB_Tekeningen.mq5: MT5-programma (alleen lezen) dat de tekeningen van de grafiek naar
+  Common\Files\cgb_tekeningen.json schrijft. Eigenaar installeert het één keer (MetaEditor → F7 → op XAUUSD-grafiek).
+  NIET GETEST op de pc (hier geen MetaEditor); compileerfouten melden.
+- Tests: tests/test_manual_learning.py; suite OK. Status: GETEST (simulator).

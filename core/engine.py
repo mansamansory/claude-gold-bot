@@ -74,6 +74,8 @@ class Engine:
                 self.rlearner = RegimeLearner(db, tg, self.strategy.r)
                 self.learner = Learners(self.learner, self.rlearner)
             self.strategy.brake = self.learner.braked
+        from strategy.manual_learning import ManualTracker
+        self.manual = ManualTracker(db, tg, cfg.get("manual", {}))   # handmatige trades: alleen lezen + leren
         self._news_seen = None
 
     # ------------------------------------------------------------------ modus
@@ -244,6 +246,15 @@ class Engine:
         positions = self.broker.positions(self.magic)
         self._sync_positions(positions)
         self._resolve_pending(positions, now)
+        try:  # handmatige trades vastleggen (alleen lezen) — mag de bot nooit hinderen
+            extra = {"spread": round(tick.spread, 2) if tick else None,
+                     "atr_h1": round(self.strategy.r.state.get("atr") or 0, 2) if hasattr(self.strategy, "r") else None}
+            if self.news:
+                extra["sentiment_6u"] = round(self.news.sentiment(now)[0], 2)
+            self.manual.step(now, self.broker, self.magic, extra)
+        except Exception as e:
+            log.exception("Handmatig volgen fout")
+            self.db.event("WARNING", "HANDMATIG_ERROR", repr(e))
 
         ctx = self._risk_ctx(acc, positions, tick, status, now)
         if self.risk.drawdown_breached(ctx) and not self.safety_stop:
@@ -442,6 +453,7 @@ class Engine:
                 pass
         if self.g1 is not None:
             lines.append(self.g1.summary_line())
+        lines.append(self.manual.summary_line())
         if self.learner is not None:
             lines.append(self.learner.summary_line())
             lines += self.learner.proposals()
@@ -795,6 +807,9 @@ class Engine:
                 if cmd == "/auto":
                     self.auto_panel()
                     continue
+                if cmd == "/handmatig":
+                    self.tg.send(self.manual.report())
+                    continue
                 if cmd == "/regime":
                     self.tg.send(self.rlearner.status_text() if self.rlearner else "Regimebewaking staat uit.")
                     continue
@@ -888,6 +903,8 @@ class Engine:
     def journal(self, cmd: str, text: str) -> str:
         """Tradedagboek eigenaar: '/trade <reden>' bewaart één regel; '/dagboek' toont de laatste 10."""
         self.db.conn.execute("CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY, ts_utc TEXT, text TEXT)")
+        if cmd == "/dagboek" and len(text.split(None, 1)) > 1:
+            cmd = "/trade"                     # '/dagboek <reden>' = notitie, '/dagboek' alleen = tonen
         if cmd == "/trade":
             note = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
             if not note:
@@ -895,7 +912,7 @@ class Engine:
             t = self.broker.tick() if self.broker.is_connected() else None
             px = f" (bid {t.bid:.2f})" if t else ""
             self.db._x("INSERT INTO journal(ts_utc,text) VALUES(?,?)", (iso(utc_now()), note[:500] + px))
-            return f"📝 Genoteerd in je tradedagboek{px}."
+            return f"📝 Genoteerd in je tradedagboek{px}." + self.manual.attach_note(note, utc_now())
         rows = self.db.conn.execute("SELECT ts_utc,text FROM journal ORDER BY id DESC LIMIT 10").fetchall()
         if not rows:
             return "Je tradedagboek is nog leeg. Noteer met /trade <reden>."
@@ -985,6 +1002,7 @@ class Engine:
                      f"{rk['risk_per_trade_pct']}% per trade · lot {rk.get('min_volume_lots', 0.01)}–{rk.get('max_volume_lots', 0.12)}")
         if self.learner is not None:
             L.append(self.learner.summary_line())
+        L.append(self.manual.summary_line())
         last = self.db.conn.execute("SELECT ts_utc, action, entry_ref FROM signals WHERE action != 'HOLD' "
                                     "ORDER BY ts_utc DESC LIMIT 1").fetchone()
         if last:

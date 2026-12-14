@@ -49,6 +49,7 @@ class SimBroker(BrokerAdapter):
     def tick(self): return self._tick
     def candles(self, tf, count): return self._candles.get(tf, [])[-count:]
     def positions(self, magic): return [p for p in self._pos.values() if p.magic == magic]
+    def manual_positions(self, bot_magic): return [p for p in self._pos.values() if p.magic != bot_magic]
     def check_margin(self, side, volume): return True, "sim"
 
     def market_order(self, side, volume, sl, tp, magic, comment):

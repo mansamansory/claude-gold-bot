@@ -99,7 +99,8 @@ INFORMATIE
 /health — gezondheid van bot, data, back-ups, schijf en waakhond
 /btc — BTC-EUR analyse (informatief, alleen lezen)
 /testknop — testbericht met knoppen (plaatst geen order)
-/trade <reden> — noteer waarom je een handmatige trade zet
+/trade <reden> (of /dagboek <reden>) — noteer waarom je een handmatige trade zet; wordt aan die trade gekoppeld
+/handmatig — analyse van jouw handmatige trades (per sessie, richting, trend)
 /dagboek — laatste 10 notities uit je tradedagboek
 /strategy — actieve strategie
 /news — nieuwsbriefing goud en USD

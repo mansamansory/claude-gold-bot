@@ -172,6 +172,14 @@ class MT5Adapter(BrokerAdapter):
                                 self.clock.server_to_utc(p.time_msc / 1000) if self.clock.verified else None))
         return out
 
+    def manual_positions(self, bot_magic: int) -> list[Position]:
+        """Alleen LEZEN: posities op dit symbool die NIET van de bot zijn (handmatig). Worden nooit aangeraakt."""
+        ps = self.mt5.positions_get(symbol=self.symbol) or ()
+        return [Position(p.ticket, BUY if p.type == self.mt5.POSITION_TYPE_BUY else SELL, p.volume, p.price_open,
+                         p.sl, p.tp, p.magic, p.comment, p.profit,
+                         self.clock.server_to_utc(p.time_msc / 1000) if self.clock.verified else None)
+                for p in ps if p.magic != bot_magic]
+
     # ---------- orders ----------
     def _filling(self) -> int:
         fm = self.mt5.symbol_info(self.symbol).filling_mode
@@ -227,6 +235,9 @@ class MT5Adapter(BrokerAdapter):
             return None
         reasons = {self.mt5.DEAL_REASON_SL: "SL", self.mt5.DEAL_REASON_TP: "TP",
                    self.mt5.DEAL_REASON_EXPERT: "BOT"}
+        for k in ("DEAL_REASON_CLIENT", "DEAL_REASON_MOBILE", "DEAL_REASON_WEB"):
+            if hasattr(self.mt5, k):
+                reasons[getattr(self.mt5, k)] = "HANDMATIG"
         last = outs[-1]
         close_utc = (self.clock.server_to_utc(last.time_msc / 1000) if self.clock.verified
                      else from_unix(time.time()))
