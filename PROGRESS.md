@@ -1045,3 +1045,13 @@ meldingen en /alles.
 - Grafiek vóór klokverificatie: nette melding. Nieuwsbronnen in pauze: niet meer als waarschuwing gelogd.
 - BUG opgelost: signalen zonder instapprijs (CLOSE) uitgesloten in grafiek en /alles.
 - Tests: 181, alle OK. Status: GETEST (simulator).
+
+## 14-12 11:40 NL: 'Claude Gold Bot.exe' (opdracht eigenaar: geen cmd-vensters meer)
+- tools/launcher.py (stdlib/tkinter): statusvenster (bot, dashboard, waakhond, modus, markt, laatste signaal, logboek),
+  knoppen bot starten/stoppen (STOP-bestand = nette afmelding), dashboard openen, logboek, botmap. Start bij openen
+  bot + dashboard ONZICHTBAAR (pythonw). Venster sluiten = alles draait door. Plaatst geen orders.
+- De .exe is alleen een starter: botcode blijft in de map → updates vragen geen nieuwe .exe.
+- BUILD_EXE.bat bouwt de .exe met PyInstaller (pip-pakket) + snelkoppeling op het bureaublad. Eenmalig gestart via
+  de waakhond (vlag data/BUILD_EXE); resultaat via data/BUILD_KLAAR → Telegram.
+- Waakhond start de bot voortaan ook onzichtbaar. Dashboard: optie --geen-browser. Logger: geen console bij pythonw.
+- Tests: 182 OK. Status: GETEST (Linux, zonder Windows-GUI); de .exe zelf wordt op de pc gebouwd en gecontroleerd.

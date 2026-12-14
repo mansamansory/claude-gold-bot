@@ -15,3 +15,6 @@ reports/*
 !reports/.gitkeep
 data/backups/
 tools/static/
+
+build/
+Claude Gold Bot.exe

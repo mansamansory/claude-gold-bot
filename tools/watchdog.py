@@ -138,7 +138,35 @@ def log(msg: str) -> None:
 def start_bot(state: dict, now_s: float) -> None:
     state["starting_until"] = now_s + START_GUARD_S
     if sys.platform == "win32":
-        subprocess.Popen(["cmd", "/c", "start", "", str(ROOT / "START_BOT.bat")], cwd=str(ROOT))
+        pyw = ROOT / ".venv" / "Scripts" / "pythonw.exe"
+        if pyw.exists():   # onzichtbaar starten (geen cmd-venster); status via Claude Gold Bot.exe of Telegram
+            subprocess.Popen([str(pyw), str(ROOT / "main.py")], cwd=str(ROOT), creationflags=0x8 | 0x200 | 0x08000000,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            subprocess.Popen(["cmd", "/c", "start", "", str(ROOT / "START_BOT.bat")], cwd=str(ROOT))
+
+
+def build_exe() -> str:
+    """Eenmalig (bestand data/BUILD_EXE, op verzoek eigenaar): bouwt 'Claude Gold Bot.exe' op de achtergrond.
+    Klaar-melding via data/BUILD_KLAAR (wordt de volgende minuut via Telegram gemeld)."""
+    flag, done = ROOT / "data" / "BUILD_EXE", ROOT / "data" / "BUILD_KLAAR"
+    if done.exists():
+        res = done.read_text(encoding="utf-8", errors="replace").strip()
+        done.unlink()
+        ok = res.startswith("OK")
+        msg = ("✅ 'Claude Gold Bot.exe' is gebouwd en staat in C:\\Claude-Gold-Bot en als snelkoppeling op je bureaublad."
+               if ok else f"⚠️ Bouwen van de .exe mislukt: {res[:300]}\nZie logs\\build_exe.log")
+        log(msg.replace("\n", " "))
+        telegram(msg)
+        return msg
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    if sys.platform == "win32":
+        subprocess.Popen(["cmd", "/c", str(ROOT / "BUILD_EXE.bat"), "auto"], cwd=str(ROOT), creationflags=0x08000000,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("bouwen .exe gestart (BUILD_EXE.bat)")
+    return "gestart"
 
 
 POWER_CMDS = (["powercfg", "/change", "standby-timeout-ac", "0"], ["powercfg", "/change", "hibernate-timeout-ac", "0"],
@@ -176,6 +204,7 @@ def herstart_flag() -> bool:
 def main() -> int:
     if sys.platform == "win32":
         power_never()
+        build_exe()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()

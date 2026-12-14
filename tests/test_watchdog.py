@@ -95,3 +95,25 @@ class HerstartFlagTest(unittest.TestCase):
         finally:
             if existed:
                 flag.touch()
+
+
+class LauncherAndBuildTest(unittest.TestCase):
+    def test_launcher_status_and_build_flag(self):
+        from unittest import mock
+        from tools import launcher, watchdog as w
+        s = launcher.status()
+        self.assertIn("bot", s)
+        self.assertIsInstance(launcher.port(), int)
+        self.assertIn("Nog geen", launcher.log_tail()) if not (launcher.ROOT / "logs" / "bot.log").exists() else None
+        done = w.ROOT / "data" / "BUILD_KLAAR"
+        existed = done.exists()
+        done.write_text("OK", encoding="utf-8")
+        try:
+            with mock.patch.object(w, "telegram") as tg, mock.patch.object(w, "log"):
+                self.assertIn("gebouwd", w.build_exe())
+                tg.assert_called_once()
+            self.assertFalse(done.exists())
+            self.assertEqual(w.build_exe(), "")            # geen vlag: niets doen
+        finally:
+            if existed:
+                done.write_text("OK", encoding="utf-8")

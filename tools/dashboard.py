@@ -552,7 +552,8 @@ def main() -> int:
     if remote:
         print(f"Telefoon: via Tailscale op http://<Tailscale-naam-van-deze-pc>:{port} (wachtwoord vereist). "
               "Andere adressen worden geweigerd.")
-    threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    if "--geen-browser" not in sys.argv:       # de starter (Claude Gold Bot.exe) opent zelf de browser
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     srv.serve_forever()
     return 0
 

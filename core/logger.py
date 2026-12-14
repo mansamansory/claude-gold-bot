@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 import time
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -18,8 +19,9 @@ def setup_logging(log_dir: Path, level: int = logging.INFO) -> logging.Logger:
         fh = RotatingFileHandler(log_dir / "bot.log", maxBytes=5_000_000, backupCount=5,
                                  encoding="utf-8")
         fh.setFormatter(fmt)
-        sh = logging.StreamHandler()
-        sh.setFormatter(fmt)
         root.addHandler(fh)
-        root.addHandler(sh)
+        if sys.stderr is not None:          # onzichtbaar gestart (pythonw / .exe): geen console
+            sh = logging.StreamHandler()
+            sh.setFormatter(fmt)
+            root.addHandler(sh)
     return root
