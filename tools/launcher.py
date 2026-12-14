@@ -19,7 +19,16 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
-PYW = ROOT / ".venv" / "Scripts" / "pythonw.exe"
+def python_exe(root: Path = ROOT, windowed: bool = True) -> Path | None:
+    """De Python van de bot: .venv bij de beheerder, of de meegeleverde map python\\ in het deelpakket."""
+    name = "pythonw.exe" if windowed else "python.exe"
+    for p in (root / ".venv" / "Scripts" / name, root / "python" / name):
+        if p.exists():
+            return p
+    return None
+
+
+PYW = python_exe() or ROOT / ".venv" / "Scripts" / "pythonw.exe"
 DETACHED, NEW_GROUP, NO_WINDOW, BREAKAWAY = 0x8, 0x200, 0x08000000, 0x01000000
 
 

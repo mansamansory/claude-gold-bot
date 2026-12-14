@@ -98,15 +98,20 @@ def validate(v: dict) -> list[str]:
 
 
 # ---------------------------------------------------------------------- MT5-test (via de Python van de bot)
-def venv_python(root: Path = ROOT) -> Path:
-    return root / ".venv" / "Scripts" / "python.exe"
+def venv_python(root: Path = ROOT, windowed: bool = False) -> Path:
+    """.venv bij de beheerder, of de meegeleverde map python\\ in het deelpakket."""
+    name = "pythonw.exe" if windowed else "python.exe"
+    for p in (root / ".venv" / "Scripts" / name, root / "python" / name):
+        if p.exists():
+            return p
+    return root / ".venv" / "Scripts" / name
 
 
 def check_mt5(path: str, login: str, password: str, server: str, root: Path = ROOT, run=subprocess.run) -> dict:
     """Logt in via tools/check_mt5_login.py in de venv (daar staat het MetaTrader5-pakket). Plaatst geen orders."""
     py = venv_python(root)
     if not py.exists():
-        return {"ok": False, "fout": "De Python-omgeving van de bot ontbreekt. Draai eerst INSTALL.bat."}
+        return {"ok": False, "fout": "De Python-omgeving van de bot ontbreekt (map python of .venv). Pak het pakket opnieuw uit of draai INSTALL.bat."}
     payload = json.dumps({"path": path, "login": login, "password": password, "server": server})
     try:
         r = run([str(py), str(root / "tools" / "check_mt5_login.py")], input=payload, capture_output=True, text=True,
@@ -150,7 +155,7 @@ def telegram_test(token: str, chat: str, opener=urllib.request.urlopen) -> bool:
 
 # ---------------------------------------------------------------------- Windows-koppelingen
 def install_watchdog(root: Path = ROOT, run=subprocess.run) -> bool:
-    pyw = root / ".venv" / "Scripts" / "pythonw.exe"
+    pyw = venv_python(root, windowed=True)
     cmd = ["schtasks", "/Create", "/F", "/SC", "MINUTE", "/MO", "1", "/TN", "ClaudeGoldBot Waakhond",
            "/TR", f'"{pyw}" "{root / "tools" / "watchdog.py"}"']
     try:

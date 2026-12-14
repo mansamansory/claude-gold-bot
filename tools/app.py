@@ -22,7 +22,10 @@ try:
 except ImportError:            # in de .exe staat launcher naast app
     import launcher as L       # type: ignore
 
-APP_VERSION = "1.2.0"
+try:
+    APP_VERSION = (L.ROOT / "VERSION").read_text(encoding="utf-8").strip()
+except OSError:
+    APP_VERSION = "1.2.0"
 
 
 def open_settings() -> str:
@@ -60,9 +63,39 @@ class Api:
     def open_settings(self) -> str:
         return open_settings()
 
+    def update_check(self) -> dict:
+        return _upd().check(L.ROOT)
+
+    def update_install(self) -> str:
+        """Alleen na klik van de gebruiker: bot netjes stoppen, update installeren, bot weer starten."""
+        u = _upd()
+        rel = u.check(L.ROOT)
+        if not rel.get("beschikbaar"):
+            return rel.get("fout") or "Je hebt al de nieuwste versie."
+        if L.bot_running():
+            L.stop_bot()
+            for _ in range(120):
+                if not L.bot_running():
+                    break
+                time.sleep(1)
+        try:
+            msg = u.download_and_install(L.ROOT, rel)
+        except Exception as e:
+            msg = f"❌ Update mislukt ({type(e).__name__}). Er is niets kapot gegaan; probeer later opnieuw."
+        L.start_bot()
+        return msg + " Start de app opnieuw om ook het venster bij te werken."
+
     def open_browser(self) -> str:
         webbrowser.open(f"http://127.0.0.1:{L.port()}")
         return ""
+
+
+def _upd():
+    try:
+        from tools import updater
+    except ImportError:
+        import updater                        # type: ignore
+    return updater
 
 
 class Notifier:
@@ -149,6 +182,9 @@ def make_tray(window, stop: threading.Event):
         pystray.MenuItem("Dashboard in browser", lambda i, it: L.start_dashboard(True)),
         pystray.MenuItem("Logboek", lambda i, it: Api().open_log()),
         pystray.MenuItem("Instellingen (installatiehulp)", lambda i, it: open_settings()),
+        pystray.MenuItem("Op updates controleren", lambda i, it: i.notify(
+            (lambda r: f"Versie {r.get('versie')} beschikbaar: klik 'Update' in het venster." if r.get("beschikbaar")
+             else r.get("fout") or "Je hebt de nieuwste versie.")(_upd().check(L.ROOT)), "Claude Gold Bot")),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("App afsluiten (bot draait door)", quit_app))
     return pystray.Icon("ClaudeGoldBot", img, "Claude Gold Bot", menu)
@@ -171,6 +207,7 @@ def needs_setup() -> bool:
 
 
 def main() -> int:
+    _upd().cleanup_old_exe(L.ROOT)
     if needs_setup():                         # eerste start: eerst de installatiehulp
         wizard()
         if needs_setup():

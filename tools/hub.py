@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import sqlite3
 import sys
 import threading
@@ -25,6 +26,7 @@ from tools.dashboard_auth import allowed_client  # noqa: E402
 
 PORT, MAX_BODY = 8790, 2_000_000
 CODE = re.compile(r"^[0-9a-f]{8,32}$")
+RELEASE = re.compile(r"^/download/(Claude-Gold-Bot-\d+\.\d+\.\d+\.zip)$")
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS deelnemers (code TEXT PRIMARY KEY, eerst TEXT, laatst TEXT, versie TEXT, strategie TEXT,
   broker TEXT, modus TEXT, risico_pct REAL, max_posities INTEGER, uploads INTEGER DEFAULT 0);
@@ -122,6 +124,18 @@ def make_handler(hub: Hub):
                 return self._send(403, {"fout": "alleen via Tailscale"})
             if self.path == "/api/versie":
                 return self._send(200, hub.release())
+            m = RELEASE.match(self.path)
+            if m:                                      # updatepakket (alleen bestanden uit data/releases)
+                f = hub.path.parent / "releases" / m.group(1)
+                if not f.exists():
+                    return self._send(404, {"fout": "pakket niet gevonden"})
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Length", str(f.stat().st_size))
+                self.end_headers()
+                with open(f, "rb") as fh:
+                    shutil.copyfileobj(fh, self.wfile)
+                return None
             if self.path == "/api/gezond":
                 return self._send(200, {"ok": True})
             return self._send(404, {"fout": "onbekend"})

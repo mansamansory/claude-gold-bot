@@ -21,3 +21,6 @@ Claude Gold Bot.exe
 data/deelnemer_code
 data/hub.sqlite
 data/hub_release.json
+data/releases/
+data/update/
+data/hub_release.json

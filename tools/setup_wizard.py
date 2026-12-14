@@ -92,7 +92,7 @@ class Wizard:
 
     def p0(self):
         self._text("Welkom! Deze hulp stelt de bot in op jouw pc. Dat duurt ±5 minuten.", bold=True)
-        self._text("• De bot handelt alleen op een DEMO-account (nepgeld). Live handelen is geblokkeerd.\n"
+        self._text("• De bot handelt AUTOMATISCH, maar alleen op een DEMO-account (nepgeld). Live is geblokkeerd.\n"
                    "• Dit is geen beleggingsadvies. Alle strategieën zijn ONBEWEZEN.\n"
                    "• Je wachtwoorden blijven op deze pc (config\\secrets.env) en worden nooit gedeeld.\n"
                    "• Je hebt nodig: MetaTrader 5 met een demo-account, en de Telegram-app.")

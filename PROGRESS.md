@@ -1088,3 +1088,16 @@ zonder bedragen; terugweg alleen update-aanbod)
   'Instellingen' in de app of het icoon naast de klok.
 - Tests 195 OK + stappenflow nagebootst (geen tkinter in de testomgeving). Status: GETEST; venster op de pc nog
   door eigenaar te bekijken.
+
+## 14-12 12:45 NL: M3 deelpakket + updates + disclaimer
+- VERSION-bestand = één versiebron (nu 1.2.0) voor app, verzender en updates.
+- tools/make_package.py (via waakhondvlag data/BUILD_PAKKET of handmatig): zip met alleen botcode (vaste lijst),
+  de app, eigen embeddable Python + MetaTrader5/tzdata, LEESMIJ.txt, DEELNEMEN.md en een voorzichtig
+  settings-sjabloon (0,25% per trade, max 3 posities, dag 1%, drawdown 3%, deelnemen UIT, hub UIT, BTC uit).
+  Elk bestand wordt gescand op geheimen; bij een treffer GEEN pakket. Uitvoer: data/releases/.
+- Updates: /publiceer [notities] (beheerder) zet het nieuwste pakket klaar in de hub; deelnemers krijgen een
+  Telegram-melding en een knop 'Update' in de app. Download via Tailscale, SHA-256-controle, veilig uitpakken
+  (secrets.env, data/, logs/, python/ nooit overschreven; eigen risico/deelnemen/MT5-pad blijven), .exe-wissel.
+  /publiceer intrekken trekt het aanbod in.
+- Pakket: deelnemers gebruiken de meegeleverde python\ (geen eigen Python-installatie nodig).
+- Tests 199 OK. Status: GETEST; het echte pakket wordt op de pc gebouwd (download Python vanaf python.org).

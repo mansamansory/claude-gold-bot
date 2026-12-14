@@ -138,7 +138,7 @@ def log(msg: str) -> None:
 def start_bot(state: dict, now_s: float) -> None:
     state["starting_until"] = now_s + START_GUARD_S
     if sys.platform == "win32":
-        pyw = ROOT / ".venv" / "Scripts" / "pythonw.exe"
+        pyw = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / "python" / "pythonw.exe") if p.exists()), ROOT / "python" / "pythonw.exe")
         if pyw.exists():   # onzichtbaar starten (geen cmd-venster); status via Claude Gold Bot.exe of Telegram
             subprocess.Popen([str(pyw), str(ROOT / "main.py")], cwd=str(ROOT), creationflags=0x8 | 0x200 | 0x08000000,
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -160,13 +160,38 @@ def ensure_hub() -> str:
             return "ok"
     except OSError:
         pass
-    pyw = ROOT / ".venv" / "Scripts" / "pythonw.exe"
+    pyw = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / "python" / "pythonw.exe") if p.exists()), ROOT / "python" / "pythonw.exe")
     if sys.platform == "win32" and pyw.exists():
         subprocess.Popen([str(pyw), str(ROOT / "tools" / "hub.py")], cwd=str(ROOT), creationflags=0x8 | 0x200 | 0x08000000,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         log("hoofd-engine (hub) gestart")
         return "gestart"
     return ""
+
+
+def build_package() -> str:
+    """Eenmalig (bestand data/BUILD_PAKKET): bouwt het deelpakket; resultaat via Telegram."""
+    flag = ROOT / "data" / "BUILD_PAKKET"
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    py = ROOT / ".venv" / "Scripts" / "python.exe"
+    log_path = ROOT / "logs" / "build_pakket.log"
+    try:
+        r = subprocess.run([str(py), str(ROOT / "tools" / "make_package.py")], cwd=str(ROOT), capture_output=True,
+                           text=True, timeout=1500, creationflags=0x08000000 if sys.platform == "win32" else 0)
+        log_path.write_text((r.stdout or "") + "\n" + (r.stderr or ""), encoding="utf-8")
+        if r.returncode == 0:
+            rel = json.loads(r.stdout.strip().splitlines()[-1])
+            msg = (f"📦 Deelpakket {rel['versie']} gebouwd ({rel['grootte_mb']} MB, Python meegeleverd: "
+                   f"{'ja' if rel['met_python'] else 'nee'}). Staat in data\\releases. Aanbieden aan deelnemers: /publiceer")
+        else:
+            msg = f"⚠️ Deelpakket bouwen mislukt: {(r.stderr or r.stdout).strip()[-300:]}"
+    except Exception as e:
+        msg = f"⚠️ Deelpakket bouwen mislukt: {e!r}"[:300]
+    log(msg.replace("\n", " "))
+    telegram(msg)
+    return msg
 
 
 def build_exe() -> str:
@@ -229,6 +254,8 @@ def main() -> int:
         power_never()
         build_exe()
         ensure_hub()
+        if not (ROOT / "data" / "BUILD_EXE").exists() and not (ROOT / "data" / "BUILD_KLAAR").exists():
+            build_package()   # pas na een eventuele .exe-bouw, zodat de nieuwste app meegaat
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()

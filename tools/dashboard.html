@@ -102,6 +102,7 @@
       <button class="appbtn" onclick="pywebview.api.open_log()">Logboek</button>
       <button class="appbtn" onclick="pywebview.api.open_folder()">Botmap</button>
       <button class="appbtn" onclick="pywebview.api.open_settings()">Instellingen</button>
+      <button class="appbtn start" id="ab-upd" style="display:none" onclick="appUpdate()">Update</button>
       <button class="appbtn" onclick="pywebview.api.open_browser()">In browser</button>
     </div><span class="num" id="clock">—</span><span>bijgewerkt <b class="num" id="upd">—</b></span><a href="/m" class="web-only">Telefoon</a><a href="/logout" class="web-only">Uitloggen</a></div>
 </div>
@@ -362,7 +363,21 @@ async function appBot() {
   try { notify(await (s.bot ? window.pywebview.api.bot_stop() : window.pywebview.api.bot_start())); } finally { appBusy = false; }
   setTimeout(appTick, 1500);
 }
-window.addEventListener("pywebviewready", () => {   // alleen in de Windows-app: bedieningsknoppen tonen
+async function appUpdCheck() {
+  try {
+    const r = await window.pywebview.api.update_check(), b = $("ab-upd");
+    if (r.beschikbaar) { b.style.display = ""; b.textContent = "Update " + r.versie; b.dataset.notes = r.notities || ""; }
+  } catch (e) {}
+}
+async function appUpdate() {
+  const b = $("ab-upd");
+  if (!confirm(`${b.textContent} installeren?\n\n${b.dataset.notes || ""}\n\nDe bot stopt even netjes en start daarna weer. Je instellingen en wachtwoorden blijven staan.`)) return;
+  b.textContent = "Bezig…"; b.disabled = true;
+  notify(await window.pywebview.api.update_install());
+  b.style.display = "none";
+}
+window.addEventListener("pywebviewready", () => {
+  appUpdCheck(); setInterval(appUpdCheck, 30 * 60 * 1000);   // alleen in de Windows-app: bedieningsknoppen tonen
   $("appctl").style.display = "flex"; document.querySelectorAll(".web-only").forEach(e => e.style.display = "none"); appTick(); setInterval(appTick, 3000);
 });
 tfButtons(); sessions(); load(); setInterval(load, 5000); setInterval(tick, 1000); setInterval(sessions, 30000);

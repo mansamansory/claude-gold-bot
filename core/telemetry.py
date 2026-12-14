@@ -21,7 +21,10 @@ import uuid
 from pathlib import Path
 
 log = logging.getLogger("cgb.deelnemen")
-VERSION = "1.1.0"
+try:
+    VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip()
+except OSError:
+    VERSION = "onbekend"
 BIG_NUMBER = re.compile(r"\d{6,}")
 
 

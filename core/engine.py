@@ -6,6 +6,7 @@ Bij twijfel over de werkelijke systeemstatus worden GEEN nieuwe posities geopend
 from __future__ import annotations
 
 import logging
+import os
 import time
 import uuid
 from datetime import timedelta
@@ -353,7 +354,8 @@ class Engine:
 
     def _telemetry_tick(self) -> None:
         """Versturen naar de hub in een eigen draad: de handelslus wacht nooit op het netwerk."""
-        if not self.telemetry.enabled or (self._tele_thread and self._tele_thread.is_alive()):
+        if os.environ.get("CGB_GEEN_DEELNAME") or not self.telemetry.enabled \
+                or (self._tele_thread and self._tele_thread.is_alive()):
             return
         if time.time() < self.telemetry.next_send:
             return
@@ -380,6 +382,31 @@ class Engine:
         db_path = Path(self.db.conn.execute("PRAGMA database_list").fetchone()[2])
         self._tele_thread = threading.Thread(target=run, daemon=True)
         self._tele_thread.start()
+
+    def publish(self, text: str) -> str:
+        """Beheerder: biedt het nieuwste deelpakket (data/releases) aan deelnemers aan via de hub. '/publiceer intrekken'."""
+        import json as _json
+        from core.config import ROOT
+        if not self.cfg.get("hub", {}).get("enabled"):
+            return "Publiceren kan alleen op de pc van de beheerder (hub staat uit)."
+        rel_dir, target = ROOT / "data" / "releases", ROOT / "data" / "hub_release.json"
+        if "intrekken" in text:
+            target.unlink(missing_ok=True)
+            return "Update-aanbod ingetrokken. Deelnemers krijgen geen nieuwe meldingen."
+        from tools.updater import vtuple
+        rels = sorted(rel_dir.glob("release-*.json"), key=lambda p: vtuple(p.stem.split("-", 1)[1]))
+        if not rels:
+            return "Nog geen deelpakket gebouwd (vraag Claude om het pakket te bouwen)."
+        rel = _json.loads(rels[-1].read_text(encoding="utf-8"))
+        if not (rel_dir / rel["bestand"]).exists():
+            return f"Pakketbestand {rel['bestand']} ontbreekt."
+        parts = text.split(None, 1)
+        if len(parts) > 1:
+            rel["notities"] = parts[1][:300]
+        target.write_text(_json.dumps(rel, ensure_ascii=False), encoding="utf-8")
+        self.db.event("INFO", "PUBLICEER", f"versie {rel['versie']}")
+        return (f"📦 Versie {rel['versie']} ({rel.get('grootte_mb')} MB) aangeboden aan deelnemers.\n"
+                f"Notities: {rel['notities']}\nIntrekken: /publiceer intrekken")
 
     def _perf_add(self, ms: float) -> None:
         p = self.perf
@@ -886,6 +913,9 @@ class Engine:
                     continue
                 if cmd == "/auto":
                     self.auto_panel()
+                    continue
+                if cmd == "/publiceer":
+                    self.tg.send(self.publish(item))
                     continue
                 if cmd == "/deelnemen":
                     self.tg.send(self.telemetry.command(item))
