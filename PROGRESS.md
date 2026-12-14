@@ -1127,3 +1127,6 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
 - Pakket G1+W3+kerst+januari (beschrijvend, telt niet): in alle drie de perioden t/m 2024 positief (t 2,1/2,8/2,6),
   19 van 24 jaren positief, 2025-26 −0,01. Diepste daling 15 dagbewegingen (ATR) — bij 2% risico per trade
   ruwweg de helft van het account (grove schatting; stops beperken losse verliezen).
+- /bewijs (core/evidence.py): echte demotrades per poot (R t.o.v. de eerste stop) + handmatig + leerlus-schaduw
+  (+ bij de beheerder alle deelnemers uit de hub), met t-waarde en aantal trades nodig voor 0,1R (t ≥ 2).
+  Ook als regel in het weekrapport. Stand nu: W3 1× +2,0R, handmatig 1× +1,0R → te weinig voor een oordeel.

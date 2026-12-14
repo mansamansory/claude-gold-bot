@@ -575,6 +575,11 @@ class Engine:
         if self.g1 is not None:
             lines.append(self.g1.summary_line())
         lines.append(self.manual.summary_line())
+        try:
+            from core import evidence
+            lines.append(evidence.summary_line(self.db.conn))
+        except Exception:
+            pass
         if self.learner is not None:
             lines.append(self.learner.summary_line())
             lines += self.learner.proposals()
@@ -934,6 +939,12 @@ class Engine:
                     continue
                 if cmd == "/auto":
                     self.auto_panel()
+                    continue
+                if cmd == "/bewijs":
+                    from core import evidence
+                    from core.config import ROOT
+                    hub = ROOT / "data" / "hub.sqlite" if self.cfg.get("hub", {}).get("enabled") else None
+                    self.tg.send(evidence.report(self.db.conn, hub))
                     continue
                 if cmd == "/publiceer":
                     self.tg.send(self.publish(item))
