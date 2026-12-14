@@ -176,8 +176,13 @@
     "enabled": true
   },
   "ai_trader": {
-    "_uitleg": "Poot AI: Claude via de API beslist elk uur (besluit eigenaar 14-12-2026: direct demo op het ingestelde risico). ONBEWEZEN. Sleutel: ANTHROPIC_API_KEY in config/secrets.env.",
+    "_uitleg": "Poot AI: een taalmodel beslist elk uur (besluit eigenaar 14-12-2026: direct demo op het ingestelde risico; 13:55: gratis lokaal model via Ollama). ONBEWEZEN.",
     "enabled": true,
+    "provider": "ollama",
+    "_provider": "ollama = gratis lokaal model (ollama.com); anthropic = Claude API (betaald, sleutel nodig)",
+    "model_lokaal": "qwen3:8b",
+    "ollama_url": "http://127.0.0.1:11434",
+    "timeout_lokaal_s": 300,
     "model": "claude-sonnet-5-5",
     "min_vertrouwen": 0.6,
     "max_per_dag": 2,

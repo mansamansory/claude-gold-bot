@@ -1,4 +1,5 @@
-"""AI-poot "AI": Claude (via de Anthropic API) beslist elk uur op basis van een marktbeeld (besluit eigenaar 14-12-2026:
+"""AI-poot "AI": een taalmodel beslist elk uur — standaard GRATIS en lokaal via Ollama (provider "ollama", besluit
+eigenaar 14-12-2026 13:55), of Claude via de betaalde Anthropic API (provider "anthropic"). Oorspronkelijk: Claude op basis van een marktbeeld (besluit eigenaar 14-12-2026:
 Claude via API, direct demo-orders op het ingestelde risico). ONBEWEZEN — wordt gemeten in /bewijs.
 
 Wat de AI WEL mag: per uur KOPEN / VERKOPEN / NIETS voorstellen, of zijn EIGEN open positie (poot AI) laten sluiten.
@@ -25,6 +26,7 @@ from core.timeutil import NY_TZ, iso, parse_iso
 
 log = logging.getLogger("cgb.ai")
 API_URL = "https://api.anthropic.com/v1/messages"
+OLLAMA_URL = "http://127.0.0.1:11434"
 SCHEMA = """CREATE TABLE IF NOT EXISTS ai_decisions (id INTEGER PRIMARY KEY, ts_utc TEXT, model TEXT, actie TEXT,
  prijs REAL, sl_afstand REAL, tp_afstand REAL, vertrouwen REAL, reden TEXT, status TEXT, tokens_in INTEGER,
  tokens_out INTEGER)"""
@@ -78,8 +80,13 @@ class AITrader:
 
     def __init__(self, cfg: dict, db, tg, api_key: str | None, post=None):
         self.cfg, self.db, self.tg, self.key = cfg or {}, db, tg, api_key or ""
-        self.post = post or self._http_post
-        self.model = self.cfg.get("model", "claude-sonnet-5-5")
+        self.provider = self.cfg.get("provider", "ollama")
+        self.ollama = self.cfg.get("ollama_url", OLLAMA_URL).rstrip("/")
+        self.post = post or (self._http_post if self.provider == "anthropic" else self._ollama_post)
+        self.model = self.cfg.get("model" if self.provider == "anthropic" else "model_lokaal",
+                                  "claude-sonnet-5-5" if self.provider == "anthropic" else "qwen3:8b")
+        self._pulling = False
+        self.ollama_status = "nog niet gecontroleerd"
         self.min_conf = float(self.cfg.get("min_vertrouwen", 0.6))
         self.pending: dict | None = None
         self._lock = threading.Lock()
@@ -92,7 +99,8 @@ class AITrader:
     @property
     def enabled(self) -> bool:
         v = self.db.get("ai_aan")
-        return bool(self.key) and bool(self.cfg.get("enabled", False) if v is None else v)
+        has_engine = bool(self.key) if self.provider == "anthropic" else True
+        return has_engine and bool(self.cfg.get("enabled", False) if v is None else v)
 
     def braked(self) -> bool:
         return bool(self.db.get("leren_rem_AI", False))
@@ -117,18 +125,23 @@ class AITrader:
         if len(parts) > 1 and parts[1] == "aan":
             self.db.set("ai_aan", True)
             self.db.set("leren_rem_AI", False)
-            return "🤖 AI-trader AAN (rem gereset)." + ("" if self.key else " Let op: nog geen ANTHROPIC_API_KEY (Instellingen).")
+            return "🤖 AI-trader AAN (rem gereset)." + (" Let op: nog geen ANTHROPIC_API_KEY (Instellingen)."
+                                                       if self.provider == "anthropic" and not self.key else "")
         if len(parts) > 1 and parts[1] == "uit":
             self.db.set("ai_aan", False)
             return "🤖 AI-trader UIT. Lopende AI-positie houdt haar SL/TP."
+        if self.provider != "anthropic" and not self._pulling:
+            self.ensure_model()
         rows = self.db.conn.execute("SELECT ts_utc, actie, vertrouwen, reden, status FROM ai_decisions ORDER BY id DESC "
                                     "LIMIT 5").fetchall()
         n, tin, tout = self.db.conn.execute("SELECT COUNT(*), COALESCE(SUM(tokens_in),0), COALESCE(SUM(tokens_out),0) "
                                             "FROM ai_decisions").fetchone()
-        cost = tin / 1e6 * self.cfg.get("prijs_in_per_mtok", 2.0) + tout / 1e6 * self.cfg.get("prijs_uit_per_mtok", 10.0)
-        L = [f"🤖 AI-trader ({self.model}): {'AAN' if self.enabled else 'UIT'}" + (" · REM" if self.braked() else "")
-             + ("" if self.key else " · geen API-sleutel"),
-             f"Beslissingen: {n} · geschatte API-kosten tot nu toe ${cost:.2f}"]
+        cost = 0.0 if self.provider != "anthropic" else (tin / 1e6 * self.cfg.get("prijs_in_per_mtok", 2.0)
+                                                         + tout / 1e6 * self.cfg.get("prijs_uit_per_mtok", 10.0))
+        bron = f"gratis lokaal via Ollama · {self.ollama_status}" if self.provider != "anthropic" else "Claude API (betaald)"
+        L = [f"🤖 AI-trader ({self.model}, {bron}): {'AAN' if self.enabled else 'UIT'}" + (" · REM" if self.braked() else "")
+             + (" · geen API-sleutel" if self.provider == "anthropic" and not self.key else ""),
+             f"Beslissingen: {n} · kosten tot nu toe ${cost:.2f}"]
         L += [f"{ts[5:16].replace('T', ' ')} UTC · {a} ({(v or 0):.2f}) · {s} · {r[:90]}" for ts, a, v, r, s in rows]
         return "\n".join(L + ["Aan/uit: /ai aan · /ai uit"])
 
@@ -139,6 +152,53 @@ class AITrader:
         with urllib.request.urlopen(req, timeout=90) as r:
             return json.loads(r.read().decode("utf-8"))
 
+    def _ollama_post(self, body: dict) -> dict:
+        """Lokaal model via Ollama; zelfde antwoordvorm als de Anthropic API."""
+        payload = {"model": self.model, "stream": False, "format": "json", "think": False,
+                   "options": {"temperature": 0.2},
+                   "messages": [{"role": "system", "content": body["system"]}] + body["messages"]}
+        req = urllib.request.Request(self.ollama + "/api/chat", data=json.dumps(payload).encode("utf-8"),
+                                     headers={"content-type": "application/json"})
+        with urllib.request.urlopen(req, timeout=self.cfg.get("timeout_lokaal_s", 300)) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        return {"content": [{"type": "text", "text": d.get("message", {}).get("content", "")}],
+                "usage": {"input_tokens": d.get("prompt_eval_count", 0), "output_tokens": d.get("eval_count", 0)}}
+
+    def ensure_model(self, opener=urllib.request.urlopen) -> str:
+        """Ollama: draait het, en is het model er? Zo niet: model downloaden (eenmalig, op de achtergrond)."""
+        if self.provider == "anthropic":
+            return "n.v.t."
+        try:
+            with opener(self.ollama + "/api/tags", timeout=5) as r:
+                names = [m.get("name", "") for m in json.loads(r.read().decode("utf-8")).get("models", [])]
+        except Exception:
+            self.ollama_status = "Ollama niet bereikbaar — installeer het gratis programma van ollama.com"
+            return self.ollama_status
+        if any(n == self.model or n.split(":")[0] == self.model and ":" not in self.model for n in names):
+            self.ollama_status = "model klaar"
+            return self.ollama_status
+        status = f"model {self.model} wordt gedownload (eenmalig, enkele GB)"
+        if not self._pulling:
+            self._pulling = True
+            self.ollama_status = status
+            self.tg.send(f"🤖 AI-trader: het gratis model {self.model} wordt nu eenmalig gedownload via Ollama. "
+                         "Dat kan even duren; daarna begint de AI vanzelf.")
+
+            def pull():
+                try:
+                    req = urllib.request.Request(self.ollama + "/api/pull", data=json.dumps(
+                        {"model": self.model, "stream": False}).encode("utf-8"), headers={"content-type": "application/json"})
+                    with opener(req, timeout=3 * 3600) as r:
+                        r.read()
+                    self.ollama_status = "model klaar"
+                    self.tg.send(f"🤖 AI-trader: model {self.model} staat klaar. De AI beslist vanaf het volgende hele uur.")
+                except Exception as e:
+                    self.ollama_status = f"download mislukt ({type(e).__name__}); volgende uur opnieuw"
+                finally:
+                    self._pulling = False
+            threading.Thread(target=pull, daemon=True).start()
+        return status
+
     def should_ask(self, now) -> bool:
         if not self.enabled or self.braked() or self._busy:
             return False
@@ -147,6 +207,9 @@ class AITrader:
             return False                     # geen nieuwe beslissingen in het weekend / rond de dagpauze
         hour = now.replace(minute=0, second=0, microsecond=0)
         if hour == self._asked_hour or now.minute < self.cfg.get("minuut", 2):
+            return False
+        if self.provider != "anthropic" and self.ensure_model() != "model klaar":
+            self._asked_hour = hour                 # dit uur niet nogmaals proberen
             return False
         day = now.date().isoformat()
         calls = self.db.conn.execute("SELECT COUNT(*) FROM ai_decisions WHERE ts_utc >= ?", (day,)).fetchone()[0]

@@ -1142,3 +1142,11 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
 - Kosten: $2/$10 per miljoen tokens (Sonnet 5.5) → ±$10-15/maand. Sleutel ANTHROPIC_API_KEY via app → Instellingen
   → stap 5 (installatiehulp; nooit in Git). Zonder sleutel blijft de AI-poot uit.
 - /bewijs toont poot AI. Tests 207 OK. Status: GETEST (met nagebootste API); echte werking na invoeren sleutel.
+
+## 14-12 14:20 NL: AI-trader GRATIS via Ollama (besluit eigenaar 13:55; pc heeft RTX 5060)
+- provider "ollama" (standaard): lokaal model qwen3:8b (±5 GB, past in 8 GB videogeheugen), geen kosten, niets naar
+  buiten. provider "anthropic" blijft mogelijk (betaald). Zelfde code-grenzen, rem en /ai.
+- Bot controleert elk uur of Ollama draait en het model er is; ontbreekt het, dan downloadt de bot het eenmalig
+  (/api/pull) en meldt in Telegram wanneer het klaarstaat.
+- Ollama zelf: op verzoek eigenaar ('zelfstandig instellen') geïnstalleerd via de waakhond (INSTALL_OLLAMA.bat →
+  winget Ollama.Ollama, stil, MIT-licentie); resultaat via Telegram.

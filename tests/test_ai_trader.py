@@ -35,7 +35,7 @@ class EngineAITest(unittest.TestCase):
     def test_ai_decision_becomes_protected_demo_order(self):
         e, b = EngineMultiLegTest.make(None)
         decision = {"actie": "BUY", "sl_afstand_usd": 10, "tp_afstand_usd": 20, "vertrouwen": 0.8, "reden": "test"}
-        e.ai = AITrader({"enabled": True, "minuut": 0}, e.db, e.tg, "sk-ant-test", post=lambda body: resp(decision))
+        e.ai = AITrader({"enabled": True, "minuut": 0, "provider": "anthropic"}, e.db, e.tg, "sk-ant-test", post=lambda body: resp(decision))
         e.strategy.ai = e.ai
         e.strategy.r.evaluate = lambda *a, **k: e.strategy.g1w3.evaluate()
         now = datetime.now(UTC)
@@ -62,7 +62,7 @@ class EngineAITest(unittest.TestCase):
 
     def test_brake_and_switch(self):
         e, b = EngineMultiLegTest.make(None)
-        ai = AITrader({"enabled": True}, e.db, FakeTG(), "sk-ant-x", post=lambda body: resp({}))
+        ai = AITrader({"enabled": True, "provider": "anthropic"}, e.db, FakeTG(), "sk-ant-x", post=lambda body: resp({}))
         self.assertTrue(ai.enabled)
         ai.check_brake([-1.0] * 8)
         self.assertTrue(ai.braked())
@@ -71,8 +71,46 @@ class EngineAITest(unittest.TestCase):
         self.assertFalse(ai.braked())
         ai.command("/ai uit")
         self.assertFalse(ai.enabled)
-        self.assertFalse(AITrader({"enabled": True}, e.db, FakeTG(), "", post=None).enabled)   # zonder sleutel uit
+        self.assertFalse(AITrader({"enabled": True, "provider": "anthropic"}, e.db, FakeTG(), "", post=None).enabled)   # zonder sleutel uit
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OllamaTest(unittest.TestCase):
+    def test_local_provider_and_model_pull(self):
+        import io
+        e, b = EngineMultiLegTest.make(None)
+        tg = FakeTG()
+        calls = []
+
+        class R(io.BytesIO):
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        def opener(req, timeout=0):
+            url = req if isinstance(req, str) else req.full_url
+            calls.append(url)
+            if url.endswith("/api/tags"):
+                return R(json.dumps({"models": [{"name": "llama3:8b"}] if len(calls) < 3 else [{"name": "qwen3:8b"}]}).encode())
+            return R(b"{}")
+        ai = AITrader({"enabled": True, "provider": "ollama"}, e.db, tg, None,
+                      post=lambda body: resp({"actie": "NIETS", "vertrouwen": 0.2, "reden": "rustig"}))
+        self.assertTrue(ai.enabled)                      # gratis: geen sleutel nodig
+        self.assertEqual(ai.model, "qwen3:8b")
+        st = ai.ensure_model(opener=opener)              # model ontbreekt → download op de achtergrond
+        self.assertIn("gedownload", st)
+        for _ in range(50):
+            if not ai._pulling:
+                break
+            time.sleep(0.02)
+        self.assertTrue(any(c.endswith("/api/pull") for c in calls))
+        self.assertTrue(any("staat klaar" in m for m in tg.sent))
+        self.assertEqual(ai.ensure_model(opener=opener), "model klaar")
+        self.assertIn("gratis lokaal", ai.command("/ai"))
+
+    def test_unreachable_ollama(self):
+        e, b = EngineMultiLegTest.make(None)
+        ai = AITrader({"enabled": True, "provider": "ollama", "ollama_url": "http://127.0.0.1:1"}, e.db, FakeTG(), None)
+        self.assertIn("ollama.com", ai.ensure_model())

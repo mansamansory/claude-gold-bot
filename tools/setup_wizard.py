@@ -138,10 +138,12 @@ class Wizard:
                    "zijn Tailscale-netwerk zitten.", fg=MUT)
 
     def p4(self):
-        self._text("AI-trader: Claude beslist elk uur zelf (kopen/verkopen/niets), altijd met stop en binnen de vaste "
-                   "limieten. ONBEWEZEN; resultaten in /bewijs. Optioneel.", bold=True)
-        self._text("Maak een API-sleutel op platform.claude.com (betaald per gebruik, ±$10-15 per maand bij elk uur). "
-                   "Leeg laten = geen AI-trader" + (" (huidige sleutel blijft)." if self.cur.get("ANTHROPIC_API_KEY") else "."))
+        self._text("AI-trader: een AI beslist elk uur zelf (kopen/verkopen/niets), altijd met stop en binnen de vaste "
+                   "limieten. ONBEWEZEN; resultaten in /bewijs.", bold=True)
+        self._text("GRATIS: installeer het programma Ollama van ollama.com. De bot downloadt het model daarna zelf. "
+                   "Niets invullen nodig.", fg=TXT)
+        self._text("Optioneel (betaald, slimmer): een Claude API-sleutel van platform.claude.com. Zet daarna in "
+                   "settings.json bij ai_trader de provider op \"anthropic\"." + (" Huidige sleutel blijft." if self.cur.get("ANTHROPIC_API_KEY") else ""), fg=MUT)
         self._field("API-sleutel", "ANTHROPIC_API_KEY", show="•")
         f = tk.Frame(self.body, bg=PANEL)
         f.pack(fill="x", padx=16, pady=12)

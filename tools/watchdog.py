@@ -206,6 +206,29 @@ def build_package() -> str:
     return "gestart"
 
 
+def install_ollama() -> str:
+    """Eenmalig (bestand data/OLLAMA_INSTALL, op verzoek eigenaar 14-12-2026): installeert Ollama (gratis lokale AI)
+    op de achtergrond via INSTALL_OLLAMA.bat (winget). Resultaat via data/OLLAMA_KLAAR → Telegram. Het model zelf
+    downloadt de bot daarna (AI-trader)."""
+    flag, done = ROOT / "data" / "OLLAMA_INSTALL", ROOT / "data" / "OLLAMA_KLAAR"
+    if done.exists():
+        res = done.read_text(encoding="utf-8", errors="replace").strip()
+        done.unlink()
+        msg = ("✅ Ollama (gratis lokale AI) is geïnstalleerd. De bot downloadt nu zelf het model; je krijgt een "
+               "bericht als het klaarstaat." if res.startswith("OK") else f"⚠️ Ollama installeren mislukt: {res[:200]}")
+        log(msg)
+        telegram(msg)
+        return msg
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    if sys.platform == "win32":
+        subprocess.Popen(["cmd", "/c", str(ROOT / "INSTALL_OLLAMA.bat")], cwd=str(ROOT), creationflags=0x08000000,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("Ollama-installatie gestart (achtergrond)")
+    return "gestart"
+
+
 def build_exe() -> str:
     """Eenmalig (bestand data/BUILD_EXE, op verzoek eigenaar): bouwt 'Claude Gold Bot.exe' op de achtergrond.
     Klaar-melding via data/BUILD_KLAAR (wordt de volgende minuut via Telegram gemeld)."""
@@ -268,6 +291,7 @@ def main() -> int:
         build_exe()
         ensure_hub()
         build_package()       # wacht vanzelf tot een eventuele .exe-bouw klaar is
+        install_ollama()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()
