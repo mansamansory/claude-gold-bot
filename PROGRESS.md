@@ -1119,3 +1119,11 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
 - PM-fix short: t/m 2014 positief (t 3,4), na de hervorming van de London fix (2015) weg. AM-fix: niets.
 - Uur-van-de-week (keuze op 2003-14, test op 2015-24): samen t −0,3. Grootste uureffecten ±0,02R zitten rond de
   dagpauze/heropening (17-18 NY) = artefact; kosten ±0,007R per trade. Teller: 139 hypothesen, vereiste t 3,57.
+
+## 14-12 13:50 NL: ronde 12C (NFP/CPI) + pakket kleine effecten
+- 12C (vooraf vastgelegd, commit 55cd73b; 264 officiële BLS-datums per reeks): NFP- en CPI-voortzetting NIET
+  GESLAAGD. CPI t/m 2014 juist omkeer (t −3,7), daarna niet stabiel. FOMC volgt (volledige datumlijst nodig).
+  Teller 141 hypothesen.
+- Pakket G1+W3+kerst+januari (beschrijvend, telt niet): in alle drie de perioden t/m 2024 positief (t 2,1/2,8/2,6),
+  19 van 24 jaren positief, 2025-26 −0,01. Diepste daling 15 dagbewegingen (ATR) — bij 2% risico per trade
+  ruwweg de helft van het account (grove schatting; stops beperken losse verliezen).
