@@ -540,6 +540,12 @@ def make_handler(src, db_path: Path, auth=None):
     return H
 
 
+def source_args(cfg: dict) -> tuple[str, int]:
+    """Symbool + magic uit de instellingen (staan onder "broker"; fout 14-12: cfg["symbol"] → dashboard startte niet)."""
+    b = cfg.get("broker", {})
+    return b.get("symbol", cfg.get("symbol", "XAUUSD")), int(b.get("magic_number", cfg.get("magic_number", 0)))
+
+
 def main() -> int:
     from core.config import load_config
     from tools.dashboard_auth import Auth
@@ -552,7 +558,7 @@ def main() -> int:
         print("Telefoontoegang staat aan, maar er is nog geen wachtwoord. Start eerst DASHBOARD_WACHTWOORD.bat.")
         remote = False
     ensure_library()
-    src = MT5Source(cfg["symbol"], cfg["magic_number"])
+    src = MT5Source(*source_args(cfg))
     auth = Auth(pw_hash) if pw_hash else None
     bind = "0.0.0.0" if remote else HOST
     srv = ThreadingHTTPServer((bind, port), make_handler(src, ROOT / "data" / "bot.sqlite", auth))

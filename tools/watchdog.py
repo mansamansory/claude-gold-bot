@@ -176,6 +176,36 @@ def ensure_hub() -> str:
     return ""
 
 
+def ensure_dashboard() -> str:
+    """Reserve naast de app: houdt het dashboard draaiende (poort uit settings.json, standaard 8765).
+    Uitvoer/fouten naar logs/dashboard.log, zodat een mislukte start zichtbaar is."""
+    import socket
+    try:
+        cfg = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    port = int(cfg.get("dashboard", {}).get("port", 8765))
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+            return "ok"
+    except OSError:
+        pass
+    pyw = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / "python" / "pythonw.exe") if p.exists()), ROOT / "python" / "pythonw.exe")
+    if sys.platform == "win32" and pyw.exists():
+        lf = ROOT / "logs" / "dashboard.log"
+        if lf.exists() and lf.stat().st_size > 1_000_000:
+            lf.unlink()
+        with open(lf, "a", encoding="utf-8") as out:
+            out.write(f"\n--- start door waakhond {time.strftime('%Y-%m-%d %H:%M:%S')} ---\n")
+            out.flush()
+            subprocess.Popen([str(pyw), str(ROOT / "tools" / "dashboard.py"), "--geen-browser"], cwd=str(ROOT),
+                             creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL, stdout=out,
+                             stderr=subprocess.STDOUT)
+        log("dashboard was uit → gestart")
+        return "gestart"
+    return ""
+
+
 def build_package() -> str:
     """Eenmalig (bestand data/BUILD_PAKKET): bouwt het deelpakket op de ACHTERGROND (de waakhond blijft gewoon werken).
     Klaar-melding via data/PAKKET_KLAAR → Telegram. Start pas als er geen .exe-bouw bezig is."""
@@ -229,6 +259,17 @@ def install_ollama() -> str:
     return "gestart"
 
 
+def app_open() -> bool:
+    if sys.platform != "win32":
+        return False
+    try:
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Claude Gold Bot.exe"], capture_output=True, text=True,
+                             timeout=20, creationflags=0x08000000).stdout
+    except Exception:
+        return False
+    return "Claude Gold Bot.exe" in out
+
+
 def build_exe() -> str:
     """Eenmalig (bestand data/BUILD_EXE, op verzoek eigenaar): bouwt 'Claude Gold Bot.exe' op de achtergrond.
     Klaar-melding via data/BUILD_KLAAR (wordt de volgende minuut via Telegram gemeld)."""
@@ -244,6 +285,14 @@ def build_exe() -> str:
         return msg
     if not flag.exists():
         return ""
+    if app_open():
+        if not (ROOT / "data" / "BUILD_WACHT").exists():
+            (ROOT / "data" / "BUILD_WACHT").touch()
+            telegram("🔧 Nieuwe 'Claude Gold Bot.exe' staat klaar om te bouwen. Sluit de app één keer (rechtsklik het "
+                     "icoon naast de klok → App afsluiten); daarna bouwt de waakhond hem vanzelf.")
+            log("bouwen .exe wacht tot de app gesloten is")
+        return "wacht"
+    (ROOT / "data" / "BUILD_WACHT").unlink(missing_ok=True)
     flag.unlink()
     (ROOT / "data" / "BUILD_BEZIG").touch()          # BUILD_EXE.bat haalt dit weg als hij klaar is
     if sys.platform == "win32":
@@ -290,6 +339,7 @@ def main() -> int:
         power_never()
         build_exe()
         ensure_hub()
+        ensure_dashboard()
         build_package()       # wacht vanzelf tot een eventuele .exe-bouw klaar is
         install_ollama()
     sp = ROOT / "data" / "watchdog_state.json"

@@ -44,6 +44,13 @@ class Api:
         s["versie"] = APP_VERSION
         return s
 
+    _keeper = None          # privé: pywebview biedt alleen openbare namen aan de pagina aan
+
+    def dashboard_opnieuw(self) -> str:
+        if self._keeper is not None:
+            self._keeper.retry.set()
+        return "Dashboard wordt opnieuw gestart…"
+
     def bot_start(self) -> str:
         return L.start_bot()
 
@@ -206,6 +213,63 @@ def needs_setup() -> bool:
     return S.needs_setup(L.ROOT)
 
 
+LOADING_HTML = """<!doctype html><html><body style="background:#0e1014;color:#e6e6e6;font-family:Segoe UI,sans-serif;
+display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center;max-width:720px">
+<div style="font-size:22px;margin-bottom:10px">Claude Gold Bot</div><div style="color:#9aa0a6">%s</div>%s</div></body></html>"""
+
+
+def _page(msg: str, detail: str = "", retry: bool = False) -> str:
+    import html
+    extra = ""
+    if detail:
+        extra += ('<pre style="text-align:left;background:#181b21;padding:12px;border-radius:8px;white-space:pre-wrap;'
+                  'font-size:12px;color:#f3a1a1;margin-top:16px">' + html.escape(detail) + "</pre>")
+    if retry:
+        extra += ('<button onclick="window.pywebview.api.dashboard_opnieuw()" style="margin-top:16px;padding:8px 18px;'
+                  'border-radius:8px;border:1px solid #3a3f48;background:#1f6feb;color:white;cursor:pointer">'
+                  'Opnieuw proberen</button>')
+    return LOADING_HTML % (html.escape(msg), extra)
+
+
+class DashboardKeeper:
+    """Zorgt dat het dashboard ALTIJD draait zolang de app open is (opdracht eigenaar 14-12: 'bij klikken op de .exe
+    moet het dashboard vanzelf aan, geen amateuristische foutpagina's'):
+    - start het dashboard en toont een laadscherm tot het echt antwoordt (max 60 s);
+    - lukt het niet: duidelijke melding mét de foutregels uit logs/dashboard.log + knop 'Opnieuw proberen';
+    - daarna elke 10 s controle; valt het weg → automatisch herstarten en de pagina opnieuw laden."""
+
+    def __init__(self, window, url: str, launcher=L, sleep=time.sleep, wait_s: int = 60):
+        self.window, self.url, self.L, self.sleep, self.wait_s = window, url, launcher, sleep, wait_s
+        self.retry = threading.Event()
+
+    def bring_up(self) -> bool:
+        if self.L.dashboard_running():
+            return True
+        self.window.load_html(_page("Dashboard wordt gestart…"))
+        self.L.start_dashboard(False)
+        for _ in range(self.wait_s * 2):
+            if self.L.dashboard_running():
+                return True
+            self.sleep(0.5)
+        return False
+
+    def run(self, stop: threading.Event) -> None:
+        shown = False
+        while not stop.is_set():
+            if self.bring_up():
+                if not shown:
+                    self.window.load_url(self.url)
+                    shown = True
+                self.retry.wait(10)
+                self.retry.clear()
+                continue
+            shown = False
+            self.window.load_html(_page("Het dashboard start niet.", self.L.dashboard_error_tail()
+                                        or "Geen foutregels gevonden in logs/dashboard.log.", retry=True))
+            self.retry.wait(60)                     # automatisch opnieuw na 60 s, of direct via de knop
+            self.retry.clear()
+
+
 def main() -> int:
     _upd().cleanup_old_exe(L.ROOT)
     if needs_setup():                         # eerste start: eerst de installatiehulp
@@ -214,8 +278,6 @@ def main() -> int:
             return 0
     L.start_bot()
     L.start_hub()
-    if not L.dashboard_running():
-        L.start_dashboard(False)
     try:
         import webview
     except Exception:
@@ -223,8 +285,11 @@ def main() -> int:
         return 0
     stop = threading.Event()
     url = f"http://127.0.0.1:{L.port()}/?app=1"
-    window = webview.create_window(f"Claude Gold Bot {APP_VERSION}", url, js_api=Api(), width=1440, height=920,
-                                   min_size=(980, 640), background_color="#0e1014")
+    api = Api()
+    window = webview.create_window(f"Claude Gold Bot {APP_VERSION}", html=_page("Dashboard wordt gestart…"), js_api=api,
+                                   width=1440, height=920, min_size=(980, 640), background_color="#0e1014")
+    keeper = DashboardKeeper(window, url)
+    api._keeper = keeper
     tray = make_tray(window, stop)
     if tray is not None:
         def on_closing():                               # kruisje = naar de achtergrond, niet afsluiten
@@ -241,7 +306,7 @@ def main() -> int:
         notify = lambda title, msg: None
     threading.Thread(target=Notifier(notify).run, args=(stop,), daemon=True).start()
     try:
-        webview.start()
+        webview.start(func=keeper.run, args=(stop,))
     except Exception:
         stop.set()
         if tray is not None:

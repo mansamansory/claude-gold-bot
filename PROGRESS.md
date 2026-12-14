@@ -1193,3 +1193,15 @@ Verdeling nu:
 - Eerste Claude-advies: 3 lessen (besluiten 5, 6, 9), geen werkboek (3 metingen < 15).
 - Niet gebouwd zonder akkoord: Claude via betaalde API als realtime tweede mening vóór elke AI-instap.
 Tests 223 OK.
+
+## 14-12 20:20 NL: dashboard startte niet (melding eigenaar met schermafdruk: ERR_CONNECTION_REFUSED in de app)
+- Oorzaak: tools/dashboard.py main() las cfg["symbol"]/cfg["magic_number"], die staan onder "broker" → KeyError bij
+  elke nieuwe start. Het oude dashboardproces draaide nog met eerdere code; na het wegvallen startte het niet meer.
+  De fout bleef onopgemerkt: uitvoer ging naar DEVNULL en er was geen opstarttest.
+- Herstel + borging (opdracht eigenaar: dashboard moet vanzelf aan bij klikken op de .exe):
+  1. dashboard: source_args() uit het broker-blok;
+  2. tests/test_dashboard_start.py: start main() echt met de echte settings.json en nagebootste MT5 (faalt op oude code);
+  3. app: DashboardKeeper — laadscherm i.p.v. Edge-foutpagina, start dashboard, toont het zodra het antwoordt,
+     controleert elke 10 s en herstart bij uitval; lukt het niet: foutregels uit logs/dashboard.log + knop 'Opnieuw';
+  4. launcher/waakhond: dashboard-uitvoer naar logs/dashboard.log; waakhond start het dashboard elke minuut als het uit is;
+  5. waakhond: .exe-bouw wacht tot de app gesloten is (Telegram-melding) i.p.v. te mislukken.

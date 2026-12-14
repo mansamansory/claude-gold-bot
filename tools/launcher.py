@@ -90,20 +90,46 @@ def dashboard_running() -> bool:
         return False
 
 
-def spawn(args: list[str]) -> str:
-    """Start een Python-programma uit de botmap zonder venster, los van dit venster."""
+def spawn(args: list[str], logfile: Path | None = None) -> str:
+    """Start een Python-programma uit de botmap zonder venster, los van dit venster.
+    logfile: uitvoer + foutmeldingen daarheen (zodat een mislukte start zichtbaar is in plaats van stil te falen)."""
     exe = PYW if PYW.exists() else Path(sys.executable)
     if not exe.exists():
         return f"Python niet gevonden ({PYW}). Draai eerst INSTALL.bat."
-    for flags in (DETACHED | NEW_GROUP | NO_WINDOW | BREAKAWAY, DETACHED | NEW_GROUP | NO_WINDOW):
+    out = subprocess.DEVNULL
+    if logfile is not None:
         try:
-            subprocess.Popen([str(exe), *args], cwd=str(ROOT), creationflags=flags if os.name == "nt" else 0,
-                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                             close_fds=True)
-            return ""
+            logfile.parent.mkdir(parents=True, exist_ok=True)
+            if logfile.exists() and logfile.stat().st_size > 1_000_000:
+                logfile.unlink()
+            out = open(logfile, "a", encoding="utf-8")
+            out.write(f"\n--- start {time.strftime('%Y-%m-%d %H:%M:%S')} ---\n")
+            out.flush()
         except OSError:
-            continue
-    return "Starten mislukt."
+            out = subprocess.DEVNULL
+    try:
+        for flags in (DETACHED | NEW_GROUP | NO_WINDOW | BREAKAWAY, DETACHED | NEW_GROUP | NO_WINDOW):
+            try:
+                subprocess.Popen([str(exe), *args], cwd=str(ROOT), creationflags=flags if os.name == "nt" else 0,
+                                 stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT if out is not
+                                 subprocess.DEVNULL else subprocess.DEVNULL, close_fds=True)
+                return ""
+            except OSError:
+                continue
+        return "Starten mislukt."
+    finally:
+        if out is not subprocess.DEVNULL:
+            out.close()
+
+
+DASH_LOG = ROOT / "logs" / "dashboard.log"
+
+
+def dashboard_error_tail(n: int = 12) -> str:
+    try:
+        return "\n".join(DASH_LOG.read_text(encoding="utf-8", errors="replace").splitlines()[-n:])
+    except OSError:
+        return ""
 
 
 def start_bot() -> str:
@@ -120,7 +146,7 @@ def stop_bot() -> str:
 def start_dashboard(open_browser: bool = True) -> str:
     msg = ""
     if not dashboard_running():
-        msg = spawn([str(ROOT / "tools" / "dashboard.py"), "--geen-browser"]) or "Dashboard wordt gestart…"
+        msg = spawn([str(ROOT / "tools" / "dashboard.py"), "--geen-browser"], DASH_LOG) or "Dashboard wordt gestart…"
         for _ in range(30):
             if dashboard_running():
                 break
