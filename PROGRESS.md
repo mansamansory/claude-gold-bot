@@ -1166,3 +1166,9 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
 - Bewust NIET gebouwd: fine-tunen van het model zelf (te weinig data, groot risico op overfitting). Heroverwegen bij
   ≥ 1000 schaduwmetingen.
 - Telegram: /ai leer · /ai werkboek · /ai terug. Tests 217 OK. Status: GETEST (nog niet GEVERIFIEERD op de pc).
+
+## 14-12 15:10 NL: controle eerste AI-besluiten op de pc → herstel
+- ai_decisions op de pc: 13:30Z en 14:02Z, qwen3:8b, beide NIETS, ~2050 tokens in, 40-58 uit, geen fouten.
+- Probleem: model gaf alleen {"actie":"NIETS"} → geen voorkeur/stop/doel → geen schaduwmeting → leerlus kreeg geen data.
+- Herstel: Ollama "structured output" (JSON-schema) dwingt alle velden af (ook voor reflectie en werkboek);
+  schema wordt niet naar de Anthropic-API gestuurd. Tests 218 OK.

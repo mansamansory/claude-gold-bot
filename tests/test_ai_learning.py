@@ -135,5 +135,34 @@ class LearnerTest(unittest.TestCase):
         self.assertIn("nog geen werkboek", self.ai.command("/ai terug").lower())
 
 
+class SchemaTest(unittest.TestCase):
+    def test_ollama_forced_to_fill_all_fields(self):
+        from unittest import mock
+        from strategy.ai_trader import DECISION_SCHEMA
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        db = Database(Path(tmp.name) / "t.sqlite")
+        ai = AITrader({"enabled": True}, db, FakeTG(), None)
+        sent = {}
+
+        class R:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return json.dumps({"message": {"content": "{}"}}).encode()
+
+        def fake(req, timeout=0):
+            sent.update(json.loads(req.data))
+            return R()
+        with mock.patch("urllib.request.urlopen", fake):
+            ai._ollama_post({"system": "s", "messages": []})
+        self.assertEqual(sent["format"], DECISION_SCHEMA)
+        self.assertIn("voorkeur", sent["format"]["required"])
+
+
 if __name__ == "__main__":
     unittest.main()

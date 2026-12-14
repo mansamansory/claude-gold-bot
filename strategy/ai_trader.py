@@ -43,6 +43,16 @@ Reply with ONLY one JSON object, no other text:
  "vertrouwen": 0.0-1.0, "reden": "max 200 characters in Dutch"}"""
 
 
+# Ollama "structured output": het lokale model MOET alle velden invullen (anders gaf qwen3 alleen {"actie":"NIETS"}
+# en viel er niets te meten — gezien op de pc 14-12 13:30Z en 14:02Z).
+DECISION_SCHEMA = {"type": "object", "properties": {
+    "actie": {"type": "string", "enum": ["BUY", "SELL", "NIETS", "SLUIT"]},
+    "voorkeur": {"type": "string", "enum": ["BUY", "SELL"]},
+    "sl_afstand_usd": {"type": "number"}, "tp_afstand_usd": {"type": "number"},
+    "vertrouwen": {"type": "number"}, "reden": {"type": "string"}},
+    "required": ["actie", "voorkeur", "sl_afstand_usd", "tp_afstand_usd", "vertrouwen", "reden"]}
+
+
 def parse_decision(text: str) -> dict | None:
     m = re.search(r"\{.*\}", text or "", re.S)
     if not m:
@@ -154,6 +164,7 @@ class AITrader:
 
     # ------------------------------------------------------------------ vragen
     def _http_post(self, body: dict) -> dict:
+        body = {k: v for k, v in body.items() if k != "schema"}      # schema is alleen voor Ollama
         req = urllib.request.Request(API_URL, data=json.dumps(body).encode("utf-8"), headers={
             "x-api-key": self.key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
         with urllib.request.urlopen(req, timeout=90) as r:
@@ -161,7 +172,7 @@ class AITrader:
 
     def _ollama_post(self, body: dict) -> dict:
         """Lokaal model via Ollama; zelfde antwoordvorm als de Anthropic API."""
-        payload = {"model": self.model, "stream": False, "format": "json", "think": False,
+        payload = {"model": self.model, "stream": False, "format": body.get("schema", DECISION_SCHEMA), "think": False,
                    "options": {"temperature": 0.2},
                    "messages": [{"role": "system", "content": body["system"]}] + body["messages"]}
         req = urllib.request.Request(self.ollama + "/api/chat", data=json.dumps(payload).encode("utf-8"),

@@ -219,7 +219,9 @@ class AILearner:
                 "stop_usd": sl, "doel_usd": tp, "status_in_bot": status,
                 "uitkomst": {"r_na_kosten": r, "hoe": uitk, "max_mee_r": mfe, "max_tegen_r": mae}}
         try:
-            body = {"model": self.ai.model, "max_tokens": 600, "system": REFLECT_SYSTEM,
+            body = {"model": self.ai.model, "max_tokens": 600, "system": REFLECT_SYSTEM, "schema": {
+                        "type": "object", "required": ["les", "soort"], "properties": {
+                            "les": {"type": "string"}, "soort": {"type": "string"}}},
                     "messages": [{"role": "user", "content": json.dumps(case, ensure_ascii=False)}]}
             text = "".join(b.get("text", "") for b in self.ai.post(body).get("content", []) if b.get("type") == "text")
             from strategy.ai_trader import parse_decision
@@ -262,7 +264,9 @@ class AILearner:
             payload = {"huidige_regels": rules, "gemeten_alles": stats(self.db.conn),
                        "gemeten_huidige_versie": stats(self.db.conn, v) if v else None,
                        "lessen": [{"les": l, "r": r} for l, r in les]}
-            body = {"model": self.ai.model, "max_tokens": 1500, "system": REVIEW_SYSTEM,
+            body = {"model": self.ai.model, "max_tokens": 1500, "system": REVIEW_SYSTEM, "schema": {
+                        "type": "object", "required": ["regels", "toelichting"], "properties": {
+                            "regels": {"type": "array", "items": {"type": "string"}}, "toelichting": {"type": "string"}}},
                     "messages": [{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]}
             text = "".join(b.get("text", "") for b in self.ai.post(body).get("content", []) if b.get("type") == "text")
             from strategy.ai_trader import parse_decision
