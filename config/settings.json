@@ -106,7 +106,9 @@
     "max_total_drawdown_pct": 15.0,
     "max_spread_points": 40,
     "min_free_margin_ratio": 3.0,
-    "max_trades_per_day": 6
+    "max_trades_per_day": 6,
+    "daglimiet_uit_op_demo": true,
+    "_daglimiet_uit_op_demo": "Besluit eigenaar 14-12-2026 20:21: op het demo-account geen daglimiet (experimenteren). Geldt NIET op live. 15% drawdown, 2%/trade, max 3 posities blijven."
   },
   "backtest": {
     "spread_points": 20,

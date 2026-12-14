@@ -1205,3 +1205,12 @@ Tests 223 OK.
      controleert elke 10 s en herstart bij uitval; lukt het niet: foutregels uit logs/dashboard.log + knop 'Opnieuw';
   4. launcher/waakhond: dashboard-uitvoer naar logs/dashboard.log; waakhond start het dashboard elke minuut als het uit is;
   5. waakhond: .exe-bouw wacht tot de app gesloten is (Telegram-melding) i.p.v. te mislukken.
+
+## 14-12 20:30 NL: BESLUIT EIGENAAR — daglimiet UIT op demo ("een demo-account is er om te experimenteren")
+- Aanleiding: dagverlies −4,5% (vooral handmatige trades) + 2% nieuwe trade > 6% → alle bottrades geblokkeerd.
+- Keuze eigenaar (uit 3 opties): "Daglimiet uit op demo". risk.daglimiet_uit_op_demo = true; RiskContext.is_demo komt
+  rechtstreeks van MT5 (acc.is_demo). Op live blijft de daglimiet gelden. Blijft altijd: 15% drawdown, 2%/trade,
+  lot 0,01-0,12, max 3 posities, max 6 trades/dag, spread, marge, nieuwsblokkade. Plafonds in core/config.py ongewijzigd.
+- AI-daglimiet (max 2/dag) telt nu echte AI-orders in de orders-tabel (PENDING/FILLED/UNKNOWN), niet de besluitstatus
+  → geblokkeerde voorstellen (ook die van vandaag) tellen niet meer mee.
+- Claude plaatst zelf geen trades; de bot doet dat volgens de strategie. Tests 231 OK.

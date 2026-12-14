@@ -324,7 +324,9 @@ class AITrader:
             self._record(p, "al een AI-positie")
             return Signal(HOLD, "AI: al een positie open", bar.open_utc, meta={"leg": "AI"})
         day = bar.open_utc.date().isoformat()
-        n = self.db.conn.execute("SELECT COUNT(*) FROM ai_decisions WHERE status='instap' AND ts_utc >= ?", (day,)).fetchone()[0]
+        # telt ECHTE AI-orders van vandaag (verzonden, niet afgewezen); geblokkeerde voorstellen tellen nooit mee
+        n = self.db.conn.execute("SELECT COUNT(*) FROM orders WHERE client_id LIKE 'CGB-AI-%' AND ts_utc >= ? AND "
+                                 "status IN ('PENDING','FILLED','UNKNOWN')", (day,)).fetchone()[0]
         if n >= self.cfg.get("max_per_dag", 2):
             self._record(p, "daglimiet AI")
             return Signal(HOLD, "AI: max instappen vandaag bereikt", bar.open_utc, meta={"leg": "AI"})

@@ -648,7 +648,8 @@ class Engine:
                            self.db.get("initial_equity", acc.equity), len(positions),
                            self.db.trades_on(now.date().isoformat()), spread_pts, status,
                            acc.margin_free, self.paused, self.safety_stop,
-                           RiskManager.open_risk_pct(positions, acc.equity, self.spec) if self.spec else 0.0)
+                           RiskManager.open_risk_pct(positions, acc.equity, self.spec) if self.spec else 0.0,
+                           bool(acc.is_demo))
 
     # ------------------------------------------------------------------ posities
     def _sync_positions(self, positions) -> None:

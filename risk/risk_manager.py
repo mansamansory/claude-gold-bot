@@ -20,6 +20,7 @@ class RiskContext:
     paused: bool = False
     safety_stop: bool = False
     open_risk_pct: float = 0.0       # som van het risico tot de SL van alle open botposities (% van equity)
+    is_demo: bool = False            # alleen True als MT5 zelf meldt dat het een demo-account is
 
 
 @dataclass
@@ -76,9 +77,14 @@ class RiskManager:
             r.append("Maximaal aantal trades vandaag bereikt")
         if ctx.spread_points > c["max_spread_points"]:
             r.append(f"Spread {ctx.spread_points:.0f} > limiet {c['max_spread_points']}")
-        if self.daily_loss_pct(ctx) >= c["max_daily_loss_pct"]:
+        # Besluit eigenaar 14-12-2026 20:21 ("een demo-account is er om te experimenteren"): daglimiet UIT op demo.
+        # Blijft altijd: 15% max. drawdown, 2% per trade, max posities, spread, marge, nieuws. Op live geldt de daglimiet.
+        skip_daily = ctx.is_demo and bool(c.get("daglimiet_uit_op_demo", False))
+        if skip_daily:
+            pass
+        elif self.daily_loss_pct(ctx) >= c["max_daily_loss_pct"]:
             r.append(f"Daglimiet verlies bereikt ({self.daily_loss_pct(ctx):.2f}%)")
-        if self.daily_loss_pct(ctx) + ctx.open_risk_pct + c["risk_per_trade_pct"] > c["max_daily_loss_pct"] + 1e-9:
+        if not skip_daily and self.daily_loss_pct(ctx) + ctx.open_risk_pct + c["risk_per_trade_pct"] > c["max_daily_loss_pct"] + 1e-9:
             r.append(f"Dagverlies {self.daily_loss_pct(ctx):.2f}% + open risico {ctx.open_risk_pct:.2f}% + nieuwe trade "
                      f"{c['risk_per_trade_pct']}% > daglimiet {c['max_daily_loss_pct']}%")
         if self.drawdown_pct(ctx) >= c["max_total_drawdown_pct"]:
