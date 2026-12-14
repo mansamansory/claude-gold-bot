@@ -78,6 +78,10 @@
   .foot { color:var(--dim); font-size:11px; padding:0 18px 18px; }
   .toast { position:fixed; right:18px; bottom:18px; background:var(--panel2); border:1px solid var(--acc); padding:12px 16px; border-radius:10px; max-width:340px; box-shadow:0 8px 30px rgba(0,0,0,.5); display:none; z-index:10; }
   .err { color:var(--dn); }
+  .appctl { display:none; gap:6px; align-items:center; }
+  .brand, .top .right, .appbtn, .top .right span { white-space:nowrap; } .chips { min-width:0; }
+  .appbtn { background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:5px 11px; font:inherit; font-size:12px; cursor:pointer; }
+  .appbtn:hover { border-color:var(--acc); } .appbtn.stop { border-color:rgba(224,72,74,.5); color:#ff8a8b; } .appbtn.start { border-color:rgba(22,179,74,.5); color:#5be08a; }
   @media (max-width:1250px) { .kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   @media (max-width:1000px) { .grid { grid-template-columns:1fr; } .bottom { grid-template-columns:1fr; } #chart { height:56vh; } .chips { display:none; } }
 </style>
@@ -93,7 +97,12 @@
     <span class="chip"><span class="dot" id="d-h1"></span>Uur-trend <b id="c-h1">—</b></span>
     <span class="chip"><span class="dot" id="d-d1"></span>Dag-trend <b id="c-d1">—</b></span>
   </div>
-  <div class="right"><span class="num" id="clock">—</span><span>bijgewerkt <b class="num" id="upd">—</b></span><a href="/m">Telefoon</a><a href="/logout">Uitloggen</a></div>
+  <div class="right"><div class="appctl" id="appctl">
+      <button class="appbtn" id="ab-bot" onclick="appBot()">Bot …</button>
+      <button class="appbtn" onclick="pywebview.api.open_log()">Logboek</button>
+      <button class="appbtn" onclick="pywebview.api.open_folder()">Botmap</button>
+      <button class="appbtn" onclick="pywebview.api.open_browser()">In browser</button>
+    </div><span class="num" id="clock">—</span><span>bijgewerkt <b class="num" id="upd">—</b></span><a href="/m" class="web-only">Telefoon</a><a href="/logout" class="web-only">Uitloggen</a></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -337,6 +346,24 @@ function calc() {
 }
 ["rk","sd"].forEach(id => $(id).addEventListener("input", calc));
 document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; const i = parseInt(e.key, 10); if (i >= 1 && i <= TFS.length) setTf(TFS[i-1]); });
+let appBusy = false;
+async function appTick() {
+  try {
+    const s = await window.pywebview.api.status(), b = $("ab-bot");
+    b.textContent = s.bot ? "⏹ Bot stoppen" : "▶ Bot starten"; b.className = "appbtn " + (s.bot ? "stop" : "start");
+  } catch (e) {}
+}
+async function appBot() {
+  if (appBusy) return;
+  const s = await window.pywebview.api.status();
+  if (s.bot && !confirm("De bot stoppen?\nOpen posities houden hun SL/TP bij de broker. Weer aan: hier of /botaan in Telegram.")) return;
+  appBusy = true;
+  try { notify(await (s.bot ? window.pywebview.api.bot_stop() : window.pywebview.api.bot_start())); } finally { appBusy = false; }
+  setTimeout(appTick, 1500);
+}
+window.addEventListener("pywebviewready", () => {   // alleen in de Windows-app: bedieningsknoppen tonen
+  $("appctl").style.display = "flex"; document.querySelectorAll(".web-only").forEach(e => e.style.display = "none"); appTick(); setInterval(appTick, 3000);
+});
 tfButtons(); sessions(); load(); setInterval(load, 5000); setInterval(tick, 1000); setInterval(sessions, 30000);
 </script>
 </body>

@@ -505,7 +505,12 @@ def make_handler(src, db_path: Path, auth=None):
                 if u.path == "/":
                     ua = (self.headers.get("User-Agent") or "").lower()
                     phone = any(k in ua for k in ("iphone", "android", "mobile")) and q.get("desktop") != "1"
-                    return self._send(200, mobile if phone else html, "text/html; charset=utf-8")
+                    page = "mobile.html" if phone else "dashboard.html"   # per verzoek lezen: updates zonder herstart
+                    try:
+                        body = Path(__file__).with_name(page).read_text(encoding="utf-8")
+                    except OSError:
+                        body = mobile if phone else html
+                    return self._send(200, body, "text/html; charset=utf-8")
                 if u.path == "/api/candles":
                     cs = api_candles(src, tf, min(int(q.get("n", 400)), 2000))
                     return self._send(200, json.dumps({"candles": cs, "sessies": session_strip(cs)}),

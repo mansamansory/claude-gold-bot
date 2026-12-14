@@ -1055,3 +1055,12 @@ meldingen en /alles.
   de waakhond (vlag data/BUILD_EXE); resultaat via data/BUILD_KLAAR → Telegram.
 - Waakhond start de bot voortaan ook onzichtbaar. Dashboard: optie --geen-browser. Logger: geen console bij pythonw.
 - Tests: 182 OK. Status: GETEST (Linux, zonder Windows-GUI); de .exe zelf wordt op de pc gebouwd en gecontroleerd.
+
+## 14-12 11:55 NL: stap 1 'volwaardige app' (eigenaar: voor zichzelf + evt. delen, niet commercieel)
+- tools/app.py → 'Claude Gold Bot.exe' v1.1.0: eigen venster met het dashboard (pywebview/WebView2), knoppen
+  bot aan/uit · logboek · botmap · in browser (alleen in het app-venster; browser/telefoon blijven alleen-lezen),
+  icoon naast de klok (pystray) met menu, kruisje = naar achtergrond, Windows-meldingen bij orders, gesloten trades,
+  trendomslagen en fouten. Terugval naar het eenvoudige statusvenster als WebView2/pywebview ontbreekt.
+- Dashboard leest de HTML per verzoek (updates zonder herstart van het dashboard).
+- BUILD_EXE.bat: pywebview + pystray + pillow, weigert te bouwen als de app open is.
+- Volgende: M2 installatiehulp (eigen MT5/Telegram per gebruiker, demo afdwingen), M3 deelbaar pakket + updates.

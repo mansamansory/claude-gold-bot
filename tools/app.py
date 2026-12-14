@@ -1,0 +1,195 @@
+"""Claude Gold Bot — Windows-app (wordt 'Claude Gold Bot.exe' via BUILD_EXE.bat).
+
+- Eigen venster met het dashboard erin (pywebview / WebView2), plus bedieningsknoppen die ALLEEN in dit venster
+  bestaan (bot aan/uit, logboek, botmap). Via de browser of de telefoon blijft het dashboard alleen-lezen.
+- Icoon naast de klok (pystray): venster sluiten = naar de achtergrond; menu met bot aan/uit, dashboard, afsluiten.
+- Windows-meldingen bij nieuwe trades, gesloten trades en trendomslagen.
+- Ontbreekt WebView2 of pywebview, dan valt de app terug op het eenvoudige statusvenster (launcher.gui).
+Veilig: de app plaatst geen orders en wijzigt geen instellingen. Stoppen = STOP-bestand (nette afmelding).
+Afsluiten van de app laat bot en dashboard doordraaien.
+"""
+from __future__ import annotations
+
+import os
+import sqlite3
+import sys
+import threading
+import time
+import webbrowser
+
+try:
+    from tools import launcher as L
+except ImportError:            # in de .exe staat launcher naast app
+    import launcher as L       # type: ignore
+
+APP_VERSION = "1.1.0"
+
+
+class Api:
+    """Wordt in het app-venster als window.pywebview.api aangeboden (alleen lokaal)."""
+
+    def status(self) -> dict:
+        s = L.status()
+        s["versie"] = APP_VERSION
+        return s
+
+    def bot_start(self) -> str:
+        return L.start_bot()
+
+    def bot_stop(self) -> str:
+        return L.stop_bot()
+
+    def open_log(self) -> str:
+        if os.name == "nt":
+            os.startfile(str(L.ROOT / "logs" / "bot.log"))
+        return ""
+
+    def open_folder(self) -> str:
+        if os.name == "nt":
+            os.startfile(str(L.ROOT))
+        return ""
+
+    def open_browser(self) -> str:
+        webbrowser.open(f"http://127.0.0.1:{L.port()}")
+        return ""
+
+
+class Notifier:
+    """Leest de botdatabase (alleen lezen) en geeft Windows-meldingen bij nieuwe gebeurtenissen."""
+
+    QUERIES = {
+        "order": ("SELECT rowid, side, volume, price, status FROM orders WHERE rowid > ? ORDER BY rowid",
+                  lambda r: (f"Order {r[4]}", f"{r[1]} {r[2]} @ {r[3] or 0:.2f}")),
+        "trade": ("SELECT rowid, side, volume, price_open, price_close, profit, close_reason FROM trades WHERE rowid > ? "
+                  "ORDER BY rowid", lambda r: ("Trade gesloten", f"{r[1]} {r[2]} · {r[3]:.2f} → {r[4]:.2f} · "
+                                                                  f"{(r[5] or 0):+.2f} ({r[6]})")),
+        "omslag": ("SELECT id, message FROM events WHERE kind='REGIME_OMSLAG' AND id > ? ORDER BY id",
+                   lambda r: ("Trendomslag", r[1])),
+        "probleem": ("SELECT id, kind, message FROM events WHERE level IN ('ERROR','CRITICAL') AND id > ? ORDER BY id",
+                     lambda r: ("Probleem", f"{r[1]}: {r[2][:120]}")),
+    }
+
+    def __init__(self, notify):
+        self.notify = notify
+        self.marks: dict[str, int] = {}
+        self._first = True
+
+    def poll(self) -> list[tuple[str, str]]:
+        db = L.ROOT / "data" / "bot.sqlite"
+        out = []
+        if not db.exists():
+            return out
+        try:
+            c = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=2)
+            for k, (q, fmt) in self.QUERIES.items():
+                try:
+                    rows = c.execute(q, (self.marks.get(k, -1),)).fetchall()
+                except sqlite3.Error:
+                    continue
+                if rows:
+                    self.marks[k] = rows[-1][0]
+                    if not self._first:                    # bij opstarten: oude gebeurtenissen niet melden
+                        out += [fmt(r) for r in rows[-3:]]
+            c.close()
+        except sqlite3.Error:
+            return out
+        self._first = False
+        for title, msg in out:
+            try:
+                self.notify(title, msg)
+            except Exception:
+                pass
+        return out
+
+    def run(self, stop: threading.Event, every: float = 10.0) -> None:
+        while not stop.is_set():
+            self.poll()
+            stop.wait(every)
+
+
+def make_tray(window, stop: threading.Event):
+    """Icoon naast de klok. Geeft het pystray-icoon terug, of None als pystray/Pillow ontbreekt."""
+    try:
+        import pystray
+        from PIL import Image
+    except Exception:
+        return None
+    ico = L.ROOT / "tools" / "cgb.ico"
+    img = Image.open(ico) if ico.exists() else Image.new("RGB", (64, 64), (212, 167, 44))
+
+    def show(icon=None, item=None):
+        if window is not None:
+            window.show()
+            window.restore()
+
+    def toggle(icon, item):
+        msg = L.stop_bot() if L.bot_running() else L.start_bot()
+        icon.notify(msg, "Claude Gold Bot")
+
+    def quit_app(icon, item):
+        stop.set()
+        icon.stop()
+        if window is not None:
+            window.destroy()
+
+    menu = pystray.Menu(
+        pystray.MenuItem("Venster openen", show, default=True),
+        pystray.MenuItem(lambda item: "Bot stoppen" if L.bot_running() else "Bot starten", toggle),
+        pystray.MenuItem("Dashboard in browser", lambda i, it: L.start_dashboard(True)),
+        pystray.MenuItem("Logboek", lambda i, it: Api().open_log()),
+        pystray.Menu.SEPARATOR,
+        pystray.MenuItem("App afsluiten (bot draait door)", quit_app))
+    return pystray.Icon("ClaudeGoldBot", img, "Claude Gold Bot", menu)
+
+
+def main() -> int:
+    L.start_bot()
+    if not L.dashboard_running():
+        L.start_dashboard(False)
+    try:
+        import webview
+    except Exception:
+        L.gui()                                         # terugval: eenvoudig statusvenster
+        return 0
+    stop = threading.Event()
+    url = f"http://127.0.0.1:{L.port()}/?app=1"
+    window = webview.create_window(f"Claude Gold Bot {APP_VERSION}", url, js_api=Api(), width=1440, height=920,
+                                   min_size=(980, 640), background_color="#0e1014")
+    tray = make_tray(window, stop)
+    if tray is not None:
+        def on_closing():                               # kruisje = naar de achtergrond, niet afsluiten
+            if stop.is_set():
+                return True
+            window.hide()
+            tray.notify("De app draait op de achtergrond. Rechtsklik het icoon naast de klok voor het menu.",
+                        "Claude Gold Bot")
+            return False
+        window.events.closing += on_closing
+        tray.run_detached()
+        notify = lambda title, msg: tray.notify(msg, title)
+    else:
+        notify = lambda title, msg: None
+    threading.Thread(target=Notifier(notify).run, args=(stop,), daemon=True).start()
+    try:
+        webview.start()
+    except Exception:
+        stop.set()
+        if tray is not None:
+            tray.stop()
+        L.gui()
+        return 0
+    stop.set()
+    if tray is not None:
+        try:
+            tray.stop()
+        except Exception:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    if "--status" in sys.argv:
+        import json
+        print(json.dumps(Api().status(), ensure_ascii=False))
+    else:
+        sys.exit(main())
