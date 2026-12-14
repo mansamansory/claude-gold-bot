@@ -65,9 +65,14 @@ class Engine:
             from strategy.weekend_observer import WeekendObserver
             self.g1 = WeekendObserver(db, tg, self.symbol)
         self.learner = None         # G1/W3-leerlus: schaduwvarianten + automatische rem + voorstellen (nooit orders)
-        if getattr(self.strategy, "name", "") == "WEEKEND_G1_W3_V1":
+        self.rlearner = None        # regime-bewaking H1/D1 + R-leerlus (alleen bij G1W3_PLUS_R_V1)
+        if getattr(self.strategy, "name", "") in ("WEEKEND_G1_W3_V1", "G1W3_PLUS_R_V1"):
             from strategy.g1w3_learning import G1W3Learner
             self.learner = G1W3Learner(db, tg)
+            if hasattr(self.strategy, "evaluate_all"):
+                from strategy.regime_learning import Learners, RegimeLearner
+                self.rlearner = RegimeLearner(db, tg, self.strategy.r)
+                self.learner = Learners(self.learner, self.rlearner)
             self.strategy.brake = self.learner.braked
         self._news_seen = None
 
@@ -252,9 +257,38 @@ class Engine:
         self.last_eval_candle = m1[-1].open_utc
         m5 = closed_only(self.broker.candles("M5", 300), "M5", now)
         m15 = closed_only(self.broker.candles("M15", 300), "M15", now)
+        if hasattr(self.strategy, "evaluate_all"):
+            h1 = closed_only(self.broker.candles("H1", 1000) or [], "H1", now)
+            sigs = self.strategy.evaluate_all(m1, m5, m15, h1, self._legs(positions))
+            if self.rlearner is not None:
+                try:  # bewaking/leerlus mag de bot nooit hinderen
+                    d1 = closed_only(self.broker.candles("D1", 400) or [], "D1", now)
+                    self.rlearner.step(now, m1, h1, d1)
+                except Exception as e:
+                    log.exception("Regime-leerlus fout")
+                    self.db.event("WARNING", "REGIME_ERROR", repr(e))
+            for sig in sigs:
+                if sig.action != HOLD:   # na elke actie posities/risico opnieuw ophalen
+                    acc = self.broker.account() or acc
+                    positions = self.broker.positions(self.magic)
+                    ctx = self._risk_ctx(acc, positions, self.broker.tick() or tick, status, now)
+                self._handle_signal(sig, tick, acc, positions, ctx)
+            return
         side = positions[0].side if positions else None
         sig = self.strategy.evaluate(m1, m5, m15, side)
+        if positions and sig.action in (BUY, SELL):   # strategie met één poot: nooit bijstapelen
+            self.db.signal(sig, self.mode, "GEBLOKKEERD: één positie per poot")
+            return
         self._handle_signal(sig, tick, acc, positions, ctx)
+
+    def _legs(self, positions) -> dict:
+        """Poot per open botpositie, uit het ordercommentaar CGB-<poot>-…; oude posities: BUY=G1, SELL=W3."""
+        legs = {}
+        for p in positions:
+            parts = (p.comment or "").split("-")
+            leg = parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R") else ("G1" if p.side == BUY else "W3")
+            legs.setdefault(leg, p)
+        return legs
 
     # ------------------------------------------------------------------ status
     def _set_status(self, status: str) -> None:
@@ -450,7 +484,8 @@ class Engine:
         return RiskContext(acc.equity, self.db.get("day_start_equity", acc.equity),
                            self.db.get("initial_equity", acc.equity), len(positions),
                            self.db.trades_on(now.date().isoformat()), spread_pts, status,
-                           acc.margin_free, self.paused, self.safety_stop)
+                           acc.margin_free, self.paused, self.safety_stop,
+                           RiskManager.open_risk_pct(positions, acc.equity, self.spec) if self.spec else 0.0)
 
     # ------------------------------------------------------------------ posities
     def _sync_positions(self, positions) -> None:
@@ -481,13 +516,15 @@ class Engine:
             self.db.signal(sig, mode, "HOLD")
             return
         if sig.action == CLOSE:
-            if mode == "AUTO_DEMO" and positions:
-                r = self.broker.close_position(positions[0], f"{self.prefix}-close")
+            leg = sig.meta.get("leg")
+            target = self._legs(positions).get(leg) if leg else (positions[0] if positions else None)
+            if mode == "AUTO_DEMO" and target is not None:
+                r = self.broker.close_position(target, f"{self.prefix}-close")
                 self.db.signal(sig, mode, f"CLOSE {r.status}")
                 if not r.ok:
                     self.tg.send(M.alert("SLUITEN MISLUKT", f"{r.status} {r.retcode} {r.message}"))
                 else:
-                    p0 = positions[0]
+                    p0 = target
                     self.tg.send(f"{M.HEADER}\n\n✅ Positie GESLOTEN door de bot: {p0.side} {p0.volume} @ {p0.price_open:.2f}"
                                  f" · resultaat ≈ {p0.profit:+.2f}\nReden: {sig.reason}")
                     self._send_chart_quiet("Grafiek bij sluiting (M15)")
@@ -546,7 +583,8 @@ class Engine:
         if not ok:
             self.db.signal(sig, mode, f"GEBLOKKEERD: {mmsg}")
             return False
-        cid = f"{self.prefix}-{uuid.uuid4().hex[:10]}"
+        leg = sig.meta.get("leg")
+        cid = f"{self.prefix}-{leg}-{uuid.uuid4().hex[:8]}" if leg else f"{self.prefix}-{uuid.uuid4().hex[:10]}"
         self.db.order_intent(cid, sig.action, vol, sl, tp)  # eerst vastleggen, dan versturen
         self.tg.send(M.signal_msg(sig, "INGEDIEND", self.symbol, self.is_demo, vol, risk_pct))
         r = self.broker.market_order(sig.action, vol, sl, tp, self.magic, cid)
@@ -757,6 +795,9 @@ class Engine:
                 if cmd == "/auto":
                     self.auto_panel()
                     continue
+                if cmd == "/regime":
+                    self.tg.send(self.rlearner.status_text() if self.rlearner else "Regimebewaking staat uit.")
+                    continue
                 if cmd == "/leren":
                     self.tg.send(self.learner.command(item) if self.learner else
                                  "Leerlus staat uit (alleen bij strategie WEEKEND_G1_W3_V1).")
@@ -935,9 +976,13 @@ class Engine:
         today = [r[3] + r[4] + r[5] for r in trades if r[6].startswith(now.date().isoformat())]
         L += ["", "📊 RESULTAAT", f"Vandaag: {len(today)} trades, {sum(today):+.2f} · totaal: {len(nets)} trades, {sum(nets):+.2f}"]
         L += ["", f"🎯 STRATEGIE {self.strategy.name}"]
-        if getattr(self.strategy, "name", "") == "WEEKEND_G1_W3_V1":
+        if getattr(self.strategy, "name", "") in ("WEEKEND_G1_W3_V1", "G1W3_PLUS_R_V1"):
             L.append(f"Volgende G1 (weekend long): {self._next_ny(now, 4, 14, 0)} NL")
             L.append(f"Volgende W3 (maandag short): {self._next_ny(now, 6, 18, 31)} NL")
+        if hasattr(self.strategy, "evaluate_all"):
+            rk = self.risk.cfg
+            L.append(f"Poten: G1 · W3 · R (trendomslag H1) · max {rk['max_open_positions']} posities · "
+                     f"{rk['risk_per_trade_pct']}% per trade · lot {rk.get('min_volume_lots', 0.01)}–{rk.get('max_volume_lots', 0.12)}")
         if self.learner is not None:
             L.append(self.learner.summary_line())
         last = self.db.conn.execute("SELECT ts_utc, action, entry_ref FROM signals WHERE action != 'HOLD' "

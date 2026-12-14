@@ -87,7 +87,8 @@ INFORMATIE
 /status — systeemstatus
 /price — actuele goudprijs
 /grafiek [M5|M15|H1|H4] — koersgrafiek met posities en signalen
-/leren — leerlus G1/W3 (varianten, rem, voorstellen); /leren aan G1|W3 = rem uit
+/regime — trendstand uur (H1) en dag (D1), met omslagmeldingen
+/leren — leerlus G1/W3 + R (varianten, rem, voorstellen); /leren aan G1|W3|R = rem uit
 /balance — saldo en equity
 /positions — open botposities
 /performance — handelsresultaten

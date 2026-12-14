@@ -1,0 +1,44 @@
+"""G1W3_PLUS_R_V1 — meerdere poten tegelijk (eigenaar 14-12-2026: max 3 posities).
+
+Poten: G1 (weekend long), W3 (maandag short) en R (trendomslag). Eén positie per poot; G1 en W3 overlappen nooit.
+Elke poot beslist alleen over zijn eigen positie (herkend aan het ordercommentaar CGB-<poot>-…).
+"""
+from __future__ import annotations
+
+from core.models import CLOSE, Signal
+from strategy.regime_r import RegimeR
+from strategy.weekend_g1_w3 import WeekendG1W3Strategy
+
+
+class MultiLegStrategy:
+    name = "G1W3_PLUS_R_V1"
+    legs = ("G1", "W3", "R")
+
+    def __init__(self, cfg: dict):
+        self.g1w3 = WeekendG1W3Strategy(cfg)
+        self.r = RegimeR(cfg)
+        self._brake = lambda leg: False
+
+    @property
+    def brake(self):
+        return self._brake
+
+    @brake.setter
+    def brake(self, fn):
+        self._brake = fn
+        self.g1w3.brake = fn
+        self.r.brake = fn
+
+    def evaluate_all(self, m1, m5, m15, h1, legs: dict) -> list[Signal]:
+        out = []
+        gleg = next((k for k in ("G1", "W3") if k in legs), None)
+        gpos = legs.get(gleg) if gleg else None
+        s = self.g1w3.evaluate(m1, m5, m15, gpos.side if gpos else None)
+        if s.action == CLOSE:
+            s.meta["leg"] = gleg
+        out.append(s)
+        out.append(self.r.evaluate(m1, h1, legs.get("R")))
+        return out
+
+    def evaluate(self, m1, m5, m15, position_side=None) -> Signal:   # compatibiliteit (backtest/tests)
+        return self.g1w3.evaluate(m1, m5, m15, position_side)

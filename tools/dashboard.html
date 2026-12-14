@@ -90,6 +90,8 @@
     <span class="chip"><span class="dot" id="d-mkt"></span>Markt <b id="c-mkt">—</b></span>
     <span class="chip"><span class="dot" id="d-auto"></span>Modus <b id="c-mode">—</b></span>
     <span class="chip"><span class="dot" id="d-wd"></span>Waakhond <b id="c-wd">—</b></span>
+    <span class="chip"><span class="dot" id="d-h1"></span>Uur-trend <b id="c-h1">—</b></span>
+    <span class="chip"><span class="dot" id="d-d1"></span>Dag-trend <b id="c-d1">—</b></span>
   </div>
   <div class="right"><span class="num" id="clock">—</span><span>bijgewerkt <b class="num" id="upd">—</b></span><a href="/m">Telefoon</a><a href="/logout">Uitloggen</a></div>
 </div>
@@ -140,8 +142,10 @@
           <div class="legbox"><div class="t">G1 · weekend long</div><div class="s" id="g1-when">—</div><div class="cd num" id="g1-cd">—</div><div class="s" id="g1-rem"></div></div>
           <div class="legbox"><div class="t">W3 · maandag short</div><div class="s" id="w3-when">—</div><div class="cd num" id="w3-cd">—</div><div class="s" id="w3-rem"></div></div>
         </div>
+        <div class="legbox" style="margin-top:10px"><div class="t">R · trendomslag (H1)</div>
+          <div class="s" id="r-reg">—</div><div class="s" id="r-rem"></div></div>
         <div style="margin-top:12px"><table><thead><tr><th>Leerlus-variant</th><th>n</th><th>gem R</th></tr></thead><tbody id="leer"><tr><td colspan="3" class="empty">Nog geen metingen (eerste: zondag/vrijdag).</td></tr></tbody></table></div>
-        <div class="empty" style="margin-top:8px">ONBEWEZEN · alleen demo · 0,25% risico · aan/uit via Telegram /auto</div>
+        <div class="empty" style="margin-top:8px">ONBEWEZEN · alleen demo · max 3 posities · 2% risico/trade · lot 0,01–0,12 · aan/uit via Telegram /auto</div>
       </div>
     </div>
     <div class="card">
@@ -274,7 +278,12 @@ async function load() {
     const at = $("t-auto"); at.textContent = b.auto ? "AUTO AAN (demo)" : "AUTO UIT"; at.className = "tag " + (b.auto ? "ok" : "warn");
     const gw = s.g1w3 || {};
     if (gw.g1) $("g1-when").textContent = gw.g1.nl + " NL"; if (gw.w3) $("w3-when").textContent = gw.w3.nl + " NL";
+    const rg = b.regime || {}, rc = x => x === "BULLISH" ? "ok" : x === "BEARISH" ? "bad" : "";
+    ["h1", "d1"].forEach(k => { const v = rg[k.toUpperCase()] || {}; $("c-" + k).textContent = v.stand || "—"; dot("d-" + k, rc(v.stand)); });
+    const h1 = rg.H1 || {}, d1 = rg.D1 || {};
+    $("r-reg").innerHTML = `Uur: <b class="${h1.stand==='BULLISH'?'up':h1.stand==='BEARISH'?'dn':''}">${esc(h1.stand || "—")}</b> sinds ${esc(h1.sinds || "—")} · Dag: <b class="${d1.stand==='BULLISH'?'up':d1.stand==='BEARISH'?'dn':''}">${esc(d1.stand || "—")}</b>`;
     const rem = b.rem || {};
+    $("r-rem").innerHTML = rem.R ? '<span class="tag bad">rem actief</span>' : "handelt elke H1-omslag (filters: geen weekend, vr na 12:00 NY, 16–18 NY)";
     $("g1-rem").innerHTML = rem.G1 ? '<span class="tag bad">rem actief</span>' : ""; $("w3-rem").innerHTML = rem.W3 ? '<span class="tag bad">rem actief</span>' : "";
     const ll = b.leerlus || [];
     if (ll.length) $("leer").innerHTML = ll.map(x => `<tr><td>${esc(x.variant)}</td><td class="num">${x.n}</td><td class="num ${x.gem>=0?'up':'dn'}">${sg(x.gem)}</td></tr>`).join("");

@@ -57,7 +57,11 @@
     "keep_hold_signals_days": 120
   },
   "strategy": {
-    "name": "WEEKEND_G1_W3_V1",
+    "name": "G1W3_PLUS_R_V1",
+    "r_sl_atr_mult": 1.5,
+    "r_sl_cap_pct": 0.6,
+    "r_reward_risk": 2.0,
+    "r_max_hours": 48,
     "_g1w3": "13-12-2026 op verzoek eigenaar: automatische demo-handel G1 (weekend long) + W3 (maandag short), ONBEWEZEN",
     "g1_sl_pct": 0.6,
     "w3_sl_pct": 0.6,
@@ -92,10 +96,13 @@
     "window_m5": 120
   },
   "risk": {
-    "risk_per_trade_pct": 0.25,
-    "max_open_positions": 1,
-    "max_daily_loss_pct": 1.0,
-    "max_total_drawdown_pct": 3.0,
+    "_akkoord_eigenaar": "14-12-2026: 2% per trade, max 3 posities, lot 0,01-0,12, dag 6%, drawdown 15% (alleen demo)",
+    "risk_per_trade_pct": 2.0,
+    "max_open_positions": 3,
+    "min_volume_lots": 0.01,
+    "max_volume_lots": 0.12,
+    "max_daily_loss_pct": 6.0,
+    "max_total_drawdown_pct": 15.0,
     "max_spread_points": 40,
     "min_free_margin_ratio": 3.0,
     "max_trades_per_day": 6

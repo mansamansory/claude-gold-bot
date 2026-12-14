@@ -995,3 +995,14 @@ Modus standaard READ_ONLY. AUTO_LIVE technisch geblokkeerd. Geheimen alleen in c
   `next_g1w3()`; verouderde tekst "auto-trade geblokkeerd" vervangen. Blijft ALLEEN-LEZEN (geen schrijf-endpoints).
 - Tests: tests/test_dashboard_bot.py; volledige suite OK. Status: GETEST (render in headless Chromium met stub-grafiek;
   echte grafiekbibliotheek alleen op de pc).
+
+## 14-12 08:36–08:43 NL: meerdere posities, trendomslag, hoger risico (besluiten eigenaar)
+- Akkoord eigenaar (alleen demo): max 3 posities tegelijk; 2% risico per trade; lot min 0,01 / max 0,12;
+  daglimiet 6%; drawdown 15% (was 0,25% / 1 / 1% / 3%). Plafonds in core/config.py hierop aangepast.
+  Extra rem: dagverlies + open risico tot alle SL's + nieuwe trade ≤ daglimiet. Eén positie per poot.
+- Nieuwe strategie G1W3_PLUS_R_V1 = G1 + W3 + poot R (REGIME_SWITCH_R_V1, trendomslag H1). Ordercommentaar
+  CGB-<poot>-…; elke poot sluit alleen zijn eigen positie.
+- Backtest R (vooraf vastgelegd, gecommit vóór de run): NIET GESLAAGD, ±0R na kosten; max daling 26,7R
+  (bij 2% ≈ 50%). Eigenaar koos 'direct op demo'; label ONBEWEZEN, automatische rem (12 trades −6R of 8 verlies op rij).
+- Regimebewaking uur (H1) + dag (D1): elke omslag → Telegram; /regime; in /alles en op het dashboard.
+- Tests: tests/test_multi_leg.py; volledige suite OK. Status: GETEST (simulator). Op de pc: na uitrol + herstart.

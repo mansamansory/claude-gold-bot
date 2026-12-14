@@ -120,9 +120,14 @@ class IndicatorTests(unittest.TestCase):
         self.assertAlmostEqual(atr([2.0] * n, [1.0] * n, [1.5] * n, 14)[-1], 1.0)
 
 
+LEGACY_RISK = {**CFG["risk"], "risk_per_trade_pct": 0.25, "max_open_positions": 1, "max_daily_loss_pct": 1.0,
+               "max_total_drawdown_pct": 3.0}
+
+
 class RiskTests(unittest.TestCase):
+    """Rekenmechaniek met de oude (strenge) waarden; de nieuwe plafonds staan in test_multi_leg."""
     def setUp(self):
-        self.r = RiskManager(CFG["risk"])
+        self.r = RiskManager(LEGACY_RISK)
 
     def test_position_size(self):
         # 10.000 equity, 0,25% = 25 USD; SL 5,00 USD -> 500 ticks x 1 USD = 500/lot -> 0,05 lot
@@ -146,7 +151,7 @@ class RiskTests(unittest.TestCase):
 
     def test_config_caps(self):
         bad = json.loads(json.dumps(CFG))
-        bad["risk"]["risk_per_trade_pct"] = 2
+        bad["risk"]["risk_per_trade_pct"] = 2.5
         with self.assertRaises(SystemExit):
             validate(bad)
         live = json.loads(json.dumps(CFG))

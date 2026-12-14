@@ -16,4 +16,7 @@ def make_strategy(cfg: dict):
     if name == "WEEKEND_G1_W3_V1":
         from strategy.weekend_g1_w3 import WeekendG1W3Strategy
         return WeekendG1W3Strategy(cfg)
+    if name == "G1W3_PLUS_R_V1":
+        from strategy.multi_leg import MultiLegStrategy
+        return MultiLegStrategy(cfg)
     raise SystemExit(f"Onbekende strategie {name!r}")

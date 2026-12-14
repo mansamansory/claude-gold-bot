@@ -47,10 +47,13 @@ def validate(cfg: dict) -> None:
     if mode not in VALID_MODES:
         raise SystemExit(f"Onbekende modus {mode!r}. Kies uit {VALID_MODES}.")
     r = cfg["risk"]
-    # Harde plafonds: configuratie kan deze niet overschrijden in v1.0
-    if r["risk_per_trade_pct"] > 0.5:
-        raise SystemExit("risk_per_trade_pct > 0,5% is in v1.0 niet toegestaan.")
-    if r["max_open_positions"] != 1:
-        raise SystemExit("v1.0 ondersteunt exact één gelijktijdige botpositie.")
-    if r["max_daily_loss_pct"] > 2 or r["max_total_drawdown_pct"] > 5:
-        raise SystemExit("Dag- of drawdownlimiet boven het v1.0-plafond.")
+    # Harde plafonds: configuratie kan deze niet overschrijden. Verhoogd met expliciet akkoord eigenaar
+    # 14-12-2026 08:36-08:41 (alleen demo): 2% per trade, max 3 posities, lot 0,01-0,12, dag 6%, drawdown 15%.
+    if r["risk_per_trade_pct"] > 2.0:
+        raise SystemExit("risk_per_trade_pct > 2% is niet toegestaan (plafond eigenaar 14-12-2026).")
+    if not 1 <= r["max_open_positions"] <= 3:
+        raise SystemExit("max_open_positions moet 1 t/m 3 zijn (plafond eigenaar 14-12-2026).")
+    if r.get("max_volume_lots", 0.12) > 0.12 or r.get("min_volume_lots", 0.01) < 0.01:
+        raise SystemExit("Lotgrootte buiten 0,01-0,12 (plafond eigenaar 14-12-2026).")
+    if r["max_daily_loss_pct"] > 6 or r["max_total_drawdown_pct"] > 15:
+        raise SystemExit("Dag- of drawdownlimiet boven het plafond (6% / 15%).")

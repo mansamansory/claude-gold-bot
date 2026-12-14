@@ -19,6 +19,7 @@ class RiskContext:
     margin_free: float
     paused: bool = False
     safety_stop: bool = False
+    open_risk_pct: float = 0.0       # som van het risico tot de SL van alle open botposities (% van equity)
 
 
 @dataclass
@@ -51,10 +52,12 @@ class RiskManager:
             return None, 0.0, f"SL-afstand kleiner dan brokerminimum ({min_dist})"
         budget = equity * self.cfg["risk_per_trade_pct"] / 100
         lpl = loss_per_lot(entry, sl, spec)
-        vol = min(round_volume_down(budget / lpl, spec), spec.volume_max)
-        if vol < spec.volume_min:
-            risk_min = spec.volume_min * lpl
-            return None, risk_min, (f"Minimale lotgrootte ({spec.volume_min}) zou "
+        vmin = max(spec.volume_min, self.cfg.get("min_volume_lots", 0.01))
+        vmax = min(spec.volume_max, self.cfg.get("max_volume_lots", 0.12))
+        vol = min(round_volume_down(budget / lpl, spec), round_volume_down(vmax, spec))
+        if vol < vmin:
+            risk_min = vmin * lpl
+            return None, risk_min, (f"Minimale lotgrootte ({vmin}) zou "
                                     f"{risk_min:.2f} riskeren > budget {budget:.2f}")
         return vol, vol * lpl, "OK"
 
@@ -75,6 +78,9 @@ class RiskManager:
             r.append(f"Spread {ctx.spread_points:.0f} > limiet {c['max_spread_points']}")
         if self.daily_loss_pct(ctx) >= c["max_daily_loss_pct"]:
             r.append(f"Daglimiet verlies bereikt ({self.daily_loss_pct(ctx):.2f}%)")
+        if self.daily_loss_pct(ctx) + ctx.open_risk_pct + c["risk_per_trade_pct"] > c["max_daily_loss_pct"] + 1e-9:
+            r.append(f"Dagverlies {self.daily_loss_pct(ctx):.2f}% + open risico {ctx.open_risk_pct:.2f}% + nieuwe trade "
+                     f"{c['risk_per_trade_pct']}% > daglimiet {c['max_daily_loss_pct']}%")
         if self.drawdown_pct(ctx) >= c["max_total_drawdown_pct"]:
             r.append(f"Maximale drawdown bereikt ({self.drawdown_pct(ctx):.2f}%)")
         if ctx.margin_free <= 0:
@@ -88,6 +94,18 @@ class RiskManager:
     @staticmethod
     def drawdown_pct(ctx: RiskContext) -> float:
         return max(0.0, (ctx.initial_equity - ctx.equity) / ctx.initial_equity * 100)
+
+    @staticmethod
+    def open_risk_pct(positions, equity: float, spec: SymbolSpec) -> float:
+        """Risico tot de SL van alle open posities. Positie zonder SL telt als 5% risico (hoort niet voor te komen)."""
+        tot = 0.0
+        for p in positions:
+            if p.sl:
+                lost = (p.price_open - p.sl) if p.side == "BUY" else (p.sl - p.price_open)
+                tot += max(0.0, lost) / spec.tick_size * spec.tick_value * p.volume
+            else:
+                tot += equity * 0.05
+        return tot / equity * 100 if equity else 0.0
 
     def drawdown_breached(self, ctx: RiskContext) -> bool:
         return self.drawdown_pct(ctx) >= self.cfg["max_total_drawdown_pct"]

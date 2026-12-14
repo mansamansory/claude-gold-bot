@@ -343,9 +343,16 @@ def bot_info(db_path: Path, c) -> dict:
                          "WHERE result_r IS NOT NULL GROUP BY variant").fetchall()
         info["leerlus"] = [{"variant": v, "n": n, "gem": round(a or 0, 3), "totaal": round(t or 0, 2)} for v, n, a, t in rows]
         if _has(c, "state"):
-            info["rem"] = {leg: bool(json.loads(r[0])) if (r := c.execute("SELECT value FROM state WHERE key=?",
+            info["regime"] = {}
+        if _has(c, "state"):
+            for tf in ("H1", "D1"):
+                r = c.execute("SELECT value FROM state WHERE key=?", (f"regime_{tf}",)).fetchone()
+                v = json.loads(r[0]) if r else {}
+                info["regime"][tf] = {"stand": {1: "BULLISH", -1: "BEARISH"}.get(v.get("regime"), "onbekend"),
+                                      "sinds": fmt_nl(parse_utc(v["sinds"]))[:16] if v.get("sinds") else "—"}
+        info["rem"] = {leg: bool(json.loads(r[0])) if (r := c.execute("SELECT value FROM state WHERE key=?",
                                                                             (f"leren_rem_{leg}",)).fetchone()) else False
-                           for leg in ("G1", "W3")}
+                           for leg in ("G1", "W3", "R")}
     return info
 
 

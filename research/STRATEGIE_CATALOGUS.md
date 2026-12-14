@@ -97,3 +97,9 @@ Data goud: M1 dec-2024 t/m nov-2026 (Pepperstone), H4/D1 sinds 2006; vanaf 01-12
 Let op: Forex Tester-zilver bevat 25 foute minuten (jan-2011, prijzen tot 2.747); zilvercontroles vanaf 06-12 op opgeschoonde data (afwijking > 20% van mediaan verwijderd). G1-zilveruitslag ongewijzigd (+0,149%, t 5,95).
 
 Nieuwe ideeën: voeg een regel toe met datum, bron en script; nooit regels achteraf bijstellen.
+
+## REGIME_SWITCH_R_V1 — trendomslag H1 (EMA50/200, hysterese) — 14-12-2026 — NIET GESLAAGD (toch op demo, besluit eigenaar)
+Vooraf vastgelegd: research/prereg_regime_r.md (commit ce76e9d vóór de run). Script research/regime_r.py.
+R_basis (doel 2R): ontwikkeling +0,03R (n 333, t 0,4) · validatie −0,02R (n 147) · test +0,03R (n 141) · 2025-26 +0,14R
+(n 51, info). Max daling 26,7R, langste verliesreeks 11. Varianten doel 1R en met D1-filter ook ±0R. Vereiste t 3,56.
+Status: ONBEWEZEN; draait op demo als poot R met schaduwleerlus + automatische rem.
