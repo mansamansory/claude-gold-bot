@@ -1174,3 +1174,6 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
   schema wordt niet naar de Anthropic-API gestuurd. Tests 218 OK.
 - 14:08Z (na herstel): model vult nu vertrouwen + reden in (0,50, dalende trend), maar stop/doel nog buiten grenzen
   → geen meting. Extra: toegestane stop in USD in het marktbeeld + log "AI-voorstel niet meetbaar" met ruwe getallen.
+- 14:13Z: log toonde {"sl_afstand_usd": 3700, "tp_afstand_usd": 3700} — qwen3 vult de koers in. Herstel: model rekent
+  niet meer; kiest stop klein/middel/groot (0,3/0,5/0,7%) + doel_x 1,5/2/3/4 (schema-enum); code rekent USD uit
+  (normalize). Valt altijd binnen de codegrenzen → elk uur meetbaar.

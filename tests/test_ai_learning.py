@@ -97,9 +97,13 @@ class LearnerTest(unittest.TestCase):
         snap = build_snapshot(T0, None, [], [], [], {}, self.db)
         self.assertEqual(snap["jouw_recente_lessen"][0]["uitkomst_r"], -1.02)
         self.assertEqual(snap["jouw_gemeten_resultaten"]["n"], 1)
-        from types import SimpleNamespace
-        snap = build_snapshot(T0, SimpleNamespace(bid=3999.0, ask=4001.0), [], [], [], {}, self.db)
-        self.assertEqual((snap["toegestaan"]["stop_usd_min"], snap["toegestaan"]["stop_usd_max"]), (10.0, 32.0))
+
+    def test_model_does_not_calculate_prices(self):
+        from strategy.ai_trader import normalize
+        d = normalize({"actie": "NIETS", "voorkeur": "BUY", "stop": "middel", "doel_x": 3, "vertrouwen": .5}, 4000)
+        self.assertEqual((d["sl_afstand_usd"], d["tp_afstand_usd"]), (20.0, 60.0))
+        self.assertEqual(proposal(d, 4000)["voorstel"], "BUY")
+        self.assertEqual(normalize({"stop": "groot", "doel_x": 99}, 4000)["tp_afstand_usd"], 112.0)   # max 4x
 
     def test_weekend_review_builds_workbook_into_prompt(self):
         for i in range(20):

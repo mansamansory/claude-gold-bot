@@ -31,16 +31,18 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS ai_decisions (id INTEGER PRIMARY KEY, ts_
  prijs REAL, sl_afstand REAL, tp_afstand REAL, vertrouwen REAL, reden TEXT, status TEXT, tokens_in INTEGER,
  tokens_out INTEGER)"""
 SYSTEM = """You are the AI trading leg of a gold (XAUUSD) bot that trades a DEMO account. Every hour you receive a
-market snapshot. Decide one action: BUY, SELL, NOTHING, or CLOSE (only to close YOUR OWN open AI position).
-Be selective: NOTHING is the right answer most hours. You learn from measured results: the snapshot contains your
-own shadow-measured results and recent lessons; use them. Costs are ~0.01% of price per trade; most simple patterns in
-gold have no edge after costs, so only trade when the snapshot gives a concrete, explainable reason.
-Rules enforced by code: stop distance in USD must be between toegestaan.stop_usd_min and stop_usd_max (0.25%-0.8%
-of price); target 1.5-5x the stop; at most one AI position.
-ALWAYS fill "voorkeur" (the direction you lean to) and stop/target, also when actie is NIETS: every hour is
+market snapshot. Decide one action: BUY, SELL, NIETS (nothing), or SLUIT (close ONLY your own open AI position).
+Be selective: NIETS is the right answer most hours. You learn from measured results: the snapshot contains your
+own shadow-measured results and recent lessons; use them. Costs are ~0.01% of price per trade; most simple patterns
+in gold have no edge after costs, so only trade when the snapshot gives a concrete, explainable reason.
+You do NOT calculate prices. Choose a stop size and a target multiple; the code converts them to USD:
+stop "klein" = 0.3% of price, "middel" = 0.5%, "groot" = 0.7%; doel_x = target as multiple of the stop (1.5, 2, 3 or 4).
+At most one AI position; risk size and all limits are fixed by code.
+ALWAYS fill "voorkeur" (the direction you lean to), stop and doel_x, also when actie is NIETS: every hour is
 measured afterwards so you can learn which situations and confidence levels really work.
-Reply with ONLY one JSON object, no other text:
-{"actie": "BUY|SELL|NIETS|SLUIT", "voorkeur": "BUY|SELL", "sl_afstand_usd": number, "tp_afstand_usd": number,
+"vertrouwen" = your probability-like confidence 0.0-1.0 that a trade in your voorkeur direction ends positive.
+Reply with ONLY one JSON object:
+{"actie": "BUY|SELL|NIETS|SLUIT", "voorkeur": "BUY|SELL", "stop": "klein|middel|groot", "doel_x": 1.5|2|3|4,
  "vertrouwen": 0.0-1.0, "reden": "max 200 characters in Dutch"}"""
 
 
@@ -49,9 +51,26 @@ Reply with ONLY one JSON object, no other text:
 DECISION_SCHEMA = {"type": "object", "properties": {
     "actie": {"type": "string", "enum": ["BUY", "SELL", "NIETS", "SLUIT"]},
     "voorkeur": {"type": "string", "enum": ["BUY", "SELL"]},
-    "sl_afstand_usd": {"type": "number"}, "tp_afstand_usd": {"type": "number"},
+    "stop": {"type": "string", "enum": ["klein", "middel", "groot"]},
+    "doel_x": {"type": "number", "enum": [1.5, 2, 3, 4]},
     "vertrouwen": {"type": "number"}, "reden": {"type": "string"}},
-    "required": ["actie", "voorkeur", "sl_afstand_usd", "tp_afstand_usd", "vertrouwen", "reden"]}
+    "required": ["actie", "voorkeur", "stop", "doel_x", "vertrouwen", "reden"]}
+STOP_PCT = {"klein": 0.003, "middel": 0.005, "groot": 0.007}
+
+
+def normalize(d: dict | None, price: float) -> dict | None:
+    """Stopkeuze + doelfactor → dollars (het model rekent zelf niet; gezien op de pc: qwen3 vulde de koers in)."""
+    if not d or not price:
+        return d
+    pct = STOP_PCT.get(str(d.get("stop", "")).lower())
+    if pct is None:
+        return d
+    try:
+        x = float(d.get("doel_x", 2))
+    except (TypeError, ValueError):
+        x = 2.0
+    x = min(4.0, max(1.5, x))
+    return {**d, "sl_afstand_usd": round(pct * price, 2), "tp_afstand_usd": round(pct * price * x, 2)}
 
 
 def parse_decision(text: str) -> dict | None:
@@ -248,7 +267,7 @@ class AITrader:
             resp = self.post(body)
             text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
             use = resp.get("usage", {})
-            raw = parse_decision(text)
+            raw = normalize(parse_decision(text), price)
             d = validate(raw, price, self.min_conf)
             from strategy.ai_learning import proposal
             if raw and proposal(raw, price) is None:
@@ -328,9 +347,6 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
     snap = {"tijd_utc": iso(now), "tijd_ny": ny.strftime("%a %Y-%m-%d %H:%M"),
             "prijs": {"bid": tick.bid, "ask": tick.ask, "mid": round((tick.bid + tick.ask) / 2, 2)} if tick else {},
             "spread": spread,
-            "toegestaan": ({"stop_usd_min": round(0.0025 * (tick.bid + tick.ask) / 2, 2),
-                            "stop_usd_max": round(0.008 * (tick.bid + tick.ask) / 2, 2),
-                            "doel": "tussen 1,5x en 5x jouw stop_usd"} if tick else {}),
             "trend": {"uur": name[rg["H1"]], "dag": name[rg["D1"]]},
             "h1_laatste_48": [[c.open_utc.strftime("%m-%d %H"), round(c.open, 2), round(c.high, 2), round(c.low, 2),
                                round(c.close, 2)] for c in h1[-48:]],
