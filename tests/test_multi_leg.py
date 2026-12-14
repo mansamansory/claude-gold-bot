@@ -100,7 +100,8 @@ class RegimeTest(unittest.TestCase):
 
 
 class EngineMultiLegTest(unittest.TestCase):
-    def make(self):
+    @staticmethod
+    def make(_self=None):
         cfg = json.loads(json.dumps(CFG))
         cfg["data"]["sessions_server_time"] = {d: [["00:00", "24:00"]] for d in market.DAYS}
         cfg["alerts"] = {"short_glitch_seconds": 0}
@@ -134,3 +135,60 @@ class EngineMultiLegTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EngineEfficiencyTest(unittest.TestCase):
+    def test_retry_after_spread_block_and_cache(self):
+        e, b = EngineMultiLegTest.make(None)
+        calls = []
+        orig = b.candles
+        b.candles = lambda tf, n: (calls.append(tf), orig(tf, n))[1]
+        with mock.patch.object(RegimeR, "entry_allowed", staticmethod(lambda slot: (True, ""))):
+            self.assertTrue(e.startup())
+            b.set_tick(2000.0, 2001.0)                       # spread 100 punten > limiet 40 → geblokkeerd
+            e.step()
+            self.assertEqual(b.sent_orders, [])
+            self.assertTrue(e.db.conn.execute("SELECT COUNT(*) FROM signals WHERE outcome LIKE 'GEBLOKKEERD%Spread%'")
+                            .fetchone()[0] >= 1)
+            b.set_tick(2000.0, 2000.2)                       # spread weer normaal → volgende minuut opnieuw
+            e.last_eval_candle = None
+            e.step()
+        self.assertEqual(len(b.sent_orders), 1)
+        self.assertTrue(b.sent_orders[0]["comment"].startswith("CGB-R-"))
+        e.last_eval_candle = None
+        e.step()
+        self.assertEqual(len(b.sent_orders), 1)              # geen tweede R-positie
+        self.assertIn("Hoofdlus", e.perf_line())
+
+    def test_g1w3_release(self):
+        from strategy.weekend_g1_w3 import WeekendG1W3Strategy
+        s = WeekendG1W3Strategy({})
+        fri = datetime(2026, 12, 18, 19, 1, tzinfo=UTC)      # vrijdag 14:01 NY
+        m1 = [Candle(fri, 4000, 4000, 4000, 4000)]
+        sig = s.evaluate(m1, [], [])
+        self.assertEqual(sig.action, BUY)
+        self.assertEqual(s.evaluate(m1, [], []).action, HOLD)   # zonder release: niet opnieuw
+        s.release(sig)
+        self.assertEqual(s.evaluate(m1, [], []).action, BUY)    # na release: opnieuw binnen het venster
+
+    def test_h1_cache(self):
+        e, b = EngineMultiLegTest.make(None)
+        calls = []
+        orig = b.candles
+        b.candles = lambda tf, n: (calls.append(tf), orig(tf, n))[1]
+        t = datetime(2026, 12, 15, 10, 20, tzinfo=UTC)
+        e._candles_cached("H1", 1000, t)
+        e._candles_cached("H1", 1000, t + timedelta(minutes=5))
+        self.assertEqual(calls.count("H1"), 1)
+        e._candles_cached("H1", 1000, t + timedelta(minutes=41))  # nieuw uur
+        self.assertEqual(calls.count("H1"), 2)
+
+
+class CloseSignalRegressionTest(unittest.TestCase):
+    def test_overview_and_chart_after_close_signal(self):
+        e, b = EngineMultiLegTest.make(None)
+        e.startup()
+        e.db.signal(Signal("CLOSE", "W3: maandag voorbij", datetime.now(UTC), meta={"leg": "W3"}), "AUTO_DEMO", "CLOSE FILLED")
+        self.assertIn("OVERZICHT", e.overview())
+        png, cap = e.chart("/grafiek M15")
+        self.assertIsNotNone(png)

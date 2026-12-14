@@ -182,8 +182,11 @@ class NewsService:
             if not snap.headlines and self._snap.headlines:
                 snap.headlines = self._snap.headlines
             self._snap = snap
-        if errs:
-            log.warning("Nieuwsfeed deels mislukt: %s", "; ".join(errs))
+        real = [e for e in errs if "tijdelijk overgeslagen" not in e]   # bewuste pauze na 429/403 = geen nieuwe fout
+        if real:
+            log.warning("Nieuwsfeed deels mislukt: %s", "; ".join(real))
+        elif errs:
+            log.debug("Nieuwsfeed: bronnen in pauze: %s", "; ".join(errs))
         return snap
 
     def snapshot(self) -> NewsSnapshot:

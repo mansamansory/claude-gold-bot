@@ -33,6 +33,15 @@ class WeekendG1W3Strategy:
         self._open_leg: str | None = None
         self.brake = lambda leg: False   # gezet door de engine (leerlus): True = poot automatisch gepauzeerd
 
+    def release(self, sig) -> None:
+        """Engine: instap werd vóór verzending tegengehouden → binnen het venster opnieuw proberen."""
+        leg = sig.meta.get("leg")
+        if leg in ("G1", "W3") and sig.candle_utc is not None:
+            day = sig.candle_utc.astimezone(NY_TZ).date()
+            self._done.discard((leg, day))
+            if self._open_leg == leg:
+                self._open_leg = None
+
     @staticmethod
     def _in(t: dtime, a: str, b: str) -> bool:
         return dtime.fromisoformat(a) <= t < dtime.fromisoformat(b)

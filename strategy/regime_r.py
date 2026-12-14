@@ -81,6 +81,12 @@ class RegimeR:
             return False, "dagpauze 16-18 NY"
         return True, ""
 
+    def release(self, sig) -> None:
+        """Engine: instap werd vóór verzending tegengehouden → binnen 5 min na het H1-slot opnieuw proberen."""
+        slot = self.state.get("h1_slot")
+        if slot is not None:
+            self._done.discard(slot)
+
     def evaluate(self, m1: list[Candle], h1: list[Candle], position=None) -> Signal:
         if not m1:
             return Signal(HOLD, "Geen candles")

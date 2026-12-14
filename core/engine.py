@@ -77,6 +77,8 @@ class Engine:
         from strategy.manual_learning import ManualTracker
         self.manual = ManualTracker(db, tg, cfg.get("manual", {}))   # handmatige trades: alleen lezen + leren
         self._news_seen = None
+        self.perf = {"n": 0, "sum": 0.0, "max": 0.0, "traag": 0}   # duur hoofdlus (ms) sinds start
+        self._tf_cache: dict = {}    # H1/D1-candles: alleen opnieuw ophalen als er een nieuwe candle kan zijn
 
     # ------------------------------------------------------------------ modus
     @property
@@ -153,7 +155,9 @@ class Engine:
         poll = self.cfg["loop"]["poll_seconds"]
         while self.running:
             try:
+                t0 = time.perf_counter()
                 self.step()
+                self._perf_add((time.perf_counter() - t0) * 1000)
             except Exception as e:  # nooit stil crashen; geen nieuwe trades bij onbekende fout
                 log.exception("Onverwachte fout in hoofdlus")
                 self.db.event("ERROR", "EXCEPTION", repr(e))
@@ -262,18 +266,21 @@ class Engine:
 
         if status != market.OPEN:
             return
+        probe = closed_only(self.broker.candles("M1", 3) or [], "M1", now)
+        if not probe or probe[-1].open_utc == self.last_eval_candle:
+            return  # alleen evalueren bij een NIEUWE afgeronde M1-candle (goedkope controle: 3 candles)
         m1 = closed_only(self.broker.candles("M1", 300), "M1", now)
         if not m1 or m1[-1].open_utc == self.last_eval_candle:
-            return  # alleen evalueren bij een NIEUWE afgeronde M1-candle
+            return
         self.last_eval_candle = m1[-1].open_utc
         m5 = closed_only(self.broker.candles("M5", 300), "M5", now)
         m15 = closed_only(self.broker.candles("M15", 300), "M15", now)
         if hasattr(self.strategy, "evaluate_all"):
-            h1 = closed_only(self.broker.candles("H1", 1000) or [], "H1", now)
+            h1 = self._candles_cached("H1", 1000, now)
             sigs = self.strategy.evaluate_all(m1, m5, m15, h1, self._legs(positions))
             if self.rlearner is not None:
                 try:  # bewaking/leerlus mag de bot nooit hinderen
-                    d1 = closed_only(self.broker.candles("D1", 400) or [], "D1", now)
+                    d1 = self._candles_cached("D1", 400, now)
                     self.rlearner.step(now, m1, h1, d1)
                 except Exception as e:
                     log.exception("Regime-leerlus fout")
@@ -291,6 +298,16 @@ class Engine:
             self.db.signal(sig, self.mode, "GEBLOKKEERD: één positie per poot")
             return
         self._handle_signal(sig, tick, acc, positions, ctx)
+
+    def _release(self, sig: Signal) -> None:
+        """Instap tegengehouden VÓÓR verzending (spread, risico, nieuws, marge, open order): de strategie mag het
+        binnen haar eigen instapvenster de volgende minuut opnieuw proberen. Nooit na een verzonden order."""
+        fn = getattr(self.strategy, "release", None)
+        if fn is not None and sig.action in (BUY, SELL):
+            try:
+                fn(sig)
+            except Exception:
+                log.exception("release mislukt")
 
     def _legs(self, positions) -> dict:
         """Poot per open botpositie, uit het ordercommentaar CGB-<poot>-…; oude posities: BUY=G1, SELL=W3."""
@@ -329,11 +346,35 @@ class Engine:
             self._problem_alerted = True
             self.tg.send(M.alert("DATAPROBLEEM", f"Status: {self.status}. Geen nieuwe trades."))
 
+    def _perf_add(self, ms: float) -> None:
+        p = self.perf
+        p["n"] += 1
+        p["sum"] += ms
+        p["max"] = max(p["max"], ms)
+        if ms > 1000:
+            p["traag"] += 1
+
+    def perf_line(self) -> str:
+        p = self.perf
+        if not p["n"]:
+            return "Hoofdlus: nog geen metingen"
+        return (f"Hoofdlus: gem {p['sum'] / p['n']:.0f} ms, max {p['max']:.0f} ms, {p['traag']}× > 1 s "
+                f"({p['n']} rondes)")
+
+    def _candles_cached(self, tf: str, count: int, now):
+        """H1/D1 alleen opnieuw ophalen bij een nieuw uur (H1: ook de eerste 3 minuten, zodat de net
+        gesloten candle zeker binnen is). Scheelt elke minuut ±1400 candles ophalen."""
+        key = (now.date(), now.hour, now.minute < 3) if tf == "H1" else (now.date(), now.hour)
+        c = self._tf_cache.get(tf)
+        if c is None or c[0] != key or (tf == "H1" and key[2]):
+            self._tf_cache[tf] = (key, closed_only(self.broker.candles(tf, count) or [], tf, now))
+        return self._tf_cache[tf][1]
+
     def _heartbeat(self) -> None:
         if time.time() - self.last_heartbeat >= self.cfg["loop"]["heartbeat_minutes"] * 60:
             self.last_heartbeat = time.time()
-            self.db.event("INFO", "HEARTBEAT", f"status={self.status} mode={self.mode}")
-            log.info("Heartbeat: status=%s mode=%s", self.status, self.mode)
+            self.db.event("INFO", "HEARTBEAT", f"status={self.status} mode={self.mode} | {self.perf_line()}")
+            log.info("Heartbeat: status=%s mode=%s | %s", self.status, self.mode, self.perf_line())
 
     TERMINAL_WAIT_S = 600   # zolang de terminal zelf leeft: 10 min wachten op eigen herstel van MT5
 
@@ -557,6 +598,7 @@ class Engine:
             ev = self.news.blackout(now)
             if ev:
                 self.db.signal(sig, mode, f"GEBLOKKEERD: nieuws-blackout {ev.title} {iso(ev.time_utc)}")
+                self._release(sig)
                 log.info("Signaal %s geblokkeerd door nieuws: %s", sig.action, ev.title)
                 return
 
@@ -567,6 +609,7 @@ class Engine:
         if not decision.allowed or vol is None:
             reasons = decision.reasons + ([] if vol is not None else [why])
             self.db.signal(sig, mode, "GEBLOKKEERD: " + "; ".join(reasons))
+            self._release(sig)
             log.info("Signaal %s geblokkeerd: %s", sig.action, reasons)
             return
         risk_pct = risk_money / acc.equity * 100
@@ -590,10 +633,12 @@ class Engine:
             return False
         if self.db.pending_orders_with_ts():
             self.db.signal(sig, mode, "GEBLOKKEERD: onopgeloste eerdere order")
+            self._release(sig)
             return False
         ok, mmsg = self.broker.check_margin(sig.action, vol)
         if not ok:
             self.db.signal(sig, mode, f"GEBLOKKEERD: {mmsg}")
+            self._release(sig)
             return False
         leg = sig.meta.get("leg")
         cid = f"{self.prefix}-{leg}-{uuid.uuid4().hex[:8]}" if leg else f"{self.prefix}-{uuid.uuid4().hex[:10]}"
@@ -880,7 +925,10 @@ class Engine:
         tf = parts[1].upper() if len(parts) > 1 and parts[1].upper() in ("M5", "M15", "H1", "H4") else "M15"
         if not self.broker.is_connected():
             return None, "Grafiek niet beschikbaar: geen verbinding met MT5."
-        cs = self.broker.candles(tf, 96)
+        try:
+            cs = self.broker.candles(tf, 96)
+        except Exception as e:
+            return None, f"Grafiek nu niet beschikbaar ({type(e).__name__}): de serverklok wordt nog geverifieerd — dat lukt zodra de markt koersen geeft."
         if not cs:
             return None, f"Grafiek niet beschikbaar: geen {tf}-candles."
         levels, lines = [], []
@@ -888,7 +936,8 @@ class Engine:
             levels += [(p.price_open, WHITE, False), (p.sl, DN, True), (p.tp, UP, True)]
             lines.append(f"{p.side} {p.volume} @ {p.price_open:.2f} SL {p.sl:.2f} TP {p.tp:.2f} ({p.profit:+.2f})")
         markers, start = [], iso(cs[0].open_utc)
-        rows = self.db.conn.execute("SELECT ts_utc, action, entry_ref FROM signals WHERE action != 'HOLD' AND ts_utc >= ? "
+        rows = self.db.conn.execute("SELECT ts_utc, action, entry_ref FROM signals WHERE action IN ('BUY', 'SELL') "
+                                    "AND entry_ref IS NOT NULL AND ts_utc >= ? "
                                     "ORDER BY ts_utc", (start,)).fetchall()
         for ts, action, entry in rows:
             idx = max([i for i, c in enumerate(cs) if iso(c.open_utc) <= ts] or [0])
@@ -947,6 +996,7 @@ class Engine:
         except Exception:
             pass
         lines.append(f"Waakhond: {self._watchdog_line()}")
+        lines.append(self.perf_line())
         lines.append(f"Tijd: {fmt_nl(now)}")
         return "\n".join(lines)
 
@@ -1003,7 +1053,8 @@ class Engine:
         if self.learner is not None:
             L.append(self.learner.summary_line())
         L.append(self.manual.summary_line())
-        last = self.db.conn.execute("SELECT ts_utc, action, entry_ref FROM signals WHERE action != 'HOLD' "
+        last = self.db.conn.execute("SELECT ts_utc, action, entry_ref FROM signals WHERE action IN ('BUY', 'SELL') "
+                                    "AND entry_ref IS NOT NULL "
                                     "ORDER BY ts_utc DESC LIMIT 1").fetchone()
         if last:
             L.append(f"Laatste signaal: {last[1]} {last[2]:.2f} op {fmt_nl(parse_iso(last[0]))[:16]} NL")

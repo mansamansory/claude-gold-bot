@@ -1031,3 +1031,17 @@ Modus standaard READ_ONLY. AUTO_LIVE technisch geblokkeerd. Geheimen alleen in c
   Common\Files\cgb_tekeningen.json schrijft. Eigenaar installeert het één keer (MetaEditor → F7 → op XAUUSD-grafiek).
   NIET GETEST op de pc (hier geen MetaEditor); compileerfouten melden.
 - Tests: tests/test_manual_learning.py; suite OK. Status: GETEST (simulator).
+
+## 14-12 10:40 NL: engine efficiënter en slimmer (opdracht eigenaar)
+Bevindingen uit logs/bot.log + code: elke 2 s 300 M1-candles ophalen om een nieuwe candle te zien; H1/D1 (1400 candles)
+elke minuut; tegengehouden instap (spread/risico/nieuws) = hele week gemist; grafiekknop crasht vóór klokverificatie;
+ruis in log door nieuwsbronnen in pauze; BUG: na een CLOSE-signaal (instapprijs leeg) faalden /grafiek, grafieken bij
+meldingen en /alles.
+- Nieuwe-candle-controle met 3 candles i.p.v. 300; volledige set alleen bij een nieuwe candle.
+- H1/D1-cache: alleen opnieuw ophalen bij een nieuw uur (H1 ook de eerste 3 min van het uur).
+- Lusduur gemeten (gem/max/aantal > 1 s): in /gezondheid en elke heartbeat.
+- Herkansing: instap die VÓÓR verzending wordt tegengehouden mag binnen het eigen venster opnieuw (G1/W3 15 min,
+  R 5 min). Nooit na een verzonden order (geen dubbele orders).
+- Grafiek vóór klokverificatie: nette melding. Nieuwsbronnen in pauze: niet meer als waarschuwing gelogd.
+- BUG opgelost: signalen zonder instapprijs (CLOSE) uitgesloten in grafiek en /alles.
+- Tests: 181, alle OK. Status: GETEST (simulator).

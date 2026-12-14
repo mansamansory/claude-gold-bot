@@ -40,5 +40,8 @@ class MultiLegStrategy:
         out.append(self.r.evaluate(m1, h1, legs.get("R")))
         return out
 
+    def release(self, sig) -> None:
+        (self.r if sig.meta.get("leg") == "R" else self.g1w3).release(sig)
+
     def evaluate(self, m1, m5, m15, position_side=None) -> Signal:   # compatibiliteit (backtest/tests)
         return self.g1w3.evaluate(m1, m5, m15, position_side)
