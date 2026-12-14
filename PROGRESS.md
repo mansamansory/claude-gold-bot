@@ -1006,3 +1006,8 @@ Modus standaard READ_ONLY. AUTO_LIVE technisch geblokkeerd. Geheimen alleen in c
   (bij 2% ≈ 50%). Eigenaar koos 'direct op demo'; label ONBEWEZEN, automatische rem (12 trades −6R of 8 verlies op rij).
 - Regimebewaking uur (H1) + dag (D1): elke omslag → Telegram; /regime; in /alles en op het dashboard.
 - Tests: tests/test_multi_leg.py; volledige suite OK. Status: GETEST (simulator). Op de pc: na uitrol + herstart.
+
+## 14-12 09:10 NL: vraag eigenaar "strategieën met aantoonbaar voordeel — nu echt aan het werk"
+- Plan: A) andere informatie (VIX, Fed/CPI/banencijfers), B) portefeuille van kleine effecten (G1+W3+kerst+januari)
+  als geheel toetsen, C) wekelijks demoresultaat bijhouden, D) advies: R terug naar 0,25–0,5% tot bewezen (besluit eigenaar).
+- Ronde 12A VIX (vooraf vastgelegd, commit 65bcaff): NIET GESLAAGD (V1, V2). Teller nu 136 hypothesen, vereiste t 3,56.

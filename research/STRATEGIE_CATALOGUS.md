@@ -103,3 +103,5 @@ Vooraf vastgelegd: research/prereg_regime_r.md (commit ce76e9d vóór de run). S
 R_basis (doel 2R): ontwikkeling +0,03R (n 333, t 0,4) · validatie −0,02R (n 147) · test +0,03R (n 141) · 2025-26 +0,14R
 (n 51, info). Max daling 26,7R, langste verliesreeks 11. Varianten doel 1R en met D1-filter ook ±0R. Vereiste t 3,56.
 Status: ONBEWEZEN; draait op demo als poot R met schaduwleerlus + automatische rem.
+| 14-12 | 12A V1 VIX-angstpiek (≥ +20%) → goud long 5 dagen | ronde12_vix | ontw +0,34 R t 1,15 (n 45) · val −0,34 · test −0,65 · zilver test −1,24 | AFGEVALLEN |
+| 14-12 | 12A V2 idem, alleen als goud die dag daalde (liquidatie-herstel) | ronde12_vix | ontw +0,69 t 1,55 (n 22) · val −0,91 · test +0,01 · zilver negatief | AFGEVALLEN (observatie, niet getoetst: na 2014 doet goud het ná angstpieken juist slechter dan altijd-long) |
