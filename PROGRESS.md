@@ -1064,3 +1064,15 @@ meldingen en /alles.
 - Dashboard leest de HTML per verzoek (updates zonder herstart van het dashboard).
 - BUILD_EXE.bat: pywebview + pystray + pillow, weigert te bouwen als de app open is.
 - Volgende: M2 installatiehulp (eigen MT5/Telegram per gebruiker, demo afdwingen), M3 deelbaar pakket + updates.
+
+## 14-12 12:10 NL: deelnemen aan de hoofd-engine (besluiten eigenaar: hub op eigen pc via Tailscale; resultaten
+zonder bedragen; terugweg alleen update-aanbod)
+- core/telemetry.py: opt-in (standaard UIT voor deelnemers; /deelnemen aan|uit|status), elke 15 min in een eigen draad
+  (handelslus wacht nooit). Deelt trades in R/%, signalen, schaduwmetingen, handmatige trades + notitie, trendomslagen,
+  waarschuwingen; NOOIT geheimen, accountnummer of bedragen. Watermerk schuift alleen op na geslaagde verzending.
+- tools/hub.py: hoofd-engine op poort 8790, alleen localhost + Tailscale (100.64.0.0/10), data/hub.sqlite per
+  anonieme code, dubbel = één keer, max 2 MB, voert niets uit. --rapport = overzicht per deelnemer/poot.
+  Update-aanbod via data/hub_release.json → melding in de Telegram van de deelnemer, installeren alleen zelf.
+- Bij de eigenaar: deelnemen AAN naar 127.0.0.1:8790, hub AAN; waakhond houdt de hub draaiende; app start hem ook.
+- DEELNEMEN.md: uitleg voor deelnemers (wat wel/niet, aan/uit, verwijderen, demo, geen advies).
+- Tests 189 OK. Status: GETEST. Deelnemers kunnen pas aansluiten als Tailscale op de pc van de eigenaar draait.

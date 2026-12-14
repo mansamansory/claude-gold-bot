@@ -51,6 +51,28 @@ def bot_running() -> bool:
         return True
 
 
+def settings() -> dict:
+    try:
+        return json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def hub_running() -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", 8790), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
+def start_hub() -> str:
+    """Alleen bij de beheerder (settings.json → hub.enabled): hoofd-engine onzichtbaar starten."""
+    if not settings().get("hub", {}).get("enabled") or hub_running():
+        return ""
+    return spawn([str(ROOT / "tools" / "hub.py")]) or "Hoofd-engine gestart."
+
+
 def dashboard_running() -> bool:
     try:
         with socket.create_connection(("127.0.0.1", port()), timeout=0.5):
@@ -100,7 +122,7 @@ def start_dashboard(open_browser: bool = True) -> str:
 
 
 def status() -> dict:
-    s = {"bot": bot_running(), "dashboard": dashboard_running(), "waakhond": "niet geïnstalleerd",
+    s = {"bot": bot_running(), "dashboard": dashboard_running(), "hub": hub_running(), "waakhond": "niet geïnstalleerd",
          "modus": "—", "laatste": "—", "markt": "—"}
     wd = ROOT / "data" / "watchdog_state.json"
     if wd.exists():
@@ -210,7 +232,7 @@ def gui() -> None:
         root.after(3000, refresh)
 
     def autostart():
-        out = [start_bot()]
+        out = [start_bot(), start_hub()]
         if not dashboard_running():
             out.append(start_dashboard(False))
         say(" ".join(x for x in out if x))

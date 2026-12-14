@@ -76,6 +76,10 @@ class Engine:
             self.strategy.brake = self.learner.braked
         from strategy.manual_learning import ManualTracker
         self.manual = ManualTracker(db, tg, cfg.get("manual", {}))   # handmatige trades: alleen lezen + leren
+        from core.config import ROOT as _ROOT
+        from core.telemetry import Telemetry
+        self.telemetry = Telemetry(cfg, db, _ROOT)                # deelnemen aan de hoofd-engine (opt-in)
+        self._tele_thread = None
         self._news_seen = None
         self.perf = {"n": 0, "sum": 0.0, "max": 0.0, "traag": 0}   # duur hoofdlus (ms) sinds start
         self._tf_cache: dict = {}    # H1/D1-candles: alleen opnieuw ophalen als er een nieuwe candle kan zijn
@@ -180,6 +184,7 @@ class Engine:
         if getattr(self.tg, "outbox", None):
             self.tg.flush()
         self._heartbeat()
+        self._telemetry_tick()
         self._news_tick(now)
         self._housekeeping(now)
         if self.btc is not None:
@@ -345,6 +350,36 @@ class Engine:
         if self._problem and not self._problem_alerted and time.time() - self._problem[1] >= self.alert_delay:
             self._problem_alerted = True
             self.tg.send(M.alert("DATAPROBLEEM", f"Status: {self.status}. Geen nieuwe trades."))
+
+    def _telemetry_tick(self) -> None:
+        """Versturen naar de hub in een eigen draad: de handelslus wacht nooit op het netwerk."""
+        if not self.telemetry.enabled or (self._tele_thread and self._tele_thread.is_alive()):
+            return
+        if time.time() < self.telemetry.next_send:
+            return
+        import sqlite3 as _sq
+        import threading
+
+        def run():
+            try:
+                from data.db import Database
+                own = Database(db_path)
+                try:
+                    res = self.telemetry.step(db=own)
+                finally:
+                    own.conn.close()
+                if res.startswith("update:"):
+                    _, ver, notes = res.split(":", 2)
+                    self.tg.send(f"{M.HEADER}\n\n🆕 Nieuwe versie {ver} beschikbaar bij de beheerder.\n{notes}\n"
+                                 "Er verandert niets tot jij hem zelf installeert.")
+            except (_sq.Error, OSError, ValueError) as e:
+                log.info("Deelnemen: %s", e)
+            except Exception:
+                log.exception("Deelnemen fout")
+        from pathlib import Path
+        db_path = Path(self.db.conn.execute("PRAGMA database_list").fetchone()[2])
+        self._tele_thread = threading.Thread(target=run, daemon=True)
+        self._tele_thread.start()
 
     def _perf_add(self, ms: float) -> None:
         p = self.perf
@@ -851,6 +886,9 @@ class Engine:
                     continue
                 if cmd == "/auto":
                     self.auto_panel()
+                    continue
+                if cmd == "/deelnemen":
+                    self.tg.send(self.telemetry.command(item))
                     continue
                 if cmd == "/handmatig":
                     self.tg.send(self.manual.report())

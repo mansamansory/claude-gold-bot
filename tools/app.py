@@ -144,6 +144,7 @@ def make_tray(window, stop: threading.Event):
 
 def main() -> int:
     L.start_bot()
+    L.start_hub()
     if not L.dashboard_running():
         L.start_dashboard(False)
     try:

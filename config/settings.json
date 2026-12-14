@@ -172,6 +172,16 @@
   "weekend_observer": {
     "enabled": true
   },
+  "deelnemen": {
+    "_uitleg": "Gegevens delen met de hoofd-engine (zie DEELNEMEN.md). Standaard UIT voor deelnemers; aan/uit via /deelnemen.",
+    "enabled": true,
+    "hub_url": "http://127.0.0.1:8790",
+    "interval_minutes": 15
+  },
+  "hub": {
+    "_uitleg": "Alleen bij de beheerder: de app start de hoofd-engine (tools/hub.py, poort 8790, alleen Tailscale).",
+    "enabled": true
+  },
   "dashboard": {
     "remote": false,
     "port": 8765

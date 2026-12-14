@@ -146,6 +146,29 @@ def start_bot(state: dict, now_s: float) -> None:
             subprocess.Popen(["cmd", "/c", "start", "", str(ROOT / "START_BOT.bat")], cwd=str(ROOT))
 
 
+def ensure_hub() -> str:
+    """Bij de beheerder (settings.json → hub.enabled): houdt de hoofd-engine draaiende (poort 8790)."""
+    import socket
+    try:
+        cfg = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    if not cfg.get("hub", {}).get("enabled"):
+        return ""
+    try:
+        with socket.create_connection(("127.0.0.1", 8790), timeout=0.5):
+            return "ok"
+    except OSError:
+        pass
+    pyw = ROOT / ".venv" / "Scripts" / "pythonw.exe"
+    if sys.platform == "win32" and pyw.exists():
+        subprocess.Popen([str(pyw), str(ROOT / "tools" / "hub.py")], cwd=str(ROOT), creationflags=0x8 | 0x200 | 0x08000000,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        log("hoofd-engine (hub) gestart")
+        return "gestart"
+    return ""
+
+
 def build_exe() -> str:
     """Eenmalig (bestand data/BUILD_EXE, op verzoek eigenaar): bouwt 'Claude Gold Bot.exe' op de achtergrond.
     Klaar-melding via data/BUILD_KLAAR (wordt de volgende minuut via Telegram gemeld)."""
@@ -205,6 +228,7 @@ def main() -> int:
     if sys.platform == "win32":
         power_never()
         build_exe()
+        ensure_hub()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()
