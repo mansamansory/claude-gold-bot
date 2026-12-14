@@ -1114,3 +1114,8 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
 - Google News max 1× per 30 min per bron; Telegram-verbrekingen pas na 3× op rij als waarschuwing.
 - /gezondheid: databasemodus, aantal HOLD-regels, laatste verzending naar de hoofd-engine.
 - Tests 202 OK. Status: GETEST.
+
+## 14-12 13:30 NL: ronde 12B instapmomenten (vooraf vastgelegd, commit 4ba243e) — NIET GESLAAGD (3/3)
+- PM-fix short: t/m 2014 positief (t 3,4), na de hervorming van de London fix (2015) weg. AM-fix: niets.
+- Uur-van-de-week (keuze op 2003-14, test op 2015-24): samen t −0,3. Grootste uureffecten ±0,02R zitten rond de
+  dagpauze/heropening (17-18 NY) = artefact; kosten ±0,007R per trade. Teller: 139 hypothesen, vereiste t 3,57.

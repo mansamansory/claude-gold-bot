@@ -105,3 +105,6 @@ R_basis (doel 2R): ontwikkeling +0,03R (n 333, t 0,4) · validatie −0,02R (n 1
 Status: ONBEWEZEN; draait op demo als poot R met schaduwleerlus + automatische rem.
 | 14-12 | 12A V1 VIX-angstpiek (≥ +20%) → goud long 5 dagen | ronde12_vix | ontw +0,34 R t 1,15 (n 45) · val −0,34 · test −0,65 · zilver test −1,24 | AFGEVALLEN |
 | 14-12 | 12A V2 idem, alleen als goud die dag daalde (liquidatie-herstel) | ronde12_vix | ontw +0,69 t 1,55 (n 22) · val −0,91 · test +0,01 · zilver negatief | AFGEVALLEN (observatie, niet getoetst: na 2014 doet goud het ná angstpieken juist slechter dan altijd-long) |
+| 14-12 | 12B H1 short rond London PM-fix 14:45→15:15 Londen | ronde12b_instap | ontw +0,011 R t 3,42 (n 2982) · val −0,003 · test −0,006 · zilver negatief | AFGEVALLEN — effect bestond t/m 2014 en verdween na de hervorming van de fix (elektronische LBMA-veiling, maart 2015) |
+| 14-12 | 12B H2 short rond London AM-fix 10:15→10:45 Londen | ronde12b_instap | ontw −0,000 · val −0,009 (t −4,0) · test −0,002 · zilver ontw +0,011 t 5,6 maar val/test negatief | AFGEVALLEN |
+| 14-12 | 12B H3 uur-van-de-week: 5 beste/slechtste uren gekozen op 2003-14, gehandeld 2015-24 | ronde12b_instap | val −0,004 · test +0,002 · samen t −0,32 · zilver samen t 1,97 | AFGEVALLEN — de 'beste uren' rond 17-18 NY zijn de dagpauze/heropening (koersartefact), niet handelbaar |
