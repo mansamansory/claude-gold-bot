@@ -82,7 +82,10 @@ class Engine:
         self.telemetry = Telemetry(cfg, db, _ROOT)                # deelnemen aan de hoofd-engine (opt-in)
         self._tele_thread = None
         self._news_seen = None
-        self.perf = {"n": 0, "sum": 0.0, "max": 0.0, "traag": 0}   # duur hoofdlus (ms) sinds start
+        self.perf = {"n": 0, "sum": 0.0, "max": 0.0, "traag": 0}
+        self._last_hold: dict = {}
+        self.stop_file = getattr(self, "stop_file", None)
+        self._alive_at = 0.0   # duur hoofdlus (ms) sinds start
         self._tf_cache: dict = {}    # H1/D1-candles: alleen opnieuw ophalen als er een nieuwe candle kan zijn
 
     # ------------------------------------------------------------------ modus
@@ -185,6 +188,7 @@ class Engine:
         if getattr(self.tg, "outbox", None):
             self.tg.flush()
         self._heartbeat()
+        self._touch_alive()
         self._telemetry_tick()
         self._news_tick(now)
         self._housekeeping(now)
@@ -351,6 +355,18 @@ class Engine:
         if self._problem and not self._problem_alerted and time.time() - self._problem[1] >= self.alert_delay:
             self._problem_alerted = True
             self.tg.send(M.alert("DATAPROBLEEM", f"Status: {self.status}. Geen nieuwe trades."))
+
+    def _touch_alive(self) -> None:
+        """Elke 30 s data/alive bijwerken (geen databaseschrijfactie): de waakhond ziet een vastgelopen lus binnen 10 min."""
+        if self.stop_file is None or time.time() - self._alive_at < 30:
+            return
+        self._alive_at = time.time()
+        try:
+            p = self.stop_file.parent / "alive"
+            p.touch()
+            os.utime(p, None)
+        except OSError:
+            pass
 
     def _telemetry_tick(self) -> None:
         """Versturen naar de hub in een eigen draad: de handelslus wacht nooit op het netwerk."""
@@ -521,9 +537,11 @@ class Engine:
             try:
                 cut = iso(now - timedelta(days=keep))
                 n = self.db._x("DELETE FROM signals WHERE action=? AND ts_utc<?", (HOLD, cut)).rowcount
+                ncut = iso(now - timedelta(days=self.cfg.get("data", {}).get("keep_news_days", 30)))
+                n += self.db._x("DELETE FROM news WHERE time_utc<?", (ncut,)).rowcount
                 self.db.conn.commit()
                 if n:
-                    self.db.event("INFO", "OPGESCHOOND", f"{n} oude HOLD-signalen (> {keep} dagen) verwijderd")
+                    self.db.event("INFO", "OPGESCHOOND", f"{n} oude HOLD-signalen/nieuwskoppen verwijderd")
             except Exception as e:
                 self.db.event("WARNING", "OPSCHONEN_FOUT", repr(e))
         if nl.weekday() == 6 and nl.strftime("%H:%M") >= "18:00":
@@ -628,7 +646,10 @@ class Engine:
     def _handle_signal(self, sig: Signal, tick, acc, positions, ctx) -> None:
         mode = self.mode
         if sig.action == HOLD:
-            self.db.signal(sig, mode, "HOLD")
+            key = sig.meta.get("leg") or "-"          # alleen opslaan bij een NIEUWE reden (scheelt ±2.900 regels/dag)
+            if self._last_hold.get(key) != (sig.reason, mode):
+                self._last_hold[key] = (sig.reason, mode)
+                self.db.signal(sig, mode, "HOLD")
             return
         if sig.action == CLOSE:
             leg = sig.meta.get("leg")
@@ -1065,6 +1086,15 @@ class Engine:
             pass
         lines.append(f"Waakhond: {self._watchdog_line()}")
         lines.append(self.perf_line())
+        try:
+            jm = self.db.conn.execute("PRAGMA journal_mode").fetchone()[0]
+            nh = self.db.conn.execute("SELECT COUNT(*) FROM signals WHERE action='HOLD'").fetchone()[0]
+            lines.append(f"Database-modus: {jm.upper()} · HOLD-regels: {nh}")
+        except Exception:
+            pass
+        if self.telemetry.enabled:
+            last = self.db.get("deelnemen_laatst") or {}
+            lines.append(f"Deelnemen: laatst verstuurd {last.get('tijd', '—')} ({last.get('aantal', 0)} regels)")
         lines.append(f"Tijd: {fmt_nl(now)}")
         return "\n".join(lines)
 

@@ -16,5 +16,6 @@ move /Y "%~dp0build\dist\Claude Gold Bot.exe" "%~dp0Claude Gold Bot.exe" >> "%LO
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Claude Gold Bot.lnk'); $s.TargetPath='%~dp0Claude Gold Bot.exe'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%~dp0tools\cgb.ico'; $s.Save()" >> "%LOG%" 2>&1
 echo OK> data\BUILD_KLAAR
 :einde
+if exist data\BUILD_BEZIG del data\BUILD_BEZIG
 echo [%date% %time%] klaar >> "%LOG%"
 if /i not "%~1"=="auto" (type data\BUILD_KLAAR& pause)

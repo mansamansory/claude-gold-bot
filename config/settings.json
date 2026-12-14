@@ -54,7 +54,8 @@
         ]
       ]
     },
-    "keep_hold_signals_days": 120
+    "keep_hold_signals_days": 30,
+    "keep_news_days": 30
   },
   "strategy": {
     "name": "G1W3_PLUS_R_V1",
@@ -131,10 +132,12 @@
     "rss_feeds": [
       {
         "name": "Google News goud",
+        "min_minutes": 30,
         "url": "https://news.google.com/rss/search?q=gold+price+OR+XAUUSD+when:1d&hl=en-US&gl=US&ceid=US:en"
       },
       {
         "name": "Google News Fed/dollar",
+        "min_minutes": 30,
         "url": "https://news.google.com/rss/search?q=%22Federal+Reserve%22+OR+%22US+dollar%22+OR+%22Treasury+yields%22+when:1d&hl=en-US&gl=US&ceid=US:en"
       },
       {

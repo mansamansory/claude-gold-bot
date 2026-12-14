@@ -1101,3 +1101,16 @@ zonder bedragen; terugweg alleen update-aanbod)
   /publiceer intrekken trekt het aanbod in.
 - Pakket: deelnemers gebruiken de meegeleverde python\ (geen eigen Python-installatie nodig).
 - Tests 199 OK. Status: GETEST; het echte pakket wordt op de pc gebouwd (download Python vanaf python.org).
+
+## 14-12 13:05 NL: infrastructuur verbeterd (gemeten op de pc vóór het aanpassen)
+Meting: hoofdlus gem 3 ms / max 32 ms (prima); database in 'delete'-modus met 5 processen die lezen/schrijven;
+11.356 HOLD-regels (±2.900 per dag sinds 3 poten); hang pas na 90 min zichtbaar (uurlijkse heartbeat);
+pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als waarschuwing.
+- SQLite WAL + busy_timeout (bot, hub): lezers (dashboard, app, waakhond, verzender) blokkeren de bot niet meer.
+- HOLD alleen opslaan als de reden per poot verandert (±99% minder schrijfacties); opschonen HOLD + nieuws > 30 dagen.
+- data/alive elke 30 s: waakhond meldt een vastgelopen lus na 10 min (was 90); dashboard en app tonen 'online' /
+  'HAPERT' op basis hiervan.
+- Pakketbouw op de achtergrond (data/PAKKET_KLAAR) en netjes ná een .exe-bouw (data/BUILD_BEZIG).
+- Google News max 1× per 30 min per bron; Telegram-verbrekingen pas na 3× op rij als waarschuwing.
+- /gezondheid: databasemodus, aantal HOLD-regels, laatste verzending naar de hoofd-engine.
+- Tests 202 OK. Status: GETEST.

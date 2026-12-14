@@ -141,5 +141,13 @@ def build(with_python: bool = True, out_dir: Path | None = None) -> dict:
 
 
 if __name__ == "__main__":
-    r = build(with_python="--zonder-python" not in sys.argv)
+    out = ROOT / "data" / "PAKKET_KLAAR"
+    try:
+        r = build(with_python="--zonder-python" not in sys.argv)
+    except BaseException as e:          # ook SystemExit (geheimenscan) als resultaat melden
+        if "--klaarbestand" in sys.argv:
+            out.write_text(json.dumps({"ok": False, "fout": str(e) or repr(e)}, ensure_ascii=False), encoding="utf-8")
+        raise
+    if "--klaarbestand" in sys.argv:
+        out.write_text(json.dumps({"ok": True, **r}, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(r, ensure_ascii=False))

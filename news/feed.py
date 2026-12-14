@@ -128,6 +128,8 @@ class NewsService:
         self._stop = threading.Event()
         self._skip_until: dict[str, float] = {}   # bron → tijdstip (time.time) tot wanneer overslaan
         self._refused: dict[str, int] = {}        # bron → aantal opeenvolgende 401/403-weigeringen
+        self._fetched_at: dict[str, float] = {}   # bron → laatste geslaagde ophaling (voor min_minutes per bron)
+        self._cache: dict[str, list] = {}         # bron → koppen van de laatste ophaling
 
     BACKOFF_S = 3600   # na 'te veel aanvragen' (HTTP 429) of serverfout een bron 60 min overslaan
     BLOCKED_S = 6 * 3600   # na 3× achter elkaar 'geweigerd' (HTTP 401/403) een bron 6 uur overslaan
@@ -164,7 +166,13 @@ class NewsService:
         seen = set()
         for src in self.cfg["rss_feeds"]:
             try:
-                for h in parse_rss(self._get(src["name"], src["url"]), src["name"]):
+                fresh = time.time() - self._fetched_at.get(src["name"], 0) < src.get("min_minutes", 0) * 60
+                if fresh:                         # bron wil niet vaker dan min_minutes bevraagd worden (Google: 429)
+                    items = self._cache.get(src["name"], [])
+                else:
+                    items = parse_rss(self._get(src["name"], src["url"]), src["name"])
+                    self._fetched_at[src["name"]], self._cache[src["name"]] = time.time(), items
+                for h in items:
                     key = h.title.lower()[:80]
                     if key not in seen:
                         seen.add(key)

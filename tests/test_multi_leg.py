@@ -192,3 +192,35 @@ class CloseSignalRegressionTest(unittest.TestCase):
         self.assertIn("OVERZICHT", e.overview())
         png, cap = e.chart("/grafiek M15")
         self.assertIsNotNone(png)
+
+
+class InfraTest(unittest.TestCase):
+    def test_hold_dedupe_and_alive(self):
+        e, b = EngineMultiLegTest.make(None)
+        e.startup()
+        e.stop_file = Path(tempfile.mkdtemp()) / "STOP"
+        before = e.db.conn.execute("SELECT COUNT(*) FROM signals WHERE action='HOLD'").fetchone()[0]
+        for _ in range(5):
+            e._handle_signal(Signal(HOLD, "R: regime BEARISH, geen omslag", meta={"leg": "R"}), None, None, [], None)
+        e._handle_signal(Signal(HOLD, "R: andere reden", meta={"leg": "R"}), None, None, [], None)
+        after = e.db.conn.execute("SELECT COUNT(*) FROM signals WHERE action='HOLD'").fetchone()[0]
+        self.assertEqual(after - before, 2)                          # 6 aanroepen → 2 regels
+        e._touch_alive()
+        self.assertTrue((e.stop_file.parent / "alive").exists())
+        self.assertEqual(e.db.conn.execute("PRAGMA journal_mode").fetchone()[0].lower(), "wal")
+
+    def test_watchdog_alive_hang(self):
+        from tools.watchdog import decide
+        self.assertEqual(decide(True, "START", 5, {}, 1e9, alive_age_min=1)[0], "ok")
+        self.assertEqual(decide(True, "START", 5, {}, 1e9, alive_age_min=15)[0], "hang_alert")
+        self.assertEqual(decide(True, "START", 80, {}, 1e9)[0], "ok")      # zonder alive: oude regel (90 min)
+
+    def test_news_min_minutes(self):
+        from news.feed import NewsService
+        calls = []
+        svc = NewsService({"calendar_url": "x", "rss_feeds": [{"name": "G", "url": "u", "min_minutes": 30}],
+                           "currencies": ["USD"], "blackout_impacts": ["High"]})
+        svc._get = lambda key, url: (calls.append(key), b"<rss><channel></channel></rss>")[1]
+        svc.refresh()
+        svc.refresh()
+        self.assertEqual(calls.count("G"), 1)                          # tweede keer uit de cache

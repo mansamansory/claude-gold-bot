@@ -39,7 +39,8 @@ class Hub:
     def __init__(self, db_path: Path):
         self.path = db_path
         self.lock = threading.Lock()
-        self.conn = sqlite3.connect(str(db_path), check_same_thread=False)
+        self.conn = sqlite3.connect(str(db_path), check_same_thread=False, timeout=15)
+        self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
         self.conn.commit()
 

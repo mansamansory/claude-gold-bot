@@ -23,7 +23,13 @@ CREATE TABLE IF NOT EXISTS state   (key TEXT PRIMARY KEY, value TEXT);
 class Database:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(path, check_same_thread=False)
+        self.conn = sqlite3.connect(path, check_same_thread=False, timeout=15)
+        try:   # WAL: bot, dashboard, app, waakhond en verzender lezen tegelijk zonder elkaar te blokkeren
+            self.conn.execute("PRAGMA journal_mode=WAL")
+            self.conn.execute("PRAGMA synchronous=NORMAL")
+            self.conn.execute("PRAGMA busy_timeout=15000")
+        except sqlite3.DatabaseError:
+            pass
         self.conn.executescript(SCHEMA)
         self.conn.commit()
 

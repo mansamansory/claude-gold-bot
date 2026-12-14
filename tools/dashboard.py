@@ -332,8 +332,12 @@ def bot_info(db_path: Path, c) -> dict:
         pass
     last = c.execute("SELECT MAX(ts_utc) FROM events").fetchone()[0]
     kind = c.execute("SELECT kind FROM events WHERE kind IN ('START','STOP') ORDER BY id DESC LIMIT 1").fetchone()
-    info["online"] = bool(kind and kind[0] == "START" and last
-                          and (datetime.now(timezone.utc) - parse_utc(last)).total_seconds() < 2 * 3600)
+    alive = root / "data" / "alive"
+    if alive.exists():                       # levendigheidsbestand (elke 30 s): nauwkeuriger dan de uurlijkse heartbeat
+        info["online"] = datetime.now(timezone.utc).timestamp() - alive.stat().st_mtime < 120
+    else:
+        info["online"] = bool(kind and kind[0] == "START" and last
+                              and (datetime.now(timezone.utc) - parse_utc(last)).total_seconds() < 2 * 3600)
     wd = root / "data" / "watchdog_state.json"
     if wd.exists():
         age = (datetime.now(timezone.utc).timestamp() - wd.stat().st_mtime) / 60

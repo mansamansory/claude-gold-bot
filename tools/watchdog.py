@@ -25,19 +25,26 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 HANG_MIN, HANG_REPEAT_S = 90, 3 * 3600
+ALIVE_HANG_MIN = 10        # de bot werkt data/alive elke 30 s bij; > 10 min stil = vastgelopen lus
 MAX_RESTARTS, WINDOW_S = 3, 6 * 3600
 START_GUARD_S = 240
 
 
-def decide(bot_running: bool, last_kind: str | None, last_event_age_min: float | None, state: dict, now_s: float):
+def decide(bot_running: bool, last_kind: str | None, last_event_age_min: float | None, state: dict, now_s: float,
+           alive_age_min: float | None = None):
     """Pure beslisregel → (actie, toelichting). Acties: 'ok', 'hang_alert', 'restart', 'limit_alert', 'stopped',
     'starting'."""
     if not bot_running and now_s < state.get("starting_until", 0):
         return "starting", "bot wordt net gestart"
     if bot_running:
-        if last_event_age_min is not None and last_event_age_min > HANG_MIN:
+        if alive_age_min is not None:
+            hung, what = alive_age_min > ALIVE_HANG_MIN, f"de hoofdlus al {alive_age_min:.0f} min niet gedraaid"
+        else:
+            hung = last_event_age_min is not None and last_event_age_min > HANG_MIN
+            what = f"al {last_event_age_min or 0:.0f} min geen activiteit in het logboek"
+        if hung:
             if now_s - state.get("last_hang_alert", 0) >= HANG_REPEAT_S:
-                return "hang_alert", f"al {last_event_age_min:.0f} min geen activiteit in het logboek"
+                return "hang_alert", what
         return "ok", "bot draait"
     if last_kind == "STOP":
         return "stopped", "bewust gestopt (laatste afmelding = STOP)"
@@ -170,28 +177,33 @@ def ensure_hub() -> str:
 
 
 def build_package() -> str:
-    """Eenmalig (bestand data/BUILD_PAKKET): bouwt het deelpakket; resultaat via Telegram."""
-    flag = ROOT / "data" / "BUILD_PAKKET"
-    if not flag.exists():
+    """Eenmalig (bestand data/BUILD_PAKKET): bouwt het deelpakket op de ACHTERGROND (de waakhond blijft gewoon werken).
+    Klaar-melding via data/PAKKET_KLAAR → Telegram. Start pas als er geen .exe-bouw bezig is."""
+    flag, done = ROOT / "data" / "BUILD_PAKKET", ROOT / "data" / "PAKKET_KLAAR"
+    if done.exists():
+        try:
+            rel = json.loads(done.read_text(encoding="utf-8"))
+            msg = (f"📦 Deelpakket {rel['versie']} gebouwd ({rel['grootte_mb']} MB, Python meegeleverd: "
+                   f"{'ja' if rel.get('met_python') else 'nee'}). Staat in data\\releases. Aanbieden: /publiceer"
+                   if rel.get("ok", True) and "versie" in rel else f"⚠️ Deelpakket bouwen mislukt: {rel.get('fout', '?')[:300]}")
+        except Exception as e:
+            msg = f"⚠️ Deelpakket: resultaat onleesbaar ({e!r})"
+        done.unlink()
+        log(msg.replace("\n", " "))
+        telegram(msg)
+        return msg
+    busy = any((ROOT / "data" / f).exists() for f in ("BUILD_EXE", "BUILD_BEZIG", "BUILD_KLAAR"))
+    if not flag.exists() or busy:
         return ""
     flag.unlink()
-    py = ROOT / ".venv" / "Scripts" / "python.exe"
-    log_path = ROOT / "logs" / "build_pakket.log"
-    try:
-        r = subprocess.run([str(py), str(ROOT / "tools" / "make_package.py")], cwd=str(ROOT), capture_output=True,
-                           text=True, timeout=1500, creationflags=0x08000000 if sys.platform == "win32" else 0)
-        log_path.write_text((r.stdout or "") + "\n" + (r.stderr or ""), encoding="utf-8")
-        if r.returncode == 0:
-            rel = json.loads(r.stdout.strip().splitlines()[-1])
-            msg = (f"📦 Deelpakket {rel['versie']} gebouwd ({rel['grootte_mb']} MB, Python meegeleverd: "
-                   f"{'ja' if rel['met_python'] else 'nee'}). Staat in data\\releases. Aanbieden aan deelnemers: /publiceer")
-        else:
-            msg = f"⚠️ Deelpakket bouwen mislukt: {(r.stderr or r.stdout).strip()[-300:]}"
-    except Exception as e:
-        msg = f"⚠️ Deelpakket bouwen mislukt: {e!r}"[:300]
-    log(msg.replace("\n", " "))
-    telegram(msg)
-    return msg
+    py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
+               if p.exists()), None)
+    if sys.platform == "win32" and py:
+        subprocess.Popen([str(py), str(ROOT / "tools" / "make_package.py"), "--klaarbestand"], cwd=str(ROOT),
+                         creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("bouwen deelpakket gestart (achtergrond)")
+    return "gestart"
 
 
 def build_exe() -> str:
@@ -210,6 +222,7 @@ def build_exe() -> str:
     if not flag.exists():
         return ""
     flag.unlink()
+    (ROOT / "data" / "BUILD_BEZIG").touch()          # BUILD_EXE.bat haalt dit weg als hij klaar is
     if sys.platform == "win32":
         subprocess.Popen(["cmd", "/c", str(ROOT / "BUILD_EXE.bat"), "auto"], cwd=str(ROOT), creationflags=0x08000000,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -254,8 +267,7 @@ def main() -> int:
         power_never()
         build_exe()
         ensure_hub()
-        if not (ROOT / "data" / "BUILD_EXE").exists() and not (ROOT / "data" / "BUILD_KLAAR").exists():
-            build_package()   # pas na een eventuele .exe-bouw, zodat de nieuwste app meegaat
+        build_package()       # wacht vanzelf tot een eventuele .exe-bouw klaar is
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()
@@ -265,7 +277,9 @@ def main() -> int:
         kind, age = last_activity()
     except Exception as e:
         log(f"database niet leesbaar: {e!r}")
-    action, why = decide(running, kind, age, state, now_s)
+    alive = ROOT / "data" / "alive"
+    alive_age = (now_s - alive.stat().st_mtime) / 60 if alive.exists() else None
+    action, why = decide(running, kind, age, state, now_s, alive_age)
     if action not in ("ok", "stopped", "starting"):   # elke minuut: alleen bijzonderheden loggen
         log(f"{action}: {why}")
     if action == "hang_alert":

@@ -131,7 +131,9 @@ def start_dashboard(open_browser: bool = True) -> str:
 
 
 def status() -> dict:
+    alive = ROOT / "data" / "alive"
     s = {"bot": bot_running(), "dashboard": dashboard_running(), "hub": hub_running(), "waakhond": "niet geïnstalleerd",
+         "lus_s": round(time.time() - alive.stat().st_mtime) if alive.exists() else None,
          "modus": "—", "laatste": "—", "markt": "—"}
     wd = ROOT / "data" / "watchdog_state.json"
     if wd.exists():
@@ -228,7 +230,9 @@ def gui() -> None:
 
     def refresh():
         s = status()
-        rows["bot"].config(text="draait" if s["bot"] else "UIT", fg=UP if s["bot"] else DN)
+        hapert = s["bot"] and s.get("lus_s") is not None and s["lus_s"] > 120
+        rows["bot"].config(text=("HAPERT (lus staat stil)" if hapert else "draait") if s["bot"] else "UIT",
+                           fg=DN if hapert or not s["bot"] else UP)
         rows["dashboard"].config(text="draait" if s["dashboard"] else "uit", fg=UP if s["dashboard"] else MUT)
         rows["waakhond"].config(text=s["waakhond"], fg=UP if s["waakhond"] == "actief" else ACC)
         for k in ("modus", "markt", "laatste"):

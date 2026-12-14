@@ -159,9 +159,13 @@ class TelegramClient:
                         self.commands.put(text)
                     else:
                         log.warning("Onbevoegd commando genegeerd van chat %s", msg.get("chat", {}).get("id"))
-            except Exception as e:
-                log.warning("Telegram polling fout: %s", e)
+            except Exception as e:   # losse verbrekingen (WinError 10054) zijn normaal: pas na 3× op rij waarschuwen
+                self._poll_fails = getattr(self, "_poll_fails", 0) + 1
+                (log.warning if self._poll_fails >= 3 else log.info)("Telegram polling fout (%d× op rij): %s",
+                                                                       self._poll_fails, e)
                 self._stop.wait(10)
+                continue
+            self._poll_fails = 0
 
     def start_polling(self) -> None:
         if self.enabled:
