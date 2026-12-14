@@ -22,7 +22,15 @@ try:
 except ImportError:            # in de .exe staat launcher naast app
     import launcher as L       # type: ignore
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
+
+
+def open_settings() -> str:
+    """Start de installatiehulp in een eigen proces (de app blijft open)."""
+    import subprocess
+    args = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, str(L.ROOT / "tools" / "app.py")]
+    subprocess.Popen(args + ["--instellingen"], cwd=str(L.ROOT))
+    return "Installatiehulp geopend."
 
 
 class Api:
@@ -48,6 +56,9 @@ class Api:
         if os.name == "nt":
             os.startfile(str(L.ROOT))
         return ""
+
+    def open_settings(self) -> str:
+        return open_settings()
 
     def open_browser(self) -> str:
         webbrowser.open(f"http://127.0.0.1:{L.port()}")
@@ -137,12 +148,33 @@ def make_tray(window, stop: threading.Event):
         pystray.MenuItem(lambda item: "Bot stoppen" if L.bot_running() else "Bot starten", toggle),
         pystray.MenuItem("Dashboard in browser", lambda i, it: L.start_dashboard(True)),
         pystray.MenuItem("Logboek", lambda i, it: Api().open_log()),
+        pystray.MenuItem("Instellingen (installatiehulp)", lambda i, it: open_settings()),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("App afsluiten (bot draait door)", quit_app))
     return pystray.Icon("ClaudeGoldBot", img, "Claude Gold Bot", menu)
 
 
+def wizard() -> None:
+    try:
+        from tools.setup_wizard import run_wizard
+    except ImportError:
+        from setup_wizard import run_wizard   # type: ignore
+    run_wizard()
+
+
+def needs_setup() -> bool:
+    try:
+        from tools import setup_core as S
+    except ImportError:
+        import setup_core as S                # type: ignore
+    return S.needs_setup(L.ROOT)
+
+
 def main() -> int:
+    if needs_setup():                         # eerste start: eerst de installatiehulp
+        wizard()
+        if needs_setup():
+            return 0
     L.start_bot()
     L.start_hub()
     if not L.dashboard_running():
@@ -189,7 +221,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    if "--status" in sys.argv:
+    if "--instellingen" in sys.argv:
+        wizard()
+    elif "--status" in sys.argv:
         import json
         print(json.dumps(Api().status(), ensure_ascii=False))
     else:

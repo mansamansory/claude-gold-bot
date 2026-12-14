@@ -1076,3 +1076,15 @@ zonder bedragen; terugweg alleen update-aanbod)
 - Bij de eigenaar: deelnemen AAN naar 127.0.0.1:8790, hub AAN; waakhond houdt de hub draaiende; app start hem ook.
 - DEELNEMEN.md: uitleg voor deelnemers (wat wel/niet, aan/uit, verwijderen, demo, geen advies).
 - Tests 189 OK. Status: GETEST. Deelnemers kunnen pas aansluiten als Tailscale op de pc van de eigenaar draait.
+
+## 14-12 12:25 NL: M2 installatiehulp (app v1.2.0)
+- tools/setup_wizard.py (tkinter) + tools/setup_core.py (logica, getest) + tools/check_mt5_login.py.
+  5 stappen: welkom/voorwaarden (demo, geen advies) → MT5 (terminal automatisch gezocht; login-test; ALLEEN DEMO
+  wordt opgeslagen; test geweigerd zolang de bot MT5 gebruikt) → Telegram (eigen bot via @BotFather, chat/user-ID
+  automatisch, testbericht) → deelnemen (standaard UIT, hub-adres) → afronden (waakhond, automatisch starten bij
+  inloggen, bot (her)starten).
+- Schrijft config/secrets.env lokaal (leeg veld = huidige waarde houden; wachtwoord via stdin, nooit in
+  procesargumenten of logs). Eerste start van de app zonder secrets → eerst de installatiehulp. Daarna via knop
+  'Instellingen' in de app of het icoon naast de klok.
+- Tests 195 OK + stappenflow nagebootst (geen tkinter in de testomgeving). Status: GETEST; venster op de pc nog
+  door eigenaar te bekijken.
