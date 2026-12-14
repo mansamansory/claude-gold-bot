@@ -13,6 +13,14 @@ Hoe de AI leert — ZONDER zijn eigen grenzen, code of risico te kunnen verander
 5. Eerlijke meetlat: "expert" pas als vooraf vastgelegd criterium is gehaald (research/prereg_ai_leerlus.md):
    ≥200 schaduwmetingen met vertrouwen ≥ min, gemiddelde R > 0 én t ≥ vereiste t (hypothesenteller). Tot dan ONBEWEZEN.
 
+Taakverdeling (besluit eigenaar 14-12-2026 19:55 "neem de zwakke punten over in Claude, houd de bot samen draaiende"):
+- lokaal model (qwen3:8b, gratis): elk uur het besluit;
+- Claude (dagelijkse geplande sessie, geen API-kosten): lessen per gemeten besluit + werkboek, via
+  data/claude_inbox/claude_advies.json. De bot leest dat bestand in; bij geen Claude-advies (>36 u lessen,
+  >8 d werkboek) neemt het lokale model het weer zelf over. Gemeten zwakke punten van qwen3 (14-12): lessen
+  herhaalden zich letterlijk en klopten niet bij de casus (verloren SELL → "vermijd BUY"), reden kopieerde de les,
+  vertrouwen steeds 0,8-0,9, koersniveaus verkeerd gelezen, rekende de koers in als stopafstand.
+
 Wat in code vast blijft (de AI kan het niet aanpassen): stop 0,25-0,8%, doel 1,5-5x, 2% risico, max posities,
 daglimieten, rem. Lessen en werkboek zijn alleen tekst in de prompt.
 """
@@ -20,13 +28,17 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 from datetime import timedelta
+from pathlib import Path
 from statistics import mean, pstdev
 
-from core.timeutil import NY_TZ, iso, parse_iso
+from core.timeutil import NY_TZ, iso, parse_iso, utc_now
 
 log = logging.getLogger("cgb.ai.leren")
+INBOX = Path(__file__).resolve().parents[1] / "data" / "claude_inbox"
+CLAUDE_FILE = "claude_advies.json"
 
 COST_F = 0.32 / 3650          # kosten per trade als fractie van de prijs (zelfde als het onderzoek)
 TIMEOUT_H = 48
@@ -143,11 +155,28 @@ def stats(conn, versie: int | None = None, min_conf: float = 0.0) -> dict:
     return out
 
 
+def lessons_for_prompt(conn, n: int = 6) -> list[dict]:
+    """Recente lessen, Claude-lessen eerst, zonder (bijna-)dubbele tekst."""
+    rows = conn.execute("SELECT les, r, soort FROM ai_lessen ORDER BY (soort LIKE 'claude%') DESC, id DESC LIMIT 40").fetchall()
+    out, seen = [], []
+    for les, r, soort in rows:
+        words = set(re.sub(r"[^\w\s]", " ", les.lower()).split())
+        if any(len(words & w) / max(1, min(len(words), len(w))) >= 0.75 for w in seen):
+            continue                     # (bijna) dezelfde les; gezien 14-12: qwen3 herhaalde zich letterlijk
+        seen.append(words)
+        out.append({"les": les, "uitkomst_r": r, "bron": "claude" if (soort or "").startswith("claude") else "eigen"})
+        if len(out) >= n:
+            break
+    return out
+
+
 class AILearner:
     def __init__(self, ai, db, tg, cfg: dict | None = None):
         self.ai, self.db, self.tg = ai, db, tg
         self.cfg = cfg or {}
         self._last_score = None
+        self._last_import = None
+        self.inbox = Path(self.cfg.get("claude_inbox", INBOX))
         ensure_schema(db.conn)
 
     # ------------------------------------------------------------------ werkboek
@@ -189,9 +218,14 @@ class AILearner:
         return done
 
     # ------------------------------------------------------------------ 2. reflectie
+    def claude_recent(self, now, kind: str) -> bool:
+        last = self.db.get(f"claude_{kind}_laatst")
+        limit = timedelta(hours=36) if kind == "lessen" else timedelta(days=8)
+        return bool(last) and now - parse_iso(last) < limit
+
     def maybe_reflect(self, now) -> bool:
-        if self.ai._busy or not self.ai.enabled:
-            return False
+        if self.ai._busy or not self.ai.enabled or self.claude_recent(now, "lessen"):
+            return False                     # Claude levert de lessen; lokaal alleen als terugval
         day = now.date().isoformat()
         n = self.db.conn.execute("SELECT COUNT(*) FROM ai_lessen WHERE ts_utc >= ?", (day,)).fetchone()[0]
         if n >= self.cfg.get("max_lessen_per_dag", 8):
@@ -239,7 +273,7 @@ class AILearner:
     def maybe_review(self, now) -> bool:
         ny = now.astimezone(NY_TZ)
         weekend = ny.weekday() == 5 or (ny.weekday() == 6 and ny.hour < 15)
-        if not weekend or self.ai._busy or not self.ai.enabled:
+        if not weekend or self.ai._busy or not self.ai.enabled or self.claude_recent(now, "werkboek"):
             return False
         last = self.db.get("ai_werkboek_laatst")
         if last and now - parse_iso(last) < timedelta(days=5):
@@ -331,6 +365,58 @@ class AILearner:
             return f"criterium GEHAALD (n={s['n']}, {s['gem_r']:+.2f}R, t={s['t']} ≥ {req:.2f}) — eigenaar beslist"
         return f"ONBEWEZEN — criterium: ≥200 metingen, gem. R > 0, t ≥ {req:.2f} (nu n={s['n']}, t={s['t']})"
 
+    # ------------------------------------------------------------------ 6. Claude-advies inlezen
+    def import_claude(self, now) -> str | None:
+        """Leest data/claude_inbox/claude_advies.json (geschreven door de dagelijkse Claude-sessie).
+        Alleen tekst voor de prompt: lessen (per besluit-id) en eventueel een werkboek. Grenzen blijven in code."""
+        f = self.inbox / CLAUDE_FILE
+        if not f.exists():
+            return None
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            self.db.event("WARNING", "CLAUDE_ADVIES", f"onleesbaar: {e}")
+            f.replace(f.with_suffix(".fout"))
+            return None
+        versie = str(d.get("versie", ""))[:40]
+        if versie and versie == self.db.get("claude_advies_versie"):
+            f.replace(f.with_suffix(".verwerkt"))
+            return None
+        known = {r[0] for r in self.db.conn.execute("SELECT id FROM ai_decisions")}
+        n = 0
+        for item in (d.get("lessen") or [])[:30]:
+            try:
+                bid = int(item.get("besluit_id"))
+            except (TypeError, ValueError, AttributeError):
+                continue
+            les = " ".join(str(item.get("les", "")).split())[:200]
+            if bid not in known or not les:
+                continue
+            r = self.db.conn.execute("SELECT schaduw_r FROM ai_decisions WHERE id=?", (bid,)).fetchone()[0]
+            self.db._x("INSERT INTO ai_lessen(ts_utc, besluit_id, r, soort, les) VALUES(?,?,?,?,?)",
+                       (iso(now), bid, r, ("claude-" + str(item.get("soort", "")))[:24], les))
+            self.db._x("UPDATE ai_decisions SET gereflecteerd=2 WHERE id=?", (bid,))
+            n += 1
+        if n:
+            self.db.set("claude_lessen_laatst", iso(now))
+        msg = f"🧠 Claude-advies {versie}: {n} lessen"
+        wb = d.get("werkboek")
+        if isinstance(wb, dict):
+            rules = [" ".join(str(x).split())[:160] for x in (wb.get("regels") or []) if str(x).strip()][:10]
+            if rules:
+                v = self.activate(rules, ("Claude: " + str(wb.get("toelichting", "")))[:300], now)
+                self.db.set("claude_werkboek_laatst", iso(now))
+                msg += f", werkboek v{v}"
+        self.db.set("claude_advies_versie", versie)
+        self.db.event("INFO", "CLAUDE_ADVIES", msg)
+        done = f.with_suffix(".verwerkt")
+        if done.exists():
+            done.unlink()
+        f.rename(done)
+        if n or "werkboek" in msg:
+            self.tg.send(msg + " ingelezen.")
+        return msg
+
     # ------------------------------------------------------------------ engine-haken
     def tick_open(self, now, m15) -> None:
         self.score_pending(now, m15)
@@ -341,6 +427,9 @@ class AILearner:
             self.maybe_reflect(now)
 
     def tick_any(self, now) -> None:
+        if self._last_import is None or now - self._last_import >= timedelta(minutes=5):
+            self._last_import = now
+            self.import_claude(now)
         self.maybe_review(now)
 
     def command(self, sub: str) -> str:
@@ -366,6 +455,8 @@ class AILearner:
              "Vertrouwen → resultaat: " + (", ".join(f"{k}: {x['gem_r']:+.2f}R (n={x['n']})"
                                                      for k, x in s["per_vertrouwen"].items()) or "nog geen data"),
              f"Werkboek: v{v} ({len(rules)} regels)" if v else "Werkboek: nog geen (eerste in het weekend)",
-             f"Status: {self.expert_status()}"]
+             f"Status: {self.expert_status()}",
+             "Taakverdeling: besluiten = lokaal model · lessen = " + ("Claude" if self.claude_recent(
+                 utc_now(), "lessen") else "lokaal (terugval)")]
         L += [f"Les ({r:+.2f}R): {l}" for l, r in les]
         return "\n".join(L + ["Meer: /ai werkboek · /ai terug"])

@@ -45,8 +45,11 @@ class MultiLegStrategy:
 
     def release(self, sig) -> None:
         leg = sig.meta.get("leg")
-        if leg == "AI":
-            return                     # AI: geen herkansing; volgend uur een nieuwe beslissing
+        if leg == "AI":                # AI: geen herkansing; volgend uur een nieuwe beslissing
+            ai = getattr(self, "ai", None)
+            if ai is not None:
+                ai.mark_blocked()      # telt dan niet mee voor de AI-daglimiet (gezien 14-12: 2 blokkades = 'limiet')
+            return
         (self.r if leg == "R" else self.g1w3).release(sig)
 
     def evaluate(self, m1, m5, m15, position_side=None) -> Signal:   # compatibiliteit (backtest/tests)

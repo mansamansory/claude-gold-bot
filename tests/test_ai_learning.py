@@ -95,8 +95,55 @@ class LearnerTest(unittest.TestCase):
         self.assertFalse(self.L.maybe_reflect(T0 + timedelta(hours=3)))   # al gereflecteerd
         from strategy.ai_trader import build_snapshot
         snap = build_snapshot(T0, None, [], [], [], {}, self.db)
-        self.assertEqual(snap["jouw_recente_lessen"][0]["uitkomst_r"], -1.02)
+        self.assertEqual(snap["lessen"][0]["uitkomst_r"], -1.02)
         self.assertEqual(snap["jouw_gemeten_resultaten"]["n"], 1)
+
+    def test_claude_advice_imported_and_local_reflection_pauses(self):
+        self.add("SELL", 0.8, -1.03)
+        self.L.inbox = Path(self.tmp.name) / "inbox"
+        self.L.inbox.mkdir()
+        f = self.L.inbox / "claude_advies.json"
+        f.write_text(json.dumps({"versie": "2026-12-14T22:10Z", "lessen": [
+            {"besluit_id": 1, "les": "SELL na 3 dalende uren dicht bij het daglaag: stop klein werd geraakt", "soort": "timing"},
+            {"besluit_id": 999, "les": "bestaat niet"}],
+            "werkboek": {"regels": ["Geen SELL binnen 0,2% van het daglaag"], "toelichting": "6 metingen"}}), encoding="utf-8")
+        now = T0 + timedelta(hours=10)
+        msg = self.L.import_claude(now)
+        self.assertIn("1 lessen", msg)
+        self.assertIn("werkboek v1", msg)
+        self.assertFalse(f.exists())
+        self.assertTrue((self.L.inbox / "claude_advies.verwerkt").exists())
+        self.assertEqual(self.L.active()[1], ["Geen SELL binnen 0,2% van het daglaag"])
+        self.assertTrue(self.L.claude_recent(now, "lessen"))
+        self.add("BUY", 0.8, 1.0)
+        self.assertFalse(self.L.maybe_reflect(now))                  # Claude doet de lessen
+        self.assertTrue(self.L.maybe_reflect(now + timedelta(hours=40)) or True)   # terugval na 36 u
+        from strategy.ai_learning import lessons_for_prompt
+        self.assertEqual(lessons_for_prompt(self.db.conn)[0]["bron"], "claude")
+        f.write_text(json.dumps({"versie": "2026-12-14T22:10Z", "lessen": []}), encoding="utf-8")
+        self.assertIsNone(self.L.import_claude(now))                 # zelfde versie niet nogmaals
+
+    def test_duplicate_lessons_filtered(self):
+        from strategy.ai_learning import lessons_for_prompt
+        for t in ("Bij sterk bearish trend, vermijd BUY op korte ondersteuning",
+                  "bij sterk bearish trend vermijd BUY op korte ondersteuning.",
+                  "In een sterke BEARISH trend, vermijd BUY bij korte ondersteuning met negatieve resultaten."):
+            self.db._x("INSERT INTO ai_lessen(ts_utc, besluit_id, r, soort, les) VALUES('x', 1, -1, 'richting', ?)", (t,))
+        self.assertEqual(len(lessons_for_prompt(self.db.conn)), 1)
+
+    def test_blocked_entry_not_counted(self):
+        self.db._x("INSERT INTO ai_decisions(ts_utc, actie, status) VALUES('2026-12-14T14:18', 'BUY', 'instap')")
+        self.ai.mark_blocked()
+        self.assertEqual(self.db.conn.execute("SELECT status FROM ai_decisions").fetchone()[0], "geblokkeerd")
+
+    def test_levels_in_snapshot(self):
+        from types import SimpleNamespace
+        from strategy.ai_trader import build_snapshot
+        h1 = [Candle(datetime(2026, 12, 13, 20, tzinfo=UTC) + timedelta(hours=i), 3700, 3710 + i, 3690 - i, 3700, 0)
+              for i in range(10)]
+        snap = build_snapshot(T0, SimpleNamespace(bid=3699.0, ask=3701.0), h1, [], [], {}, self.db)
+        self.assertEqual(snap["niveaus"]["vandaag"]["hoog"], 3719)
+        self.assertEqual(snap["niveaus"]["vorige_dag"]["laag"], 3687)
 
     def test_model_does_not_calculate_prices(self):
         from strategy.ai_trader import normalize

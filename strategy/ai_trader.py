@@ -40,6 +40,8 @@ stop "klein" = 0.3% of price, "middel" = 0.5%, "groot" = 0.7%; doel_x = target a
 At most one AI position; risk size and all limits are fixed by code.
 ALWAYS fill "voorkeur" (the direction you lean to), stop and doel_x, also when actie is NIETS: every hour is
 measured afterwards so you can learn which situations and confidence levels really work.
+In "reden" describe THIS hour's situation (levels from "niveaus", trend, news) — do not copy lessons verbatim.
+Lessons marked bron "claude" come from a stronger reviewer model; weigh them above your own.
 "vertrouwen" = your probability-like confidence 0.0-1.0 that a trade in your voorkeur direction ends positive.
 Reply with ONLY one JSON object:
 {"actie": "BUY|SELL|NIETS|SLUIT", "voorkeur": "BUY|SELL", "stop": "klein|middel|groot", "doel_x": 1.5|2|3|4,
@@ -293,6 +295,11 @@ class AITrader:
                     p.get("reden", ""), status, *p.get("tokens", (0, 0)), v.get("voorstel"), v.get("sl_v"), v.get("tp_v"),
                     p.get("werkboek"), p.get("beeld")))
 
+    def mark_blocked(self) -> None:
+        """Instap door de risicocontrole tegengehouden (marge, daglimiet, nieuws …): geen echte instap."""
+        self.db._x("UPDATE ai_decisions SET status='geblokkeerd' WHERE id=(SELECT MAX(id) FROM ai_decisions "
+                   "WHERE status='instap')")
+
     # ------------------------------------------------------------------ beslissen (in de engine-lus)
     def evaluate(self, m1, position=None) -> Signal:
         if not m1:
@@ -332,6 +339,25 @@ class AITrader:
         return Signal(SELL, reason, bar.open_utc, e, round(e + p["sl"], 2), round(e - p["tp"], 2), {"leg": "AI"})
 
 
+def _levels(h1, tick) -> dict:
+    """Uitgerekende niveaus, zodat het model geen koersen hoeft af te lezen (gezien 14-12: qwen3 noemde $3690 bij $3700)."""
+    if not h1 or not tick:
+        return {}
+    mid = (tick.bid + tick.ask) / 2
+    last = h1[-1].open_utc.date()
+    today = [c for c in h1 if c.open_utc.date() == last]
+    prev = [c for c in h1 if c.open_utc.date() < last]
+    prev_day = [c for c in prev if c.open_utc.date() == prev[-1].open_utc.date()] if prev else []
+    d24 = h1[-24:]
+    out = {"nu": round(mid, 2)}
+    for name, cs in (("vandaag", today), ("vorige_dag", prev_day), ("laatste_24u", d24)):
+        if cs:
+            hi, lo = max(c.high for c in cs), min(c.low for c in cs)
+            out[name] = {"hoog": round(hi, 2), "laag": round(lo, 2), "nu_onder_hoog_usd": round(hi - mid, 2),
+                         "nu_boven_laag_usd": round(mid - lo, 2)}
+    return out
+
+
 def _compact(snap: dict) -> str:
     """Klein deel van het marktbeeld bewaren voor de latere reflectie."""
     h1 = snap.get("h1_laatste_48") or []
@@ -348,6 +374,7 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
             "prijs": {"bid": tick.bid, "ask": tick.ask, "mid": round((tick.bid + tick.ask) / 2, 2)} if tick else {},
             "spread": spread,
             "trend": {"uur": name[rg["H1"]], "dag": name[rg["D1"]]},
+            "niveaus": _levels(h1, tick),
             "h1_laatste_48": [[c.open_utc.strftime("%m-%d %H"), round(c.open, 2), round(c.high, 2), round(c.low, 2),
                                round(c.close, 2)] for c in h1[-48:]],
             "d1_slot_laatste_30": [round(c.close, 2) for c in d1[-30:]],
@@ -369,9 +396,9 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
     try:
         from strategy.ai_learning import ensure_schema, stats
         ensure_schema(db.conn)
-        les = db.conn.execute("SELECT les, r FROM ai_lessen ORDER BY id DESC LIMIT 6").fetchall()
+        from strategy.ai_learning import lessons_for_prompt
         snap["jouw_gemeten_resultaten"] = stats(db.conn)
-        snap["jouw_recente_lessen"] = [{"les": l, "uitkomst_r": r} for l, r in les]
+        snap["lessen"] = lessons_for_prompt(db.conn)
     except Exception:
         pass
     return snap

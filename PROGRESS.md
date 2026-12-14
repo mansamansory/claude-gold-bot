@@ -1177,3 +1177,19 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
 - 14:13Z: log toonde {"sl_afstand_usd": 3700, "tp_afstand_usd": 3700} — qwen3 vult de koers in. Herstel: model rekent
   niet meer; kiest stop klein/middel/groot (0,3/0,5/0,7%) + doel_x 1,5/2/3/4 (schema-enum); code rekent USD uit
   (normalize). Valt altijd binnen de codegrenzen → elk uur meetbaar.
+
+## 14-12 20:10 NL: taakverdeling lokaal model + Claude (opdracht eigenaar 19:55)
+Gemeten zwakke punten qwen3:8b (5 besluiten, 3 lessen op de pc, 14-12):
+- lessen 3x vrijwel letterlijk hetzelfde en niet passend bij de casus (verloren SELL → "vermijd BUY");
+- reden kopieerde de les i.p.v. de situatie te beschrijven; vertrouwen altijd 0,8-0,9 (1 van 3 gemeten positief);
+- koersniveaus verkeerd gelezen ($3690 genoemd bij $3700); vulde eerder de koers in als stopafstand (al opgelost).
+Ook gevonden (code-fout): door de risicocontrole geblokkeerde AI-instappen telden mee voor de AI-daglimiet
+(14:18 marge, 16:03 daglimiet account) → 17:02/18:02 onterecht 'daglimiet AI'. Opgelost (mark_blocked).
+Verdeling nu:
+- lokaal model: elk uur het besluit (gratis, realtime);
+- Claude (geplande sessie ma–za 23:17 NL, geen API-kosten): lessen + werkboek via data/claude_inbox (docs/CLAUDE_DAGREVIEW.md);
+- code: uitgerekende niveaus (vandaag/vorige dag/24u hoog-laag + afstand) in het marktbeeld; dubbele lessen gefilterd;
+  Claude-lessen eerst in de prompt; terugval naar lokaal bij >36 u geen Claude-lessen / >8 d geen werkboek.
+- Eerste Claude-advies: 3 lessen (besluiten 5, 6, 9), geen werkboek (3 metingen < 15).
+- Niet gebouwd zonder akkoord: Claude via betaalde API als realtime tweede mening vóór elke AI-instap.
+Tests 223 OK.
