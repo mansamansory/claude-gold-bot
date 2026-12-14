@@ -164,6 +164,15 @@ def power_never(run=subprocess.run) -> str:
     return msg
 
 
+def herstart_flag() -> bool:
+    """Eenmalig: bestand data/HERSTART (gezet bij een uitrol) → bot weer starten na de bewuste STOP."""
+    flag = ROOT / "data" / "HERSTART"
+    if not flag.exists():
+        return False
+    flag.unlink()
+    return True
+
+
 def main() -> int:
     if sys.platform == "win32":
         power_never()
@@ -191,6 +200,10 @@ def main() -> int:
         state["restarts"] = [t for t in state["restarts"] if now_s - t < WINDOW_S]
         start_bot(state, now_s)
         telegram("De bot draaide niet en had zich niet afgemeld (crash, update of stroom). Ik heb hem opnieuw gestart.")
+    elif action == "stopped" and herstart_flag():
+        start_bot(state, now_s)
+        log("gestart na uitrol (bestand data/HERSTART)")
+        telegram("🔄 Update geïnstalleerd: de bot wordt opnieuw gestart. Over ±1-2 minuten komt 'Bot GESTART'.")
     elif action == "stopped" and telegram_start_request(state):
         start_bot(state, now_s)
         log("gestart op verzoek via Telegram (/botaan)")

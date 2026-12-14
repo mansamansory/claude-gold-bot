@@ -80,3 +80,18 @@ class PowerTests(unittest.TestCase):
             W.telegram, W.log = orig_tg, orig_log
             if flag.exists():
                 flag.unlink()
+
+
+class HerstartFlagTest(unittest.TestCase):
+    def test_flag_once(self):
+        from tools import watchdog as w
+        flag = w.ROOT / "data" / "HERSTART"
+        existed = flag.exists()
+        flag.parent.mkdir(exist_ok=True)
+        flag.touch()
+        try:
+            self.assertTrue(w.herstart_flag())
+            self.assertFalse(w.herstart_flag())
+        finally:
+            if existed:
+                flag.touch()
