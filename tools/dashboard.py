@@ -450,7 +450,7 @@ def api_status(db_path: Path, src) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------- webserver
-def make_handler(src, db_path: Path, auth=None):
+def make_handler(src, db_path: Path, auth=None, owner_check=None):
     from tools.dashboard_auth import LOGIN_HTML, allowed_client
     html = (Path(__file__).with_name("dashboard.html")).read_text(encoding="utf-8")
     mobile = (Path(__file__).with_name("mobile.html")).read_text(encoding="utf-8")
@@ -495,7 +495,7 @@ def make_handler(src, db_path: Path, auth=None):
         def _gate(self, path) -> bool:
             """True = doorgaan. Anders is er al een antwoord gestuurd."""
             ip = self.client_address[0]
-            if not allowed_client(ip):
+            if not allowed_client(ip, owner_check):
                 self._send(403, "geen toegang", "text/plain")
                 return False
             if auth is None or not auth.needs_login(ip) or auth.session_ok(self._cookie()) \
@@ -510,7 +510,7 @@ def make_handler(src, db_path: Path, auth=None):
         def do_POST(self):
             u = urlparse(self.path)
             ip = self.client_address[0]
-            if u.path != "/login" or auth is None or not allowed_client(ip):
+            if u.path != "/login" or auth is None or not allowed_client(ip, owner_check):
                 return self._send(405, "alleen lezen", "text/plain")       # er bestaat GEEN schrijf-endpoint
             n = min(int(self.headers.get("Content-Length") or 0), 4096)
             pw = parse_qs(self.rfile.read(n).decode("utf-8", "ignore")).get("pw", [""])[0]
@@ -597,7 +597,11 @@ def main() -> int:
     src = MT5Source(*source_args(cfg))
     auth = Auth(pw_hash) if pw_hash else None
     bind = "0.0.0.0" if remote else HOST
-    srv = ThreadingHTTPServer((bind, port), make_handler(src, ROOT / "data" / "bot.sqlite", auth))
+    owner = None
+    if remote and dc.get("alleen_eigen_account", True):
+        from tools.dashboard_auth import TailscaleOwner
+        owner = TailscaleOwner()          # deelnemers (gedeelde pc voor de hub) komen niet in het dashboard
+    srv = ThreadingHTTPServer((bind, port), make_handler(src, ROOT / "data" / "bot.sqlite", auth, owner))
     url = f"http://{HOST}:{port}"
     print(f"Dashboard draait op {url} (alleen lezen). Sluit dit venster om te stoppen.")
     if remote:

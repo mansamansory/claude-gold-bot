@@ -1239,3 +1239,10 @@ Tests 223 OK.
   logt fouten, Telegram open/sluit met poot + R + reden in gewone taal, desktop AI-kaart + poot per positie, calculator 2%
   en max 0,12 lot, /bewijs met AI-schaduw + kalibratie en juiste bewijsdrempel (teller). Tests: zie commit.
 - Open: FOMC-ronde, nieuws-hermeting, R-risicoadvies, deelnemer-hub, F7 21-12.
+
+## 14-12 23:00 NL: delen voorbereid (vraag eigenaar "ik wil het delen")
+- hub.deel_hub_url = http://100.108.13.54:8790 (Tailscale-IP pc, opgegeven door eigenaar). VERSION 1.2.1.
+- Veiligheid: dashboard alleen voor apparaten van het eigen Tailscale-account (TailscaleOwner, tailscale whois;
+  bij twijfel geweigerd) — deelnemers met wie de pc gedeeld wordt komen alleen bij de hub.
+- Pakket-sjabloon: daglimiet_uit_op_demo=false voor deelnemers (voorzichtige standaard blijft 0,25%/1%/3%).
+- DELEN.md: stappen voor de beheerder (Tailscale Share-link, downloadlink via hub, /publiceer).

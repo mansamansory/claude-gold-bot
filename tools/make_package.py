@@ -54,7 +54,9 @@ def template_settings(cfg: dict) -> dict:
                       "hub_url": t.get("hub", {}).get("deel_hub_url", ""), "interval_minutes": 15}
     t["hub"] = {"enabled": False}
     t["risk"] = {**t.get("risk", {}), "risk_per_trade_pct": 0.25, "max_open_positions": 3, "max_daily_loss_pct": 1.0,
-                 "max_total_drawdown_pct": 3.0, "_akkoord_eigenaar": "pakketstandaard (voorzichtig)"}
+                 "max_total_drawdown_pct": 3.0, "daglimiet_uit_op_demo": False,
+                 "_akkoord_eigenaar": "pakketstandaard (voorzichtig)"}
+    t["risk"].pop("_daglimiet_uit_op_demo", None)
     if "btc_signals" in t:
         t["btc_signals"]["enabled"] = False
     t.setdefault("dashboard", {})["remote"] = False

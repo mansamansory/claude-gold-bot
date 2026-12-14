@@ -113,3 +113,17 @@ class PackageTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TemplateSafetyTest(unittest.TestCase):
+    def test_participants_get_cautious_defaults_and_owner_hub(self):
+        import json
+        from tools.make_package import ROOT as R, template_settings
+        t = template_settings(json.loads((R / "config" / "settings.json").read_text(encoding="utf-8")))
+        self.assertFalse(t["risk"]["daglimiet_uit_op_demo"])
+        self.assertEqual(t["risk"]["max_daily_loss_pct"], 1.0)
+        self.assertEqual(t["deelnemen"]["hub_url"], "http://100.108.13.54:8790")
+        self.assertFalse(t["deelnemen"]["enabled"])
+        self.assertFalse(t["dashboard"]["remote"])
+        self.assertEqual(t["hub"], {"enabled": False})
+

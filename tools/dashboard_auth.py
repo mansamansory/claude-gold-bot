@@ -1,6 +1,7 @@
 """Beveiliging van het dashboard voor gebruik vanaf de telefoon (via Tailscale, een privé-netwerk).
 
-- Toegang alleen vanaf deze pc (127.0.0.1) of vanuit het eigen Tailscale-netwerk (100.64.0.0/10). Alle andere
+- Toegang alleen vanaf deze pc (127.0.0.1) of vanaf apparaten van het EIGEN Tailscale-account (100.64.0.0/10 + tailscale
+  whois). Mensen met wie de pc gedeeld is (deelnemers, voor de hub) komen er niet in. Alle andere
   adressen (internet, overige apparaten op de wifi) worden geweigerd, ook als de Windows-firewall de poort openzet.
 - Inloggen met een wachtwoord; opgeslagen als PBKDF2-hash (DASHBOARD_PASSWORD_HASH in config/secrets.env, nooit in Git).
 - Sessie-cookie: willekeurig token, HttpOnly + SameSite=Strict, verloopt na 12 uur.
@@ -36,12 +37,63 @@ def check_password(password: str, stored: str) -> bool:
         return False
 
 
-def allowed_client(ip: str) -> bool:
+def allowed_client(ip: str, owner_check=None) -> bool:
+    """owner_check(ip) -> bool: extra eis voor Tailscale-adressen (alleen apparaten van de eigenaar)."""
     try:
         a = ipaddress.ip_address(ip)
     except ValueError:
         return False
-    return a.is_loopback or a in TAILNET
+    if a.is_loopback:
+        return True
+    if a not in TAILNET:
+        return False
+    return owner_check(ip) if owner_check is not None else True
+
+
+class TailscaleOwner:
+    """Alleen apparaten van het EIGEN Tailscale-account van deze pc (niet: mensen met wie de pc gedeeld is voor de hub).
+    Gebruikt `tailscale whois`; bij twijfel (CLI ontbreekt, fout) → geweigerd. Resultaat 10 minuten onthouden."""
+
+    def __init__(self, run=None, exe: str | None = None, now=time.time):
+        import subprocess
+        self.run = run or (lambda args: subprocess.run(args, capture_output=True, text=True, timeout=10,
+                                                       creationflags=0x08000000 if hasattr(subprocess, "CREATE_NO_WINDOW") else 0))
+        self.exe = exe or self._find_exe()
+        self.now = now
+        self.cache: dict[str, tuple[bool, float]] = {}
+        self._self_user = None
+
+    @staticmethod
+    def _find_exe() -> str:
+        import os
+        import shutil
+        p = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Tailscale", "tailscale.exe")
+        return p if os.path.exists(p) else (shutil.which("tailscale") or "tailscale")
+
+    def _json(self, args):
+        import json
+        r = self.run([self.exe, *args])
+        if getattr(r, "returncode", 1) != 0:
+            raise RuntimeError(getattr(r, "stderr", "") or "tailscale-fout")
+        return json.loads(r.stdout)
+
+    def self_user(self):
+        if self._self_user is None:
+            st = self._json(["status", "--json"])
+            self._self_user = st["Self"]["UserID"]
+        return self._self_user
+
+    def __call__(self, ip: str) -> bool:
+        hit = self.cache.get(ip)
+        if hit and hit[1] > self.now():
+            return hit[0]
+        try:
+            w = self._json(["whois", "--json", ip])
+            ok = (w.get("UserProfile") or {}).get("ID") == self.self_user()
+        except Exception:
+            ok = False
+        self.cache[ip] = (ok, self.now() + 600)
+        return ok
 
 
 class Auth:

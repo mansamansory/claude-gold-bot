@@ -207,12 +207,14 @@
   "hub": {
     "_uitleg": "Alleen bij de beheerder: de app start de hoofd-engine (tools/hub.py, poort 8790, alleen Tailscale).",
     "enabled": true,
-    "deel_hub_url": "",
+    "deel_hub_url": "http://100.108.13.54:8790",
     "_deel_hub_url": "Hub-adres dat in het deelpakket wordt ingevuld, bijv. http://<Tailscale-naam-van-deze-pc>:8790"
   },
   "dashboard": {
     "remote": true,
     "port": 8765,
-    "_remote": "Telefoon via Tailscale (verzoek eigenaar 14-12-2026). Werkt pas met wachtwoord (DASHBOARD_WACHTWOORD.bat); zonder wachtwoord blijft het dashboard alleen op de pc. Alleen pc zelf + Tailscale-apparaten (100.64.0.0/10) worden toegelaten."
+    "_remote": "Telefoon via Tailscale (verzoek eigenaar 14-12-2026). Werkt pas met wachtwoord (DASHBOARD_WACHTWOORD.bat); zonder wachtwoord blijft het dashboard alleen op de pc. Alleen pc zelf + Tailscale-apparaten (100.64.0.0/10) worden toegelaten.",
+    "alleen_eigen_account": true,
+    "_alleen_eigen_account": "Alleen apparaten van jouw eigen Tailscale-account (tailscale whois). Deelnemers met wie je de pc deelt voor de hub kunnen het dashboard niet openen."
   }
 }

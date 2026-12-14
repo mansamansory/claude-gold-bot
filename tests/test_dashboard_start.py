@@ -148,3 +148,24 @@ class KeeperTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OwnerOnlyTest(unittest.TestCase):
+    def test_only_own_tailscale_account(self):
+        import json as _j
+        from types import SimpleNamespace as NS
+        from tools.dashboard_auth import TailscaleOwner, allowed_client
+
+        def run(args):
+            if args[1] == "status":
+                return NS(returncode=0, stdout=_j.dumps({"Self": {"UserID": 111}}), stderr="")
+            ip = args[-1]
+            uid = 111 if ip == "100.108.13.60" else 999
+            return NS(returncode=0, stdout=_j.dumps({"UserProfile": {"ID": uid}}), stderr="")
+        own = TailscaleOwner(run=run, exe="tailscale")
+        self.assertTrue(allowed_client("100.108.13.60", own))     # eigen telefoon
+        self.assertFalse(allowed_client("100.90.1.2", own))       # deelnemer
+        self.assertTrue(allowed_client("127.0.0.1", own))         # de pc zelf
+        self.assertFalse(allowed_client("192.168.1.20", own))     # wifi
+        broken = TailscaleOwner(run=lambda a: NS(returncode=1, stdout="", stderr="x"), exe="tailscale")
+        self.assertFalse(allowed_client("100.108.13.60", broken))  # bij twijfel geweigerd
