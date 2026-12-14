@@ -1231,3 +1231,5 @@ Tests 223 OK.
 - 22:10 NL: melding eigenaar "kan niks invoeren bij wachtwoord" — getpass toont niets tijdens typen. Nu: venster
   (tkinter) met bolletjes, 'tonen'-vinkje, controle, opslaan = alleen hash in secrets.env + DASHBOARD_HERSTART-vlag.
   Console-terugval (--console) met uitleg. DASHBOARD_WACHTWOORD.bat opent het venster.
+- 22:15 NL: eigenaar bevestigt: Tailscale ingelogd op pc + telefoon, dashboard op de telefoon werkt ("alles is live").
+  Telefoon-dashboard: GEVERIFIEERD (door eigenaar). Open punt: hub.deel_hub_url invullen met Tailscale-adres (deelnemers).
