@@ -37,3 +37,20 @@ class EvidenceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AIShadowEvidenceTest(unittest.TestCase):
+    def test_ai_shadow_and_calibration_in_report(self):
+        import sqlite3
+        from core import evidence
+        from strategy.ai_learning import ensure_schema
+        c = sqlite3.connect(":memory:")
+        c.execute("CREATE TABLE ai_decisions (id INTEGER PRIMARY KEY, ts_utc TEXT, model TEXT, actie TEXT, prijs REAL, "
+                  "sl_afstand REAL, tp_afstand REAL, vertrouwen REAL, reden TEXT, status TEXT, tokens_in INTEGER, tokens_out INTEGER)")
+        ensure_schema(c)
+        for i in range(12):
+            c.execute("INSERT INTO ai_decisions(ts_utc, vertrouwen, voorstel, schaduw_r) VALUES('x', 0.9, 'SELL', -1.0)")
+            c.execute("INSERT INTO ai_decisions(ts_utc, vertrouwen, voorstel, schaduw_r) VALUES('x', 0.3, 'BUY', 0.5)")
+        txt = "\n".join(evidence.ai_shadow_lines(c))
+        self.assertIn("n 24", txt)
+        self.assertIn("GEEN beter resultaat", txt)

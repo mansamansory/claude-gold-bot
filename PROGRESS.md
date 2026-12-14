@@ -1233,3 +1233,9 @@ Tests 223 OK.
   Console-terugval (--console) met uitleg. DASHBOARD_WACHTWOORD.bat opent het venster.
 - 22:15 NL: eigenaar bevestigt: Tailscale ingelogd op pc + telefoon, dashboard op de telefoon werkt ("alles is live").
   Telefoon-dashboard: GEVERIFIEERD (door eigenaar). Open punt: hub.deel_hub_url invullen met Tailscale-adres (deelnemers).
+
+## 14-12 22:40 NL: audit hele project (docs/AUDIT_2026-12-14.md)
+- Opgelost: rooktests alle startpunten (echte settings), reset_safety main-bewaking, 22 ongebruikte imports, AI-marktbeeld
+  logt fouten, Telegram open/sluit met poot + R + reden in gewone taal, desktop AI-kaart + poot per positie, calculator 2%
+  en max 0,12 lot, /bewijs met AI-schaduw + kalibratie en juiste bewijsdrempel (teller). Tests: zie commit.
+- Open: FOMC-ronde, nieuws-hermeting, R-risicoadvies, deelnemer-hub, F7 21-12.

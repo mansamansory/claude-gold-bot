@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from core.models import BUY, HOLD, Candle
+from core.models import HOLD, Candle
 from strategy.factory import make_strategy
 from strategy.g1w3_learning import G1W3Learner
 
@@ -98,7 +98,6 @@ class TestLearner(unittest.TestCase):
 class TestEngineWiring(unittest.TestCase):
     def test_learner_active_with_g1w3(self):
         from tests.test_core import make_engine
-        import core.engine as E
         eng, _ = make_engine("SIGNAL_ONLY")
         eng.strategy = make_strategy({"name": "WEEKEND_G1_W3_V1"})
         self.assertIsNone(eng.learner)      # alleen bij opstart met deze strategie

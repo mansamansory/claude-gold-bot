@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
 
-from core.timeutil import UTC, ensure_utc, utc_now
+from core.timeutil import ensure_utc, utc_now
 
 log = logging.getLogger("cgb.news")
 UA = {"User-Agent": "Mozilla/5.0 (ClaudeGoldBot/1.0; +research)"}

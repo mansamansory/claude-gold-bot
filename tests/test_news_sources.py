@@ -1,7 +1,6 @@
 import json
 import unittest
 import urllib.error
-from unittest import mock
 
 from news.feed import NewsService, parse_rss
 

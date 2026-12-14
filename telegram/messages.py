@@ -6,6 +6,18 @@ from datetime import timedelta
 from core.timeutil import fmt_nl, to_nl, utc_now
 
 HEADER = "CLAUDE GOLD BOT"
+LEG_NAMES = {"G1": "G1 · weekend-long", "W3": "W3 · maandag-short", "R": "R · trendomslag",
+             "AI": "AI-handelaar (ONBEWEZEN)", "handmatig": "handmatig"}
+
+
+def leg_line(meta: dict) -> str:
+    leg = (meta or {}).get("leg")
+    if not leg:
+        return ""
+    line = f"Strategie: {LEG_NAMES.get(leg, leg)}"
+    if leg == "AI" and (meta or {}).get("vertrouwen") is not None:
+        line += f" · vertrouwen {float(meta['vertrouwen']):.2f}"
+    return line
 
 
 def _acct(is_demo: bool) -> str:
@@ -22,7 +34,12 @@ def signal_msg(sig, status: str, symbol: str, is_demo: bool, volume=None, risk_p
         lines.append(f"Lotgrootte: {volume}")
     if risk_pct is not None:
         lines.append(f"Risico: {risk_pct:.2f}%")
-    lines += ["Kwaliteitsscore: n.v.t. (AI nog niet gevalideerd)", f"Reden: {sig.reason}"]
+    if sig.entry_ref and sig.sl and sig.tp and abs(sig.entry_ref - sig.sl) > 0:
+        lines.append(f"Verhouding: doel = {abs(sig.tp - sig.entry_ref) / abs(sig.entry_ref - sig.sl):.1f}× de stop (R)")
+    ll = leg_line(sig.meta)
+    if ll:
+        lines.append(ll)
+    lines.append(f"Reden: {sig.reason}")
     if sig.meta.get("news"):
         lines.append(f"Nieuws: {sig.meta['news']}")
     if ticket:
@@ -62,12 +79,20 @@ def button_rows(action: str, volume, pid: str, test: bool = False) -> list[list[
             [("❌ Overslaan", f"{t}s:{pid}")]]
 
 
-def closed_msg(t, is_demo: bool) -> str:
+REASONS = {"SL": "stop-loss geraakt", "TP": "doel bereikt", "BOT": "door de bot gesloten",
+           "ONBEKEND": "reden onbekend", "": "reden onbekend"}
+
+
+def closed_msg(t, is_demo: bool, leg: str | None = None, r: float | None = None) -> str:
     net = t.profit + t.commission + t.swap
-    return "\n".join([HEADER, "", f"Positie GESLOTEN ({t.close_reason})", f"Richting: {t.side}",
-                      f"Volume: {t.volume}", f"Open: {t.price_open:.2f}  Sluit: {t.price_close:.2f}",
-                      f"Netto resultaat: {net:+.2f}", f"Order-ID: {t.ticket}",
-                      f"Tijd: {fmt_nl(t.close_utc)}", f"Account: {_acct(is_demo)}"])
+    icon = "✅" if net > 0 else "❌" if net < 0 else "➖"
+    lines = [HEADER, "", f"{icon} Positie GESLOTEN — {REASONS.get(t.close_reason, t.close_reason)}"]
+    if leg:
+        lines.append(f"Strategie: {LEG_NAMES.get(leg, leg)}")
+    lines += [f"Richting: {t.side}", f"Volume: {t.volume}", f"Open: {t.price_open:.2f}  Sluit: {t.price_close:.2f}",
+              f"Netto resultaat: {net:+.2f}" + (f"  ({r:+.2f}R)" if r is not None else ""), f"Order-ID: {t.ticket}",
+              f"Tijd: {fmt_nl(t.close_utc)}", f"Account: {_acct(is_demo)}"]
+    return "\n".join(lines)
 
 
 def alert(kind: str, text: str) -> str:

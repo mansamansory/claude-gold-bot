@@ -17,12 +17,11 @@ import json
 import logging
 import re
 import threading
-import time
 import urllib.request
 from datetime import timedelta
 
 from core.models import BUY, CLOSE, HOLD, SELL, Signal
-from core.timeutil import NY_TZ, iso, parse_iso
+from core.timeutil import NY_TZ, iso
 
 log = logging.getLogger("cgb.ai")
 API_URL = "https://api.anthropic.com/v1/messages"
@@ -337,8 +336,8 @@ class AITrader:
         self._record(p, "instap")
         reason = f"AI (ONBEWEZEN, vertrouwen {p['vertrouwen']:.2f}): {p.get('reden', '')}"
         if p["actie"] == BUY:
-            return Signal(BUY, reason, bar.open_utc, e, round(e - p["sl"], 2), round(e + p["tp"], 2), {"leg": "AI"})
-        return Signal(SELL, reason, bar.open_utc, e, round(e + p["sl"], 2), round(e - p["tp"], 2), {"leg": "AI"})
+            return Signal(BUY, reason, bar.open_utc, e, round(e - p["sl"], 2), round(e + p["tp"], 2), {"leg": "AI", "vertrouwen": p.get("vertrouwen")})
+        return Signal(SELL, reason, bar.open_utc, e, round(e + p["sl"], 2), round(e - p["tp"], 2), {"leg": "AI", "vertrouwen": p.get("vertrouwen")})
 
 
 def _levels(h1, tick) -> dict:
@@ -391,7 +390,7 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
             snap["agenda_24u"] = [{"tijd_utc": iso(ev.time_utc), "titel": ev.title, "impact": ev.impact}
                                   for ev in s.events if now <= ev.time_utc <= now + timedelta(hours=24)][:8]
         except Exception:
-            pass
+            log.warning("AI-marktbeeld: nieuws/agenda niet beschikbaar", exc_info=True)
     rows = db.conn.execute("SELECT ts_utc, actie, reden, status FROM ai_decisions WHERE actie IN ('BUY','SELL') "
                            "ORDER BY id DESC LIMIT 5").fetchall()
     snap["jouw_laatste_instappen"] = [{"tijd": r[0][:16], "actie": r[1], "status": r[3]} for r in rows]
@@ -402,5 +401,5 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
         snap["jouw_gemeten_resultaten"] = stats(db.conn)
         snap["lessen"] = lessons_for_prompt(db.conn)
     except Exception:
-        pass
+        log.warning("AI-marktbeeld: lessen/metingen niet beschikbaar", exc_info=True)
     return snap

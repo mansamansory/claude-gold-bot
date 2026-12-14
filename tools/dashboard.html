@@ -160,6 +160,10 @@
       </div>
     </div>
     <div class="card">
+      <div class="hd"><h2>AI-handelaar</h2><div class="sp"><span class="tag warn">ONBEWEZEN</span></div></div>
+      <div class="bd" id="ai"><div class="empty">Nog geen AI-besluiten.</div></div>
+    </div>
+    <div class="card">
       <div class="hd"><h2>Open posities</h2></div>
       <div class="bd" id="pos"><div class="empty">Geen open posities.</div></div>
     </div>
@@ -184,7 +188,7 @@
     <div class="row"><span>G1-observatie</span><span id="o-g1">—</span></div>
   </div></div>
   <div class="card"><div class="hd"><h2>Risicocalculator</h2><div class="sp"><span class="tag">alleen rekenen</span></div></div><div class="bd">
-    <div class="row"><span>Risico per trade</span><span><input id="rk" type="number" value="0.25" step="0.05" min="0.05" max="2"> %</span></div>
+    <div class="row"><span>Risico per trade</span><span><input id="rk" type="number" value="2" step="0.25" min="0.05" max="2"> %</span></div>
     <div class="row"><span>Stopafstand</span><span><input id="sd" type="number" value="24" step="0.5" min="0.5"> USD</span></div>
     <div class="row"><span>Lotgrootte</span><span><b class="num" id="lot">—</b></span></div>
     <div class="empty" id="lotnote">1 lot goud = 100 oz.</div>
@@ -298,6 +302,15 @@ async function load() {
     $("g1-rem").innerHTML = rem.G1 ? '<span class="tag bad">rem actief</span>' : ""; $("w3-rem").innerHTML = rem.W3 ? '<span class="tag bad">rem actief</span>' : "";
     const ll = b.leerlus || [];
     if (ll.length) $("leer").innerHTML = ll.map(x => `<tr><td>${esc(x.variant)}</td><td class="num">${x.n}</td><td class="num ${x.gem>=0?'up':'dn'}">${sg(x.gem)}</td></tr>`).join("");
+    // AI-handelaar (lokaal model beslist, Claude levert lessen/werkboek)
+    const ai = b.ai || {}, al = ai.laatste, am = ai.metingen || {};
+    $("ai").innerHTML = al ? `<div class="row"><span>Laatste besluit</span><span><b class="${al.actie==='BUY'?'up':al.actie==='SELL'?'dn':''}">${esc(al.actie)}</b> · ${esc(al.tijd)}</span></div>
+      <div class="row"><span>Vertrouwen · status</span><span class="num">${al.vertrouwen != null ? Number(al.vertrouwen).toFixed(2) : "—"} · ${esc(al.status)}</span></div>
+      <div class="empty" style="text-align:left;margin:6px 0">${esc(al.reden)}</div>
+      <div class="row"><span>Schaduwmetingen</span><span class="num">${am.n ? `${am.n} · ${sg(am.gem_r)}R · ${am.winst_pct}% winst` : "nog geen"}</span></div>
+      <div class="row"><span>Werkboek</span><span>${ai.werkboek ? `v${ai.werkboek.versie} · ${ai.werkboek.regels} regels` : "nog geen (min. 15 metingen)"}</span></div>
+      ${ai.les ? `<div class="empty" style="text-align:left;margin-top:6px">Laatste les (${esc(ai.les.bron)}): ${esc(ai.les.tekst)}</div>` : ""}`
+      : `<div class="empty">Nog geen AI-besluiten.</div>`;
     // posities
     $("pos").innerHTML = pos.length ? pos.map(p => {
       let bar = "";
@@ -305,7 +318,7 @@ async function load() {
         bar = `<div class="pbar"><span style="left:${x*100}%;width:3px;background:#fff"></span></div>
                <div class="row" style="border:0;padding:0"><span class="num">${p.side==='BUY'?'SL':'TP'} ${f2(lo)}</span><span class="num">${p.side==='BUY'?'TP':'SL'} ${f2(hi)}</span></div>`; }
       return `<div style="margin-bottom:10px"><div class="row" style="border:0"><span><b class="${p.side==='BUY'?'up':'dn'}">${p.side} ${p.volume}</b> @ <span class="num">${f2(p.open)}</span>
-        ${p.bot ? '<span class="tag">bot</span>' : '<span class="tag">handmatig</span>'}</span><b class="num ${p.profit>=0?'up':'dn'}">${sg(p.profit)}</b></div>${bar}</div>`;
+        <span class="tag">${esc(p.poot || (p.bot ? "bot" : "handmatig"))}</span></span><b class="num ${p.profit>=0?'up':'dn'}">${sg(p.profit)}</b></div>${bar}</div>`;
     }).join("") : `<div class="empty">Geen open posities.</div>`;
     // signalen
     const sig = s.signalen || [];
@@ -341,7 +354,7 @@ function jump(t) { const span = { M1:3600, M5:14400, M15:43200, H1:259200, H4:10
 function calc() {
   const eq = window.__eq, rk = parseFloat($("rk").value), sd = parseFloat($("sd").value);
   if (!eq || !rk || !sd) { $("lot").textContent = "—"; return; }
-  const money = eq * rk / 100, lot = Math.floor(money / (sd * 100) * 100) / 100;
+  const money = eq * rk / 100, lot = Math.min(0.12, Math.floor(money / (sd * 100) * 100) / 100);
   $("lot").textContent = lot >= 0.01 ? `${lot.toFixed(2)} lot` : "te klein (< 0,01)";
   $("lotnote").textContent = lot >= 0.01 ? `Risico ${money.toFixed(2)} bij equity ${Number(eq).toFixed(0)} (afgerond naar beneden).`
     : `0,01 lot riskeert al ${sd.toFixed(2)} (${(sd / eq * 100).toFixed(2)}%). Kleinere stop of overslaan.`;

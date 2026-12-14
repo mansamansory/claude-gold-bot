@@ -1,5 +1,4 @@
 import unittest
-from datetime import datetime, timezone
 
 from core.timeutil import iso, utc_now
 from tests.test_core import make_engine

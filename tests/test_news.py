@@ -1,11 +1,7 @@
 import json
-import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
-from core.config import ROOT
-from core.models import BUY, Signal
 from news.feed import NewsService, parse_calendar, parse_rss, score_headline
 from telegram import messages as M
 

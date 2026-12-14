@@ -652,13 +652,28 @@ class Engine:
                            bool(acc.is_demo))
 
     # ------------------------------------------------------------------ posities
+    def _leg_and_r(self, t):
+        """Poot (uit de eigen order) en resultaat in R (t.o.v. de oorspronkelijke stop). Handmatig: geen R."""
+        row = self.db.conn.execute("SELECT client_id, sl FROM orders WHERE ticket=? ORDER BY ts_utc DESC LIMIT 1",
+                                   (t.ticket,)).fetchone()
+        if not row:
+            return "handmatig", None
+        parts = (row[0] or "").split("-")
+        leg = parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI") else "bot"
+        risk = abs(t.price_open - row[1]) if row[1] else 0
+        if not risk:
+            return leg, None
+        sign = 1 if t.side == "BUY" else -1
+        return leg, round(sign * (t.price_close - t.price_open) / risk, 2)
+
     def _sync_positions(self, positions) -> None:
         current = {p.ticket for p in positions}
         for ticket in self.known_tickets - current:
             t = self.broker.closed_trade(ticket)
             if t:
                 self.db.trade(t)
-                self.tg.send(M.closed_msg(t, self.is_demo))
+                leg, r = self._leg_and_r(t)
+                self.tg.send(M.closed_msg(t, self.is_demo, leg, r))
                 if self.ai is not None:
                     try:
                         from core import evidence
@@ -1055,7 +1070,7 @@ class Engine:
 
     def chart(self, text: str) -> tuple[bytes | None, str]:
         """'/grafiek [M5|M15|H1|H4]': candles + open posities (instap/SL/TP) + signalen als PNG. Alleen lezen."""
-        from telegram.chart_png import render, UP, DN, GOLD, WHITE
+        from telegram.chart_png import render, UP, DN, WHITE
         parts = text.split()
         tf = parts[1].upper() if len(parts) > 1 and parts[1].upper() in ("M5", "M15", "H1", "H4") else "M15"
         if not self.broker.is_connected():

@@ -17,7 +17,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from core.models import BUY
-from core.timeutil import NY_TZ, fmt_nl, iso, parse_iso
+from core.timeutil import NY_TZ, iso, parse_iso
 
 log = logging.getLogger("cgb.handmatig")
 SCHEMA = """CREATE TABLE IF NOT EXISTS manual_trades (ticket INTEGER PRIMARY KEY, side TEXT, volume REAL, entry REAL,

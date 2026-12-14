@@ -4,9 +4,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
-from core.models import BUY, HOLD, Candle, Position
 from strategy.ai_trader import AITrader, parse_decision, validate
-from strategy.regime_r import RegimeR
 from tests.test_core import FakeTG
 from tests.test_multi_leg import EngineMultiLegTest
 

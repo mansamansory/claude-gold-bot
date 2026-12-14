@@ -108,10 +108,46 @@ def report(conn, hub_path: Path | None = None) -> str:
         if h.get("deelnemers"):
             L += ["", f"Hoofd-engine ({h['deelnemers']} deelnemer(s), bottrades):"]
             L += [line(f"  {k}", stats(v)) for k, v in sorted(h["poten"].items())]
+    L += ai_shadow_lines(conn)
     total = sum(len(v) for v in bt.values())
+    req = required_t()
     L += ["", "Oordeel: " + ("te weinig trades voor een oordeel — dit is pas het begin." if total < 30 else
-                            "zie t-waarden: pas bij t ≥ 2 over voldoende trades is er een aanwijzing, geen bewijs.")]
+                            f"t ≥ 2 = hooguit een aanwijzing; BEWIJS pas bij t ≥ {req:.2f} (correctie voor alle "
+                            "geteste hypotheses, research/teller.py) én een vooraf vastgelegde test.")]
     return "\n".join(L)
+
+
+def required_t() -> float:
+    try:
+        from research.teller import load, required_t as rt
+        return rt(load()["totaal"])
+    except Exception:
+        return 3.57
+
+
+def ai_shadow_lines(conn) -> list[str]:
+    """AI-poot: schaduwmetingen van elk uurvoorstel + kalibratie (geeft hoger vertrouwen ook beter resultaat?)."""
+    try:
+        from strategy.ai_learning import stats as ai_stats
+        s = ai_stats(conn)
+    except Exception:
+        return []
+    if not s.get("n"):
+        return ["", "AI-schaduwmetingen: nog geen (elk uurvoorstel wordt achteraf nagerekend)."]
+    L = ["", f"AI-schaduwmetingen (elk uurvoorstel, na kosten): n {s['n']} · gem {s['gem_r']:+.2f}R · "
+             f"winst {s['winst_pct']}% · t {s['t']:.1f}"]
+    pv = s.get("per_vertrouwen", {})
+    if pv:
+        L.append("  Kalibratie vertrouwen → resultaat: " + " · ".join(f"{k}: {v['gem_r']:+.2f}R (n {v['n']})"
+                                                                   for k, v in pv.items()))
+        ks = [k for k in ("<0.4", "0.4-0.6", "0.6-0.8", ">=0.8") if k in pv and pv[k]["n"] >= 10]
+        if len(ks) >= 2:
+            ok = pv[ks[-1]]["gem_r"] > pv[ks[0]]["gem_r"]
+            L.append("  → " + ("hoger vertrouwen geeft (nog) beter resultaat" if ok else
+                               "hoger vertrouwen geeft GEEN beter resultaat: het vertrouwen van het model is (nog) niet bruikbaar"))
+        else:
+            L.append("  → te weinig metingen per vertrouwensniveau (min. 10) voor een kalibratie-oordeel")
+    return L
 
 
 def summary_line(conn) -> str:

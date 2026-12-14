@@ -10,7 +10,7 @@ from core.config import ROOT, validate
 from core.engine import Engine, closed_only
 from core.metrics import summarize
 from core.models import BUY, SELL, Candle, Signal
-from core.timeutil import (NL_TZ, UTC, ClockNotVerified, ServerClock, ensure_utc, fmt_nl,
+from core.timeutil import (UTC, ClockNotVerified, ServerClock, ensure_utc, fmt_nl,
                            to_nl)
 from data.db import Database
 from mt5.sim_adapter import DEFAULT_SPEC, SimBroker
@@ -266,7 +266,10 @@ class EngineTests(unittest.TestCase):
         b.sim_close(t, 1995.0, "SL")
         e.step()
         self.assertEqual(len(e.db.trades()), 1)
-        self.assertTrue(any("GESLOTEN (SL)" in m for m in e.tg.sent))
+        msg = next(m for m in e.tg.sent if "GESLOTEN" in m)
+        self.assertIn("stop-loss geraakt", msg)
+        self.assertIn("Strategie:", msg)          # welke poot
+        self.assertRegex(msg, r"\(-\d+\.\d\dR\)")  # resultaat in R
 
     def test_pause_and_stop_commands(self):
         e, b = make_engine()
