@@ -8,6 +8,9 @@ config/secrets.env
 __pycache__/
 *.pyc
 data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+data/*.sqlite-journal
 data/*.lock
 data/STOP
 logs/*.log*
