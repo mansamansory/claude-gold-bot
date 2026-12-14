@@ -1172,3 +1172,5 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
 - Probleem: model gaf alleen {"actie":"NIETS"} → geen voorkeur/stop/doel → geen schaduwmeting → leerlus kreeg geen data.
 - Herstel: Ollama "structured output" (JSON-schema) dwingt alle velden af (ook voor reflectie en werkboek);
   schema wordt niet naar de Anthropic-API gestuurd. Tests 218 OK.
+- 14:08Z (na herstel): model vult nu vertrouwen + reden in (0,50, dalende trend), maar stop/doel nog buiten grenzen
+  → geen meting. Extra: toegestane stop in USD in het marktbeeld + log "AI-voorstel niet meetbaar" met ruwe getallen.

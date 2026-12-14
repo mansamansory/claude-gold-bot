@@ -35,7 +35,8 @@ market snapshot. Decide one action: BUY, SELL, NOTHING, or CLOSE (only to close 
 Be selective: NOTHING is the right answer most hours. You learn from measured results: the snapshot contains your
 own shadow-measured results and recent lessons; use them. Costs are ~0.01% of price per trade; most simple patterns in
 gold have no edge after costs, so only trade when the snapshot gives a concrete, explainable reason.
-Rules enforced by code: stop distance must be 0.25%-0.8% of price; target 1.5-5x the stop; at most one AI position.
+Rules enforced by code: stop distance in USD must be between toegestaan.stop_usd_min and stop_usd_max (0.25%-0.8%
+of price); target 1.5-5x the stop; at most one AI position.
 ALWAYS fill "voorkeur" (the direction you lean to) and stop/target, also when actie is NIETS: every hour is
 measured afterwards so you can learn which situations and confidence levels really work.
 Reply with ONLY one JSON object, no other text:
@@ -250,6 +251,9 @@ class AITrader:
             raw = parse_decision(text)
             d = validate(raw, price, self.min_conf)
             from strategy.ai_learning import proposal
+            if raw and proposal(raw, price) is None:
+                log.info("AI-voorstel niet meetbaar: %s", json.dumps({k: raw.get(k) for k in (
+                    "actie", "voorkeur", "sl_afstand_usd", "tp_afstand_usd", "vertrouwen")}))
             with self._lock:
                 self.pending = {**d, "ts": now, "prijs": price, "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),
                                 "voorstel": proposal(raw, price), "werkboek": self.learner.active()[0],
@@ -323,7 +327,11 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
     name = {1: "BULLISH", -1: "BEARISH", None: "onbekend"}
     snap = {"tijd_utc": iso(now), "tijd_ny": ny.strftime("%a %Y-%m-%d %H:%M"),
             "prijs": {"bid": tick.bid, "ask": tick.ask, "mid": round((tick.bid + tick.ask) / 2, 2)} if tick else {},
-            "spread": spread, "trend": {"uur": name[rg["H1"]], "dag": name[rg["D1"]]},
+            "spread": spread,
+            "toegestaan": ({"stop_usd_min": round(0.0025 * (tick.bid + tick.ask) / 2, 2),
+                            "stop_usd_max": round(0.008 * (tick.bid + tick.ask) / 2, 2),
+                            "doel": "tussen 1,5x en 5x jouw stop_usd"} if tick else {}),
+            "trend": {"uur": name[rg["H1"]], "dag": name[rg["D1"]]},
             "h1_laatste_48": [[c.open_utc.strftime("%m-%d %H"), round(c.open, 2), round(c.high, 2), round(c.low, 2),
                                round(c.close, 2)] for c in h1[-48:]],
             "d1_slot_laatste_30": [round(c.close, 2) for c in d1[-30:]],
