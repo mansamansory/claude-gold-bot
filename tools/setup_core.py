@@ -16,7 +16,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
-SECRET_KEYS = ("MT5_LOGIN", "MT5_PASSWORD", "MT5_SERVER", "MT5_PATH", "TELEGRAM_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_USER_ID")
+SECRET_KEYS = ("MT5_LOGIN", "MT5_PASSWORD", "MT5_SERVER", "MT5_PATH", "TELEGRAM_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_USER_ID",
+               "ANTHROPIC_API_KEY")
 TOKEN_RE = re.compile(r"^\d{5,12}:[A-Za-z0-9_-]{30,}$")
 TERMINAL_GLOBS = (r"C:\Program Files\*MetaTrader*\terminal64.exe", r"C:\Program Files\*MT5*\terminal64.exe",
                   r"C:\Program Files (x86)\*MetaTrader*\terminal64.exe")
@@ -91,6 +92,8 @@ def validate(v: dict) -> list[str]:
         errs.append("Kies het bestand terminal64.exe van je MetaTrader 5.")
     if v.get("TELEGRAM_TOKEN") and not TOKEN_RE.match(v["TELEGRAM_TOKEN"]):
         errs.append("Het Telegram-token ziet er niet goed uit (vorm 123456789:ABC…, van @BotFather).")
+    if v.get("ANTHROPIC_API_KEY") and not str(v["ANTHROPIC_API_KEY"]).startswith("sk-ant-"):
+        errs.append("De Anthropic API-sleutel begint met sk-ant- (maak hem aan op platform.claude.com).")
     for k in ("TELEGRAM_CHAT_ID", "TELEGRAM_USER_ID"):
         if v.get(k) and not re.fullmatch(r"-?\d+", str(v[k])):
             errs.append(f"{k} moet een getal zijn.")
@@ -151,6 +154,18 @@ def telegram_test(token: str, chat: str, opener=urllib.request.urlopen) -> bool:
                         opener=opener).get("ok"))
     except Exception:
         return False
+
+
+def anthropic_test(key: str, opener=urllib.request.urlopen) -> dict:
+    """Controleert de API-sleutel met de gratis modellenlijst (geen kosten)."""
+    req = urllib.request.Request("https://api.anthropic.com/v1/models", headers={"x-api-key": key,
+                                                                               "anthropic-version": "2023-06-01"})
+    try:
+        with opener(req, timeout=20) as r:
+            ids = [m.get("id") for m in json.loads(r.read().decode("utf-8")).get("data", [])]
+        return {"ok": True, "modellen": ids}
+    except Exception as e:
+        return {"ok": False, "fout": f"Sleutel werkt niet ({type(e).__name__})."}
 
 
 # ---------------------------------------------------------------------- Windows-koppelingen

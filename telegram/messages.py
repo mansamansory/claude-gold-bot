@@ -101,6 +101,7 @@ INFORMATIE
 /testknop — testbericht met knoppen (plaatst geen order)
 /trade <reden> (of /dagboek <reden>) — noteer waarom je een handmatige trade zet; wordt aan die trade gekoppeld
 /handmatig — analyse van jouw handmatige trades (per sessie, richting, trend)
+/ai — AI-trader (Claude): status en laatste beslissingen; /ai aan|uit
 /bewijs — echte demoresultaten per strategie + handmatig, met hoeveel trades nog nodig zijn
 /deelnemen — delen met de hoofd-engine: status; /deelnemen aan|uit (zie DEELNEMEN.md)
 /publiceer [notities] — (beheerder) nieuwste deelpakket aanbieden; /publiceer intrekken

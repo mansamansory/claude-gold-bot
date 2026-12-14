@@ -1,0 +1,78 @@
+import json
+import time
+import unittest
+from datetime import datetime, timedelta, timezone
+from unittest import mock
+
+from core.models import BUY, HOLD, Candle, Position
+from strategy.ai_trader import AITrader, parse_decision, validate
+from strategy.regime_r import RegimeR
+from tests.test_core import FakeTG
+from tests.test_multi_leg import EngineMultiLegTest
+
+UTC = timezone.utc
+
+
+def resp(obj, tin=3000, tout=500):
+    return {"content": [{"type": "thinking", "thinking": "..."}, {"type": "text", "text": "Hier: " + json.dumps(obj)}],
+            "usage": {"input_tokens": tin, "output_tokens": tout}}
+
+
+class ValidateTest(unittest.TestCase):
+    def test_rules_enforced_in_code(self):
+        p = 4000.0
+        ok = validate({"actie": "BUY", "sl_afstand_usd": 20, "tp_afstand_usd": 40, "vertrouwen": 0.7, "reden": "x"}, p, 0.6)
+        self.assertEqual(ok["actie"], "BUY")
+        self.assertEqual(validate({"actie": "BUY", "sl_afstand_usd": 2, "tp_afstand_usd": 40, "vertrouwen": .9}, p, .6)["actie"], "NIETS")
+        self.assertEqual(validate({"actie": "SELL", "sl_afstand_usd": 20, "tp_afstand_usd": 20, "vertrouwen": .9}, p, .6)["actie"], "NIETS")
+        self.assertEqual(validate({"actie": "SELL", "sl_afstand_usd": 20, "tp_afstand_usd": 40, "vertrouwen": .4}, p, .6)["actie"], "NIETS")
+        self.assertEqual(validate({"actie": "VERDUBBEL", "vertrouwen": 1}, p, .6)["actie"], "NIETS")
+        self.assertEqual(validate(parse_decision("geen json"), p, .6)["actie"], "NIETS")
+        self.assertEqual(validate(parse_decision('blabla {"actie":"CLOSE"} x'), p, .6)["actie"], "SLUIT")
+
+
+class EngineAITest(unittest.TestCase):
+    def test_ai_decision_becomes_protected_demo_order(self):
+        e, b = EngineMultiLegTest.make(None)
+        decision = {"actie": "BUY", "sl_afstand_usd": 10, "tp_afstand_usd": 20, "vertrouwen": 0.8, "reden": "test"}
+        e.ai = AITrader({"enabled": True, "minuut": 0}, e.db, e.tg, "sk-ant-test", post=lambda body: resp(decision))
+        e.strategy.ai = e.ai
+        e.strategy.r.evaluate = lambda *a, **k: e.strategy.g1w3.evaluate()
+        now = datetime.now(UTC)
+        with mock.patch("strategy.ai_trader.NY_TZ", timezone(timedelta(hours=0))):
+            ny_ok = now.weekday() < 5 and not (16 <= now.hour < 18)
+            self.assertTrue(e.startup())
+            if not ny_ok:
+                self.skipTest("buiten AI-uren (weekend/dagpauze) in UTC-test")
+            e.step()                                   # vraagt de AI (draad)
+            for _ in range(50):
+                if not e.ai._busy:
+                    break
+                time.sleep(0.02)
+            e.last_eval_candle = None
+            e.step()                                   # beslissing → order
+        self.assertEqual(len(b.sent_orders), 1)
+        o = b.sent_orders[0]
+        self.assertTrue(o["comment"].startswith("CGB-AI-"))
+        self.assertAlmostEqual(o["tp"] - o["sl"], 30, delta=0.5)   # stop 10, doel 20 (rond de instap)
+        self.assertIn("instap", e.ai.command("/ai"))
+        e.last_eval_candle = None
+        e.step()
+        self.assertEqual(len(b.sent_orders), 1)        # geen nieuwe vraag binnen hetzelfde uur
+
+    def test_brake_and_switch(self):
+        e, b = EngineMultiLegTest.make(None)
+        ai = AITrader({"enabled": True}, e.db, FakeTG(), "sk-ant-x", post=lambda body: resp({}))
+        self.assertTrue(ai.enabled)
+        ai.check_brake([-1.0] * 8)
+        self.assertTrue(ai.braked())
+        self.assertFalse(ai.should_ask(datetime(2026, 12, 15, 15, 5, tzinfo=UTC)))
+        ai.command("/ai aan")
+        self.assertFalse(ai.braked())
+        ai.command("/ai uit")
+        self.assertFalse(ai.enabled)
+        self.assertFalse(AITrader({"enabled": True}, e.db, FakeTG(), "", post=None).enabled)   # zonder sleutel uit
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -84,10 +84,10 @@ class Wizard:
         for w in self.body.winfo_children():
             w.destroy()
         self.status.set("")
-        titles = ["Welkom", "MetaTrader 5 (demo)", "Telegram", "Deelnemen", "Afronden"]
-        self.step_lbl.config(text=f"Stap {self.page + 1} van 5 · {titles[self.page]}")
+        titles = ["Welkom", "MetaTrader 5 (demo)", "Telegram", "Deelnemen", "AI-trader (optioneel)", "Afronden"]
+        self.step_lbl.config(text=f"Stap {self.page + 1} van {len(titles)} · {titles[self.page]}")
         self.back.config(state="normal" if self.page else "disabled")
-        self.next.config(text="Opslaan en starten" if self.page == 4 else "Volgende →")
+        self.next.config(text="Opslaan en starten" if self.page == 5 else "Volgende →")
         getattr(self, f"p{self.page}")()
 
     def p0(self):
@@ -138,6 +138,31 @@ class Wizard:
                    "zijn Tailscale-netwerk zitten.", fg=MUT)
 
     def p4(self):
+        self._text("AI-trader: Claude beslist elk uur zelf (kopen/verkopen/niets), altijd met stop en binnen de vaste "
+                   "limieten. ONBEWEZEN; resultaten in /bewijs. Optioneel.", bold=True)
+        self._text("Maak een API-sleutel op platform.claude.com (betaald per gebruik, ±$10-15 per maand bij elk uur). "
+                   "Leeg laten = geen AI-trader" + (" (huidige sleutel blijft)." if self.cur.get("ANTHROPIC_API_KEY") else "."))
+        self._field("API-sleutel", "ANTHROPIC_API_KEY", show="•")
+        f = tk.Frame(self.body, bg=PANEL)
+        f.pack(fill="x", padx=16, pady=12)
+        self._btn(f, "Test sleutel", self.test_ai, primary=True).pack(side="left")
+        self.ai_lbl = tk.Label(f, text="", bg=PANEL, fg=UP, font=FONT)
+        self.ai_lbl.pack(side="left", padx=10)
+
+    def test_ai(self):
+        key = self.v["ANTHROPIC_API_KEY"].get().strip() or self.cur.get("ANTHROPIC_API_KEY", "")
+        errs = S.validate({"ANTHROPIC_API_KEY": key})
+        if errs or not key:
+            return self.status.set(" ".join(errs) or "Plak eerst de sleutel.")
+        self.status.set("Controleren…")
+
+        def run():
+            r = S.anthropic_test(key)
+            self.root.after(0, lambda: (self.ai_lbl.config(text="✅ sleutel werkt" if r.get("ok") else ""),
+                                        self.status.set("Sleutel werkt." if r.get("ok") else "❌ " + r.get("fout", ""))))
+        threading.Thread(target=run, daemon=True).start()
+
+    def p5(self):
         self._text("Bijna klaar.", bold=True)
         for var, txt in ((self.watch, "Waakhond installeren (herstart de bot na een crash, /botaan in Telegram)"),
                          (self.auto, "De app automatisch starten als ik inlog")):
@@ -215,7 +240,7 @@ class Wizard:
             return self.status.set("Koppel eerst Telegram (Zoek mijn chat).")
         if self.page == 3 and self.share.get() and not self.hub.get().strip().startswith("http"):
             return self.status.set("Vul het hub-adres van de beheerder in, of zet deelnemen uit.")
-        if self.page < 4:
+        if self.page < 5:
             self.page += 1
             return self.show()
         self.save()

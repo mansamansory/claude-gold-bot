@@ -1,0 +1,250 @@
+"""AI-poot "AI": Claude (via de Anthropic API) beslist elk uur op basis van een marktbeeld (besluit eigenaar 14-12-2026:
+Claude via API, direct demo-orders op het ingestelde risico). ONBEWEZEN — wordt gemeten in /bewijs.
+
+Wat de AI WEL mag: per uur KOPEN / VERKOPEN / NIETS voorstellen, of zijn EIGEN open positie (poot AI) laten sluiten.
+Wat de AI NIET kan (afgedwongen in code, niet in de prompt):
+- geen instellingen, risico, andere poten of handmatige trades raken; geen live-account (engine: alleen demo);
+- elke order gaat door de gewone risicocontrole (2%, lot 0,01-0,12, max 3 posities, daglimiet, nieuws-blackout);
+- stop verplicht: 0,25%-0,8% van de prijs; doel 1,5-5 x de stop; vertrouwen < min_vertrouwen → NIETS;
+- max ai_trader.max_per_dag instappen per dag, max één AI-positie tegelijk, max max_calls_per_dag API-aanroepen;
+- automatische rem: laatste 12 AI-trades samen ≤ -6R of 8 verliezen op rij → AI staat stil (/ai aan = weer aan);
+- antwoord dat geen geldige JSON is → NIETS. De API-sleutel staat alleen in config/secrets.env (ANTHROPIC_API_KEY).
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+import threading
+import time
+import urllib.request
+from datetime import timedelta
+
+from core.models import BUY, CLOSE, HOLD, SELL, Signal
+from core.timeutil import NY_TZ, iso, parse_iso
+
+log = logging.getLogger("cgb.ai")
+API_URL = "https://api.anthropic.com/v1/messages"
+SCHEMA = """CREATE TABLE IF NOT EXISTS ai_decisions (id INTEGER PRIMARY KEY, ts_utc TEXT, model TEXT, actie TEXT,
+ prijs REAL, sl_afstand REAL, tp_afstand REAL, vertrouwen REAL, reden TEXT, status TEXT, tokens_in INTEGER,
+ tokens_out INTEGER)"""
+SYSTEM = """You are the AI trading leg of a gold (XAUUSD) bot that trades a DEMO account. Every hour you receive a
+market snapshot. Decide one action: BUY, SELL, NOTHING, or CLOSE (only to close YOUR OWN open AI position).
+Be selective: NOTHING is the right answer most hours. Costs are ~0.01% of price per trade; most simple patterns in
+gold have no edge after costs, so only trade when the snapshot gives a concrete, explainable reason.
+Rules enforced by code: stop distance must be 0.25%-0.8% of price; target 1.5-5x the stop; at most one AI position.
+Reply with ONLY one JSON object, no other text:
+{"actie": "BUY|SELL|NIETS|SLUIT", "sl_afstand_usd": number, "tp_afstand_usd": number, "vertrouwen": 0.0-1.0,
+ "reden": "max 200 characters in Dutch"}"""
+
+
+def parse_decision(text: str) -> dict | None:
+    m = re.search(r"\{.*\}", text or "", re.S)
+    if not m:
+        return None
+    try:
+        d = json.loads(m.group(0))
+    except ValueError:
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def validate(d: dict | None, price: float, min_conf: float) -> dict:
+    """Code bepaalt wat mag; alles wat niet klopt wordt NIETS."""
+    if not d:
+        return {"actie": "NIETS", "reden": "geen geldig antwoord"}
+    a = str(d.get("actie", "")).upper().replace("NOTHING", "NIETS").replace("CLOSE", "SLUIT")
+    reden = str(d.get("reden", ""))[:200]
+    try:
+        conf = float(d.get("vertrouwen", 0))
+        sl, tp = float(d.get("sl_afstand_usd", 0)), float(d.get("tp_afstand_usd", 0))
+    except (TypeError, ValueError):
+        return {"actie": "NIETS", "reden": "ongeldige getallen"}
+    if a == "SLUIT":
+        return {"actie": "SLUIT", "reden": reden, "vertrouwen": conf}
+    if a not in ("BUY", "SELL"):
+        return {"actie": "NIETS", "reden": reden or "geen kans gezien", "vertrouwen": conf}
+    if conf < min_conf:
+        return {"actie": "NIETS", "reden": f"vertrouwen {conf:.2f} < {min_conf}: {reden}", "vertrouwen": conf}
+    if not (0.0025 * price <= sl <= 0.008 * price):
+        return {"actie": "NIETS", "reden": f"stop {sl:.2f} buiten 0,25-0,8% van de prijs", "vertrouwen": conf}
+    if not (1.5 * sl <= tp <= 5 * sl):
+        return {"actie": "NIETS", "reden": f"doel {tp:.2f} niet 1,5-5x de stop", "vertrouwen": conf}
+    return {"actie": a, "sl": round(sl, 2), "tp": round(tp, 2), "vertrouwen": conf, "reden": reden}
+
+
+class AITrader:
+    leg = "AI"
+
+    def __init__(self, cfg: dict, db, tg, api_key: str | None, post=None):
+        self.cfg, self.db, self.tg, self.key = cfg or {}, db, tg, api_key or ""
+        self.post = post or self._http_post
+        self.model = self.cfg.get("model", "claude-sonnet-5-5")
+        self.min_conf = float(self.cfg.get("min_vertrouwen", 0.6))
+        self.pending: dict | None = None
+        self._lock = threading.Lock()
+        self._busy = False
+        self._asked_hour = None
+        db.conn.execute(SCHEMA)
+        db.conn.commit()
+
+    # ------------------------------------------------------------------ aan/uit + rem
+    @property
+    def enabled(self) -> bool:
+        v = self.db.get("ai_aan")
+        return bool(self.key) and bool(self.cfg.get("enabled", False) if v is None else v)
+
+    def braked(self) -> bool:
+        return bool(self.db.get("leren_rem_AI", False))
+
+    def check_brake(self, results: list[float]) -> None:
+        if self.braked() or not results:
+            return
+        last, streak = results[-12:], 0
+        for x in reversed(results):
+            if x >= 0:
+                break
+            streak += 1
+        why = (f"laatste 12 AI-trades samen {sum(last):+.1f}R" if len(last) >= 12 and sum(last) <= -6 else
+               f"{streak} AI-verliezen op rij" if streak >= 8 else "")
+        if why:
+            self.db.set("leren_rem_AI", True)
+            self.db.event("WARNING", "LEREN_REM", f"AI AAN {why}")
+            self.tg.send(f"⚠️ AUTOMATISCHE REM AI-trader\n{why}\nGeen nieuwe AI-trades. Weer aan: /ai aan")
+
+    def command(self, text: str) -> str:
+        parts = text.split()
+        if len(parts) > 1 and parts[1] == "aan":
+            self.db.set("ai_aan", True)
+            self.db.set("leren_rem_AI", False)
+            return "🤖 AI-trader AAN (rem gereset)." + ("" if self.key else " Let op: nog geen ANTHROPIC_API_KEY (Instellingen).")
+        if len(parts) > 1 and parts[1] == "uit":
+            self.db.set("ai_aan", False)
+            return "🤖 AI-trader UIT. Lopende AI-positie houdt haar SL/TP."
+        rows = self.db.conn.execute("SELECT ts_utc, actie, vertrouwen, reden, status FROM ai_decisions ORDER BY id DESC "
+                                    "LIMIT 5").fetchall()
+        n, tin, tout = self.db.conn.execute("SELECT COUNT(*), COALESCE(SUM(tokens_in),0), COALESCE(SUM(tokens_out),0) "
+                                            "FROM ai_decisions").fetchone()
+        cost = tin / 1e6 * self.cfg.get("prijs_in_per_mtok", 2.0) + tout / 1e6 * self.cfg.get("prijs_uit_per_mtok", 10.0)
+        L = [f"🤖 AI-trader ({self.model}): {'AAN' if self.enabled else 'UIT'}" + (" · REM" if self.braked() else "")
+             + ("" if self.key else " · geen API-sleutel"),
+             f"Beslissingen: {n} · geschatte API-kosten tot nu toe ${cost:.2f}"]
+        L += [f"{ts[5:16].replace('T', ' ')} UTC · {a} ({(v or 0):.2f}) · {s} · {r[:90]}" for ts, a, v, r, s in rows]
+        return "\n".join(L + ["Aan/uit: /ai aan · /ai uit"])
+
+    # ------------------------------------------------------------------ vragen
+    def _http_post(self, body: dict) -> dict:
+        req = urllib.request.Request(API_URL, data=json.dumps(body).encode("utf-8"), headers={
+            "x-api-key": self.key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    def should_ask(self, now) -> bool:
+        if not self.enabled or self.braked() or self._busy:
+            return False
+        ny = now.astimezone(NY_TZ)
+        if ny.weekday() >= 5 or (ny.weekday() == 4 and ny.hour >= 16) or 16 <= ny.hour < 18:
+            return False                     # geen nieuwe beslissingen in het weekend / rond de dagpauze
+        hour = now.replace(minute=0, second=0, microsecond=0)
+        if hour == self._asked_hour or now.minute < self.cfg.get("minuut", 2):
+            return False
+        day = now.date().isoformat()
+        calls = self.db.conn.execute("SELECT COUNT(*) FROM ai_decisions WHERE ts_utc >= ?", (day,)).fetchone()[0]
+        return calls < self.cfg.get("max_calls_per_dag", 24)
+
+    def ask_async(self, now, snapshot: dict) -> None:
+        self._asked_hour = now.replace(minute=0, second=0, microsecond=0)
+        self._busy = True
+        threading.Thread(target=self._ask, args=(now, snapshot), daemon=True).start()
+
+    def _ask(self, now, snapshot: dict) -> None:
+        price = snapshot.get("prijs", {}).get("mid") or 0
+        try:
+            body = {"model": self.model, "max_tokens": self.cfg.get("max_tokens", 4000), "system": SYSTEM,
+                    "messages": [{"role": "user", "content": json.dumps(snapshot, ensure_ascii=False)}]}
+            resp = self.post(body)
+            text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
+            use = resp.get("usage", {})
+            d = validate(parse_decision(text), price, self.min_conf)
+            with self._lock:
+                self.pending = {**d, "ts": now, "prijs": price, "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0))}
+        except Exception as e:
+            log.info("AI-aanroep mislukt: %s", e)
+            with self._lock:
+                self.pending = {"actie": "NIETS", "reden": f"API-fout {type(e).__name__}", "ts": now, "prijs": price,
+                                "tokens": (0, 0)}
+        finally:
+            self._busy = False
+
+    def _record(self, p: dict, status: str) -> None:
+        self.db._x("INSERT INTO ai_decisions(ts_utc, model, actie, prijs, sl_afstand, tp_afstand, vertrouwen, reden, "
+                   "status, tokens_in, tokens_out) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                   (iso(p["ts"]), self.model, p["actie"], p.get("prijs"), p.get("sl"), p.get("tp"), p.get("vertrouwen"),
+                    p.get("reden", ""), status, *p.get("tokens", (0, 0))))
+
+    # ------------------------------------------------------------------ beslissen (in de engine-lus)
+    def evaluate(self, m1, position=None) -> Signal:
+        if not m1:
+            return Signal(HOLD, "Geen candles", meta={"leg": "AI"})
+        bar = m1[-1]
+        with self._lock:
+            p, self.pending = self.pending, None
+        if p is None:
+            return Signal(HOLD, "AI: geen nieuwe beslissing", bar.open_utc, meta={"leg": "AI"})
+        if bar.open_utc + timedelta(minutes=1) - p["ts"] > timedelta(minutes=10):
+            self._record(p, "verlopen")
+            return Signal(HOLD, "AI: beslissing te oud", bar.open_utc, meta={"leg": "AI"})
+        if p["actie"] == "SLUIT":
+            self._record(p, "sluiten" if position is not None else "niets te sluiten")
+            if position is not None:
+                return Signal(CLOSE, f"AI (Claude): {p.get('reden', '')}", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, "AI: niets te sluiten", bar.open_utc, meta={"leg": "AI"})
+        if p["actie"] not in ("BUY", "SELL"):
+            self._record(p, "niets")
+            return Signal(HOLD, f"AI: {p.get('reden', '')[:80]}", bar.open_utc, meta={"leg": "AI"})
+        if position is not None:
+            self._record(p, "al een AI-positie")
+            return Signal(HOLD, "AI: al een positie open", bar.open_utc, meta={"leg": "AI"})
+        day = bar.open_utc.date().isoformat()
+        n = self.db.conn.execute("SELECT COUNT(*) FROM ai_decisions WHERE status='instap' AND ts_utc >= ?", (day,)).fetchone()[0]
+        if n >= self.cfg.get("max_per_dag", 2):
+            self._record(p, "daglimiet AI")
+            return Signal(HOLD, "AI: max instappen vandaag bereikt", bar.open_utc, meta={"leg": "AI"})
+        e = bar.close
+        if abs(e - p["prijs"]) > 0.25 * p["sl"]:
+            self._record(p, "koers weggelopen")
+            return Signal(HOLD, "AI: koers te ver weggelopen", bar.open_utc, meta={"leg": "AI"})
+        self._record(p, "instap")
+        reason = f"AI (Claude, ONBEWEZEN, vertrouwen {p['vertrouwen']:.2f}): {p.get('reden', '')}"
+        if p["actie"] == BUY:
+            return Signal(BUY, reason, bar.open_utc, e, round(e - p["sl"], 2), round(e + p["tp"], 2), {"leg": "AI"})
+        return Signal(SELL, reason, bar.open_utc, e, round(e + p["sl"], 2), round(e - p["tp"], 2), {"leg": "AI"})
+
+
+def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spread=None) -> dict:
+    """Marktbeeld voor de AI (geen accountgegevens, geen geheimen)."""
+    ny = now.astimezone(NY_TZ)
+    rg = {k: (db.get(f"regime_{k}") or {}).get("regime") for k in ("H1", "D1")}
+    name = {1: "BULLISH", -1: "BEARISH", None: "onbekend"}
+    snap = {"tijd_utc": iso(now), "tijd_ny": ny.strftime("%a %Y-%m-%d %H:%M"),
+            "prijs": {"bid": tick.bid, "ask": tick.ask, "mid": round((tick.bid + tick.ask) / 2, 2)} if tick else {},
+            "spread": spread, "trend": {"uur": name[rg["H1"]], "dag": name[rg["D1"]]},
+            "h1_laatste_48": [[c.open_utc.strftime("%m-%d %H"), round(c.open, 2), round(c.high, 2), round(c.low, 2),
+                               round(c.close, 2)] for c in h1[-48:]],
+            "d1_slot_laatste_30": [round(c.close, 2) for c in d1[-30:]],
+            "m15_laatste_16": [[round(c.open, 2), round(c.high, 2), round(c.low, 2), round(c.close, 2)] for c in m15[-16:]],
+            "open_posities": [{"poot": k, "richting": p.side, "instap": p.price_open, "sl": p.sl, "tp": p.tp}
+                              for k, p in positions_by_leg.items()]}
+    if news is not None:
+        try:
+            s = news.snapshot()
+            snap["nieuws_koppen"] = [{"tijd": iso(h.time_utc)[11:16], "titel": h.title[:120], "score": h.score}
+                                     for h in s.headlines[:10]]
+            snap["agenda_24u"] = [{"tijd_utc": iso(ev.time_utc), "titel": ev.title, "impact": ev.impact}
+                                  for ev in s.events if now <= ev.time_utc <= now + timedelta(hours=24)][:8]
+        except Exception:
+            pass
+    rows = db.conn.execute("SELECT ts_utc, actie, reden, status FROM ai_decisions WHERE actie IN ('BUY','SELL') "
+                           "ORDER BY id DESC LIMIT 5").fetchall()
+    snap["jouw_laatste_instappen"] = [{"tijd": r[0][:16], "actie": r[1], "status": r[3]} for r in rows]
+    return snap

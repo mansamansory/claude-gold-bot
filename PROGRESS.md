@@ -1130,3 +1130,15 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
 - /bewijs (core/evidence.py): echte demotrades per poot (R t.o.v. de eerste stop) + handmatig + leerlus-schaduw
   (+ bij de beheerder alle deelnemers uit de hub), met t-waarde en aantal trades nodig voor 0,1R (t ≥ 2).
   Ook als regel in het weekrapport. Stand nu: W3 1× +2,0R, handmatig 1× +1,0R → te weinig voor een oordeel.
+
+## 14-12 14:10 NL: AI-trader (poot AI) — BESLUIT EIGENAAR: Claude via API, direct demo-orders op 2%
+- Eigenaar wil dat de AI zelf verantwoord kan handelen ("het hele moraal van de trade bot"). Keuze: Claude via de
+  Anthropic API; meteen demo-orders op het ingestelde risico (2%) i.p.v. eerst schaduw. Afwijking van de masterprompt-
+  regel 'pas invloed op orders als aantoonbaar verantwoord' = expliciet besluit eigenaar, alleen demo, ONBEWEZEN.
+- strategy/ai_trader.py: elk uur (minuut 2, niet in weekend/dagpauze) marktbeeld → claude-sonnet-5-5 → JSON-besluit.
+  In code afgedwongen: stop 0,25-0,8% van de prijs, doel 1,5-5× stop, vertrouwen ≥ 0,6, max 2 instappen/dag, 1
+  AI-positie, max 24 aanroepen/dag, koers mag niet > 0,25× stop weggelopen zijn, alle gewone risicoregels, demo-only,
+  automatische rem (12 trades ≤ −6R of 8 verliezen). Ongeldig antwoord = NIETS. /ai aan|uit|status (met kostenschatting).
+- Kosten: $2/$10 per miljoen tokens (Sonnet 5.5) → ±$10-15/maand. Sleutel ANTHROPIC_API_KEY via app → Instellingen
+  → stap 5 (installatiehulp; nooit in Git). Zonder sleutel blijft de AI-poot uit.
+- /bewijs toont poot AI. Tests 207 OK. Status: GETEST (met nagebootste API); echte werking na invoeren sleutel.

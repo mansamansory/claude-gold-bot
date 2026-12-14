@@ -12,11 +12,12 @@ from strategy.weekend_g1_w3 import WeekendG1W3Strategy
 
 class MultiLegStrategy:
     name = "G1W3_PLUS_R_V1"
-    legs = ("G1", "W3", "R")
+    legs = ("G1", "W3", "R", "AI")
 
     def __init__(self, cfg: dict):
         self.g1w3 = WeekendG1W3Strategy(cfg)
         self.r = RegimeR(cfg)
+        self.ai = None                 # AITrader, gekoppeld door de engine (heeft db/telegram/sleutel nodig)
         self._brake = lambda leg: False
 
     @property
@@ -38,10 +39,15 @@ class MultiLegStrategy:
             s.meta["leg"] = gleg
         out.append(s)
         out.append(self.r.evaluate(m1, h1, legs.get("R")))
+        if self.ai is not None:
+            out.append(self.ai.evaluate(m1, legs.get("AI")))
         return out
 
     def release(self, sig) -> None:
-        (self.r if sig.meta.get("leg") == "R" else self.g1w3).release(sig)
+        leg = sig.meta.get("leg")
+        if leg == "AI":
+            return                     # AI: geen herkansing; volgend uur een nieuwe beslissing
+        (self.r if leg == "R" else self.g1w3).release(sig)
 
     def evaluate(self, m1, m5, m15, position_side=None) -> Signal:   # compatibiliteit (backtest/tests)
         return self.g1w3.evaluate(m1, m5, m15, position_side)

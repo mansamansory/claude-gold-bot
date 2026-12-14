@@ -356,7 +356,7 @@ def bot_info(db_path: Path, c) -> dict:
                                       "sinds": fmt_nl(parse_utc(v["sinds"]))[:16] if v.get("sinds") else "—"}
         info["rem"] = {leg: bool(json.loads(r[0])) if (r := c.execute("SELECT value FROM state WHERE key=?",
                                                                             (f"leren_rem_{leg}",)).fetchone()) else False
-                           for leg in ("G1", "W3", "R")}
+                           for leg in ("G1", "W3", "R", "AI")}
     return info
 
 

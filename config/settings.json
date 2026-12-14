@@ -175,6 +175,18 @@
   "weekend_observer": {
     "enabled": true
   },
+  "ai_trader": {
+    "_uitleg": "Poot AI: Claude via de API beslist elk uur (besluit eigenaar 14-12-2026: direct demo op het ingestelde risico). ONBEWEZEN. Sleutel: ANTHROPIC_API_KEY in config/secrets.env.",
+    "enabled": true,
+    "model": "claude-sonnet-5-5",
+    "min_vertrouwen": 0.6,
+    "max_per_dag": 2,
+    "max_calls_per_dag": 24,
+    "minuut": 2,
+    "max_tokens": 4000,
+    "prijs_in_per_mtok": 2.0,
+    "prijs_uit_per_mtok": 10.0
+  },
   "deelnemen": {
     "_uitleg": "Gegevens delen met de hoofd-engine (zie DEELNEMEN.md). Standaard UIT voor deelnemers; aan/uit via /deelnemen.",
     "enabled": true,

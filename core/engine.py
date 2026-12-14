@@ -75,6 +75,11 @@ class Engine:
                 self.rlearner = RegimeLearner(db, tg, self.strategy.r)
                 self.learner = Learners(self.learner, self.rlearner)
             self.strategy.brake = self.learner.braked
+        self.ai = None
+        if hasattr(self.strategy, "evaluate_all") and cfg.get("ai_trader", {}).get("enabled") is not None:
+            from strategy.ai_trader import AITrader
+            self.ai = AITrader(cfg.get("ai_trader", {}), db, tg, cfg.get("secrets", {}).get("ANTHROPIC_API_KEY"))
+            self.strategy.ai = self.ai
         from strategy.manual_learning import ManualTracker
         self.manual = ManualTracker(db, tg, cfg.get("manual", {}))   # handmatige trades: alleen lezen + leren
         from core.config import ROOT as _ROOT
@@ -287,7 +292,17 @@ class Engine:
         m15 = closed_only(self.broker.candles("M15", 300), "M15", now)
         if hasattr(self.strategy, "evaluate_all"):
             h1 = self._candles_cached("H1", 1000, now)
-            sigs = self.strategy.evaluate_all(m1, m5, m15, h1, self._legs(positions))
+            legs_now = self._legs(positions)
+            if self.ai is not None and self.ai.should_ask(now):
+                try:   # vraagt in een eigen draad; de beslissing komt de volgende minuut binnen
+                    from strategy.ai_trader import build_snapshot
+                    snap = build_snapshot(now, tick, h1, self._candles_cached("D1", 400, now), m15, legs_now, self.db,
+                                          self.news, round(tick.spread, 2) if tick else None)
+                    self.ai.ask_async(now, snap)
+                except Exception as e:
+                    log.exception("AI-marktbeeld mislukt")
+                    self.db.event("WARNING", "AI_ERROR", repr(e))
+            sigs = self.strategy.evaluate_all(m1, m5, m15, h1, legs_now)
             if self.rlearner is not None:
                 try:  # bewaking/leerlus mag de bot nooit hinderen
                     d1 = self._candles_cached("D1", 400, now)
@@ -324,7 +339,7 @@ class Engine:
         legs = {}
         for p in positions:
             parts = (p.comment or "").split("-")
-            leg = parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R") else ("G1" if p.side == BUY else "W3")
+            leg = parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI") else ("G1" if p.side == BUY else "W3")
             legs.setdefault(leg, p)
         return legs
 
@@ -633,6 +648,12 @@ class Engine:
             if t:
                 self.db.trade(t)
                 self.tg.send(M.closed_msg(t, self.is_demo))
+                if self.ai is not None:
+                    try:
+                        from core import evidence
+                        self.ai.check_brake(evidence.bot_trades(self.db.conn).get("AI", []))
+                    except Exception:
+                        log.exception("AI-rem controle mislukt")
             else:
                 self.db.event("WARN", "CLOSE_UNKNOWN", f"ticket {ticket} verdwenen zonder deal-info")
         for ticket in current - self.known_tickets:
@@ -939,6 +960,9 @@ class Engine:
                     continue
                 if cmd == "/auto":
                     self.auto_panel()
+                    continue
+                if cmd == "/ai":
+                    self.tg.send(self.ai.command(item) if self.ai else "AI-trader niet beschikbaar in deze strategie.")
                     continue
                 if cmd == "/bewijs":
                     from core import evidence

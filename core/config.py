@@ -25,7 +25,7 @@ def load_secrets(path: Path) -> dict:
             secrets[k.strip()] = v.strip().strip('"').strip("'")
     # Omgevingsvariabelen gaan voor (handig op een VPS)
     for k in ("MT5_LOGIN", "MT5_PASSWORD", "MT5_SERVER", "MT5_PATH",
-              "TELEGRAM_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_USER_ID"):
+              "TELEGRAM_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_USER_ID", "ANTHROPIC_API_KEY"):
         if os.environ.get(k):
             secrets[k] = os.environ[k]
     return secrets
