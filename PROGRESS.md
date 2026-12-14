@@ -1214,3 +1214,15 @@ Tests 223 OK.
 - AI-daglimiet (max 2/dag) telt nu echte AI-orders in de orders-tabel (PENDING/FILLED/UNKNOWN), niet de besluitstatus
   → geblokkeerde voorstellen (ook die van vandaag) tellen niet meer mee.
 - Claude plaatst zelf geen trades; de bot doet dat volgens de strategie. Tests 231 OK.
+
+## 14-12 20:45 NL: dashboard bruikbaar op de telefoon (verzoek eigenaar)
+- Telefoonpagina (/m, automatisch voor telefoons): nieuw tabblad "Bot" (online/modus/waakhond, regime H1/D1, poten
+  G1/W3/R/AI met rem, AI-handelaar: laatste besluit, vertrouwen, status, reden, schaduwmetingen, werkboek, laatste les
+  incl. bron Claude/lokaal); posities met poot (AI/G1/W3/R/handmatig); auto-trade-kaart toont AUTO_DEMO juist;
+  risicocalculator standaard 2% en max 0,12 lot. Gecontroleerd op 390×844 (Playwright, nagebootste MT5): geen scriptfouten.
+- API: bot.ai (ai_info) en positie.poot (leg_of).
+- dashboard.remote = true: werkt pas met wachtwoord (DASHBOARD_WACHTWOORD.bat); zonder wachtwoord blijft het lokaal.
+  Toegang alleen pc zelf + Tailscale (100.64.0.0/10), sessie 12 u, blokkade na 5 foute pogingen, alleen lezen.
+- Dashboard herstart zichzelf als zijn code verandert; waakhond: DASHBOARD_HERSTART-vlag (eenmalig, stopt het proces
+  op de dashboardpoort, start het opnieuw).
+- Nog nodig voor de telefoon (eigenaar): Tailscale op pc + telefoon met hetzelfde account, en een dashboardwachtwoord.

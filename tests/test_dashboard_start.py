@@ -4,6 +4,7 @@ import sys
 import threading
 import types
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from tools import dashboard
@@ -40,6 +41,42 @@ class DashboardStartTest(unittest.TestCase):
 
     def test_source_args_from_broker_block(self):
         self.assertEqual(dashboard.source_args({"broker": {"symbol": "XAUUSD", "magic_number": 7}}), ("XAUUSD", 7))
+
+
+class PhoneDataTest(unittest.TestCase):
+    def test_leg_and_ai_info(self):
+        import sqlite3
+        self.assertEqual(dashboard.leg_of("CGB-AI-5f4dc601", True), "AI")
+        self.assertEqual(dashboard.leg_of("", False), "handmatig")
+        c = sqlite3.connect(":memory:")
+        c.execute("CREATE TABLE ai_decisions (id INTEGER PRIMARY KEY, ts_utc TEXT, actie TEXT, vertrouwen REAL, status TEXT, "
+                  "reden TEXT, schaduw_r REAL)")
+        c.execute("INSERT INTO ai_decisions VALUES (1,'2026-12-14T19:24:08+00:00','SELL',0.8,'instap','x',1.47)")
+        info = dashboard.ai_info(c)
+        self.assertEqual(info["laatste"]["actie"], "SELL")
+        self.assertEqual(info["metingen"]["n"], 1)
+
+    def test_phone_page_has_bot_tab(self):
+        html = (Path(dashboard.__file__).with_name("mobile.html")).read_text(encoding="utf-8")
+        self.assertIn('data-p="bot"', html)
+        self.assertIn("renderBot", html)
+
+
+class ReloadTest(unittest.TestCase):
+    def test_stops_when_code_changes(self):
+        calls = {"n": 0, "shutdown": False}
+
+        class Srv:
+            def shutdown(self):
+                calls["shutdown"] = True
+        real_stat = Path.stat
+
+        def fake_sleep(s):
+            calls["n"] += 1
+        with mock.patch.object(Path, "stat", lambda self, *a, **k: type("S", (), {"st_mtime": calls["n"],
+                                                                                   "st_mode": real_stat(self).st_mode})()):
+            self.assertTrue(dashboard._reload_on_change(Srv(), sleep=fake_sleep))
+        self.assertTrue(calls["shutdown"])
 
 
 class KeeperTest(unittest.TestCase):

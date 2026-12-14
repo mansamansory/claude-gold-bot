@@ -211,7 +211,8 @@
     "_deel_hub_url": "Hub-adres dat in het deelpakket wordt ingevuld, bijv. http://<Tailscale-naam-van-deze-pc>:8790"
   },
   "dashboard": {
-    "remote": false,
-    "port": 8765
+    "remote": true,
+    "port": 8765,
+    "_remote": "Telefoon via Tailscale (verzoek eigenaar 14-12-2026). Werkt pas met wachtwoord (DASHBOARD_WACHTWOORD.bat); zonder wachtwoord blijft het dashboard alleen op de pc. Alleen pc zelf + Tailscale-apparaten (100.64.0.0/10) worden toegelaten."
   }
 }

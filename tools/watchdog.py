@@ -176,6 +176,31 @@ def ensure_hub() -> str:
     return ""
 
 
+def restart_dashboard_flag() -> str:
+    """Eenmalig (bestand data/DASHBOARD_HERSTART, gezet bij een uitrol): stopt het dashboardproces dat op de
+    dashboardpoort luistert; ensure_dashboard() start het daarna meteen opnieuw met de nieuwe code."""
+    flag = ROOT / "data" / "DASHBOARD_HERSTART"
+    if not flag.exists() or sys.platform != "win32":
+        return ""
+    flag.unlink()
+    try:
+        cfg = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8"))
+        port = int(cfg.get("dashboard", {}).get("port", 8765))
+        out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, timeout=20,
+                             creationflags=0x08000000).stdout
+        pids = {ln.split()[-1] for ln in out.splitlines()
+                if "LISTENING" in ln and (f":{port} " in ln or ln.split()[1].endswith(f":{port}"))}
+        for pid in pids:
+            if pid.isdigit() and pid != "0":
+                subprocess.run(["taskkill", "/PID", pid, "/F"], capture_output=True, timeout=20, creationflags=0x08000000)
+        log(f"dashboard herstart na uitrol (gestopt: {', '.join(sorted(pids)) or 'niets'})")
+        time.sleep(2)
+        return "herstart"
+    except Exception as e:
+        log(f"dashboard herstart mislukt: {e!r}")
+        return "fout"
+
+
 def ensure_dashboard() -> str:
     """Reserve naast de app: houdt het dashboard draaiende (poort uit settings.json, standaard 8765).
     Uitvoer/fouten naar logs/dashboard.log, zodat een mislukte start zichtbaar is."""
@@ -339,6 +364,7 @@ def main() -> int:
         power_never()
         build_exe()
         ensure_hub()
+        restart_dashboard_flag()
         ensure_dashboard()
         build_package()       # wacht vanzelf tot een eventuele .exe-bouw klaar is
         install_ollama()

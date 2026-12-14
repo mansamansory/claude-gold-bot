@@ -88,7 +88,8 @@ class MT5Source:
             ps = self.mt5.positions_get(symbol=self.symbol) or []
         return [{"ticket": p.ticket, "side": "BUY" if p.type == 0 else "SELL", "volume": p.volume,
                  "open": p.price_open, "sl": p.sl, "tp": p.tp, "profit": p.profit,
-                 "bot": p.magic == self.magic} for p in ps]
+                 "bot": p.magic == self.magic, "poot": leg_of(getattr(p, "comment", ""), p.magic == self.magic)}
+                for p in ps]
 
     def deal_history(self, days: int = 30):
         now = datetime.now(timezone.utc)
@@ -315,6 +316,37 @@ def next_g1w3(now: datetime) -> dict:
     return out
 
 
+def leg_of(comment: str, is_bot: bool) -> str:
+    """Poot uit het ordercommentaar CGB-<poot>-…; handmatige trades = 'handmatig'."""
+    if not is_bot:
+        return "handmatig"
+    parts = (comment or "").split("-")
+    return parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI") else "bot"
+
+
+def ai_info(c) -> dict:
+    """AI-poot voor dashboard/telefoon: laatste besluit + gemeten leerlus (alleen lezen)."""
+    if not _has(c, "ai_decisions"):
+        return {}
+    out = {}
+    cols = {r[1] for r in c.execute("PRAGMA table_info(ai_decisions)")}
+    row = c.execute("SELECT ts_utc, actie, vertrouwen, status, reden FROM ai_decisions ORDER BY id DESC LIMIT 1").fetchone()
+    if row:
+        out["laatste"] = {"tijd": fmt_nl(parse_utc(row[0]))[:16], "actie": row[1], "vertrouwen": row[2],
+                          "status": row[3], "reden": (row[4] or "")[:160]}
+    if "schaduw_r" in cols:
+        rs = [r[0] for r in c.execute("SELECT schaduw_r FROM ai_decisions WHERE schaduw_r IS NOT NULL")]
+        out["metingen"] = {"n": len(rs), "gem_r": round(sum(rs) / len(rs), 2) if rs else None,
+                           "winst_pct": round(100 * sum(x > 0 for x in rs) / len(rs)) if rs else None}
+    if _has(c, "ai_werkboek"):
+        wb = c.execute("SELECT versie, regels FROM ai_werkboek WHERE status='actief' ORDER BY versie DESC LIMIT 1").fetchone()
+        out["werkboek"] = {"versie": wb[0], "regels": len(json.loads(wb[1]))} if wb else None
+    if _has(c, "ai_lessen"):
+        les = c.execute("SELECT les, r, soort FROM ai_lessen ORDER BY id DESC LIMIT 1").fetchone()
+        out["les"] = {"tekst": les[0], "r": les[1], "bron": "Claude" if (les[2] or "").startswith("claude") else "lokaal"} if les else None
+    return out
+
+
 def bot_info(db_path: Path, c) -> dict:
     """Modus, auto aan/uit, strategie, online-status, waakhond en G1/W3-leerlus (alleen lezen)."""
     root = db_path.parent.parent
@@ -357,6 +389,10 @@ def bot_info(db_path: Path, c) -> dict:
         info["rem"] = {leg: bool(json.loads(r[0])) if (r := c.execute("SELECT value FROM state WHERE key=?",
                                                                             (f"leren_rem_{leg}",)).fetchone()) else False
                            for leg in ("G1", "W3", "R", "AI")}
+    try:
+        info["ai"] = ai_info(c)
+    except Exception:
+        info["ai"] = {}
     return info
 
 
@@ -569,8 +605,26 @@ def main() -> int:
               "Andere adressen worden geweigerd.")
     if "--geen-browser" not in sys.argv:       # de starter (Claude Gold Bot.exe) opent zelf de browser
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    threading.Thread(target=_reload_on_change, args=(srv,), daemon=True).start()
     srv.serve_forever()
     return 0
+
+
+def _reload_on_change(srv, interval: float = 10.0, sleep=None) -> bool:
+    """Code van het dashboard bijgewerkt (uitrol)? Netjes stoppen; de app (binnen 10 s) of de waakhond (binnen 1 min)
+    start het opnieuw met de nieuwe code. Zo is na een update geen handwerk nodig."""
+    import time as _t
+    sleep = sleep or _t.sleep
+    watch = [Path(__file__), Path(__file__).with_name("dashboard_auth.py"), ROOT / "core" / "timeutil.py"]
+    def stamp():
+        return [p.stat().st_mtime if p.exists() else 0 for p in watch]
+    start = stamp()
+    while True:
+        sleep(interval)
+        if stamp() != start:
+            print("Dashboardcode bijgewerkt — herstart.", flush=True)
+            srv.shutdown()
+            return True
 
 
 if __name__ == "__main__":
