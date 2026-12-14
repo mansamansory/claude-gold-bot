@@ -92,26 +92,99 @@ p{color:#dc3c3d;font-size:13px;min-height:18px;margin:8px 0 0}</style></head><bo
 <button>Inloggen</button><p>{msg}</p></form></body></html>"""
 
 
-def set_password_cli() -> int:
-    """Stel het dashboardwachtwoord in (schrijft alleen de hash in config/secrets.env)."""
-    import getpass
+def save_password(root, pw: str) -> str:
+    """Slaat alleen de hash op in config/secrets.env en vraagt de waakhond het dashboard te herstarten.
+    Geeft een foutmelding terug, of "" als het gelukt is."""
     from pathlib import Path
-    root = Path(__file__).resolve().parent.parent
-    p1 = getpass.getpass("Nieuw dashboardwachtwoord (min. 10 tekens): ")
-    if len(p1) < 10:
-        print("Te kort. Gebruik minstens 10 tekens.")
-        return 1
-    if getpass.getpass("Nog een keer: ") != p1:
-        print("Niet gelijk. Probeer opnieuw.")
-        return 1
+    root = Path(root)
+    if len(pw) < 10:
+        return "Te kort: gebruik minstens 10 tekens."
     path = root / "config" / "secrets.env"
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     lines = [ln for ln in lines if not ln.strip().startswith("DASHBOARD_PASSWORD_HASH=")]
-    lines.append(f"DASHBOARD_PASSWORD_HASH={make_hash(p1)}")
+    lines.append(f"DASHBOARD_PASSWORD_HASH={make_hash(pw)}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("Wachtwoord ingesteld (alleen de versleutelde hash is opgeslagen). Herstart het dashboard.")
-    return 0
+    try:
+        (root / "data").mkdir(exist_ok=True)
+        (root / "data" / "DASHBOARD_HERSTART").touch()     # waakhond herstart het dashboard binnen 1 minuut
+    except OSError:
+        pass
+    return ""
+
+
+def set_password_gui() -> int:
+    """Venster met wachtwoordvelden die bolletjes tonen (melding eigenaar 14-12: in het zwarte venster zag je niets
+    tijdens het typen en leek invoeren onmogelijk)."""
+    import tkinter as tk
+    from pathlib import Path
+    root_dir = Path(__file__).resolve().parent.parent
+    w = tk.Tk()
+    w.title("Dashboardwachtwoord — Claude Gold Bot")
+    w.configure(bg="#0e1014", padx=22, pady=18)
+    w.resizable(False, False)
+    st = {"bg": "#0e1014", "fg": "#e6e6e6", "font": ("Segoe UI", 11)}
+    tk.Label(w, text="Kies een wachtwoord voor het dashboard op je telefoon", **{**st, "font": ("Segoe UI", 12, "bold")}).grid(
+        row=0, column=0, columnspan=2, sticky="w", pady=(0, 10))
+    tk.Label(w, text="Wachtwoord (min. 10 tekens)", **st).grid(row=1, column=0, sticky="w")
+    tk.Label(w, text="Nog een keer", **st).grid(row=2, column=0, sticky="w", pady=(6, 0))
+    e1 = tk.Entry(w, show="•", width=28, font=("Segoe UI", 12))
+    e2 = tk.Entry(w, show="•", width=28, font=("Segoe UI", 12))
+    e1.grid(row=1, column=1, padx=(12, 0))
+    e2.grid(row=2, column=1, padx=(12, 0), pady=(6, 0))
+    show = tk.BooleanVar(value=False)
+
+    def toggle():
+        e1.config(show="" if show.get() else "•")
+        e2.config(show="" if show.get() else "•")
+    tk.Checkbutton(w, text="Wachtwoord tonen", variable=show, command=toggle, bg="#0e1014", fg="#9aa0a6",
+                   selectcolor="#181b21", activebackground="#0e1014", activeforeground="#e6e6e6").grid(
+        row=3, column=1, sticky="w", padx=(10, 0), pady=(6, 0))
+    msg = tk.Label(w, text="", **{**st, "fg": "#f3a1a1", "wraplength": 420, "justify": "left"})
+    msg.grid(row=5, column=0, columnspan=2, sticky="w", pady=(10, 0))
+    result = {"code": 1}
+
+    def save(*_):
+        if e1.get() != e2.get():
+            msg.config(text="De twee wachtwoorden zijn niet gelijk.", fg="#f3a1a1")
+            return
+        err = save_password(root_dir, e1.get())
+        if err:
+            msg.config(text=err, fg="#f3a1a1")
+            return
+        result["code"] = 0
+        msg.config(text="✓ Opgeslagen (alleen versleuteld). Het dashboard herstart binnen 1 minuut. "
+                        "Dit venster sluit vanzelf.", fg="#7ee2a0")
+        btn.config(state="disabled")
+        w.after(3500, w.destroy)
+    btn = tk.Button(w, text="Opslaan", command=save, bg="#1f6feb", fg="white", relief="flat", padx=16, pady=4,
+                    font=("Segoe UI", 11), activebackground="#2b7bff", activeforeground="white")
+    btn.grid(row=4, column=1, sticky="e", pady=(10, 0))
+    w.bind("<Return>", save)
+    e1.focus_set()
+    w.mainloop()
+    return result["code"]
+
+
+def set_password_cli() -> int:
+    """Terugval zonder venster. Let op: tijdens het typen zie je NIETS (ook geen sterretjes) — dat is normaal."""
+    import getpass
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    print("Tijdens het typen zie je niets (ook geen sterretjes). Dat is normaal: typ en druk op Enter.")
+    p1 = getpass.getpass("Nieuw dashboardwachtwoord (min. 10 tekens): ")
+    if getpass.getpass("Nog een keer: ") != p1:
+        print("Niet gelijk. Probeer opnieuw.")
+        return 1
+    err = save_password(root, p1)
+    print(err or "Wachtwoord ingesteld (alleen de versleutelde hash). Het dashboard herstart binnen 1 minuut.")
+    return 1 if err else 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(set_password_cli())
+    import sys
+    if "--console" in sys.argv:
+        raise SystemExit(set_password_cli())
+    try:
+        raise SystemExit(set_password_gui())
+    except ImportError:
+        raise SystemExit(set_password_cli())

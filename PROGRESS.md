@@ -1228,3 +1228,6 @@ Tests 223 OK.
 - Nog nodig voor de telefoon (eigenaar): Tailscale op pc + telefoon met hetzelfde account, en een dashboardwachtwoord.
 - 20:50 NL: akkoord eigenaar ("Ja dat mag") → Tailscale installeren via waakhond (INSTALL_TAILSCALE.bat, winget
   Tailscale.Tailscale, vlag data/TAILSCALE_INSTALL, resultaat via Telegram). Inloggen + wachtwoord doet de eigenaar zelf.
+- 22:10 NL: melding eigenaar "kan niks invoeren bij wachtwoord" — getpass toont niets tijdens typen. Nu: venster
+  (tkinter) met bolletjes, 'tonen'-vinkje, controle, opslaan = alleen hash in secrets.env + DASHBOARD_HERSTART-vlag.
+  Console-terugval (--console) met uitleg. DASHBOARD_WACHTWOORD.bat opent het venster.

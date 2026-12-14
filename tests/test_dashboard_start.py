@@ -79,6 +79,22 @@ class ReloadTest(unittest.TestCase):
         self.assertTrue(calls["shutdown"])
 
 
+class PasswordTest(unittest.TestCase):
+    def test_save_keeps_other_secrets_and_requests_restart(self):
+        import tempfile
+        from tools import dashboard_auth as A
+        d = Path(tempfile.mkdtemp())
+        (d / "config").mkdir()
+        (d / "config" / "secrets.env").write_text("ANDER=1\nDASHBOARD_PASSWORD_HASH=oud\n", encoding="utf-8")
+        self.assertIn("Te kort", A.save_password(d, "kort"))
+        self.assertEqual(A.save_password(d, "heellangwachtwoord"), "")
+        txt = (d / "config" / "secrets.env").read_text(encoding="utf-8")
+        self.assertIn("ANDER=1", txt)
+        self.assertEqual(txt.count("DASHBOARD_PASSWORD_HASH="), 1)
+        self.assertNotIn("heellangwachtwoord", txt)
+        self.assertTrue((d / "data" / "DASHBOARD_HERSTART").exists())
+
+
 class KeeperTest(unittest.TestCase):
     def make(self, up_after=None):
         from tools.app import DashboardKeeper
