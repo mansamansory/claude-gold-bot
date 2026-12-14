@@ -1226,3 +1226,5 @@ Tests 223 OK.
 - Dashboard herstart zichzelf als zijn code verandert; waakhond: DASHBOARD_HERSTART-vlag (eenmalig, stopt het proces
   op de dashboardpoort, start het opnieuw).
 - Nog nodig voor de telefoon (eigenaar): Tailscale op pc + telefoon met hetzelfde account, en een dashboardwachtwoord.
+- 20:50 NL: akkoord eigenaar ("Ja dat mag") → Tailscale installeren via waakhond (INSTALL_TAILSCALE.bat, winget
+  Tailscale.Tailscale, vlag data/TAILSCALE_INSTALL, resultaat via Telegram). Inloggen + wachtwoord doet de eigenaar zelf.

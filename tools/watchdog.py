@@ -284,6 +284,30 @@ def install_ollama() -> str:
     return "gestart"
 
 
+def install_tailscale() -> str:
+    """Eenmalig (bestand data/TAILSCALE_INSTALL, akkoord eigenaar 14-12-2026 20:49): installeert Tailscale via
+    INSTALL_TAILSCALE.bat (winget) zodat het dashboard veilig op de telefoon werkt. Resultaat via data/TAILSCALE_KLAAR."""
+    flag, done = ROOT / "data" / "TAILSCALE_INSTALL", ROOT / "data" / "TAILSCALE_KLAAR"
+    if done.exists():
+        res = done.read_text(encoding="utf-8", errors="replace").strip()
+        done.unlink()
+        msg = ("✅ Tailscale is geïnstalleerd. Log nu in: klik op het Tailscale-icoon naast de klok → Log in (opent je "
+               "browser). Zet daarna de Tailscale-app op je telefoon en log in met hetzelfde account."
+               if res.startswith("OK") else f"⚠️ Tailscale installeren mislukt: {res[:220]}")
+        log(msg)
+        telegram(msg)
+        return msg
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    if sys.platform == "win32":
+        subprocess.Popen(["cmd", "/c", str(ROOT / "INSTALL_TAILSCALE.bat")], cwd=str(ROOT), creationflags=0x08000000,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("Tailscale-installatie gestart (achtergrond)")
+    telegram("🔧 Tailscale wordt geïnstalleerd. Vraagt Windows om toestemming (blauw/geel venster)? Kies Ja.")
+    return "gestart"
+
+
 def app_open() -> bool:
     if sys.platform != "win32":
         return False
@@ -368,6 +392,7 @@ def main() -> int:
         ensure_dashboard()
         build_package()       # wacht vanzelf tot een eventuele .exe-bouw klaar is
         install_ollama()
+        install_tailscale()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()
