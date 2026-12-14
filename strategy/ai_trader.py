@@ -32,12 +32,15 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS ai_decisions (id INTEGER PRIMARY KEY, ts_
  tokens_out INTEGER)"""
 SYSTEM = """You are the AI trading leg of a gold (XAUUSD) bot that trades a DEMO account. Every hour you receive a
 market snapshot. Decide one action: BUY, SELL, NOTHING, or CLOSE (only to close YOUR OWN open AI position).
-Be selective: NOTHING is the right answer most hours. Costs are ~0.01% of price per trade; most simple patterns in
+Be selective: NOTHING is the right answer most hours. You learn from measured results: the snapshot contains your
+own shadow-measured results and recent lessons; use them. Costs are ~0.01% of price per trade; most simple patterns in
 gold have no edge after costs, so only trade when the snapshot gives a concrete, explainable reason.
 Rules enforced by code: stop distance must be 0.25%-0.8% of price; target 1.5-5x the stop; at most one AI position.
+ALWAYS fill "voorkeur" (the direction you lean to) and stop/target, also when actie is NIETS: every hour is
+measured afterwards so you can learn which situations and confidence levels really work.
 Reply with ONLY one JSON object, no other text:
-{"actie": "BUY|SELL|NIETS|SLUIT", "sl_afstand_usd": number, "tp_afstand_usd": number, "vertrouwen": 0.0-1.0,
- "reden": "max 200 characters in Dutch"}"""
+{"actie": "BUY|SELL|NIETS|SLUIT", "voorkeur": "BUY|SELL", "sl_afstand_usd": number, "tp_afstand_usd": number,
+ "vertrouwen": 0.0-1.0, "reden": "max 200 characters in Dutch"}"""
 
 
 def parse_decision(text: str) -> dict | None:
@@ -94,6 +97,8 @@ class AITrader:
         self._asked_hour = None
         db.conn.execute(SCHEMA)
         db.conn.commit()
+        from strategy.ai_learning import AILearner
+        self.learner = AILearner(self, db, tg, self.cfg.get("leren", {}))
 
     # ------------------------------------------------------------------ aan/uit + rem
     @property
@@ -122,6 +127,8 @@ class AITrader:
 
     def command(self, text: str) -> str:
         parts = text.split()
+        if len(parts) > 1 and parts[1] in ("leer", "leren", "werkboek", "terug"):
+            return self.learner.command(parts[1])
         if len(parts) > 1 and parts[1] == "aan":
             self.db.set("ai_aan", True)
             self.db.set("leren_rem_AI", False)
@@ -143,7 +150,7 @@ class AITrader:
              + (" · geen API-sleutel" if self.provider == "anthropic" and not self.key else ""),
              f"Beslissingen: {n} · kosten tot nu toe ${cost:.2f}"]
         L += [f"{ts[5:16].replace('T', ' ')} UTC · {a} ({(v or 0):.2f}) · {s} · {r[:90]}" for ts, a, v, r, s in rows]
-        return "\n".join(L + ["Aan/uit: /ai aan · /ai uit"])
+        return "\n".join(L + ["Leerlus: /ai leer · /ai werkboek · Aan/uit: /ai aan · /ai uit"])
 
     # ------------------------------------------------------------------ vragen
     def _http_post(self, body: dict) -> dict:
@@ -223,14 +230,19 @@ class AITrader:
     def _ask(self, now, snapshot: dict) -> None:
         price = snapshot.get("prijs", {}).get("mid") or 0
         try:
-            body = {"model": self.model, "max_tokens": self.cfg.get("max_tokens", 4000), "system": SYSTEM,
+            body = {"model": self.model, "max_tokens": self.cfg.get("max_tokens", 4000),
+                    "system": SYSTEM + self.learner.prompt_addition(),
                     "messages": [{"role": "user", "content": json.dumps(snapshot, ensure_ascii=False)}]}
             resp = self.post(body)
             text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
             use = resp.get("usage", {})
-            d = validate(parse_decision(text), price, self.min_conf)
+            raw = parse_decision(text)
+            d = validate(raw, price, self.min_conf)
+            from strategy.ai_learning import proposal
             with self._lock:
-                self.pending = {**d, "ts": now, "prijs": price, "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0))}
+                self.pending = {**d, "ts": now, "prijs": price, "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),
+                                "voorstel": proposal(raw, price), "werkboek": self.learner.active()[0],
+                                "beeld": _compact(snapshot)}
         except Exception as e:
             log.info("AI-aanroep mislukt: %s", e)
             with self._lock:
@@ -240,10 +252,12 @@ class AITrader:
             self._busy = False
 
     def _record(self, p: dict, status: str) -> None:
+        v = p.get("voorstel") or {}
         self.db._x("INSERT INTO ai_decisions(ts_utc, model, actie, prijs, sl_afstand, tp_afstand, vertrouwen, reden, "
-                   "status, tokens_in, tokens_out) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                   "status, tokens_in, tokens_out, voorstel, sl_v, tp_v, werkboek, beeld) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    (iso(p["ts"]), self.model, p["actie"], p.get("prijs"), p.get("sl"), p.get("tp"), p.get("vertrouwen"),
-                    p.get("reden", ""), status, *p.get("tokens", (0, 0))))
+                    p.get("reden", ""), status, *p.get("tokens", (0, 0)), v.get("voorstel"), v.get("sl_v"), v.get("tp_v"),
+                    p.get("werkboek"), p.get("beeld")))
 
     # ------------------------------------------------------------------ beslissen (in de engine-lus)
     def evaluate(self, m1, position=None) -> Signal:
@@ -260,7 +274,7 @@ class AITrader:
         if p["actie"] == "SLUIT":
             self._record(p, "sluiten" if position is not None else "niets te sluiten")
             if position is not None:
-                return Signal(CLOSE, f"AI (Claude): {p.get('reden', '')}", bar.open_utc, meta={"leg": "AI"})
+                return Signal(CLOSE, f"AI: {p.get('reden', '')}", bar.open_utc, meta={"leg": "AI"})
             return Signal(HOLD, "AI: niets te sluiten", bar.open_utc, meta={"leg": "AI"})
         if p["actie"] not in ("BUY", "SELL"):
             self._record(p, "niets")
@@ -278,10 +292,17 @@ class AITrader:
             self._record(p, "koers weggelopen")
             return Signal(HOLD, "AI: koers te ver weggelopen", bar.open_utc, meta={"leg": "AI"})
         self._record(p, "instap")
-        reason = f"AI (Claude, ONBEWEZEN, vertrouwen {p['vertrouwen']:.2f}): {p.get('reden', '')}"
+        reason = f"AI (ONBEWEZEN, vertrouwen {p['vertrouwen']:.2f}): {p.get('reden', '')}"
         if p["actie"] == BUY:
             return Signal(BUY, reason, bar.open_utc, e, round(e - p["sl"], 2), round(e + p["tp"], 2), {"leg": "AI"})
         return Signal(SELL, reason, bar.open_utc, e, round(e + p["sl"], 2), round(e - p["tp"], 2), {"leg": "AI"})
+
+
+def _compact(snap: dict) -> str:
+    """Klein deel van het marktbeeld bewaren voor de latere reflectie."""
+    h1 = snap.get("h1_laatste_48") or []
+    return json.dumps({"tijd_ny": snap.get("tijd_ny"), "trend": snap.get("trend"), "prijs": snap.get("prijs", {}).get("mid"),
+                       "h1_slot_laatste_12": [c[-1] for c in h1[-12:]]}, ensure_ascii=False)
 
 
 def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spread=None) -> dict:
@@ -310,4 +331,12 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
     rows = db.conn.execute("SELECT ts_utc, actie, reden, status FROM ai_decisions WHERE actie IN ('BUY','SELL') "
                            "ORDER BY id DESC LIMIT 5").fetchall()
     snap["jouw_laatste_instappen"] = [{"tijd": r[0][:16], "actie": r[1], "status": r[3]} for r in rows]
+    try:
+        from strategy.ai_learning import ensure_schema, stats
+        ensure_schema(db.conn)
+        les = db.conn.execute("SELECT les, r FROM ai_lessen ORDER BY id DESC LIMIT 6").fetchall()
+        snap["jouw_gemeten_resultaten"] = stats(db.conn)
+        snap["jouw_recente_lessen"] = [{"les": l, "uitkomst_r": r} for l, r in les]
+    except Exception:
+        pass
     return snap

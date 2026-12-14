@@ -279,6 +279,11 @@ class Engine:
         if self.risk.drawdown_breached(ctx) and not self.safety_stop:
             self._trip_safety(f"Maximale drawdown bereikt ({self.risk.drawdown_pct(ctx):.2f}%)")
 
+        if self.ai is not None:
+            try:   # leerlus: werkboek bijwerken in het weekend (markt dicht, GPU vrij)
+                self.ai.learner.tick_any(now)
+            except Exception:
+                log.exception("AI-leerlus (weekend) mislukt")
         if status != market.OPEN:
             return
         probe = closed_only(self.broker.candles("M1", 3) or [], "M1", now)
@@ -302,6 +307,11 @@ class Engine:
                 except Exception as e:
                     log.exception("AI-marktbeeld mislukt")
                     self.db.event("WARNING", "AI_ERROR", repr(e))
+            if self.ai is not None:
+                try:   # leerlus: schaduwscores, reflectie, automatisch terugdraaien — mag de bot nooit hinderen
+                    self.ai.learner.tick_open(now, m15)
+                except Exception:
+                    log.exception("AI-leerlus mislukt")
             sigs = self.strategy.evaluate_all(m1, m5, m15, h1, legs_now)
             if self.rlearner is not None:
                 try:  # bewaking/leerlus mag de bot nooit hinderen

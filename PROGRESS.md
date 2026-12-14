@@ -1150,3 +1150,19 @@ pakketbouw blokkeerde de waakhond; Google News 429; Telegram-verbrekingen als wa
   (/api/pull) en meldt in Telegram wanneer het klaarstaat.
 - Ollama zelf: op verzoek eigenaar ('zelfstandig instellen') geïnstalleerd via de waakhond (INSTALL_OLLAMA.bat →
   winget Ollama.Ollama, stil, MIT-licentie); resultaat via Telegram.
+
+## 14-12 14:30 NL: Ollama + qwen3:8b GEVERIFIEERD op de pc; AI-leerlus (opdracht eigenaar "zichzelf slimmer maken")
+- Op de pc gecontroleerd: Ollama geïnstalleerd (14:02), model qwen3:8b volledig binnen (5,2 GB, 14:14), bot gestart
+  13:06Z en downloadde het model zelf. Eerste AI-besluit verwacht 14:02Z; controle ingepland 15:06 NL.
+- Nieuw: strategy/ai_learning.py (AILearner), gekoppeld in ai_trader + engine. Leert ZONDER gewichten of code te
+  veranderen:
+  1. schaduwscore van ELK uurvoorstel (ook NIETS-uren via "voorkeur"), op M15, na kosten, stop wint bij twijfel;
+  2. reflectie: model schrijft na elke uitkomst één les (ai_lessen, max 8/dag, niet rond besluitmoment);
+  3. werkboek: in het weekend max 10 eigen regels uit lessen + metingen (alleen bij ≥15 nieuwe metingen), in de
+     systeeminstructie; elke beslissing onthoudt de werkboekversie;
+  4. automatisch terugdraaien bij duidelijk slechtere versie (≥30 metingen, < 0 en 0,25R slechter); /ai terug;
+  5. eerlijke meetlat vooraf vastgelegd: research/prereg_ai_leerlus.md (teller 142, vereiste t 3,57).
+- Grenzen blijven in code (stop/doel, 2%, posities, daglimieten, rem). Lessen/werkboek zijn alleen prompttekst.
+- Bewust NIET gebouwd: fine-tunen van het model zelf (te weinig data, groot risico op overfitting). Heroverwegen bij
+  ≥ 1000 schaduwmetingen.
+- Telegram: /ai leer · /ai werkboek · /ai terug. Tests 217 OK. Status: GETEST (nog niet GEVERIFIEERD op de pc).
