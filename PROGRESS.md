@@ -1011,3 +1011,12 @@ Modus standaard READ_ONLY. AUTO_LIVE technisch geblokkeerd. Geheimen alleen in c
 - Plan: A) andere informatie (VIX, Fed/CPI/banencijfers), B) portefeuille van kleine effecten (G1+W3+kerst+januari)
   als geheel toetsen, C) wekelijks demoresultaat bijhouden, D) advies: R terug naar 0,25–0,5% tot bewezen (besluit eigenaar).
 - Ronde 12A VIX (vooraf vastgelegd, commit 65bcaff): NIET GESLAAGD (V1, V2). Teller nu 136 hypothesen, vereiste t 3,56.
+
+## 14-12 09:25 NL: Route 1 eindmeting nieuwssentiment (geplande taak)
+- Data: nieuws 26-11 t/m 14-12 (920 koppen met score), koers history_XAUUSD_M1.csv t/m 04-12 19:40 UTC
+  (export 10 dagen oud; nieuwe export gevraagd aan eigenaar). Gemeten: 133 uren (1u) / 130 (4u).
+- 'Volg het sentiment' na kosten: 1u −2,19 USD/trade t −1,68; 4u −9,15 t −3,19 (overlappende vensters,
+  niet-overlappend t −1,36, n 33). Helften: 1u t −0,45 / −1,85; 4u t −1,13 / −3,19.
+- Oordeel: GEEN aanwijzing voor meerwaarde (volgen is negatief; criterium t ≥ 2 positief én consistent niet gehaald).
+  Omgekeerd (tegen het sentiment in) is niet vooraf gesteld en berust op ±7 handelsdagen → geen voorstel.
+  Sentiment blijft alleen observatie in de berichten. Geen orders, modus ongewijzigd.
