@@ -1263,3 +1263,19 @@ Tests 223 OK.
   Eigenaar koos uit 3 opties: "Onbeperkt".
 - ai_trader.max_per_dag = 0 (onbeperkt); AI-orders tellen niet mee voor risk.max_trades_per_day (blijft 6 voor G1/W3/R).
 - Blijft: 1 AI-positie tegelijk, rem AI (8 verliezen op rij of ≤ −6R over 12 trades), 2%/trade, 15% drawdown.
+
+## 15-12 12:30 NL: tijden/invloeden, handelsbegrippen, zwakke candles, winstbescherming AI, keten-naspeeltest
+- Tijdsprofiel (research/tijdprofiel.py, beschrijvend, M1 2003-2026): NY 08-11 (NL 14-17) ~2× gemiddelde beweging,
+  ~25% van dagtoppen/-bodems; heropening 00:00 NL ook vaak top/bodem; NFP-uur 2,1×, CPI-uur 1,6×. In AI-marktbeeld.
+- Nieuws: verversen elke 5 min; extra bronnen geopolitiek, centrale banken/ETF, VS-inflatie/banen; AI krijgt agenda
+  van alle landen (High+Medium, verwacht/vorige). Handelsblokkade ongewijzigd (High USD).
+- strategy/marktstructuur.py: swings, HH/HL/LH/LL, BOS/CHoCH, sweep, FVG, candlekracht/verzwakking (geen vooruitkijken,
+  getest) → AI-marktbeeld per M5/M15/H1. docs/TRADING_BEGRIPPEN.md: naslag + wat ons onderzoek zegt.
+- Ronde 13 (vooraf vastgelegd, teller 144, vereist t 3,58): H13A BOS mee H1 −0,013/−0,019/−0,038 R; H13B
+  uitputting+CHoCH −0,040/−0,034/−0,097 R → AFGEVALLEN. Research = module 400/400 (herkenning foutloos).
+- Winstbescherming AI (regel eigenaar 11:16, keuzes 11:3x): alleen AI-posities; ≥ €50 netto (EURUSD broker;
+  commissie 7/lot; swap) + (30% terugval | M5-verzwakking | M5-breuk tegen) + M1-bevestiging, sluiten zolang ≥ €50.
+  Effect (informatief, 600 willekeurige trades 2024-25): +0,019 R/trade (t 0,5), winst% 40→63.
+- Keten-naspeeltest (research/replay_ai_keten.py; tests/test_replay_keten.py): 8 weken 2025, 3.628 besluiten,
+  313 instappen, 45× winstbescherming, 7 werkboekversies, nep-model met onzin/kapotte JSON: 0 overtredingen (I1-I7).
+- Tests: alle groen (zie commit).

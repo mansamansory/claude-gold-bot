@@ -1,0 +1,61 @@
+{
+ "controle_module": "400/400",
+ "H13A_BOS_mee_H1": {
+  "rijen": {
+   "ontwikkeling": {
+    "n": 963,
+    "gem_R": -0.013,
+    "t": -0.3,
+    "winst_pct": 36.0
+   },
+   "validatie": {
+    "n": 316,
+    "gem_R": -0.019,
+    "t": -0.26,
+    "winst_pct": 37.3
+   },
+   "test": {
+    "n": 347,
+    "gem_R": -0.038,
+    "t": -0.53,
+    "winst_pct": 35.4
+   },
+   "info 2025-26": {
+    "n": 184,
+    "gem_R": 0.1,
+    "t": 0.96,
+    "winst_pct": 38.6
+   }
+  },
+  "geslaagd": false
+ },
+ "H13B_uitputting_CHoCH": {
+  "rijen": {
+   "ontwikkeling": {
+    "n": 1493,
+    "gem_R": -0.04,
+    "t": -1.18,
+    "winst_pct": 35.8
+   },
+   "validatie": {
+    "n": 496,
+    "gem_R": -0.034,
+    "t": -0.59,
+    "winst_pct": 38.1
+   },
+   "test": {
+    "n": 544,
+    "gem_R": -0.097,
+    "t": -1.75,
+    "winst_pct": 34.6
+   },
+   "info 2025-26": {
+    "n": 269,
+    "gem_R": -0.02,
+    "t": -0.23,
+    "winst_pct": 35.7
+   }
+  },
+  "geslaagd": false
+ }
+}
