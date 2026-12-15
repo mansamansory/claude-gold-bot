@@ -18,6 +18,13 @@ def msg(post, ts, text):
             f'</div></div>')
 
 
+def reply(post, ts, quoted, text):
+    return (f'<div class="tgme_widget_message" data-post="FEROFX_FREEGROUP/{post}">'
+            f'<a class="tgme_widget_message_reply"><div class="tgme_widget_message_text js-message_reply_text">{quoted}'
+            f'</div></a><div class="tgme_widget_message_text js-message_text" dir="auto">{text}</div>'
+            f'<time datetime="{ts.isoformat()}"></time></div>')
+
+
 PAGE = (msg(1, T0, "Sell NOW XAUUSD @ 3700.50<br/>SL @ 3712.00<br/>TP @ 3680.00")
         + msg(2, T0, "Sell NOW EURCAD @ 1.55113 SL @ 1.55746 TP @ 1.53819")
         + msg(3, T0, "XAUUSD 3RD TRADE OF THE DAY <b>+75PIPS</b> ✅")
@@ -72,6 +79,17 @@ class KanaalTest(unittest.TestCase):
             .fetchone()
         self.assertEqual((r, mi), (-1.0, 3701))
         self.assertTrue(any("FEROFX_FREEGROUP" in x for x in kanaal_lines(self.db.conn)))
+
+    def test_quoted_signal_in_result_post_is_not_a_new_signal(self):
+        page = (reply(10, T0 + timedelta(hours=3), "Sell NOW XAUUSD @ 3700.50 SL @ 3712.00 TP @ 3680.00",
+                      "XAUUSD running at +120PIPS")
+                + msg(11, T0 + timedelta(hours=4), "Sell NOW EURCAD @ 1.55113 SL @ 1.55746 TP @ 1.53819"))
+        self.k.ingest("FEROFX_FREEGROUP", PAGE)
+        self.k.ingest("FEROFX_FREEGROUP", page)
+        kinds = dict(self.db.conn.execute("SELECT post, soort FROM kanaal_berichten").fetchall())
+        self.assertEqual(kinds["FEROFX_FREEGROUP/10"], "claim")                  # citaat telt niet als signaal
+        n = self.db.conn.execute("SELECT COUNT(*) FROM kanaal_signalen WHERE symbool='EURCAD'").fetchone()[0]
+        self.assertEqual(n, 1)                                                   # herhaald signaal één keer
 
     def test_step_throttles_and_survives_offline(self):
         calls = []

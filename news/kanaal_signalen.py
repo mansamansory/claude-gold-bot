@@ -48,7 +48,8 @@ def parse_page(page: str, kanaal: str) -> list[dict]:
             continue
         post = m.group(1)
         t = re.search(r'<time[^>]*datetime="([^"]+)"', chunk)
-        body = re.search(r'class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', chunk, re.DOTALL)
+        # alleen de EIGEN tekst; een geciteerd bericht (antwoord) staat in 'js-message_reply_text' en telt niet
+        body = re.search(r'class="tgme_widget_message_text js-message_text"[^>]*>(.*?)</div>', chunk, re.DOTALL)
         text = ""
         if body:
             text = re.sub(r"<br\s*/?>", "\n", body.group(1))
@@ -115,6 +116,10 @@ class KanaalVolger:
             if self.db.conn.execute("SELECT 1 FROM kanaal_berichten WHERE post=?", (m["post"],)).fetchone():
                 continue
             sig = parse_signal(m["tekst"])
+            if sig and self.db.conn.execute(
+                    "SELECT 1 FROM kanaal_signalen WHERE kanaal=? AND symbool=? AND kant=? AND instap=? AND sl=? AND tp=?",
+                    (kanaal, sig["symbool"], sig["kant"], sig["instap"], sig["sl"], sig["tp"])).fetchone():
+                sig = None                     # zelfde signaal opnieuw geplaatst: één keer tellen (eerste tijdstip)
             soort = "signaal" if sig else ("claim" if CLAIM_RE.search(m["tekst"]) else "overig")
             self.db._x("INSERT INTO kanaal_berichten(post, kanaal, ts_utc, tekst, soort) VALUES(?,?,?,?,?)",
                        (m["post"], kanaal, iso(m["ts"]), m["tekst"][:1500], soort))
