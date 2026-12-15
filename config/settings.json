@@ -279,5 +279,11 @@
     ],
     "interval_minuten": 5,
     "_uitleg": "Verzoek eigenaar 15-12-2026: t.me/FEROFX_FREEGROUP als signaalbron. Alleen METEN (openbaar webvoorbeeld t.me/s/...): berichten, concrete signalen en resultaatclaims vastleggen; goudsignalen op papier narekenen met MT5-koersen. Nooit orders. Toets: research/prereg_kanaal_signalen.md."
+  },
+  "oefenarena": {
+    "_uitleg": "Besluit eigenaar 15-12-2026 20:46: de bot oefent 24/7 met papieren trades op de live koers (60 spelers, evolutie elke 4 uur). Geen orders. Een kandidaat telt pas na 30 bevroren vooruit-trades; activeren voor demo alleen met akkoord eigenaar.",
+    "enabled": true,
+    "spelers": 60,
+    "evolutie_uren": 4
   }
 }

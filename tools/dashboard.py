@@ -514,6 +514,11 @@ def api_status(db_path: Path, src) -> dict:
                             if rs else "nog geen metingen")
             st["bot"] = bot_info(db_path, c)
             st["live_trend"] = live_trend(c)
+            try:
+                row = c.execute("SELECT value FROM state WHERE key='arena_status'").fetchone()
+                st["arena"] = json.loads(row[0]) if row else None
+            except Exception:
+                st["arena"] = None
             if _has(c, "g1_obs"):
                 rs = [r[0] for r in c.execute("SELECT result_pct FROM g1_obs WHERE result_pct IS NOT NULL")]
                 st["g1"] = (f"{len(rs)} weekend{'en' if len(rs) != 1 else ''}, gem {sum(rs) / len(rs):+.3f}%"

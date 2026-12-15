@@ -86,6 +86,10 @@ class Engine:
         from core.livefeed import LiveFeed
         self.live = LiveFeed()          # eigenaar 15-12 20:37: elke tick (ms) → lopende candles + actuele trend
         self._live_prev, self._live_saved, self._live_fallback_logged = None, 0.0, False
+        self.arena = None
+        if cfg.get("oefenarena", {}).get("enabled", False):
+            from strategy.oefenarena import Arena
+            self.arena = Arena(db, tg, cfg["oefenarena"])   # eigenaar 15-12 20:46: 24/7 oefenen op de live koers (papier)
         self.ai = None
         if hasattr(self.strategy, "evaluate_all") and cfg.get("ai_trader", {}).get("enabled") is not None:
             from strategy.ai_trader import AITrader
@@ -218,6 +222,13 @@ class Engine:
         if not cur:
             return
         cur["lopend"] = {tf: self.live.forming(tf) for tf in ("M1", "M5", "M15", "H1")}
+        if self.arena is not None:
+            try:   # oefenen mag de bot nooit hinderen
+                from core.livefeed import _atr_m5
+                self.arena.step(now, self.live, _atr_m5(m5))
+            except Exception as e:
+                log.exception("Oefenarena fout")
+                self.db.event("WARNING", "ARENA_ERROR", repr(e))
         self.db.set("live_trend", cur)
         from core.livefeed import flip
         txt = flip(self._live_prev, cur)

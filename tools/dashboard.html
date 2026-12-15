@@ -197,6 +197,9 @@
   <div class="card"><div class="hd"><h2>Actuele trend (elke tick)</h2><div class="sp"><span class="tag" id="lt-tag">—</span></div></div><div class="bd" id="lt">
     <div class="empty">Wacht op de engine…</div>
   </div></div>
+  <div class="card"><div class="hd"><h2>Oefenarena (24/7 op de live koers, papier)</h2><div class="sp"><span class="tag" id="ar-tag">—</span></div></div><div class="bd" id="ar">
+    <div class="empty">Wacht op de eerste oefentrades…</div>
+  </div></div>
   <div class="card"><div class="hd"><h2>Tactiekfabriek</h2><div class="sp"><span class="tag" id="fb-tag">—</span></div></div><div class="bd" id="fb">
     <div class="empty">Nog geen generatie gedraaid.</div>
   </div></div>
@@ -295,6 +298,17 @@ function renderLive(lt) {
     (h1 ? `<div class="row"><span>Lopend uur (nog open)</span><span class="num">O ${h1.open} · H ${h1.high} · L ${h1.low} · nu ${h1.close} · ${h1.ticks} ticks</span></div>` : "") +
     `<div class="empty" style="text-align:left">Laatste tick ${esc(lt.laatste_tick_nl || "—")} (${lt.leeftijd_s ?? "—"} s geleden) · ${lt.ticks_laatste_minuut ?? "—"} ticks/min. Feitelijk: wat de markt NU doet, geen voorspelling.</div>`;
 }
+function renderArena(a) {
+  if (!a) return;
+  $("ar-tag").textContent = `generatie ${a.generatie} · ${a.kandidaten} kandidaat · ${a.geslaagd} geslaagd`;
+  $("ar-tag").className = "tag " + (a.geslaagd ? "ok" : a.kandidaten ? "warn" : "");
+  const f = x => (x >= 0 ? "+" : "") + Number(x).toFixed(2);
+  $("ar").innerHTML = `<div class="row"><span>Spelers / open oefenposities</span><span class="num">${a.spelers} / ${a.open}</span></div>
+    <div class="row"><span>Oefentrades vandaag</span><span class="num">${a.trades_vandaag} · gem ${f(a.gem_vandaag)} R</span></div>
+    <div class="row"><span>Oefentrades totaal</span><span class="num">${a.trades_totaal}</span></div>` +
+    (a.top || []).map(t => `<div class="empty" style="text-align:left;margin-top:4px">#${t.id} ${t.status === "kandidaat" ? "⭐" : ""} ${t.n} trades, gem <b class="${t.gem_r >= 0 ? "ok" : "bad"}">${f(t.gem_r)} R</b><br>${esc(t.regel)}</div>`).join("") +
+    (a.laatste || []).slice(0, 5).map(t => `<div class="row"><span>${esc((t.tijd || "").slice(11, 19))} UTC · #${t.speler} ${t.side} · ${esc(t.reden)}</span><span class="num"><b class="${t.r >= 0 ? "ok" : "bad"}">${f(t.r)} R</b></span></div>`).join("");
+}
 async function fabriek() {
   try {
     const f = await fetch("/api/fabriek").then(r => r.json());
@@ -317,6 +331,7 @@ async function load() {
     ]);
     G = s;
     try { renderLive(s.live_trend); } catch (e) {}
+    try { renderArena(s.arena); } catch (e) {}
     const sessData = (c && c.sessies) || []; c = (c && c.candles) || [];
     series.setData(c); mergeLast(c); sess.setData(on("sessies") ? sessData : []);
     if (Array.isArray(m) && c.length) series.setMarkers(m.filter(x => x.time >= c[0].time && on(x.kind)).map(({kind, ...x}) => x));

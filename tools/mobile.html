@@ -103,6 +103,7 @@
 
 <section class="panel" id="p-pos">
   <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
+  <div class="card"><h2>Oefenarena (papier, 24/7)</h2><div id="ar"><div class="note">Wacht op de eerste oefentrades…</div></div></div>
   <div class="card"><h2>Open posities</h2><div id="pos"><div class="note">Geen.</div></div></div>
   <div class="card"><h2>Resultaat 30 dagen (gesloten)</h2><div class="row"><span>Totaal</span><span id="r30">—</span></div>
     <div class="row"><span>Vandaag gesloten</span><span id="today">—</span></div></div>
@@ -241,6 +242,13 @@ async function load() {
     ]);
     const c = (cd && cd.candles) || [];
     series.setData(c); mergeLast(c);
+    try {
+      const a = s.arena;
+      if (a) el("ar").innerHTML = `<div class="row"><span>Generatie / spelers</span><span>${a.generatie} / ${a.spelers}</span></div>
+        <div class="row"><span>Oefentrades vandaag</span><span>${a.trades_vandaag} · gem ${a.gem_vandaag >= 0 ? "+" : ""}${a.gem_vandaag} R</span></div>
+        <div class="row"><span>Kandidaten / geslaagd</span><span>${a.kandidaten} / ${a.geslaagd}</span></div>` +
+        (a.top || []).slice(0, 3).map(t => `<div class="note">#${t.id} ${t.n} trades, gem ${t.gem_r >= 0 ? "+" : ""}${t.gem_r} R — ${t.regel}</div>`).join("");
+    } catch (e) {}
     try {
       const lt = s.live_trend;
       if (lt && lt.horizon) {
