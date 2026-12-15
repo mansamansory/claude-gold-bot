@@ -1314,3 +1314,11 @@ Tests 223 OK.
   en in de snapshot van de AI. Prompt: trendlabel = traag, nooit de enige reden; niet blijven herhalen na stops;
   verouderde regel 'At most one AI position' verwijderd. Claude-advies (3 lessen + werkboek 6 regels) via claude_inbox.
 - Voorstel route B (herhaling in drie tijdvakken) in PROTOCOL.md — wacht op akkoord eigenaar.
+
+## 15-12 14:45 NL: route B actief (akkoord eigenaar 14:16) + ronde 15 (0 van 3)
+- Eigenaar: "zolang consistent winst gemaakt wordt vind ik het goed … blijf zoeken". Route B staat actief in PROTOCOL.md
+  (alleen voor nieuwe hypothesen). Teller 152, vereiste t route A 3,59.
+- Ronde 15: H15A W3 na weekenddaling — zilver bevestigt (+0,077 R, t 2,57), goud 2025-26 niet (n 46) → afgevallen
+  volgens de vooraf gestelde regel; loopt live door als schaduwvariant W3_na_gap_neer. H15B/H15F ≈ 0.
+- Wekelijkse onderzoeksronde (geplande taak, zo 20-12 19:43) bijgewerkt naar ronde 16 met route B, doel eigenaar en
+  openstaand idee pre-FOMC-drift.

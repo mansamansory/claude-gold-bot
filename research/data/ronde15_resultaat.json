@@ -1,0 +1,122 @@
+{
+ "vereiste_t": 3.59,
+ "H15A_W3_na_weekenddaling": {
+  "zilver_2003_2024": {
+   "n": 436,
+   "gem_R": 0.077,
+   "t": 2.57,
+   "PF": 1.45,
+   "positief_pct": 53.9
+  },
+  "goud_kluis_2025_2026": {
+   "n": 46,
+   "gem_R": -0.005,
+   "t": -0.06,
+   "PF": 0.98,
+   "positief_pct": 56.5
+  },
+  "geslaagd": false
+ },
+ "H15B_liquiditeitsschok_terug": {
+  "ontwikkeling": {
+   "n": 482,
+   "gem_R": -0.002,
+   "t": -0.1,
+   "PF": 0.99,
+   "positief_pct": 53.3
+  },
+  "validatie": {
+   "n": 200,
+   "gem_R": -0.029,
+   "t": -0.9,
+   "PF": 0.77,
+   "positief_pct": 51.5
+  },
+  "test": {
+   "n": 226,
+   "gem_R": -0.01,
+   "t": -0.37,
+   "PF": 0.93,
+   "positief_pct": 52.2
+  },
+  "na_2024_info": {
+   "n": 0
+  },
+  "LONG": {
+   "n": 418,
+   "gem_R": 0.004,
+   "t": 0.18,
+   "PF": 1.03,
+   "positief_pct": 54.3
+  },
+  "SHORT": {
+   "n": 490,
+   "gem_R": -0.022,
+   "t": -1.08,
+   "PF": 0.85,
+   "positief_pct": 51.2
+  },
+  "geslaagd_goud": false,
+  "zilver_bruto": {
+   "n": 755,
+   "gem_R": 0.079,
+   "t": 2.29,
+   "PF": 1.33,
+   "positief_pct": 59.9
+  },
+  "route_A": false,
+  "route_B": false,
+  "geslaagd": false
+ },
+ "H15F_azie_overreactie_terug": {
+  "ontwikkeling": {
+   "n": 123,
+   "gem_R": 0.065,
+   "t": 0.85,
+   "PF": 1.25,
+   "positief_pct": 52.0
+  },
+  "validatie": {
+   "n": 60,
+   "gem_R": -0.069,
+   "t": -0.95,
+   "PF": 0.71,
+   "positief_pct": 53.3
+  },
+  "test": {
+   "n": 64,
+   "gem_R": 0.042,
+   "t": 0.45,
+   "PF": 1.17,
+   "positief_pct": 56.2
+  },
+  "na_2024_info": {
+   "n": 0
+  },
+  "LONG": {
+   "n": 112,
+   "gem_R": -0.034,
+   "t": -0.39,
+   "PF": 0.9,
+   "positief_pct": 48.2
+  },
+  "SHORT": {
+   "n": 135,
+   "gem_R": 0.077,
+   "t": 1.5,
+   "PF": 1.42,
+   "positief_pct": 57.8
+  },
+  "geslaagd_goud": false,
+  "zilver_bruto": {
+   "n": 217,
+   "gem_R": 0.15,
+   "t": 1.37,
+   "PF": 1.35,
+   "positief_pct": 56.2
+  },
+  "route_A": false,
+  "route_B": false,
+  "geslaagd": false
+ }
+}
