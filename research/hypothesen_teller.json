@@ -1,5 +1,5 @@
 {
- "totaal": 203,
+ "totaal": 213,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -161,6 +161,13 @@
    "datum": "2026-12-15",
    "totaal_na": 203,
    "vereiste_t": 3.67
+  },
+  {
+   "ronde": "fabriek_20261215_174830_s1513",
+   "aantal": 10,
+   "datum": "2026-12-15",
+   "totaal_na": 213,
+   "vereiste_t": 3.68
   }
  ]
 }
