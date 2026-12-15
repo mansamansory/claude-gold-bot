@@ -1351,3 +1351,8 @@ Tests 223 OK.
    data/EXPORT_DOLLAR start de download (2003–nu) op de achtergrond, Telegram-melding als het klaar is. Toets vooraf
    vastgelegd vóór de data er is: research/prereg_ronde20_dollar.md + research/ronde20_dollar.py.
 - Tests: 302 OK (testhulp haalt nooit internet op; eerder deed één test een echte BLS-aanvraag — opgelost).
+- 15-12 17:30 NL **stabiliteitsfout gevonden en opgelost** (GETEST): op de pc viel de AI-leerlus om 13:47Z om (werkboekregels
+  kwamen terug als None). Oorzaak: één SQLite-verbinding gedeeld door hoofdlus, AI-thread, Telegram en nieuws zonder
+  slot; sqlite3 hergebruikt voorbereide queries, dus gelijktijdige lezers verstoren elkaar. Stresstest: oude verbinding
+  128 kapotte resultaten, nieuwe data/db.SafeConnection (query + ophalen onder één slot) 0. Ook de hub beschermd.
+  tests/test_db_threads.py. 305 tests OK.

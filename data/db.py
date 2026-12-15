@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from pathlib import Path
 
 from core.timeutil import iso, utc_now
@@ -20,10 +21,79 @@ CREATE TABLE IF NOT EXISTS state   (key TEXT PRIMARY KEY, value TEXT);
 """
 
 
+class _Result:
+    """Volledig opgehaald queryresultaat (cursor-achtig): veilig te lezen buiten het slot."""
+
+    def __init__(self, rows, lastrowid, rowcount, description):
+        self._rows, self._i = rows, 0
+        self.lastrowid, self.rowcount, self.description = lastrowid, rowcount, description
+
+    def fetchone(self):
+        if self._i >= len(self._rows):
+            return None
+        self._i += 1
+        return self._rows[self._i - 1]
+
+    def fetchall(self):
+        out, self._i = self._rows[self._i:], len(self._rows)
+        return out
+
+    def fetchmany(self, size=1):
+        out = self._rows[self._i:self._i + size]
+        self._i += len(out)
+        return out
+
+    def __iter__(self):
+        return iter(self.fetchall())
+
+
+class SafeConnection:
+    """Eén SQLite-verbinding gedeeld door hoofdlus, AI-thread, Telegram en nieuws. sqlite3 hergebruikt voorbereide
+    queries per verbinding: twee threads die TEGELIJK dezelfde query lezen kunnen elkaars resultaat verstoren (gezien op
+    de pc 15-12 13:47Z: werkboekregels kwamen terug als None → AI-leerlus viel om). Daarom: elke query + het ophalen van
+    de rijen gebeurt onder één slot, en het resultaat wordt volledig opgehaald teruggegeven."""
+
+    def __init__(self, raw: sqlite3.Connection):
+        self._raw, self.lock = raw, threading.RLock()
+
+    def execute(self, sql, args=()):
+        with self.lock:
+            cur = self._raw.execute(sql, args)
+            rows = cur.fetchall() if cur.description is not None else []
+            return _Result(rows, cur.lastrowid, cur.rowcount, cur.description)
+
+    def executemany(self, sql, seq):
+        with self.lock:
+            cur = self._raw.executemany(sql, seq)
+            return _Result([], cur.lastrowid, cur.rowcount, None)
+
+    def executescript(self, script):
+        with self.lock:
+            return self._raw.executescript(script)
+
+    def commit(self):
+        with self.lock:
+            self._raw.commit()
+
+    def close(self):
+        with self.lock:
+            self._raw.close()
+
+    def backup(self, target, **kw):
+        with self.lock:
+            self._raw.backup(target, **kw)
+
+    def cursor(self):
+        return self._raw.cursor()            # alleen voor externe bibliotheken (pandas); niet in de bot gebruikt
+
+    def __getattr__(self, name):
+        return getattr(self._raw, name)
+
+
 class Database:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(path, check_same_thread=False, timeout=15)
+        self.conn = SafeConnection(sqlite3.connect(path, check_same_thread=False, timeout=15))
         try:   # WAL: bot, dashboard, app, waakhond en verzender lezen tegelijk zonder elkaar te blokkeren
             self.conn.execute("PRAGMA journal_mode=WAL")
             self.conn.execute("PRAGMA synchronous=NORMAL")
@@ -33,10 +103,11 @@ class Database:
         self.conn.executescript(SCHEMA)
         self.conn.commit()
 
-    def _x(self, sql: str, args: tuple = ()) -> sqlite3.Cursor:
-        cur = self.conn.execute(sql, args)
-        self.conn.commit()
-        return cur
+    def _x(self, sql: str, args: tuple = ()):
+        with self.conn.lock:                     # schrijven + vastleggen als één geheel
+            cur = self.conn.execute(sql, args)
+            self.conn.commit()
+            return cur
 
     def event(self, level: str, kind: str, message: str) -> None:
         self._x("INSERT INTO events(ts_utc,level,kind,message) VALUES(?,?,?,?)",
