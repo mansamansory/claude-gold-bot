@@ -1,0 +1,90 @@
+{
+ "vereiste_t": 3.6,
+ "H18A_donchian_M15": {
+  "ontwikkeling": {
+   "n": 7374,
+   "gem_pct": -0.0298,
+   "t": -1.33,
+   "PF": 0.95,
+   "winst_pct": 28.7
+  },
+  "validatie": {
+   "n": 3538,
+   "gem_pct": -0.017,
+   "t": -0.52,
+   "PF": 0.973,
+   "winst_pct": 29.3
+  },
+  "test": {
+   "n": 3665,
+   "gem_pct": -0.0704,
+   "t": -2.24,
+   "PF": 0.888,
+   "winst_pct": 27.8
+  },
+  "zilver_na_kosten_goudformule": {
+   "n": 10631,
+   "gem_pct": -0.0916,
+   "t": -5.05,
+   "PF": 0.849,
+   "winst_pct": 27.4
+  },
+  "route_A": false,
+  "route_B": false,
+  "LONG": {
+   "n": 7572,
+   "gem_pct": -0.0208,
+   "t": -0.94,
+   "PF": 0.965,
+   "winst_pct": 29.7
+  },
+  "SHORT": {
+   "n": 7005,
+   "gem_pct": -0.0542,
+   "t": -2.36,
+   "PF": 0.913,
+   "winst_pct": 27.4
+  },
+  "geslaagd": false
+ },
+ "H18B_SGE_veiling": {
+  "ontwikkeling": {
+   "n": 1891,
+   "gem_pct": -0.002,
+   "t": -0.76,
+   "PF": 0.948,
+   "winst_pct": 47.5
+  },
+  "validatie": {
+   "n": 1034,
+   "gem_pct": -0.006,
+   "t": -1.26,
+   "PF": 0.893,
+   "winst_pct": 48.4
+  },
+  "test": {
+   "n": 1506,
+   "gem_pct": -0.0073,
+   "t": -2.28,
+   "PF": 0.853,
+   "winst_pct": 46.3
+  },
+  "zilver_bruto": {
+   "n": 4423,
+   "gem_pct": 0.0044,
+   "t": 1.06,
+   "PF": 1.05,
+   "winst_pct": 49.5
+  },
+  "route_A": false,
+  "route_B": false,
+  "placebo_2010_2015_info": {
+   "n": 3225,
+   "gem_pct": 0.0028,
+   "t": 1.15,
+   "PF": 1.066,
+   "winst_pct": 51.1
+  },
+  "geslaagd": false
+ }
+}

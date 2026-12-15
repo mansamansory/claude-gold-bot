@@ -127,3 +127,5 @@ Status: ONBEWEZEN; draait op demo als poot R met schaduwleerlus + automatische r
 | 15-12 | Ronde 16 H16A feestdagen-goudvraag (Chinees Nieuwjaar + Diwali + Eid, long 5 handelsdagen vóór; Quantpedia 08-2025) | ronde16 | niet gehaald (zie research/data/ronde16_resultaat.json) | AFGEVALLEN |
 | 15-12 | Ronde 16 H16B idem alleen Azië (Nieuwjaar + Diwali) | ronde16 | +0,54% t 0,8 / +0,31% / −0,77% | AFGEVALLEN |
 | 15-12 | Ronde 17 H17A goud/zilver-verhouding terugkeer (z ±2, 60 d, 5 dagen), goudbeen | ronde17 | +0,16% t 0,6 / −0,23% / −0,25%; zilverbeen −0,17% | AFGEVALLEN |
+| 15-12 | Ronde 18 H18A Donchian-uitbraak M15 (20/10 kanaal, stop 2 ATR; MQL5 '1,321 gold strategies') | ronde18 | −0,030 R / −0,017 / −0,070 R (t −2,2); zilver −0,09 R | AFGEVALLEN — het MQL5-resultaat (2022-26) was tijdperk-gebonden (goudhausse) |
+| 15-12 | Ronde 18 H18B long rond de Shanghai-goudveiling (SGE 10:15/14:15 Beijing, 2016-24) | ronde18 | −0,002% / −0,006% / −0,007% (t −2,3); placebo 2010-15 +0,003%; zilver +0,004% | AFGEVALLEN. Observatie (niet vooraf, telt niet): rond de veiling eerder lichte daling in 2022-24 |

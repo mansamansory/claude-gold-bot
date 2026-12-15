@@ -1,5 +1,5 @@
 {
- "totaal": 155,
+ "totaal": 157,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -139,6 +139,13 @@
    "aantal": 1,
    "datum": "2026-12-15",
    "totaal_na": 155,
+   "vereiste_t": 3.6
+  },
+  {
+   "ronde": "ronde18_donchian_sge",
+   "aantal": 2,
+   "datum": "2026-12-15",
+   "totaal_na": 157,
    "vereiste_t": 3.6
   }
  ]

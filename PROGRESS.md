@@ -1334,3 +1334,4 @@ Tests 223 OK.
 - research/feestdagen.py: datums Chinees Nieuwjaar/Diwali/Eid uit nieuwe maan, gevalideerd (24/24, 24/24, ±1 dag).
 - Ronde 16 (feestdagen) en 17 (goud/zilver-terugkeer): geen kandidaat. Teller 155 (route A t 3,60).
 - Eigenaar wil alleen vooruitstrevende resultaten gemeld krijgen; afgevallen tests staan wel volledig in de catalogus.
+- 15-12 15:30 NL ronde 18 (Donchian M15 uit MQL5-onderzoek, Shanghai-goudveiling): geen kandidaat. Teller 157 (t 3,60).
