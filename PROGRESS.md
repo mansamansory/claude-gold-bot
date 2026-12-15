@@ -1453,3 +1453,13 @@ Tests 223 OK.
 - DB-migratie: arena_spelers krijgt kolommen familie (standaard 'vrij') en basis via ALTER TABLE.
 - Status/dashboard/telefoon/dagrapport: per tactiek 'beste variant vs basis'.
 - Tests: tests/test_oefenarena_families.py (22); volledige suite 373 GESLAAGD.
+
+## 15-12 20:46–21:15 NL — Oefenarena + agents (opdrachten eigenaar 20:46/20:47/20:50/20:59) — GEVERIFIEERD op de pc
+- Oefenarena (strategy/oefenarena.py): 24/7 papieren oefentrades op de live ticks; 60 vrije spelers + families S1/G1/W3/R
+  (8 varianten elk, basis = huidige regels). Evolutie elke 4 u; kandidaat bevroren, oordeel alleen op 30 vooruit-trades;
+  nooit automatisch actief. Live 21:12: 92 spelers, 10 open oefenposities.
+- Agents (parallel, eigen werkkopie): audit route naar live (NO-GO, criteria + fasenplan, zie gesprek 15-12),
+  veiligheid GAP 1/4/6 (account-check vóór elke order, SL-bewaking botposities, herstel gesloten posities na herstart),
+  orderafhandeling (slippage/deelvulling/retcodes/koppeling via ticket, KPI in /bewijs), families in de arena.
+- Grafiek: uitgezoomd alleen pijltjes/tekens, tekst bij inzoomen (pc ≤ 80, telefoon ≤ 40 candles).
+- Veiligheidsstop blijft actief (drawdown 18,6%); alleen eigenaar heft op.
