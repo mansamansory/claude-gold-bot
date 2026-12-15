@@ -13,7 +13,7 @@ from datetime import timedelta
 
 from core import market
 from core.metrics import format_summary, summarize
-from core.models import BUY, CLOSE, HOLD, SELL, Signal
+from core.models import BUY, CLOSE, HOLD, SELL, Signal, signed_slippage
 from core.holidays import special_day
 from core.timeutil import NY_TZ, fmt_nl, iso, parse_iso, to_nl, utc_now
 from mt5.base import TIMEFRAMES
@@ -980,12 +980,39 @@ class Engine:
         return out
 
     def _resolve_pending(self, positions, now) -> None:
-        for cid, ts in self.db.pending_orders_with_ts():
-            match = [p for p in positions if p.comment == cid]
+        """Onopgeloste orders (PENDING/UNKNOWN) verifiëren. Niet alleen op comment == client_id (brokers kunnen de
+        comment inkorten/overschrijven), maar ook op orderticket en via de broker-orderhistorie (order_lookup).
+        Zolang er niets is vastgesteld blijft de status PENDING/UNKNOWN en blokkeert _execute nieuwe orders."""
+        for cid, ts, oticket, side, req in self.db.pending_orders():
+            info = None
+            try:
+                info = self.broker.order_lookup(cid, oticket)
+            except Exception:
+                log.exception("order_lookup mislukt voor %s", cid)
+            ids = {x for x in (oticket, (info or {}).get("position")) if x}
+            match = [p for p in positions if p.comment == cid or p.ticket in ids]
             if match:
-                self.db.order_update(cid, "FILLED", match[0].ticket, match[0].price_open, detail="geverifieerd na herstart/time-out")
+                p = match[0]
+                fp = (info or {}).get("price") or p.price_open
+                self.db.order_update(cid, "FILLED", p.ticket, p.price_open, detail="geverifieerd na herstart/time-out",
+                                     filled_price=fp, filled_volume=(info or {}).get("volume") or p.volume,
+                                     slippage_usd=signed_slippage(side, req, fp), category="DONE")
+                self.known_tickets.add(p.ticket)
+            elif info and info.get("state") in ("FILLED", "PARTIAL") and info.get("position"):
+                # Gevuld volgens de historie, maar positie al weg (bijv. direct SL): vastleggen zodat de
+                # positiesynchronisatie de gesloten trade ophaalt.
+                pid, fp = info["position"], info.get("price")
+                self.db.order_update(cid, "FILLED", pid, fp, detail="geverifieerd via orderhistorie (positie al gesloten)",
+                                     filled_price=fp, filled_volume=info.get("volume"),
+                                     slippage_usd=signed_slippage(side, req, fp),
+                                     category="PARTIAL" if info["state"] == "PARTIAL" else "DONE")
+                self.known_tickets.add(pid)
+            elif info and info.get("state") in ("CANCELED", "REJECTED", "EXPIRED"):
+                self.db.order_update(cid, "NOT_FILLED", detail=f"broker-historie: {info['state']}", category="NOT_FILLED")
+            elif info and info.get("state") == "PENDING":
+                continue                                    # nog in behandeling bij de broker: blijven blokkeren
             elif now - parse_iso(ts) > timedelta(seconds=60):
-                self.db.order_update(cid, "NOT_FILLED", detail="geen positie gevonden na 60s")
+                self.db.order_update(cid, "NOT_FILLED", detail="geen positie gevonden na 60s", category="NOT_FILLED")
 
     # ------------------------------------------------------------------ signalen
     def _handle_signal(self, sig: Signal, tick, acc, positions, ctx) -> None:
@@ -1163,12 +1190,24 @@ class Engine:
             self.db.order_update(cid, "NOT_SENT", detail="account niet toegestaan vlak voor verzenden")
             self.db.signal(sig, mode, "GEBLOKKEERD: account niet (meer) toegestaan vlak voor verzenden")
             return False
+        t0 = self.broker.tick()                               # terugval voor de gevraagde koers
         r = self.broker.market_order(sig.action, vol, sl, tp, self.magic, cid)
-        # Werkelijke brokerstatus controleren — nooit blind vertrouwen op de respons
-        live = [p for p in self.broker.positions(self.magic) if p.comment == cid or p.ticket == r.ticket]
+        req = r.req_price or ((t0.ask if sig.action == BUY else t0.bid) if t0 else None)
+        # Werkelijke brokerstatus controleren — nooit blind vertrouwen op de respons. Matchen op comment, orderticket
+        # of positieticket uit het antwoord (een broker kan de comment inkorten of overschrijven).
+        ids = {x for x in (r.ticket, r.position) if x}
+        live = [p for p in self.broker.positions(self.magic) if p.comment == cid or p.ticket in ids]
         if live:
             p = live[0]
-            self.db.order_update(cid, "FILLED", p.ticket, p.price_open, r.retcode, "geverifieerd")
+            fp = r.price or p.price_open
+            fv = r.volume or p.volume
+            partial = bool(r.partial) or (fv + 1e-9 < vol)
+            detail = "geverifieerd" + (f"; GEDEELTELIJK gevuld {fv} van {vol} lot" if partial else "")
+            self.db.order_update(cid, "FILLED", p.ticket, p.price_open, r.retcode, detail, req_price=req,
+                                 filled_price=fp, filled_volume=fv, slippage_usd=signed_slippage(sig.action, req, fp),
+                                 order_ticket=r.ticket, category="PARTIAL" if partial else "DONE")
+            if partial:
+                self.db.event("WARNING", "ORDER_PARTIAL", f"{cid}: {fv} van {vol} lot gevuld (rest vervalt)")
             self.known_tickets.add(p.ticket)
             self.db.signal(sig, mode, f"UITGEVOERD ticket {p.ticket}")
             self.tg.send(M.signal_msg(Signal(sig.action, sig.reason, sig.candle_utc, sig.entry_ref, p.sl, p.tp),
@@ -1177,12 +1216,16 @@ class Engine:
             self._send_chart_quiet(f"Grafiek bij uitgevoerde {sig.action} ticket {p.ticket} (M15)")
             return True
         elif r.status == "REJECTED":
-            self.db.order_update(cid, "REJECTED", retcode=r.retcode, detail=r.message)
-            self.db.signal(sig, mode, f"AFGEWEZEN {r.retcode}")
-            self.tg.send(M.alert("ORDER AFGEWEZEN", f"{r.retcode} {r.message}"))
+            cat = r.category or "REJECT"
+            self.db.order_update(cid, "REJECTED", retcode=r.retcode, detail=r.message, req_price=req,
+                                 order_ticket=r.ticket, category=cat)
+            self.db.signal(sig, mode, f"AFGEWEZEN {r.retcode} {cat}")
+            extra = " (koers gewijzigd; geen automatische herhaling)" if cat in ("REQUOTE", "PRICE_CHANGED", "PRICE_OFF") else ""
+            self.tg.send(M.alert("ORDER AFGEWEZEN", f"{r.retcode} {cat} {r.message}{extra}"))
             return False
         else:
-            self.db.order_update(cid, "UNKNOWN", retcode=r.retcode, detail=r.message)
+            self.db.order_update(cid, "UNKNOWN", retcode=r.retcode, detail=r.message, req_price=req,
+                                 order_ticket=r.ticket or r.position, category=r.category or "ONBEKEND")
             self.db.signal(sig, mode, "ONBEKEND — verificatie volgt")
             self.tg.send(M.alert("ORDERSTATUS ONBEKEND", "Geen nieuwe orders tot de status is geverifieerd."))
         return False

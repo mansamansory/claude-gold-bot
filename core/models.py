@@ -95,6 +95,20 @@ class OrderResult:
     volume: float | None = None
     retcode: int | None = None
     message: str = ""
+    req_price: float | None = None   # koers (tick) waarmee de order is verstuurd
+    position: int | None = None      # positieticket volgens de broker (kan afwijken van het orderticket)
+    category: str = ""               # DONE / PARTIAL / REQUOTE / PRICE_CHANGED / PRICE_OFF / NO_MONEY / ... (zie mt5_adapter)
+    partial: bool = False            # gedeeltelijk gevuld (TRADE_RETCODE_DONE_PARTIAL)
+    remaining: float | None = None   # niet-uitgevoerd restvolume (lot) bij gedeeltelijke vulling/sluiting
+
+
+def signed_slippage(side: str, req_price: float | None, filled_price: float | None) -> float | None:
+    """Slippage in USD per eenheid (XAUUSD-koerspunten), met teken TEGEN de trader: positief = slechter.
+    BUY: gevuld boven gevraagd = slechter; SELL: gevuld onder gevraagd = slechter. None als een prijs ontbreekt."""
+    if not req_price or not filled_price:
+        return None
+    d = filled_price - req_price if side == BUY else req_price - filled_price
+    return round(d, 5)
 
 
 @dataclass(frozen=True)

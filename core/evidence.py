@@ -110,6 +110,10 @@ def report(conn, hub_path: Path | None = None) -> str:
             L += [line(f"  {k}", stats(v)) for k, v in sorted(h["poten"].items())]
     L += ai_shadow_lines(conn)
     try:
+        L += ["", order_kpi_line(conn)]
+    except sqlite3.Error:
+        pass
+    try:
         from news.macro_surprise import macro_lines
         L += macro_lines(conn)
         from news.kanaal_signalen import kanaal_lines
@@ -160,6 +164,59 @@ def ai_shadow_lines(conn) -> list[str]:
                  f"{rt['metingen']} metingen): AI {rt['ai_r']:+.2f}R · omgekeerd {rt['spiegel_r']:+.2f}R · t {rt['t']:.1f}")
         L.append(f"  → {rt['oordeel']}")
     return L
+
+
+def order_kpis(conn, since_iso: str | None = None, until_iso: str | None = None) -> dict:
+    """Orderafhandeling per periode (UTC-ISO-grenzen, None = open): aantal orders, vulgraad, afwijzingen per
+    categorie, gemiddelde/maximale slippage (USD per eenheid, positief = slechter voor ons) en deelvullingen.
+    Orders die nog PENDING/UNKNOWN zijn tellen mee als 'open' maar niet in de vulgraad. Alleen lezen."""
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(orders)")}
+    except sqlite3.Error:
+        return {"orders": 0}
+    if "category" not in cols:
+        return {"orders": 0}
+    q, args = "SELECT status, category, slippage_usd FROM orders WHERE 1=1", []
+    if since_iso:
+        q += " AND ts_utc >= ?"
+        args.append(since_iso)
+    if until_iso:
+        q += " AND ts_utc < ?"
+        args.append(until_iso)
+    rows = conn.execute(q, tuple(args)).fetchall()
+    filled = [r for r in rows if r[0] == "FILLED"]
+    open_ = [r for r in rows if r[0] in ("PENDING", "UNKNOWN")]
+    decided = len(rows) - len(open_)
+    rejects: dict[str, int] = {}
+    for st, cat, _ in rows:
+        if st not in ("FILLED", "PENDING", "UNKNOWN"):
+            k = cat or st
+            rejects[k] = rejects.get(k, 0) + 1
+    slips = [r[2] for r in filled if r[2] is not None]
+    return {"orders": len(rows), "gevuld": len(filled), "open": len(open_),
+            "vulgraad": (100 * len(filled) / decided) if decided else None, "afwijzingen": rejects,
+            "slip_n": len(slips), "slip_gem": (sum(slips) / len(slips)) if slips else None,
+            "slip_max": max(slips) if slips else None,
+            "deelvullingen": sum(1 for r in filled if r[1] == "PARTIAL")}
+
+
+def order_kpi_line(conn, days: int = 30) -> str:
+    """Eén regel voor /bewijs: orderafhandeling van de laatste `days` dagen (UTC)."""
+    from datetime import timedelta
+    from core.timeutil import iso, utc_now
+    k = order_kpis(conn, iso(utc_now() - timedelta(days=days)))
+    if not k.get("orders"):
+        return f"Orderafhandeling ({days} d): nog geen orders"
+    parts = [f"{k['orders']} orders", f"gevuld {k['gevuld']}"
+             + (f" ({k['vulgraad']:.0f}%)" if k["vulgraad"] is not None else "")]
+    if k["afwijzingen"]:
+        parts.append("niet gevuld " + ", ".join(f"{c} {n}" for c, n in sorted(k["afwijzingen"].items())))
+    if k["open"]:
+        parts.append(f"open/onbekend {k['open']}")
+    if k["slip_n"]:
+        parts.append(f"slippage gem {k['slip_gem']:+.2f} / max {k['slip_max']:+.2f} USD (n {k['slip_n']})")
+    parts.append(f"deelvullingen {k['deelvullingen']}")
+    return f"Orderafhandeling ({days} d): " + " · ".join(parts)
 
 
 def summary_line(conn) -> str:

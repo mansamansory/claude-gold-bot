@@ -53,6 +53,11 @@ class BrokerAdapter(ABC):
         """Stop-loss van een bestaande positie verplaatsen; standaard niet ondersteund."""
         return OrderResult(False, "UNSUPPORTED", pos.ticket)
 
+    def order_lookup(self, client_id: str, order_ticket: int | None = None) -> dict | None:
+        """Verstuurde order terugzoeken bij de broker (actief/historie) op orderticket of comment.
+        {state: FILLED/PARTIAL/PENDING/CANCELED/REJECTED/EXPIRED, position, volume, price} of None = onbekend."""
+        return None
+
     def eurusd(self) -> float | None:
         """EURUSD-koers; standaard onbekend (sim/test)."""
         return None
