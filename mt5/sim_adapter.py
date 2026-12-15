@@ -26,6 +26,12 @@ class SimBroker(BrokerAdapter):
         self._ids = itertools.count(1000)
         self.sent_orders: list[dict] = []
         self.fail_next_order: str | None = None  # "UNKNOWN" of "REJECTED" voor tests
+        self.fail_category: str = ""             # categorie bij fail_next_order (bijv. "REQUOTE")
+        self.sim_slippage: float = 0.0           # koersverschil tegen de trader bij vulling (USD/eenheid)
+        self.sim_fill_ratio: float = 1.0         # < 1 = gedeeltelijke vulling
+        self.sim_comment: str | None = None      # broker overschrijft de comment (matching-test)
+        self.sim_hide_fill: bool = False         # gevuld, maar antwoord kwijt (UNKNOWN) → alleen via historie te vinden
+        self._history: dict[str, dict] = {}      # orderticket → info, voor order_lookup
 
     def set_tick(self, bid: float, ask: float, t=None):
         t = t or utc_now()
@@ -61,13 +67,28 @@ class SimBroker(BrokerAdapter):
 
     def market_order(self, side, volume, sl, tp, magic, comment):
         self.sent_orders.append(dict(side=side, volume=volume, sl=sl, tp=tp, comment=comment))
+        req = self._tick.ask if side == BUY else self._tick.bid
         if self.fail_next_order:
             status, self.fail_next_order = self.fail_next_order, None
-            return OrderResult(False, status, message="sim fout")
-        price = self._tick.ask if side == BUY else self._tick.bid
+            return OrderResult(False, status, message="sim fout", req_price=req, category=self.fail_category or status)
+        price = round(req + (self.sim_slippage if side == BUY else -self.sim_slippage), 5)
+        vol = round(volume * self.sim_fill_ratio, 2)
         tid = next(self._ids)
-        self._pos[tid] = Position(tid, side, volume, price, sl, tp, magic, comment, 0.0, utc_now())
-        return OrderResult(True, "FILLED", tid, price, volume, 10009)
+        self._pos[tid] = Position(tid, side, vol, price, sl, tp, magic,
+                                  comment if self.sim_comment is None else self.sim_comment, 0.0, utc_now())
+        self._history[tid] = {"state": "FILLED", "position": tid, "volume": vol, "price": price, "comment": comment}
+        if self.sim_hide_fill:
+            return OrderResult(False, "UNKNOWN", None, message="sim time-out", req_price=req, category="ONBEKEND")
+        partial = vol < volume
+        return OrderResult(True, "FILLED", tid, price, vol, 10010 if partial else 10009, req_price=req, position=tid,
+                           category="PARTIAL" if partial else "DONE", partial=partial,
+                           remaining=round(volume - vol, 2))
+
+    def order_lookup(self, client_id, order_ticket=None):
+        h = self._history.get(order_ticket) if order_ticket else None
+        if h is None:
+            h = next((x for x in self._history.values() if x["comment"] == client_id), None)
+        return None if h is None else {k: h[k] for k in ("state", "position", "volume", "price")}
 
     def close_position(self, pos, comment):
         self.sim_close(pos.ticket, self._tick.bid if pos.side == BUY else self._tick.ask, "BOT")

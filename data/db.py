@@ -20,6 +20,21 @@ CREATE TABLE IF NOT EXISTS news    (key TEXT PRIMARY KEY, time_utc TEXT, source 
 CREATE TABLE IF NOT EXISTS state   (key TEXT PRIMARY KEY, value TEXT);
 """
 
+# Orderafhandeling meetbaar maken (migratie: kolommen toevoegen als ze ontbreken, bestaande rijen blijven staan).
+# req_price = tick-koers bij versturen · filled_price/filled_volume = uitvoering volgens broker ·
+# slippage_usd = filled - req in USD per eenheid (koerspunten), met teken tegen de trader (positief = slechter) ·
+# order_ticket = orderticket uit het brokerantwoord (voor matching zonder comment) · category = DONE/PARTIAL/REQUOTE/...
+ORDER_COLS = {"req_price": "REAL", "filled_price": "REAL", "filled_volume": "REAL", "slippage_usd": "REAL",
+              "order_ticket": "INTEGER", "category": "TEXT"}
+
+
+def ensure_order_cols(conn) -> None:
+    have = {r[1] for r in conn.execute("PRAGMA table_info(orders)")}
+    for col, typ in ORDER_COLS.items():
+        if col not in have:
+            conn.execute(f"ALTER TABLE orders ADD COLUMN {col} {typ}")
+    conn.commit()
+
 
 class _Result:
     """Volledig opgehaald queryresultaat (cursor-achtig): veilig te lezen buiten het slot."""
@@ -102,6 +117,7 @@ class Database:
             pass
         self.conn.executescript(SCHEMA)
         self.conn.commit()
+        ensure_order_cols(self.conn)
 
     def _x(self, sql: str, args: tuple = ()):
         with self.conn.lock:                     # schrijven + vastleggen als één geheel
@@ -124,12 +140,24 @@ class Database:
                 (client_id, iso(utc_now()), side, volume, sl, tp))
 
     def order_update(self, client_id: str, status: str, ticket=None, price=None, retcode=None,
-                     detail: str = "") -> None:
-        self._x("UPDATE orders SET status=?,ticket=?,price=?,retcode=?,detail=? WHERE client_id=?",
-                (status, ticket, price, retcode, detail, client_id))
+                     detail: str = "", *, req_price=None, filled_price=None, filled_volume=None,
+                     slippage_usd=None, order_ticket=None, category=None) -> None:
+        """Meetkolommen worden alleen overschreven als er een nieuwe waarde is (COALESCE): een latere
+        statuswijziging (bijv. verificatie na time-out) wist de gemeten uitvoering niet."""
+        self._x("UPDATE orders SET status=?,ticket=?,price=?,retcode=?,detail=?,"
+                "req_price=COALESCE(?,req_price),filled_price=COALESCE(?,filled_price),"
+                "filled_volume=COALESCE(?,filled_volume),slippage_usd=COALESCE(?,slippage_usd),"
+                "order_ticket=COALESCE(?,order_ticket),category=COALESCE(?,category) WHERE client_id=?",
+                (status, ticket, price, retcode, detail, req_price, filled_price, filled_volume, slippage_usd,
+                 order_ticket, category, client_id))
 
     def pending_orders_with_ts(self) -> list[tuple[str, str]]:
         return list(self._x("SELECT client_id, ts_utc FROM orders WHERE status IN ('PENDING','UNKNOWN')"))
+
+    def pending_orders(self) -> list[tuple]:
+        """(client_id, ts_utc, order_ticket, side, req_price) van orders met status PENDING/UNKNOWN."""
+        return list(self._x("SELECT client_id, ts_utc, order_ticket, side, req_price FROM orders "
+                            "WHERE status IN ('PENDING','UNKNOWN')"))
 
     def trade(self, t) -> None:
         self._x("INSERT OR REPLACE INTO trades VALUES(?,?,?,?,?,?,?,?,?,?)",

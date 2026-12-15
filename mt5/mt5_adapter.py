@@ -15,6 +15,38 @@ from mt5.base import BrokerAdapter
 
 log = logging.getLogger("cgb.mt5")
 
+# Vaste MQL5-waarden (gebruikt als de package een constante niet levert, bijv. in tests met een nep-module).
+RETCODES = {
+    "TRADE_RETCODE_REQUOTE": 10004, "TRADE_RETCODE_REJECT": 10006, "TRADE_RETCODE_CANCEL": 10007,
+    "TRADE_RETCODE_PLACED": 10008, "TRADE_RETCODE_DONE": 10009, "TRADE_RETCODE_DONE_PARTIAL": 10010,
+    "TRADE_RETCODE_ERROR": 10011, "TRADE_RETCODE_TIMEOUT": 10012, "TRADE_RETCODE_INVALID": 10013,
+    "TRADE_RETCODE_INVALID_VOLUME": 10014, "TRADE_RETCODE_INVALID_PRICE": 10015, "TRADE_RETCODE_INVALID_STOPS": 10016,
+    "TRADE_RETCODE_TRADE_DISABLED": 10017, "TRADE_RETCODE_MARKET_CLOSED": 10018, "TRADE_RETCODE_NO_MONEY": 10019,
+    "TRADE_RETCODE_PRICE_CHANGED": 10020, "TRADE_RETCODE_PRICE_OFF": 10021, "TRADE_RETCODE_TOO_MANY_REQUESTS": 10024,
+    "TRADE_RETCODE_CONNECTION": 10031, "TRADE_RETCODE_INVALID_FILL": 10030, "TRADE_RETCODE_LIMIT_VOLUME": 10034,
+    "SYMBOL_TRADE_EXECUTION_REQUEST": 0, "SYMBOL_TRADE_EXECUTION_INSTANT": 1,
+    "SYMBOL_TRADE_EXECUTION_MARKET": 2, "SYMBOL_TRADE_EXECUTION_EXCHANGE": 3,
+    "ORDER_STATE_STARTED": 0, "ORDER_STATE_PLACED": 1, "ORDER_STATE_CANCELED": 2, "ORDER_STATE_PARTIAL": 3,
+    "ORDER_STATE_FILLED": 4, "ORDER_STATE_REJECTED": 5, "ORDER_STATE_EXPIRED": 6, "DEAL_ENTRY_IN": 0,
+}
+RETCODE_CATEGORIES = {
+    "DONE": ("TRADE_RETCODE_DONE",),
+    "PARTIAL": ("TRADE_RETCODE_DONE_PARTIAL",),
+    "PLACED": ("TRADE_RETCODE_PLACED",),
+    "REQUOTE": ("TRADE_RETCODE_REQUOTE",),
+    "PRICE_CHANGED": ("TRADE_RETCODE_PRICE_CHANGED",),
+    "PRICE_OFF": ("TRADE_RETCODE_PRICE_OFF",),
+    "ONBEKEND": ("TRADE_RETCODE_TIMEOUT", "TRADE_RETCODE_CONNECTION"),
+    "NO_MONEY": ("TRADE_RETCODE_NO_MONEY",),
+    "INVALID_STOPS": ("TRADE_RETCODE_INVALID_STOPS",),
+    "MARKET_CLOSED": ("TRADE_RETCODE_MARKET_CLOSED", "TRADE_RETCODE_TRADE_DISABLED"),
+    "INVALID_FILL": ("TRADE_RETCODE_INVALID_FILL",),
+    "INVALID": ("TRADE_RETCODE_INVALID", "TRADE_RETCODE_INVALID_VOLUME", "TRADE_RETCODE_INVALID_PRICE",
+                "TRADE_RETCODE_LIMIT_VOLUME"),
+    "REJECT": ("TRADE_RETCODE_REJECT", "TRADE_RETCODE_CANCEL", "TRADE_RETCODE_ERROR",
+               "TRADE_RETCODE_TOO_MANY_REQUESTS"),
+}
+
 
 class MT5Adapter(BrokerAdapter):
     def __init__(self, secrets: dict, broker_cfg: dict, clock_samples: int = 3):
@@ -26,6 +58,7 @@ class MT5Adapter(BrokerAdapter):
         self.terminal_path = broker_cfg.get("terminal_path", "")
         self.time_rule = broker_cfg.get("server_time_rule", "")
         self.last_error = ""
+        self._fill_ok: int | None = None      # vulwijze die de broker aantoonbaar accepteerde
         self.clock = ServerClock(required_samples=clock_samples)
         self._tf = {"M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15,
                     "H1": mt5.TIMEFRAME_H1, "H4": mt5.TIMEFRAME_H4, "D1": mt5.TIMEFRAME_D1}
@@ -210,21 +243,82 @@ class MT5Adapter(BrokerAdapter):
                 for p in ps if p.magic != bot_magic]
 
     # ---------- orders ----------
-    def _filling(self) -> int:
-        fm = self.mt5.symbol_info(self.symbol).filling_mode
-        if fm & 1:
-            return self.mt5.ORDER_FILLING_FOK
-        if fm & 2:
-            return self.mt5.ORDER_FILLING_IOC
-        return self.mt5.ORDER_FILLING_RETURN
+    def _rc(self, name: str) -> int:
+        """Retcode/constante uit de package; vaste MQL5-waarde als terugval (tests met nep-module)."""
+        return getattr(self.mt5, name, RETCODES.get(name, -1))
 
-    def _request(self, side: str, volume: float, magic: int, comment: str, **extra) -> dict:
+    def _category(self, retcode) -> str:
+        """Brokerantwoord → categorie. Requote/prijs gewijzigd/geen prijs zijn NIET gevuld en worden NIET automatisch
+        opnieuw geprobeerd (nieuwe koers = nieuw besluit). Time-out/verbinding = status onbekend."""
+        for cat, names in RETCODE_CATEGORIES.items():
+            if retcode in {self._rc(n) for n in names}:
+                return cat
+        return "OVERIG"
+
+    def _filling_candidates(self) -> list[int]:
+        """Vulwijzen voor een MARKTORDER in volgorde van voorkeur.
+
+        MQL5-documentatie (ENUM_ORDER_TYPE_FILLING): bij Market Execution zijn FOK/IOC alleen toegestaan als de
+        symboolvlaggen (filling_mode bit 1 = FOK, bit 2 = IOC) dat zeggen en is RETURN NOOIT toegestaan; bij Request/
+        Instant zijn FOK en IOC altijd beschikbaar (RETURN ook); bij Exchange FOK/IOC volgens vlaggen, RETURN altijd.
+        Voorkeur FOK (hele volume of niets → geen onbedoelde deelvulling), dan IOC. De oude terugval naar RETURN als
+        er geen vlag stond zou bij Market Execution altijd 'ongeldige vulwijze' (10030) opleveren; daar proberen we
+        nu IOC en dan FOK (de broker meldt geen vlag, maar één van beide moet hij accepteren)."""
+        m = self.mt5
+        info = m.symbol_info(self.symbol)
+        fm = int(getattr(info, "filling_mode", 0) or 0)
+        ex = getattr(info, "trade_exemode", None)
+        fok, ioc, ret = m.ORDER_FILLING_FOK, m.ORDER_FILLING_IOC, m.ORDER_FILLING_RETURN
+        flagged = ([fok] if fm & 1 else []) + ([ioc] if fm & 2 else [])
+        if ex == self._rc("SYMBOL_TRADE_EXECUTION_MARKET"):
+            return flagged or [ioc, fok]
+        if ex == self._rc("SYMBOL_TRADE_EXECUTION_EXCHANGE"):
+            return flagged + [ret]
+        if ex in (self._rc("SYMBOL_TRADE_EXECUTION_REQUEST"), self._rc("SYMBOL_TRADE_EXECUTION_INSTANT")):
+            return flagged + [x for x in (fok, ioc) if x not in flagged] + [ret]
+        return (flagged or [fok, ioc]) + [ret]              # onbekende uitvoeringsmodus: voorzichtig, RETURN als laatste
+
+    def _filling(self) -> int:
+        if self._fill_ok is not None:
+            return self._fill_ok
+        return self._filling_candidates()[0]
+
+    def _request(self, side: str, volume: float, magic: int, comment: str, filling: int | None = None,
+                 **extra) -> dict:
         t = self.mt5.symbol_info_tick(self.symbol)
         return dict(action=self.mt5.TRADE_ACTION_DEAL, symbol=self.symbol, volume=volume,
                     type=self.mt5.ORDER_TYPE_BUY if side == BUY else self.mt5.ORDER_TYPE_SELL,
                     price=t.ask if side == BUY else t.bid, deviation=self.deviation,
                     magic=magic, comment=comment[:31], type_time=self.mt5.ORDER_TIME_GTC,
-                    type_filling=self._filling(), **extra)
+                    type_filling=self._filling() if filling is None else filling, **extra)
+
+    def _send(self, side: str, volume: float, magic: int, comment: str, **extra):
+        """order_send met vulwijze-terugval: alleen bij 'ongeldige vulwijze' (10030, order NIET uitgevoerd) wordt de
+        volgende toegestane vulwijze geprobeerd. Geeft (request, result) terug; result None = geen antwoord."""
+        cands = [self._fill_ok] if self._fill_ok is not None else self._filling_candidates()
+        req, r = None, None
+        for i, fill in enumerate(cands):
+            req = self._request(side, volume, magic, comment, filling=fill, **extra)
+            r = self.mt5.order_send(req)
+            if r is None or r.retcode != self._rc("TRADE_RETCODE_INVALID_FILL") or i == len(cands) - 1:
+                break
+            log.warning("Vulwijze %s geweigerd (10030); volgende vulwijze proberen", fill)
+        if r is not None and r.retcode in (self._rc("TRADE_RETCODE_DONE"), self._rc("TRADE_RETCODE_DONE_PARTIAL")):
+            self._fill_ok = req["type_filling"]                # werkende vulwijze onthouden
+        return req, r
+
+    def _deal_info(self, deal_ticket) -> tuple[int | None, float | None]:
+        """(positie-id, prijs) van de uitgevoerde deal; (None, None) als onbekend."""
+        if not deal_ticket:
+            return None, None
+        try:
+            ds = self.mt5.history_deals_get(ticket=deal_ticket) or ()
+        except Exception:
+            ds = ()
+        if not ds:
+            return None, None
+        d = ds[0]
+        return (getattr(d, "position_id", None) or None), (getattr(d, "price", None) or None)
 
     def margin_per_lot(self, side: str) -> float | None:
         t = self.mt5.symbol_info_tick(self.symbol)
@@ -244,23 +338,112 @@ class MT5Adapter(BrokerAdapter):
         return True, f"marge {r.margin}"
 
     def market_order(self, side, volume, sl, tp, magic, comment) -> OrderResult:
-        req = self._request(side, volume, magic, comment, sl=sl, tp=tp)
-        r = self.mt5.order_send(req)
+        req, r = self._send(side, volume, magic, comment, sl=sl, tp=tp)
+        req_price = req.get("price") if req else None
         if r is None:
-            return OrderResult(False, "UNKNOWN", message=str(self.mt5.last_error()))
-        if r.retcode in (self.mt5.TRADE_RETCODE_DONE, self.mt5.TRADE_RETCODE_PLACED):
-            return OrderResult(True, "FILLED", r.order, r.price, r.volume, r.retcode, r.comment)
-        return OrderResult(False, "REJECTED", retcode=r.retcode, message=r.comment)
+            return OrderResult(False, "UNKNOWN", message=str(self.mt5.last_error()), req_price=req_price,
+                               category="GEEN_ANTWOORD")
+        cat = self._category(r.retcode)
+        if cat in ("DONE", "PARTIAL"):
+            pos_id, deal_price = self._deal_info(getattr(r, "deal", None))
+            price = r.price or deal_price
+            vol = r.volume or 0.0
+            partial = cat == "PARTIAL" or (vol and vol + 1e-9 < volume)
+            rem = round(volume - vol, 8) if partial else 0.0
+            if partial:
+                log.warning("Order %s GEDEELTELIJK gevuld: %s van %s lot (rest %s vervalt)", comment, vol, volume, rem)
+            return OrderResult(True, "FILLED", r.order, price, vol, r.retcode, r.comment, req_price=req_price,
+                               position=pos_id or r.order, category="PARTIAL" if partial else "DONE",
+                               partial=bool(partial), remaining=rem)
+        if cat in ("PLACED", "ONBEKEND"):
+            # Geplaatst maar (nog) niet uitgevoerd, of time-out/verbinding: status onbekend → engine blokkeert en verifieert
+            return OrderResult(False, "UNKNOWN", r.order or None, retcode=r.retcode, message=r.comment,
+                               req_price=req_price, category=cat)
+        if cat in ("REQUOTE", "PRICE_CHANGED", "PRICE_OFF"):
+            log.warning("Order %s niet gevuld: %s (%s) — geen automatische herhaling", comment, cat, r.retcode)
+        return OrderResult(False, "REJECTED", retcode=r.retcode, message=r.comment, req_price=req_price, category=cat)
 
     def close_position(self, pos: Position, comment: str) -> OrderResult:
+        """Sluit een botpositie. Bij gedeeltelijke sluiting (DONE_PARTIAL) wordt het restvolume gemeld en ÉÉN keer
+        opnieuw geprobeerd. Lukt dat niet: ok=False, status PARTIAL, remaining = nog open volume."""
         side = SELL if pos.side == BUY else BUY
-        r = self.mt5.order_send(self._request(side, pos.volume, pos.magic, comment,
-                                              position=pos.ticket))
+        req, r = self._send(side, pos.volume, pos.magic, comment, position=pos.ticket)
+        req_price = req.get("price") if req else None
         if r is None:
-            return OrderResult(False, "UNKNOWN", message=str(self.mt5.last_error()))
-        ok = r.retcode == self.mt5.TRADE_RETCODE_DONE
-        return OrderResult(ok, "FILLED" if ok else "REJECTED", pos.ticket, r.price, r.volume,
-                           r.retcode, r.comment)
+            return OrderResult(False, "UNKNOWN", pos.ticket, message=str(self.mt5.last_error()), req_price=req_price,
+                               category="GEEN_ANTWOORD")
+        cat = self._category(r.retcode)
+        if cat not in ("DONE", "PARTIAL"):
+            return OrderResult(False, "REJECTED", pos.ticket, r.price, r.volume, r.retcode, r.comment,
+                               req_price=req_price, category=cat)
+        if cat == "DONE" and not r.volume:
+            closed = float(pos.volume)          # DONE zonder volume in het antwoord: volledig gesloten (geen 2e order)
+        else:
+            closed = float(r.volume or 0.0)
+        rem = self._round_vol(pos.volume - closed)
+        if rem > 0:
+            log.warning("Positie %s gedeeltelijk gesloten: %s van %s lot; restant %s — één nieuwe poging",
+                        pos.ticket, closed, pos.volume, rem)
+            _, r2 = self._send(side, rem, pos.magic, comment, position=pos.ticket)
+            if r2 is not None and self._category(r2.retcode) in ("DONE", "PARTIAL"):
+                closed += float(r2.volume or 0.0)
+                rem = self._round_vol(pos.volume - closed)
+            msg = (r2.comment if r2 is not None else str(self.mt5.last_error()))
+            if rem > 0:
+                log.error("Positie %s NIET volledig gesloten: restant %s lot open", pos.ticket, rem)
+                return OrderResult(False, "PARTIAL", pos.ticket, r.price, closed,
+                                   r2.retcode if r2 is not None else r.retcode,
+                                   f"restant {rem} lot nog open na herhaling ({msg})", req_price=req_price,
+                                   category="PARTIAL", partial=True, remaining=rem)
+            return OrderResult(True, "FILLED", pos.ticket, r.price, closed, r2.retcode, "gesloten in 2 delen",
+                               req_price=req_price, category="PARTIAL", partial=True, remaining=0.0)
+        return OrderResult(True, "FILLED", pos.ticket, r.price, closed, r.retcode, r.comment, req_price=req_price,
+                           category="DONE", remaining=0.0)
+
+    def _round_vol(self, v: float) -> float:
+        try:
+            step = float(self.mt5.symbol_info(self.symbol).volume_step) or 0.01
+        except Exception:
+            step = 0.01
+        return max(0.0, round(round(v / step) * step, 8))
+
+    def order_lookup(self, client_id: str, order_ticket: int | None = None) -> dict | None:
+        """Zoek een verstuurde order terug ZONDER alleen op de comment te vertrouwen (brokers kunnen comments
+        inkorten of overschrijven): eerst actieve orders, dan de orderhistorie op orderticket, dan op comment.
+        Geeft {state, position, volume, price} of None (niets gevonden)."""
+        m = self.mt5
+        try:
+            if order_ticket:
+                if m.orders_get(ticket=order_ticket):
+                    return {"state": "PENDING", "position": None, "volume": 0.0, "price": None}
+                hist = m.history_orders_get(ticket=order_ticket) or ()
+            else:
+                hist = ()
+            if not hist:
+                now = time.time()                      # ruim venster: dekt elk server-offset (±2 dagen)
+                allh = m.history_orders_get(from_unix(now - 2 * 86400), from_unix(now + 2 * 86400)) or ()
+                hist = [o for o in allh if (o.comment or "") == client_id[:31]]
+        except Exception:
+            log.exception("history_orders_get mislukt")
+            return None
+        if not hist:
+            return None
+        o = hist[-1]
+        states = {self._rc("ORDER_STATE_FILLED"): "FILLED", self._rc("ORDER_STATE_PARTIAL"): "PARTIAL",
+                  self._rc("ORDER_STATE_CANCELED"): "CANCELED", self._rc("ORDER_STATE_REJECTED"): "REJECTED",
+                  self._rc("ORDER_STATE_EXPIRED"): "EXPIRED"}
+        state = states.get(o.state, "PENDING")
+        vol = float(getattr(o, "volume_initial", 0) or 0) - float(getattr(o, "volume_current", 0) or 0)
+        price = None
+        pos_id = getattr(o, "position_id", None) or None
+        if pos_id and state in ("FILLED", "PARTIAL"):
+            try:
+                ins = [d for d in (m.history_deals_get(position=pos_id) or ())
+                       if d.entry == self._rc("DEAL_ENTRY_IN")]
+                price = ins[0].price if ins else None
+            except Exception:
+                price = None
+        return {"state": state, "position": pos_id, "volume": vol, "price": price}
 
     def modify_sl(self, pos: Position, sl: float) -> OrderResult:
         """Alleen de stop-loss van een BESTAANDE botpositie verplaatsen (TP blijft gelijk)."""

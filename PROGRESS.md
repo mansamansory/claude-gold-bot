@@ -1412,3 +1412,15 @@ Tests 223 OK.
 - Dashboard + telefoon: paneel 'Actuele trend (elke tick)', laatste tick in NL-tijd tot op de ms.
 - Live gecontroleerd 20:46: tickstroom actief (3.198 ticks bij start), ~210 ticks/min, laatste tick 0,8–1,6 s oud, lopend uur 3.883 ticks.
 - Commit 291e75a; md5 op de pc OK.
+
+
+## 15-12 — Orderafhandeling meetbaar + robuust (voorbereiding live-account; AUTO_LIVE blijft GEBLOKKEERD) — GETEST (sim/nep-MT5, niet op de pc)
+- orders-tabel: kolommen req_price, filled_price, filled_volume, slippage_usd (+ order_ticket, category) via migratie
+  (data/db.py ensure_order_cols). slippage_usd = koersverschil in USD per eenheid, teken tegen ons (positief = slechter).
+- mt5_adapter: expliciete retcodes → categorie (DONE/PARTIAL/REQUOTE/PRICE_CHANGED/PRICE_OFF/NO_MONEY/...); DONE_PARTIAL =
+  FILLED met werkelijk volume (gelogd); requote/prijsfouten niet gevuld, geen automatische herhaling; PLACED/time-out/verbinding = UNKNOWN.
+  Vulwijze volgens filling_mode-vlaggen + trade_exemode (Market Execution nooit RETURN; zonder vlaggen IOC→FOK; terugval alleen
+  bij 10030 = niet uitgevoerd; werkende vulwijze onthouden). Deelsluiting: restvolume gemeld, één herhaling; anders status PARTIAL.
+- engine: matching op comment, orderticket, positie-id en broker-orderhistorie (order_lookup); blokkade bij PENDING/UNKNOWN blijft.
+- /bewijs: regel 'Orderafhandeling (30 d)' (vulgraad, niet-gevuld per categorie, slippage gem/max, deelvullingen).
+- Tests: tests/test_orderafhandeling.py (20). Nog niet op de demo-pc geverifieerd.
