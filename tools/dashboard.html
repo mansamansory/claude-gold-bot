@@ -193,6 +193,9 @@
     <div class="row"><span>Lotgrootte</span><span><b class="num" id="lot">—</b></span></div>
     <div class="empty" id="lotnote">1 lot goud = 100 oz.</div>
   </div></div>
+  <div class="card"><div class="hd"><h2>Tactiekfabriek</h2><div class="sp"><span class="tag" id="fb-tag">—</span></div></div><div class="bd" id="fb">
+    <div class="empty">Nog geen generatie gedraaid.</div>
+  </div></div>
 </section>
 <div class="foot">Alleen lezen — dit dashboard plaatst geen orders en wijzigt geen instellingen. Tijden in NL-tijd. <span class="err" id="err"></span></div>
 
@@ -271,6 +274,19 @@ function startTicks() {
   es.onmessage = e => { try { onTick(JSON.parse(e.data)); } catch (x) {} };
 }
 
+async function fabriek() {
+  try {
+    const f = await fetch("/api/fabriek").then(r => r.json());
+    if (!f.generatie) return;
+    const k = (f.kandidaten || []).length;
+    $("fb-tag").textContent = k ? `${k} KANDIDAAT` : "geen kandidaat"; $("fb-tag").className = "tag " + (k ? "ok" : "");
+    $("fb").innerHTML = `<div class="row"><span>Laatste generatie</span><span>${esc(f.generatie)}</span></div>
+      <div class="row"><span>Regels bedacht + getest</span><span class="num">${f.regels ?? "—"}</span></div>
+      <div class="row"><span>Door 2003–14 (beide helften +)</span><span class="num">${f.door_ontwikkeling ?? "—"}</span></div>
+      <div class="row"><span>Getoetst op ongeziene data (totaal)</span><span class="num">${f.getoetst_totaal ?? "—"} · drempel t ≥ ${f.drempel ?? "—"}</span></div>` +
+      (f.top || []).map(t => `<div class="empty" style="text-align:left;margin-top:4px">${t.ok ? "✅" : "✖"} ${esc(t.regel)}<br>ontw t ${t.ontw_t} · 2015–19 t ${t.val_t ?? "—"} · 2020–24 t ${t.test_t ?? "—"}</div>`).join("");
+  } catch (e) {}
+}
 async function load() {
   try {
     let [c, m, s] = await Promise.all([
@@ -425,7 +441,7 @@ window.addEventListener("pywebviewready", () => {
   appUpdCheck(); setInterval(appUpdCheck, 30 * 60 * 1000);   // alleen in de Windows-app: bedieningsknoppen tonen
   $("appctl").style.display = "flex"; document.querySelectorAll(".web-only").forEach(e => e.style.display = "none"); appTick(); setInterval(appTick, 3000);
 });
-tfButtons(); sessions(); load(); startTicks(); setInterval(load, 5000); setInterval(tick, 1000); setInterval(sessions, 30000);
+tfButtons(); sessions(); load(); startTicks(); fabriek(); setInterval(fabriek, 60000); setInterval(load, 5000); setInterval(tick, 1000); setInterval(sessions, 30000);
 </script>
 </body>
 </html>

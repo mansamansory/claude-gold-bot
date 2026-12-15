@@ -1,0 +1,11 @@
+{
+ "getoetst_op_ongeziene_data": 10,
+ "generaties": [
+  {
+   "generatie": "20261215_174605_s1512",
+   "getoetst": 10,
+   "vereiste_t_samen": 3.0,
+   "kandidaten": 0
+  }
+ ]
+}

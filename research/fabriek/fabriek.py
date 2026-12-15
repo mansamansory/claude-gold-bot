@@ -160,10 +160,18 @@ class Frame:
         self.f = {k: np.asarray(v, dtype=np.float64) for k, v in f.items()}
         self.fwd = {}
         n = len(C)
+        # dagpauze goud (NY 17:00-18:00) + kwartier ervoor/erna: in oudere data staan daar heropeningskoersen die niet
+        # te handelen zijn (artefact, zie catalogus 12B H3; fabriek-generatie 1 vond vooral 'NY-uur 17-18')
+        nym = ny.hour.to_numpy() * 60 + ny.minute.to_numpy()
+        in_pause = (nym >= 16 * 60 + 45) & (nym < 18 * 60 + 15)
+        if rule == "1D":
+            in_pause[:] = False
         for h in HOLDS:
             e = np.r_[O[1:], np.nan]
             x = np.r_[O[1 + h:], np.full(1 + h, np.nan)]
             r = x / e - 1
+            bad = np.r_[in_pause[1:], True] | np.r_[in_pause[1 + h:], np.ones(1 + h, dtype=bool)]
+            r = np.where(bad, np.nan, r)               # geen instap of uitstap in de pauze
             if costs:
                 t0 = self.idx[np.minimum(np.arange(n) + 1, n - 1)]
                 t1 = self.idx[np.minimum(np.arange(n) + 1 + h, n - 1)]

@@ -451,6 +451,26 @@ def bot_info(db_path: Path, c) -> dict:
     return info
 
 
+def api_fabriek(root: Path) -> dict:
+    """Tactiekfabriek (research/fabriek): laatste generatie + totaal; alleen lezen."""
+    out = {"generatie": None}
+    try:
+        last = json.loads((root / "research" / "data" / "fabriek_laatste.json").read_text(encoding="utf-8"))
+        out = {"generatie": last.get("generatie"), "regels": last.get("regels_getest_op_ontwikkeling"),
+               "door_ontwikkeling": last.get("door_ontwikkeling"), "drempel": last.get("vereiste_t_val_test_samen"),
+               "kandidaten": [r.get("beschrijving") for r in last.get("kandidaten", [])],
+               "top": [{"regel": r.get("beschrijving"), "ontw_t": r.get("ontwikkeling_t"),
+                        "val_t": r.get("validatie", {}).get("t"), "test_t": r.get("test", {}).get("t"),
+                        "samen_t": r.get("val_test_samen", {}).get("t"), "ok": r.get("geslaagd")}
+                       for r in last.get("resultaten", [])[:5]]}
+        tel = json.loads((root / "research" / "fabriek" / "teller.json").read_text(encoding="utf-8"))
+        out["generaties"] = len(tel.get("generaties", []))
+        out["getoetst_totaal"] = tel.get("getoetst_op_ongeziene_data")
+    except (OSError, ValueError):
+        pass
+    return out
+
+
 def api_status(db_path: Path, src) -> dict:
     st = {"tijd": fmt_nl(datetime.now(timezone.utc)), "auto_trade": {"beschikbaar": False,
           "reden": "Aan/uit via Telegram (/auto). Dit dashboard is alleen-lezen. AUTO_LIVE blijft technisch geblokkeerd."}}
@@ -647,6 +667,9 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                     self.end_headers()
                     self.wfile.write(b)
                     return None
+                if u.path == "/api/fabriek":
+                    return self._send(200, json.dumps(api_fabriek(Path(__file__).resolve().parents[1])),
+                                      "application/json")
                 if u.path == "/api/ticks" and feed is not None:
                     return self._stream_ticks(q)
                 if u.path == "/api/status":
