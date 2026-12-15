@@ -222,6 +222,8 @@
     "_max_posities": "Besluit eigenaar 15-12-2026 12:34/12:36: AI max 5 posities tegelijk bij een sterke omslag/swing, ook om verlies terug te winnen; alle AI-posities samen max 6% risico (extra posities kleiner, nooit groter dan 2%). Winststop/winstbescherming gelden per positie. G1/W3/R houden samen max 3. UPDATE 15-12 15:58 (eigenaar): max 10 AI-posities 'van kleinere marges': elke positie max 0,6% risico (samen blijft max 6%), lot past in de vrije marge met 20% van het vermogen als buffer.",
     "min_stop": "middel",
     "afkoelen_minuten": 60,
+    "rem_richting_stops": 3,
+    "rem_richting_uren": 4,
     "_min_stop": "Besluit eigenaar 15-12-2026: AI minder en langer handelen (ronde 19: kort handelen betaalt vooral kosten). klein→middel, 60 min pauze na een AI-verlies.",
     "risico_per_positie_pct": 0.6,
     "marge_reserve_pct": 20

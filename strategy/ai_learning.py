@@ -201,11 +201,20 @@ def stats(conn, versie: int | None = None, min_conf: float = 0.0, alleen_uur: bo
     return out
 
 
+# Eigenaar 15-12-2026: de AI moet kopen én verkopen herkennen. Het trendlabel is uit het marktbeeld gehaald; lessen en
+# werkboekregels die erop leunden ('X tegen bearish trend faalde', 1 meting) duwden de AI eenzijdig naar SELL.
+LABEL_RE = re.compile(r"BEARISH|BULLISH|trendlabel|uur ?/ ?dag|uur- en dagtrend|uur\+dag|mee met trend", re.I)
+BOTH_SIDES_RULE = ("Beoordeel ALTIJD kopen én verkopen apart (koop_score/verkoop_score); kies de kant met de sterkste "
+                   "concrete reden van NU uit 'kansen' en 'niveaus'.")
+
+
 def lessons_for_prompt(conn, n: int = 6) -> list[dict]:
     """Recente lessen, Claude-lessen eerst, zonder (bijna-)dubbele tekst."""
     rows = conn.execute("SELECT les, r, soort FROM ai_lessen ORDER BY (soort LIKE 'claude%') DESC, id DESC LIMIT 40").fetchall()
     out, seen = [], []
     for les, r, soort in rows:
+        if LABEL_RE.search(les or ""):
+            continue                     # gaat over het trendlabel dat sinds 15-12 niet meer in het marktbeeld staat
         words = set(re.sub(r"[^\w\s]", " ", les.lower()).split())
         if any(len(words & w) / max(1, min(len(words), len(w))) >= 0.75 for w in seen):
             continue                     # (bijna) dezelfde les; gezien 14-12: qwen3 herhaalde zich letterlijk
@@ -233,8 +242,7 @@ class AILearner:
 
     def prompt_addition(self) -> str:
         v, rules = self.active()
-        if not rules:
-            return ""
+        rules = [r for r in rules if not LABEL_RE.search(r)] + [BOTH_SIDES_RULE]
         return ("\nYour own workbook v%d (rules you derived from your measured results; hypotheses, the code limits "
                 "still apply):\n" % v) + "\n".join(f"- {r}" for r in rules)
 

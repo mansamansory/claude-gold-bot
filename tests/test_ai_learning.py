@@ -125,9 +125,9 @@ class LearnerTest(unittest.TestCase):
 
     def test_duplicate_lessons_filtered(self):
         from strategy.ai_learning import lessons_for_prompt
-        for t in ("Bij sterk bearish trend, vermijd BUY op korte ondersteuning",
-                  "bij sterk bearish trend vermijd BUY op korte ondersteuning.",
-                  "In een sterke BEARISH trend, vermijd BUY bij korte ondersteuning met negatieve resultaten."):
+        for t in ("Na een sterke daling, vermijd BUY op korte ondersteuning",
+                  "na een sterke daling vermijd BUY op korte ondersteuning.",
+                  "Na een sterke daling, vermijd BUY bij korte ondersteuning met negatieve resultaten."):
             self.db._x("INSERT INTO ai_lessen(ts_utc, besluit_id, r, soort, les) VALUES('x', 1, -1, 'richting', ?)", (t,))
         self.assertEqual(len(lessons_for_prompt(self.db.conn)), 1)
 

@@ -55,17 +55,21 @@ trend, CHOCH = first break AGAINST it; sweep = wick through a swing that closed 
 unfilled gaps; candlekracht.verzwakking = the move is running out of steam). "tijdsprofiel" says how active this
 hour usually is and whether day highs/lows often form now. These are context, not guarantees: our own backtests
 found no stand-alone edge in SMC rules or candle patterns, so combine them with trend, levels, news and timing.
-IMPORTANT: "trend" (uur/dag) is a SLOW regime label (EMA50/200 with hysteresis) that can lag for days. Our backtest
-(gold 2003-2024, 37,000 trades, round 14) found that trading in its direction has NO edge: it is a coin flip that
-loses the costs. Never use the trend label as the main reason for a direction. A direction needs a concrete, CURRENT
-reason (reaction at a level, structure break, news). If your recent proposals in one direction were stopped out,
-do not keep repeating that direction: choose NIETS unless there is a new, concrete reason. "richtingstoets" in your
-results compares your choices with the opposite direction; if it says you picked the wrong side, be more selective.
-In "reden" describe THIS hour's situation (levels from "niveaus", trend, news) — do not copy lessons verbatim.
+BOTH DIRECTIONS (owner's rule): every time, judge the BUY case AND the SELL case separately. Gold goes up as
+often as down; you must recognise when it is time to BUY and when it is time to SELL. "kansen" lists the concrete,
+code-computed reasons for each side right now (sweeps, structure breaks, reactions at day/previous-day highs and
+lows, a move that is running out of steam); "beweging" gives the plain % move over 12 and 24 hours and where the
+price sits in today's range. There is NO trend label any more: a slow up/down label has no edge (backtest round 14)
+and made you sell 68 times in a row. Give "koop_score" and "verkoop_score" (0.0-1.0 each, how strong the case is NOW)
+with a short reason each. The code trades the side with the higher score, only when that score is high enough.
+After 3 stop-losses in a row in one direction, the code closes THAT direction for 4 hours; the other side stays
+open ("richting_dicht" tells you which one is closed) — then look especially at the other side.
+In "reden" describe THIS hour's situation (levels from "niveaus", kansen, news) — do not copy lessons verbatim.
 Lessons marked bron "claude" come from a stronger reviewer model; weigh them above your own.
 "vertrouwen" = your probability-like confidence 0.0-1.0 that a trade in your voorkeur direction ends positive.
 Reply with ONLY one JSON object:
-{"actie": "BUY|SELL|NIETS|SLUIT", "voorkeur": "BUY|SELL", "stop": "klein|middel|groot", "doel_x": 1.5|2|3|4,
+{"actie": "BUY|SELL|NIETS|SLUIT", "voorkeur": "BUY|SELL", "koop_score": 0.0-1.0, "koop_reden": "short, Dutch",
+ "verkoop_score": 0.0-1.0, "verkoop_reden": "short, Dutch", "stop": "klein|middel|groot", "doel_x": 1.5|2|3|4,
  "vertrouwen": 0.0-1.0, "reden": "max 200 characters in Dutch"}"""
 
 
@@ -76,8 +80,11 @@ DECISION_SCHEMA = {"type": "object", "properties": {
     "voorkeur": {"type": "string", "enum": ["BUY", "SELL"]},
     "stop": {"type": "string", "enum": ["klein", "middel", "groot"]},
     "doel_x": {"type": "number", "enum": [1.5, 2, 3, 4]},
+    "koop_score": {"type": "number"}, "koop_reden": {"type": "string"},
+    "verkoop_score": {"type": "number"}, "verkoop_reden": {"type": "string"},
     "vertrouwen": {"type": "number"}, "reden": {"type": "string"}},
-    "required": ["actie", "voorkeur", "stop", "doel_x", "vertrouwen", "reden"]}
+    "required": ["actie", "voorkeur", "koop_score", "koop_reden", "verkoop_score", "verkoop_reden", "stop", "doel_x",
+                 "vertrouwen", "reden"]}
 STOP_PCT = {"klein": 0.003, "middel": 0.005, "groot": 0.007}
 
 
@@ -97,6 +104,25 @@ def normalize(d: dict | None, price: float) -> dict | None:
     # doel uit de AFGERONDE stop en naar boven afronden: anders viel 1,5× net onder de grens (16,60 < 1,5 × 11,07)
     # en werd een geldig voorstel stil NIETS en niet gemeten (gezien op de pc 15-12: 23× 'niet meetbaar')
     return {**d, "sl_afstand_usd": sl, "tp_afstand_usd": math.ceil(round(sl * x * 100, 6)) / 100}
+
+
+def balance(d: dict | None) -> dict | None:
+    """Eigenaar 15-12: de AI moet kopen én verkopen herkennen. Met koop_score/verkoop_score kiest de CODE de sterkste
+    kant (voorkeur + vertrouwen volgen daaruit); een BUY/SELL-besluit gaat dus nooit tegen de eigen scores in."""
+    if not d:
+        return d
+    try:
+        kb, vb = float(d.get("koop_score")), float(d.get("verkoop_score"))
+    except (TypeError, ValueError):
+        return d                                   # oud antwoordformaat: ongewijzigd
+    kb, vb = min(1.0, max(0.0, kb)), min(1.0, max(0.0, vb))
+    a = str(d.get("actie", "")).upper()
+    side = "BUY" if kb > vb else "SELL" if vb > kb else (a if a in ("BUY", "SELL") else str(d.get("voorkeur", "BUY")).upper())
+    out = {**d, "koop_score": kb, "verkoop_score": vb, "voorkeur": side, "vertrouwen": max(kb, vb)}
+    if a in ("BUY", "SELL") and a != side:
+        out["actie"] = side
+        out["reden"] = f"[scores kozen {side}: koop {kb:.2f} / verkoop {vb:.2f}] " + str(d.get("reden", ""))
+    return out
 
 
 def parse_decision(text: str) -> dict | None:
@@ -309,6 +335,29 @@ class AITrader:
         except (TypeError, ValueError):
             return False
 
+    def direction_closed(self, side: str, now) -> bool:
+        """Na N stops op rij in één richting (echt of op papier gemeten) gaat ALLEEN die richting X uur dicht."""
+        n = int(self.cfg.get("rem_richting_stops", 3) or 0)
+        hours = float(self.cfg.get("rem_richting_uren", 4) or 0)
+        if not n or not hours:
+            return False
+        try:
+            rows = self.db.conn.execute(
+                "SELECT ts_utc, schaduw_r FROM ai_decisions WHERE actie=? AND schaduw_r IS NOT NULL AND status IN "
+                "('instap','geblokkeerd') AND ts_utc >= ? ORDER BY id DESC LIMIT ?",
+                (side, iso(now - timedelta(hours=hours + 12)), n)).fetchall()
+        except Exception:
+            return False
+        if len(rows) < n or any(r[1] > -0.9 for r in rows):
+            return False
+        try:
+            return now < parse_iso(rows[0][0]) + timedelta(hours=hours)
+        except (TypeError, ValueError):
+            return False
+
+    def closed_directions(self, now) -> list[str]:
+        return [s for s in ("BUY", "SELL") if self.direction_closed(s, now)]
+
     def _forced_due(self, now) -> bool:
         t = self._trigger
         if not t:
@@ -331,6 +380,10 @@ class AITrader:
             # 'uur' = eerste kijkmoment van het uur (telt voor het vooraf vastgelegde criterium, geen overlap);
             # 'kwartier' = extra kijkmomenten (wel gemeten en geleerd, niet in het criterium)
             self._pending_reason = "uur" if self._slot(now).minute == 0 else "kwartier"
+        try:
+            snapshot["richting_dicht"] = self.closed_directions(now)
+        except Exception:
+            log.warning("AI: richtingsrem niet te bepalen", exc_info=True)
         self._busy = True
         threading.Thread(target=self._ask, args=(now, snapshot), daemon=True).start()
 
@@ -339,14 +392,15 @@ class AITrader:
         try:
             body = {"model": self.model, "max_tokens": self.cfg.get("max_tokens", 4000),
                     "system": SYSTEM + self.learner.prompt_addition(),
-                    "messages": [{"role": "user", "content": json.dumps(snapshot, ensure_ascii=False)}]}
+                    "messages": [{"role": "user", "content": json.dumps(
+                        {k: v for k, v in snapshot.items() if not k.startswith("_")}, ensure_ascii=False)}]}
             resp = self.post(body)
             text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
             use = resp.get("usage", {})
             dec = parse_decision(text)
             if dec and self.cfg.get("min_stop") == "middel" and str(dec.get("stop", "")).lower() == "klein":
                 dec = {**dec, "stop": "middel"}          # korte, krappe trades betalen vooral kosten (ronde 19)
-            raw = normalize(dec, price)
+            raw = normalize(balance(dec), price)
             d = validate(raw, price, self.min_conf)
             from strategy.ai_learning import proposal
             if raw and proposal(raw, price) is None:
@@ -409,6 +463,9 @@ class AITrader:
         if self.cooling(bar.open_utc + timedelta(minutes=1)):
             self._record(p, "afkoelen na stop")
             return Signal(HOLD, "AI: afkoelperiode na een stop", bar.open_utc, meta={"leg": "AI"})
+        if self.direction_closed(p["actie"], bar.open_utc + timedelta(minutes=1)):
+            self._record(p, f"richting {p['actie']} dicht na stops")
+            return Signal(HOLD, f"AI: {p['actie']} 4 uur dicht na 3 stops op rij", bar.open_utc, meta={"leg": "AI"})
         day = bar.open_utc.date().isoformat()
         # telt ECHTE AI-orders van vandaag (verzonden, niet afgewezen); geblokkeerde voorstellen tellen nooit mee
         n = self.db.conn.execute("SELECT COUNT(*) FROM orders WHERE client_id LIKE 'CGB-AI-%' AND ts_utc >= ? AND "
@@ -488,10 +545,65 @@ def _levels(h1, tick) -> dict:
     return out
 
 
+def _movement(h1, tick) -> dict:
+    """Neutrale feiten over de beweging (geen richtingslabel)."""
+    if not h1 or len(h1) < 25:
+        return {}
+    now = (tick.bid + tick.ask) / 2 if tick else h1[-1].close
+    last = h1[-1].open_utc.date()
+    today = [c for c in h1 if c.open_utc.date() == last]
+    hi, lo = max(c.high for c in today), min(c.low for c in today)
+    return {"pct_12u": round((now / h1[-13].close - 1) * 100, 2), "pct_24u": round((now / h1[-25].close - 1) * 100, 2),
+            "positie_in_dagrange": round((now - lo) / (hi - lo), 2) if hi > lo else None}
+
+
+def opportunities(struct: dict, levels: dict, move: dict) -> dict:
+    """Concrete koop- en verkoopredenen, gespiegeld uitgerekend (eigenaar 15-12: kopen én verkopen herkennen).
+    Context, geen bewezen voorsprong: de AI weegt ze, de code telt niets op."""
+    koop, verkoop = [], []
+    for tf in ("m15", "h1"):
+        st = struct.get(tf) or {}
+        sw, br = st.get("sweep"), st.get("breuk")
+        if sw == "SWEEP_BODEM":
+            koop.append(f"{tf}: sweep onder de bodem, terug gesloten")
+        elif sw == "SWEEP_TOP":
+            verkoop.append(f"{tf}: sweep boven de top, terug gesloten")
+        if br in ("CHOCH_OP", "BOS_OP"):
+            koop.append(f"{tf}: {br.replace('_', ' ').lower()} (breuk omhoog)")
+        elif br in ("CHOCH_NEER", "BOS_NEER"):
+            verkoop.append(f"{tf}: {br.replace('_', ' ').lower()} (breuk omlaag)")
+        ck = st.get("candlekracht") or {}
+        if ck.get("verzwakking") and ck.get("richting") == "NEER":
+            koop.append(f"{tf}: daling verliest kracht")
+        elif ck.get("verzwakking") and ck.get("richting") == "OP":
+            verkoop.append(f"{tf}: stijging verliest kracht")
+    st = struct.get("h1") or {}
+    if st.get("structuur") == "OP":
+        koop.append("h1: hogere toppen en bodems")
+    elif st.get("structuur") == "NEER":
+        verkoop.append("h1: lagere toppen en bodems")
+    nu = levels.get("nu") or 0
+    for name in ("vandaag", "vorige_dag"):
+        lv = levels.get(name) or {}
+        if nu and lv and lv.get("nu_boven_laag_usd") is not None and lv["nu_boven_laag_usd"] <= 0.0015 * nu:
+            koop.append(f"bij de laag van {name.replace('_', ' ')} ({lv['laag']})")
+        if nu and lv and lv.get("nu_onder_hoog_usd") is not None and lv["nu_onder_hoog_usd"] <= 0.0015 * nu:
+            verkoop.append(f"bij de top van {name.replace('_', ' ')} ({lv['hoog']})")
+    p12 = move.get("pct_12u")
+    if p12 is not None and p12 >= 0.5:
+        koop.append(f"12 uur +{p12}% (momentum omhoog)")
+        verkoop.append(f"12 uur +{p12}% (mogelijk overstrekt)")
+    elif p12 is not None and p12 <= -0.5:
+        verkoop.append(f"12 uur {p12}% (momentum omlaag)")
+        koop.append(f"12 uur {p12}% (mogelijk overstrekt)")
+    return {"koop": koop, "verkoop": verkoop}
+
+
 def _compact(snap: dict) -> str:
     """Klein deel van het marktbeeld bewaren voor de latere reflectie."""
     h1 = snap.get("h1_laatste_48") or []
-    return json.dumps({"tijd_ny": snap.get("tijd_ny"), "trend": snap.get("trend"), "prijs": snap.get("prijs", {}).get("mid"),
+    return json.dumps({"tijd_ny": snap.get("tijd_ny"), "trend": snap.get("trend") or snap.get("_trend_intern"),
+                       "kansen": snap.get("kansen"), "beweging": snap.get("beweging"), "prijs": snap.get("prijs", {}).get("mid"),
                        "h1_slot_laatste_12": [c[-1] for c in h1[-12:]]}, ensure_ascii=False)
 
 
@@ -505,8 +617,8 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
     snap = {"tijd_utc": iso(now), "tijd_ny": ny.strftime("%a %Y-%m-%d %H:%M"),
             "prijs": {"bid": tick.bid, "ask": tick.ask, "mid": round((tick.bid + tick.ask) / 2, 2)} if tick else {},
             "spread": spread,
-            "trend": {"uur": name[rg["H1"]], "dag": name[rg["D1"]],
-                      "let_op": "traag label (EMA50/200); backtest: meegaan ermee geeft geen voorsprong"},
+            "_trend_intern": {"uur": name[rg["H1"]], "dag": name[rg["D1"]]},   # alleen voor de leerlus, niet naar het model
+            "beweging": _movement(h1, tick),
             "niveaus": _levels(h1, tick),
             "tijdsprofiel": time_profile(now),
             "marktstructuur": _structure(m5, m15, h1),
@@ -531,6 +643,7 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
                                   for ev in sorted(evs[:12], key=lambda ev: ev.time_utc)]
         except Exception:
             log.warning("AI-marktbeeld: nieuws/agenda niet beschikbaar", exc_info=True)
+    snap["kansen"] = opportunities(snap.get("marktstructuur") or {}, snap.get("niveaus") or {}, snap.get("beweging") or {})
     rows = db.conn.execute("SELECT ts_utc, actie, reden, status FROM ai_decisions WHERE actie IN ('BUY','SELL') "
                            "ORDER BY id DESC LIMIT 5").fetchall()
     snap["jouw_laatste_instappen"] = [{"tijd": r[0][:16], "actie": r[1], "status": r[3]} for r in rows]

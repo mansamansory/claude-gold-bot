@@ -50,7 +50,7 @@ EQUITY = 10000.0
 RM = RiskManager({"risk_per_trade_pct": 2.0, "max_volume_lots": 0.12, "min_volume_lots": 0.01})
 
 SRC = Path("/home/claude/data_in/ft_XAUUSD_M1.csv")
-REQUIRED = {"prijs", "trend", "niveaus", "tijdsprofiel", "marktstructuur", "h1_laatste_48", "signalen_strategie",
+REQUIRED = {"prijs", "beweging", "kansen", "niveaus", "tijdsprofiel", "marktstructuur", "h1_laatste_48", "signalen_strategie",
             "jouw_gemeten_resultaten", "lessen"}
 
 
