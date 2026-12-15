@@ -284,6 +284,33 @@ def install_ollama() -> str:
     return "gestart"
 
 
+def export_dollar() -> str:
+    """Eenmalig (bestand data/EXPORT_DOLLAR, besluit eigenaar 15-12-2026 'dollar-data koppelen'): downloadt gratis
+    EURUSD-minuutdata 2003-nu (Dukascopy, geen account) op de ACHTERGROND. Raakt de bot niet aan; kan uren duren en
+    gaat na onderbreking verder. Klaar → data/DOLLAR_KLAAR → Telegram."""
+    flag, done = ROOT / "data" / "EXPORT_DOLLAR", ROOT / "data" / "DOLLAR_KLAAR"
+    if done.exists():
+        res = done.read_text(encoding="utf-8", errors="replace").strip()
+        done.unlink()
+        msg = ("💵 Dollar-data (EURUSD 2003-nu) is binnen. Claude kan de vooraf vastgelegde toets 'goud volgt de "
+               "dollar' nu draaien." if res.startswith("OK") else f"⚠️ Dollar-data downloaden onderbroken: {res[:200]}. "
+               "Opnieuw starten gaat verder waar het was.")
+        log(msg)
+        telegram(msg)
+        return msg
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
+               if p.exists()), None)
+    if sys.platform == "win32" and py:
+        subprocess.Popen([str(py), str(ROOT / "tools" / "export_dukascopy.py"), "EURUSD", "--van", "2003",
+                          "--klaarbestand", "DOLLAR_KLAAR"], cwd=str(ROOT), creationflags=0x8 | 0x200 | 0x08000000,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("dollar-data downloaden gestart (achtergrond)")
+    return "gestart"
+
+
 def install_tailscale() -> str:
     """Eenmalig (bestand data/TAILSCALE_INSTALL, akkoord eigenaar 14-12-2026 20:49): installeert Tailscale via
     INSTALL_TAILSCALE.bat (winget) zodat het dashboard veilig op de telefoon werkt. Resultaat via data/TAILSCALE_KLAAR."""
@@ -393,6 +420,7 @@ def main() -> int:
         build_package()       # wacht vanzelf tot een eventuele .exe-bouw klaar is
         install_ollama()
         install_tailscale()
+        export_dollar()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()

@@ -1337,3 +1337,17 @@ Tests 223 OK.
 - 15-12 15:30 NL ronde 18 (Donchian M15 uit MQL5-onderzoek, Shanghai-goudveiling): geen kandidaat. Teller 157 (t 3,60).
 - 15-12 16:00 NL ronde 19 tijdframe-raster (36 cellen M5→D1): geen kandidaat. Inzicht: op M5–H1 zijn zowel 'mee' als
   'tegen' negatief → de kosten bepalen alles; korte termijn is ruis. Teller 193; route A t 3,65.
+
+## 15-12 17:00 NL: drie uitbreidingen (keuze eigenaar: "alle 3 op volgorde en niet afraffelen")
+1. **AI minder en langer handelen** (GETEST): ai_trader.min_stop "middel" (klein → 0,5%) en afkoelen_minuten 60
+   (geen nieuwe AI-instap binnen 60 min na een AI-verlies; opgeslagen in de database, overleeft een herstart).
+   Prompt uitgelegd. Naspeeltest 8 weken: 448 instappen, 0 overtredingen (nieuwe invariant I9). Effectstudie: kosten
+   per trade −20%, trades −17%; geen winst zonder instapvoorsprong.
+2. **Nieuws-verrassingen bijhouden** (GETEST): news/macro_surprise.py + tabel macro_events. Per USD High-event:
+   verwachting/vorige, echte uitkomst via BLS publieke API v1 (gratis, geen sleutel) voor banen, CPI m/m, Core CPI,
+   werkloosheid; goudreactie −1/+5/+15/+60 min uit MT5. Alleen meten. /bewijs toont de stand. Toekomsttoets vooraf
+   vastgelegd: research/prereg_macro_verrassing.md (oordeel bij ≥ 40 publicaties).
+3. **Dollar-data koppelen** (GETEST): EURUSD toegevoegd aan de gratis Dukascopy-downloader; waakhondvlag
+   data/EXPORT_DOLLAR start de download (2003–nu) op de achtergrond, Telegram-melding als het klaar is. Toets vooraf
+   vastgelegd vóór de data er is: research/prereg_ronde20_dollar.md + research/ronde20_dollar.py.
+- Tests: 302 OK (testhulp haalt nooit internet op; eerder deed één test een echte BLS-aanvraag — opgelost).

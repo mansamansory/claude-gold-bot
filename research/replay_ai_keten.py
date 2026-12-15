@@ -10,6 +10,7 @@ Gecontroleerde regels (invarianten); elke overtreding wordt geteld en getoond:
  I1 geen enkele fout/uitzondering in de keten;
  I2 elk uitgevoerd AI-besluit ('instap') heeft BUY/SELL, vertrouwen ≥ minimum, stop 0,25–0,8% en doel 1,5–5× de stop;
  I3 nooit meer AI-posities dan ai_trader.max_posities (5) tegelijk;
+ I9 geen AI-stop kleiner dan 0,5% (min_stop middel) en geen AI-instap binnen 60 min na een AI-verlies;
  I8 alle open AI-posities samen nooit meer dan 6% risico; geen enkele positie groter dan een normale 2%-positie;
  I4 vaste kijkmomenten max 4 per uur; extra 'na_sluiting'-vragen minstens 10 minuten uit elkaar;
  I5 schaduwscores = onafhankelijke herberekening (steekproef);
@@ -115,13 +116,14 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
     tmp = Path(tempfile.mkdtemp())
     db, tg = Database(tmp / "replay.sqlite"), TG()
     cfg = {"enabled": True, "provider": "anthropic", "interval_minuten": 15, "max_per_dag": 0, "min_vertrouwen": 0.6,
-           "max_posities": 5, "max_risico_totaal_pct": 6.0,
+           "max_posities": 5, "max_risico_totaal_pct": 6.0, "min_stop": "middel", "afkoelen_minuten": 60,
            "max_calls_per_dag": 110, "leren": {"max_lessen_per_dag": 8, "min_nieuwe_metingen": 15}}
     ai = AITrader(cfg, db, tg, "nep", post=fake_model(rnd))
     guard = ProfitGuard(db, {"enabled": True, "drempel_eur": 50, "terugval": 0.3})
     viol, stats = [], {"vragen": 0, "extra": 0, "instap": 0, "gesloten": 0, "winstbescherming": 0, "fouten": 0,
                        "max_tegelijk": 0, "max_risico": 0.0}
     open_pos, ticket, last_forced, asks_hour = [], 1000, None, {}
+    losses = []
     start_i = bisect.bisect_left(m1_t, pd.Timestamp(start, tz="UTC").to_pydatetime())
 
     with mock.patch.object(ai_learning.threading, "Thread", SyncThread), \
@@ -158,7 +160,10 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
                     if closed:
                         stats["gesloten"] += 1
                         guard.forget(pos.ticket)
-                        ai.trigger(now, {"poot": "AI", "richting": pos.side, "resultaat_r": None, "sluitreden": "naspeel"})
+                        res_r = (pos.profit or 0.0) / max(1e-9, abs(pos.price_open - pos.sl) * pos.volume * 100)
+                        ai.trigger(now, {"poot": "AI", "richting": pos.side, "resultaat_r": res_r, "sluitreden": "naspeel"})
+                        if res_r < 0:
+                            losses.append(now)
                     else:
                         still.append(pos)
                 open_pos = still
@@ -188,6 +193,10 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
                 if ai.pending is not None:
                     sig = ai.evaluate(m1[max(0, i - 299):i + 1], open_pos)
                     if sig.action in ("BUY", "SELL"):
+                        if abs(sig.entry_ref - sig.sl) < 0.005 * sig.entry_ref - 0.02:
+                            viol.append(f"I9 stop kleiner dan 0,5% {now}")
+                        if losses and now - losses[-1] < timedelta(minutes=59):
+                            viol.append(f"I9 instap binnen afkoelperiode {now}")
                         if len(open_pos) >= 5:
                             viol.append(f"I3 AI gaf instap bij {len(open_pos)} posities {now}")
                         left = 6.0 - RiskManager.open_risk_pct(open_pos, EQUITY, SPEC)

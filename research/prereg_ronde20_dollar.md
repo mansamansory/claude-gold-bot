@@ -1,0 +1,15 @@
+# Ronde 20 — goud en de dollar (VOORAF vastgelegd 15-12-2026, vóór de EURUSD-data bestaat)
+Aanleiding: eigenaar 15-12 ("dollar-data koppelen"); idee uit YouTube 'Dollar Flip' (dollar beweegt eerst, goud
+volgt). Data: gratis Dukascopy-EURUSD-M1 2003–nu (tools/export_dukascopy.py, waakhondvlag EXPORT_DOLLAR) + Forex
+Tester goud/zilver. Alles in UTC. EURUSD omhoog = dollar zwakker. Script research/ronde20_dollar.py. Teller +2.
+
+- **H20A dollar leidt (5 minuten)**: per 5-minutenvak (ma–vr): rE, rG = log-rendement EURUSD en goud over de
+  afgelopen 5 min. z = r / sd(r over de 2.000 vorige vakken). |zE| > 2,5 én |zG| < 0,5 (de dollar bewoog fors, goud
+  nog niet) → goud in de richting van EURUSD (EURUSD op → goud long), instap nu, uit na 15 minuten; daarna 3 vakken
+  geen nieuwe instap. Kosten 0,32/3650 × prijs.
+- **H20B dagdivergentie herstelt**: per UTC-dag: zG, zE = dagrendement / sd(60 vorige dagen). zG > +1 en zE < −1
+  (goud steeg terwijl de dollar sterker werd) → volgende dag goud short; zG < −1 en zE > +1 → long. Van 21:00 UTC tot
+  21:00 UTC de volgende handelsdag; kosten + 1 nacht swap.
+Splitsing en criterium: PROTOCOL (ontw 2003–14, val 2015–19, test 2020–24; route A of B) + kruistoets: dezelfde regel
+op zilver (bruto) gem > 0. Ontbreekt EURUSD voor een deel van de jaren, dan alleen de jaren met data; minder dan 8
+jaar ontwikkeling → uitstel, geen oordeel.

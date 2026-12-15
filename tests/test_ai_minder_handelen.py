@@ -1,0 +1,71 @@
+"""AI minder en langer handelen (eigenaar 15-12-2026): klein→middel en afkoelen na een AI-verlies."""
+import tempfile
+import time
+import unittest
+from datetime import timedelta
+from pathlib import Path
+
+from core.timeutil import parse_iso
+from data.db import Database
+from strategy.ai_trader import AITrader
+from tests.test_ai_learning import T0, resp
+from tests.test_core import FakeTG
+
+
+class Bar:
+    def __init__(self, t, c):
+        self.open_utc, self.open, self.high, self.low, self.close, self.volume = t, c, c, c, c, 0
+
+
+class MinderHandelenTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.db = Database(Path(self.tmp.name) / "t.sqlite")
+        self.replies = []
+        cfg = {"enabled": True, "provider": "anthropic", "min_vertrouwen": 0.6, "max_posities": 5,
+               "min_stop": "middel", "afkoelen_minuten": 60, "max_per_dag": 0}
+        self.ai = AITrader(cfg, self.db, FakeTG(), "sk-test", post=lambda body: resp(self.replies.pop(0)))
+
+    def ask(self, now, stop="klein"):
+        self.replies.append({"actie": "SELL", "voorkeur": "SELL", "stop": stop, "doel_x": 2, "vertrouwen": 0.8,
+                             "reden": "test"})
+        self.ai.ask_async(now, {"prijs": {"mid": 4000.0}})
+        for _ in range(200):
+            if not self.ai._busy:
+                break
+            time.sleep(0.01)
+
+    def test_klein_becomes_middel(self):
+        self.ask(T0)
+        sig = self.ai.evaluate([Bar(T0, 4000.0)], None)
+        self.assertEqual(sig.action, "SELL")
+        self.assertAlmostEqual(sig.sl - 4000.0, 20.0, places=2)        # 0,5% van 4000, niet 0,3% (12)
+
+    def test_groot_untouched(self):
+        self.ask(T0, "groot")
+        sig = self.ai.evaluate([Bar(T0, 4000.0)], None)
+        self.assertAlmostEqual(sig.sl - 4000.0, 28.0, places=2)
+
+    def test_cooldown_after_ai_loss_survives_restart(self):
+        self.ai.trigger(T0, {"poot": "AI", "richting": "SELL", "resultaat_r": -1.0, "sluitreden": "SL"})
+        self.assertEqual(parse_iso(self.db.get("ai_afkoelen_tot")), T0 + timedelta(minutes=60))
+        t = T0 + timedelta(minutes=30)
+        self.ai._trigger = None
+        self.ask(t)
+        sig = self.ai.evaluate([Bar(t, 4000.0)], None)
+        self.assertEqual(sig.action, "HOLD")
+        st = self.db.conn.execute("SELECT status FROM ai_decisions ORDER BY id DESC LIMIT 1").fetchone()[0]
+        self.assertEqual(st, "afkoelen na stop")
+        ai2 = AITrader(self.ai.cfg, self.db, FakeTG(), "sk-test", post=lambda b: resp({}))   # 'herstart'
+        self.assertTrue(ai2.cooling(T0 + timedelta(minutes=59)))
+        self.assertFalse(ai2.cooling(T0 + timedelta(minutes=61)))
+
+    def test_no_cooldown_after_win_or_other_leg(self):
+        self.ai.trigger(T0, {"poot": "AI", "resultaat_r": 1.5})
+        self.ai.trigger(T0, {"poot": "G1", "resultaat_r": -1.0})
+        self.assertIsNone(self.db.get("ai_afkoelen_tot"))
+
+
+if __name__ == "__main__":
+    unittest.main()

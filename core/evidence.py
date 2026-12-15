@@ -109,6 +109,11 @@ def report(conn, hub_path: Path | None = None) -> str:
             L += ["", f"Hoofd-engine ({h['deelnemers']} deelnemer(s), bottrades):"]
             L += [line(f"  {k}", stats(v)) for k, v in sorted(h["poten"].items())]
     L += ai_shadow_lines(conn)
+    try:
+        from news.macro_surprise import macro_lines
+        L += macro_lines(conn)
+    except Exception:
+        pass
     total = sum(len(v) for v in bt.values())
     req = required_t()
     L += ["", "Oordeel: " + ("te weinig trades voor een oordeel — dit is pas het begin." if total < 30 else

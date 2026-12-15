@@ -23,8 +23,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 URL = "https://datafeed.dukascopy.com/datafeed/{sym}/{y:04d}/{m:02d}/{d:02d}/BID_candles_min_1.bi5"
-DIVISOR = {"XAUUSD": 1000.0, "XAGUSD": 1000.0}
-PLAUSIBLE = {"XAUUSD": (200.0, 20000.0), "XAGUSD": (2.0, 500.0)}
+DIVISOR = {"XAUUSD": 1000.0, "XAGUSD": 1000.0, "EURUSD": 100000.0}   # EURUSD: 5 decimalen (dollar-onderzoek 15-12)
+PLAUSIBLE = {"XAUUSD": (200.0, 20000.0), "XAGUSD": (2.0, 500.0), "EURUSD": (0.5, 2.5)}
 REC = struct.Struct(">IIIIIf")
 
 
@@ -202,7 +202,17 @@ def main(argv=None) -> int:
     ap.add_argument("symbolen", nargs="*", default=["XAUUSD", "XAGUSD"])
     ap.add_argument("--van", type=int, default=2004)
     ap.add_argument("--tot", type=int, default=datetime.now(timezone.utc).year)
+    ap.add_argument("--klaarbestand", default="", help="schrijf OK/FOUT naar dit bestand in data/ (voor de waakhond)")
     a = ap.parse_args(argv)
+    if a.klaarbestand:
+        rc = _run(a)
+        (Path(__file__).resolve().parent.parent / "data" / a.klaarbestand).write_text(
+            "OK" if rc == 0 else f"FOUT code {rc}", encoding="utf-8")
+        return rc
+    return _run(a)
+
+
+def _run(a) -> int:
     folder = Path(__file__).resolve().parent.parent / "data"
     folder.mkdir(exist_ok=True)
     until = datetime.now(timezone.utc).date() - timedelta(days=1)

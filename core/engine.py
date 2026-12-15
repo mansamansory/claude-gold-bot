@@ -75,6 +75,10 @@ class Engine:
                 self.rlearner = RegimeLearner(db, tg, self.strategy.r)
                 self.learner = Learners(self.learner, self.rlearner)
             self.strategy.brake = self.learner.braked
+        self.macro = None           # nieuws-verrassingen meten (alleen meten, nooit orders; eigenaar 15-12-2026)
+        if cfg.get("macro_verrassingen", {}).get("enabled"):
+            from news.macro_surprise import MacroLogger
+            self.macro = MacroLogger(db, cfg.get("macro_verrassingen"))
         self.ai = None
         if hasattr(self.strategy, "evaluate_all") and cfg.get("ai_trader", {}).get("enabled") is not None:
             from strategy.ai_trader import AITrader
@@ -265,6 +269,12 @@ class Engine:
                 log.exception("Leerlus fout")
                 self.db.event("WARNING", "LEREN_ERROR", repr(e))
 
+        if self.macro is not None and self.news is not None:
+            try:  # meten mag de bot nooit hinderen
+                self.macro.step(now, self.broker, self.news.relevant_events())
+            except Exception as e:
+                log.exception("Macro-meting fout")
+                self.db.event("WARNING", "MACRO_ERROR", repr(e))
         acc = self.broker.account()
         if acc is None:
             self._set_status(market.DISCONNECTED)

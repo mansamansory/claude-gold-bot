@@ -56,6 +56,10 @@ def validate(cfg: dict) -> None:
         raise SystemExit("ai_trader.max_posities moet 1 t/m 5 zijn (plafond eigenaar 15-12-2026).")
     if float(ai.get("max_risico_totaal_pct", 2.0)) > 6.0:
         raise SystemExit("ai_trader.max_risico_totaal_pct mag niet boven 6 (plafond eigenaar 15-12-2026).")
+    if ai.get("min_stop") not in (None, "klein", "middel", "groot"):
+        raise SystemExit("ai_trader.min_stop moet klein, middel of groot zijn.")
+    if not 0 <= int(ai.get("afkoelen_minuten", 0) or 0) <= 1440:
+        raise SystemExit("ai_trader.afkoelen_minuten moet 0 t/m 1440 zijn.")
     if not 1 <= r["max_open_positions"] <= 3:
         raise SystemExit("max_open_positions moet 1 t/m 3 zijn (plafond eigenaar 14-12-2026).")
     if r.get("max_volume_lots", 0.12) > 0.12 or r.get("min_volume_lots", 0.01) < 0.01:

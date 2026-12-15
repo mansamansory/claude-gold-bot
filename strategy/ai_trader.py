@@ -21,7 +21,7 @@ import urllib.request
 from datetime import timedelta
 
 from core.models import BUY, CLOSE, HOLD, SELL, Signal
-from core.timeutil import NY_TZ, iso
+from core.timeutil import NY_TZ, iso, parse_iso
 
 log = logging.getLogger("cgb.ai")
 API_URL = "https://api.anthropic.com/v1/messages"
@@ -36,6 +36,9 @@ own shadow-measured results and recent lessons; use them. Costs are ~0.01% of pr
 in gold have no edge after costs, so only trade when the snapshot gives a concrete, explainable reason.
 You do NOT calculate prices. Choose a stop size and a target multiple; the code converts them to USD:
 stop "klein" = 0.3% of price, "middel" = 0.5%, "groot" = 0.7%; doel_x = target as multiple of the stop (1.5, 2, 3 or 4).
+Our test of every timeframe (M5 to D1, gold 2003-2024) showed that short, tight trades mainly pay costs: the code
+therefore turns "klein" into "middel" (0.5% minimum) and blocks new AI entries for a while after an AI stop-loss.
+Prefer fewer, better-founded trades with room to breathe.
 Risk size and all limits are fixed by code.
 You may hold several AI positions at once (see "jouw_open_posities", max given by the code). Add a position only on
 a strong swing/turn that you can explain; you may also add to win back open losses, but the code decides the size
@@ -286,6 +289,21 @@ class AITrader:
     def trigger(self, now, info: dict) -> None:
         """Engine meldt: er is net een positie gesloten → bij de volgende minuut direct een nieuw instapmoment zoeken."""
         self._trigger = {"ts": now, **info}
+        mins = int(self.cfg.get("afkoelen_minuten", 0) or 0)
+        r = info.get("resultaat_r")
+        if mins and info.get("poot") == "AI" and r is not None and r < 0:
+            # afkoelen na een AI-verlies (eigenaar 15-12: 'AI minder en langer handelen'); bewaard in de database,
+            # zodat een herstart de pauze niet opheft
+            self.db.set("ai_afkoelen_tot", iso(now + timedelta(minutes=mins)))
+
+    def cooling(self, now) -> bool:
+        v = self.db.get("ai_afkoelen_tot")
+        if not v:
+            return False
+        try:
+            return now < parse_iso(v)
+        except (TypeError, ValueError):
+            return False
 
     def _forced_due(self, now) -> bool:
         t = self._trigger
@@ -321,7 +339,10 @@ class AITrader:
             resp = self.post(body)
             text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
             use = resp.get("usage", {})
-            raw = normalize(parse_decision(text), price)
+            dec = parse_decision(text)
+            if dec and self.cfg.get("min_stop") == "middel" and str(dec.get("stop", "")).lower() == "klein":
+                dec = {**dec, "stop": "middel"}          # korte, krappe trades betalen vooral kosten (ronde 19)
+            raw = normalize(dec, price)
             d = validate(raw, price, self.min_conf)
             from strategy.ai_learning import proposal
             if raw and proposal(raw, price) is None:
@@ -381,6 +402,9 @@ class AITrader:
         if len(positions) >= max_pos:
             self._record(p, "al een AI-positie" if max_pos == 1 else f"max {max_pos} AI-posities")
             return Signal(HOLD, f"AI: al {len(positions)} positie(s) open (max {max_pos})", bar.open_utc, meta={"leg": "AI"})
+        if self.cooling(bar.open_utc + timedelta(minutes=1)):
+            self._record(p, "afkoelen na stop")
+            return Signal(HOLD, "AI: afkoelperiode na een stop", bar.open_utc, meta={"leg": "AI"})
         day = bar.open_utc.date().isoformat()
         # telt ECHTE AI-orders van vandaag (verzonden, niet afgewezen); geblokkeerde voorstellen tellen nooit mee
         n = self.db.conn.execute("SELECT COUNT(*) FROM orders WHERE client_id LIKE 'CGB-AI-%' AND ts_utc >= ? AND "
