@@ -1322,3 +1322,8 @@ Tests 223 OK.
   volgens de vooraf gestelde regel; loopt live door als schaduwvariant W3_na_gap_neer. H15B/H15F ≈ 0.
 - Wekelijkse onderzoeksronde (geplande taak, zo 20-12 19:43) bijgewerkt naar ronde 16 met route B, doel eigenaar en
   openstaand idee pre-FOMC-drift.
+
+## 15-12 15:00 NL: kennisbank candles/traden uit YouTube (verzoek eigenaar 14:32)
+- docs/KENNIS_CANDLES_YOUTUBE.md: ~20 tutorials (titels/beschrijvingen/hoofdstukken; video's zelf kan Claude niet
+  bekijken), candle-anatomie, de bekende patronen, het 3-stappenfilter, SMC, en per les wat ons onderzoek zegt.
+- Nieuw idee voor de onderzoeksronde: DXY/EURUSD leidt goud (vereist lange EURUSD-M1-data).
