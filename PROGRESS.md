@@ -1383,3 +1383,9 @@ Tests 223 OK.
   Generatie 1: dagpauze-artefact ontdekt en uitgesloten; generatie 2: 0 kandidaten, één regel 'bijna' (VOLGLIJST).
 - 15-12 18:48 NL: alle 5 SELL-posities zijn op de noodstop 3710,19 gesloten (koers 3714). Saldo 8.139,85
   (drawdown 18,6% vanaf 10.000); veiligheidsstop actief. Zonder noodstop was het verlies groter en open gebleven.
+- 15-12 19:45 NL **signaalkanaal meten** (verzoek eigenaar 19:17: t.me/FEROFX_FREEGROUP als bron) (GETEST):
+  news/kanaal_signalen.py leest elke 5 min het openbare webvoorbeeld (t.me/s/...), bewaart elk bericht
+  (signaal/claim/overig), herkent concrete signalen en rekent goudsignalen op papier na vanaf de marktprijs bij posten
+  (MT5 M1, eerst stop of eerst doel). Nooit orders. Vooraf vastgelegd: research/prereg_kanaal_signalen.md (≥ 30 goud).
+  Eerste blik (40 berichten): goud alleen achteraf als '+pips', geen verliezen gemeld, veel betaalde-VIP-reclame
+  ('profit guarantee', 'deposit bonus'); geen VIP/broker-aanmelding zonder toestemming eigenaar.

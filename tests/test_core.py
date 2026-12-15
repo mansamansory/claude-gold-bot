@@ -213,6 +213,8 @@ def make_engine(mode="AUTO_DEMO", action=BUY, demo=True):
     e = Engine(cfg, b, Database(tmp / "t.sqlite"), FakeTG(), FixedStrategy(action), RiskManager(cfg["risk"]))
     if getattr(e, "macro", None) is not None:
         e.macro.fetch = lambda url: {}          # tests nooit het internet op (BLS)
+    if getattr(e, "kanalen", None) is not None:
+        e.kanalen.fetch = lambda url: ""         # tests nooit het internet op (Telegram)
     return e, b
 
 

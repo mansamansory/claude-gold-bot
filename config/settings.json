@@ -269,5 +269,13 @@
     "enabled": true,
     "max_pogingen_uitkomst": 12,
     "_uitleg": "Besluit eigenaar 15-12-2026: per Amerikaans High-event verwachting, echte uitkomst (BLS, gratis: banen, CPI, werkloosheid) en goudreactie -1/+5/+15/+60 min opslaan. Alleen meten, nooit orders. Toets: research/prereg_macro_verrassing.md."
+  },
+  "kanaal_signalen": {
+    "enabled": true,
+    "kanalen": [
+      "FEROFX_FREEGROUP"
+    ],
+    "interval_minuten": 5,
+    "_uitleg": "Verzoek eigenaar 15-12-2026: t.me/FEROFX_FREEGROUP als signaalbron. Alleen METEN (openbaar webvoorbeeld t.me/s/...): berichten, concrete signalen en resultaatclaims vastleggen; goudsignalen op papier narekenen met MT5-koersen. Nooit orders. Toets: research/prereg_kanaal_signalen.md."
   }
 }

@@ -79,6 +79,10 @@ class Engine:
         if cfg.get("macro_verrassingen", {}).get("enabled"):
             from news.macro_surprise import MacroLogger
             self.macro = MacroLogger(db, cfg.get("macro_verrassingen"))
+        self.kanalen = None         # signaalkanalen meten (alleen meten, nooit orders; eigenaar 15-12-2026)
+        if cfg.get("kanaal_signalen", {}).get("enabled"):
+            from news.kanaal_signalen import KanaalVolger
+            self.kanalen = KanaalVolger(db, cfg.get("kanaal_signalen"))
         self.ai = None
         if hasattr(self.strategy, "evaluate_all") and cfg.get("ai_trader", {}).get("enabled") is not None:
             from strategy.ai_trader import AITrader
@@ -281,6 +285,12 @@ class Engine:
             except Exception as e:
                 log.exception("Macro-meting fout")
                 self.db.event("WARNING", "MACRO_ERROR", repr(e))
+        if self.kanalen is not None:
+            try:  # meten mag de bot nooit hinderen
+                self.kanalen.step(now, self.broker)
+            except Exception as e:
+                log.exception("Kanaal-meting fout")
+                self.db.event("WARNING", "KANAAL_ERROR", repr(e))
         acc = self.broker.account()
         if acc is None:
             self._set_status(market.DISCONNECTED)

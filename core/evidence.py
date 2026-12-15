@@ -112,6 +112,8 @@ def report(conn, hub_path: Path | None = None) -> str:
     try:
         from news.macro_surprise import macro_lines
         L += macro_lines(conn)
+        from news.kanaal_signalen import kanaal_lines
+        L += kanaal_lines(conn)
     except Exception:
         pass
     total = sum(len(v) for v in bt.values())
