@@ -183,6 +183,23 @@ const chart = LightweightCharts.createChart(el("chart"), {
   crosshair: { mode: 0 },
 });
 const series = chart.addCandlestickSeries({ upColor:"#0aac23", downColor:"#dc3c3d", borderVisible:false, wickUpColor:"#0aac23", wickDownColor:"#dc3c3d" });
+
+// Eigenaar 15-12: uitgezoomd alleen de pijltjes/tekens (in/uit), tekst pas bij inzoomen (minder dan ZOOM_TEKST candles in beeld)
+const ZOOM_TEKST = 40;
+let allMarkers = [];
+function zoomedIn() {
+  const r = chart.timeScale().getVisibleLogicalRange();
+  return r ? (r.to - r.from) <= ZOOM_TEKST : false;
+}
+function applyMarkers() {
+  const show = zoomedIn();
+  series.setMarkers(allMarkers.map(x => show ? x : ({...x, text: ""})));
+}
+let _zoomWas = null;
+chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
+  const z = zoomedIn();
+  if (z !== _zoomWas) { _zoomWas = z; applyMarkers(); }
+});
 new ResizeObserver(() => chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight })).observe(el("chart"));
 chart.subscribeCrosshairMove(p => {
   const d = p && p.seriesData ? p.seriesData.get(series) : null;
@@ -259,7 +276,7 @@ async function load() {
           `<div class="note">Laatste tick ${lt.laatste_tick_nl || "—"} · ${lt.ticks_laatste_minuut ?? "—"} ticks/min</div>`;
       }
     } catch (e) {}
-    if (c.length) series.setMarkers((m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text})));
+    if (c.length) { allMarkers = (m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text})); applyMarkers(); }
     if (first && c.length) { chart.timeScale().fitContent(); first = false; }
     lines.forEach(l => series.removePriceLine(l)); lines = [];
     const pos = s.posities || [];

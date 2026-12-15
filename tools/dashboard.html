@@ -224,6 +224,23 @@ const chart = LightweightCharts.createChart($("chart"), {
 const sess = chart.addHistogramSeries({ priceScaleId: "sess", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
 chart.priceScale("sess").applyOptions({ scaleMargins: { top: 0.97, bottom: 0 }, visible: false });
 const series = chart.addCandlestickSeries({ upColor:"#16b34a", downColor:"#e0484a", borderVisible:false, wickUpColor:"#16b34a", wickDownColor:"#e0484a" });
+
+// Eigenaar 15-12: uitgezoomd alleen de pijltjes/tekens (in/uit), tekst pas bij inzoomen (minder dan ZOOM_TEKST candles in beeld)
+const ZOOM_TEKST = 80;
+let allMarkers = [];
+function zoomedIn() {
+  const r = chart.timeScale().getVisibleLogicalRange();
+  return r ? (r.to - r.from) <= ZOOM_TEKST : false;
+}
+function applyMarkers() {
+  const show = zoomedIn();
+  series.setMarkers(allMarkers.map(x => show ? x : ({...x, text: ""})));
+}
+let _zoomWas = null;
+chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
+  const z = zoomedIn();
+  if (z !== _zoomWas) { _zoomWas = z; applyMarkers(); }
+});
 new ResizeObserver(() => chart.applyOptions({ width: $("chart").clientWidth, height: $("chart").clientHeight })).observe($("chart"));
 chart.subscribeCrosshairMove(p => {
   const d = p && p.seriesData ? p.seriesData.get(series) : null;
@@ -334,7 +351,7 @@ async function load() {
     try { renderArena(s.arena); } catch (e) {}
     const sessData = (c && c.sessies) || []; c = (c && c.candles) || [];
     series.setData(c); mergeLast(c); sess.setData(on("sessies") ? sessData : []);
-    if (Array.isArray(m) && c.length) series.setMarkers(m.filter(x => x.time >= c[0].time && on(x.kind)).map(({kind, ...x}) => x));
+    if (Array.isArray(m) && c.length) { allMarkers = m.filter(x => x.time >= c[0].time && on(x.kind)).map(({kind, ...x}) => x); applyMarkers(); }
     if (first && c.length) { chart.timeScale().fitContent(); first = false; }
     lines.forEach(l => series.removePriceLine(l)); lines = [];
     const lv = s.niveaus || {}, lvl = (v, t, col) => v && lines.push(series.createPriceLine({ price:v, color:col, lineStyle:3, lineWidth:1, title:t }));
