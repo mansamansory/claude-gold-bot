@@ -141,8 +141,9 @@ class MT5Adapter(BrokerAdapter):
         if cur is None:
             return None
         now_src = int(cur.time_msc)
-        start = src_msc if src_msc and now_src - src_msc < 3_600_000 else now_src - 15 * 60_000
-        arr = self.mt5.copy_ticks_from(self.symbol, int(start / 1000) - 1, 100000, self.mt5.COPY_TICKS_INFO)
+        # na een (her)start 4 u 15 min terug: de oefenarena en de 4-uurstrend hebben die geschiedenis nodig
+        start = src_msc if src_msc and now_src - src_msc < 3_600_000 else now_src - 255 * 60_000
+        arr = self.mt5.copy_ticks_from(self.symbol, int(start / 1000) - 1, 400000, self.mt5.COPY_TICKS_INFO)
         if arr is None or len(arr) == 0 or int(arr[-1]["time_msc"]) < now_src - 10_000:
             return None                       # sluit niet aan op de actuele koers: niet vertrouwen
         off_ms = self.clock.server_to_utc(0).timestamp() * 1000      # server-epoch → UTC
