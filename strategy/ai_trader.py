@@ -37,6 +37,9 @@ in gold have no edge after costs, so only trade when the snapshot gives a concre
 You do NOT calculate prices. Choose a stop size and a target multiple; the code converts them to USD:
 stop "klein" = 0.3% of price, "middel" = 0.5%, "groot" = 0.7%; doel_x = target as multiple of the stop (1.5, 2, 3 or 4).
 At most one AI position; risk size and all limits are fixed by code.
+If the snapshot contains "aanleiding", a position has JUST CLOSED (see "net_gesloten"): actively look for a new entry
+right now, based on "signalen_strategie" (what the other strategy legs say) and your own pattern recognition.
+NIETS is still the right answer when nothing concrete is there; do not trade just to be in the market.
 ALWAYS fill "voorkeur" (the direction you lean to), stop and doel_x, also when actie is NIETS: every hour is
 measured afterwards so you can learn which situations and confidence levels really work.
 In "reden" describe THIS hour's situation (levels from "niveaus", trend, news) — do not copy lessons verbatim.
@@ -126,6 +129,8 @@ class AITrader:
         self._lock = threading.Lock()
         self._busy = False
         self._asked_hour = None
+        self._trigger = None            # positie net gesloten → direct opnieuw kijken (besluit eigenaar 15-12-2026)
+        self._last_forced = None
         db.conn.execute(SCHEMA)
         db.conn.commit()
         from strategy.ai_learning import AILearner
@@ -244,18 +249,51 @@ class AITrader:
         ny = now.astimezone(NY_TZ)
         if ny.weekday() >= 5 or (ny.weekday() == 4 and ny.hour >= 16) or 16 <= ny.hour < 18:
             return False                     # geen nieuwe beslissingen in het weekend / rond de dagpauze
-        hour = now.replace(minute=0, second=0, microsecond=0)
-        if hour == self._asked_hour or now.minute < self.cfg.get("minuut", 2):
+        slot = self._slot(now)
+        forced = self._forced_due(now)
+        if not forced and (slot == self._asked_hour or (now.minute % self._interval()) < self.cfg.get("minuut", 2)):
             return False
         if self.provider != "anthropic" and self.ensure_model() != "model klaar":
-            self._asked_hour = hour                 # dit uur niet nogmaals proberen
+            self._asked_hour = slot                 # dit kwartier niet nogmaals proberen
             return False
         day = now.date().isoformat()
         calls = self.db.conn.execute("SELECT COUNT(*) FROM ai_decisions WHERE ts_utc >= ?", (day,)).fetchone()[0]
         return calls < self.cfg.get("max_calls_per_dag", 24)
 
+    def _interval(self) -> int:
+        """Minuten tussen vaste kijkmomenten (besluit eigenaar 15-12-2026: elke 15 minuten; was 60)."""
+        return max(5, min(60, int(self.cfg.get("interval_minuten", 60))))
+
+    def _slot(self, now):
+        iv = self._interval()
+        return now.replace(minute=(now.minute // iv) * iv, second=0, microsecond=0)
+
+    def trigger(self, now, info: dict) -> None:
+        """Engine meldt: er is net een positie gesloten → bij de volgende minuut direct een nieuw instapmoment zoeken."""
+        self._trigger = {"ts": now, **info}
+
+    def _forced_due(self, now) -> bool:
+        t = self._trigger
+        if not t:
+            return False
+        if now - t["ts"] > timedelta(minutes=30):          # te oud: gewoon wachten op het uurmoment
+            self._trigger = None
+            return False
+        gap = timedelta(minutes=self.cfg.get("min_minuten_tussen_extra", 10))
+        return self._last_forced is None or now - self._last_forced >= gap
+
     def ask_async(self, now, snapshot: dict) -> None:
-        self._asked_hour = now.replace(minute=0, second=0, microsecond=0)
+        if self._forced_due(now):
+            t = {k: v for k, v in self._trigger.items() if k != "ts"}
+            snapshot["aanleiding"] = "positie net gesloten — zoek direct een nieuw instapmoment"
+            snapshot["net_gesloten"] = t
+            self._trigger, self._last_forced = None, now
+            self._pending_reason = "na_sluiting"
+        else:
+            self._asked_hour = self._slot(now)
+            # 'uur' = eerste kijkmoment van het uur (telt voor het vooraf vastgelegde criterium, geen overlap);
+            # 'kwartier' = extra kijkmomenten (wel gemeten en geleerd, niet in het criterium)
+            self._pending_reason = "uur" if self._slot(now).minute == 0 else "kwartier"
         self._busy = True
         threading.Thread(target=self._ask, args=(now, snapshot), daemon=True).start()
 
@@ -277,6 +315,7 @@ class AITrader:
             with self._lock:
                 self.pending = {**d, "ts": now, "prijs": price, "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),
                                 "voorstel": proposal(raw, price), "werkboek": self.learner.active()[0],
+                                "aanleiding": getattr(self, "_pending_reason", "uur"),
                                 "beeld": _compact(snapshot)}
         except Exception as e:
             log.info("AI-aanroep mislukt: %s", e)
@@ -289,10 +328,11 @@ class AITrader:
     def _record(self, p: dict, status: str) -> None:
         v = p.get("voorstel") or {}
         self.db._x("INSERT INTO ai_decisions(ts_utc, model, actie, prijs, sl_afstand, tp_afstand, vertrouwen, reden, "
-                   "status, tokens_in, tokens_out, voorstel, sl_v, tp_v, werkboek, beeld) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                   "status, tokens_in, tokens_out, voorstel, sl_v, tp_v, werkboek, beeld, aanleiding) "
+                   "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    (iso(p["ts"]), self.model, p["actie"], p.get("prijs"), p.get("sl"), p.get("tp"), p.get("vertrouwen"),
                     p.get("reden", ""), status, *p.get("tokens", (0, 0)), v.get("voorstel"), v.get("sl_v"), v.get("tp_v"),
-                    p.get("werkboek"), p.get("beeld")))
+                    p.get("werkboek"), p.get("beeld"), p.get("aanleiding", "uur")))
 
     def mark_blocked(self) -> None:
         """Instap door de risicocontrole tegengehouden (marge, daglimiet, nieuws …): geen echte instap."""
@@ -394,6 +434,19 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
     rows = db.conn.execute("SELECT ts_utc, actie, reden, status FROM ai_decisions WHERE actie IN ('BUY','SELL') "
                            "ORDER BY id DESC LIMIT 5").fetchall()
     snap["jouw_laatste_instappen"] = [{"tijd": r[0][:16], "actie": r[1], "status": r[3]} for r in rows]
+    try:   # wat zeggen de andere poten nu? (laatste signaal per poot, afgelopen 2 uur)
+        since = iso(now - timedelta(hours=2))
+        seen, sig = set(), []
+        for ts, act, reason, meta in db.conn.execute(
+                "SELECT ts_utc, action, reason, meta FROM signals WHERE ts_utc >= ? ORDER BY id DESC LIMIT 60", (since,)):
+            leg = (json.loads(meta or "{}") or {}).get("leg", "?")
+            if leg in seen or leg == "AI":
+                continue
+            seen.add(leg)
+            sig.append({"poot": leg, "tijd": ts[11:16], "actie": act, "reden": (reason or "")[:160]})
+        snap["signalen_strategie"] = sig
+    except Exception:
+        log.warning("AI-marktbeeld: strategiesignalen niet beschikbaar", exc_info=True)
     try:
         from strategy.ai_learning import ensure_schema, stats
         ensure_schema(db.conn)

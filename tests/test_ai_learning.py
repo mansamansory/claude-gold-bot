@@ -145,6 +145,55 @@ class LearnerTest(unittest.TestCase):
         self.assertEqual(snap["niveaus"]["vandaag"]["hoog"], 3719)
         self.assertEqual(snap["niveaus"]["vorige_dag"]["laag"], 3687)
 
+    def test_closed_position_triggers_immediate_search(self):
+        tue = datetime(2026, 12, 15, 10, 40, tzinfo=UTC)          # 05:40 NY, midden in het uur
+        self.ai._asked_hour = tue.replace(minute=0)              # uurvraag al gedaan
+        self.assertFalse(self.ai.should_ask(tue))
+        self.ai.trigger(tue, {"poot": "AI", "richting": "SELL", "resultaat_r": 1.47, "sluitreden": "TP"})
+        self.assertTrue(self.ai.should_ask(tue + timedelta(minutes=1)))
+        self.replies.append({"actie": "NIETS", "voorkeur": "SELL", "stop": "klein", "doel_x": 2, "vertrouwen": .4,
+                             "reden": "geen nieuwe kans"})
+        snap = {"prijs": {"mid": 4000}}
+        self.ai.ask_async(tue + timedelta(minutes=1), snap)
+        self.wait()
+        self.assertEqual(snap["net_gesloten"]["resultaat_r"], 1.47)
+        self.assertIn("aanleiding", snap)
+        self.ai.evaluate([Candle(tue + timedelta(minutes=2), 4000, 4000, 4000, 4000, 0)])
+        self.assertEqual(self.db.conn.execute("SELECT aanleiding FROM ai_decisions").fetchone()[0], "na_sluiting")
+        self.ai.trigger(tue + timedelta(minutes=3), {"poot": "R"})   # binnen 10 min: niet nog een extra vraag
+        self.assertFalse(self.ai.should_ask(tue + timedelta(minutes=4)))
+        self.assertTrue(self.ai.should_ask(tue + timedelta(minutes=12)))
+        self.ai._trigger = {"ts": tue - timedelta(hours=1)}           # te oud → vervalt
+        self.ai._last_forced = None
+        self.assertFalse(self.ai.should_ask(tue + timedelta(minutes=12)))
+
+    def test_every_15_minutes_and_criterion_uses_first_per_hour(self):
+        self.ai.cfg["interval_minuten"] = 15
+        t = datetime(2026, 12, 15, 10, 0, tzinfo=UTC)
+        asks = []
+        for m in range(60):
+            now = t + timedelta(minutes=m)
+            if self.ai.should_ask(now):
+                asks.append(m)
+                self.ai._asked_hour = self.ai._slot(now)
+        self.assertEqual(asks, [2, 17, 32, 47])
+        self.ai._asked_hour = None
+        self.ai.ask_async(t + timedelta(minutes=17), {"prijs": {"mid": 0}})
+        self.wait()
+        self.assertEqual(self.ai._pending_reason, "kwartier")
+        self.add("SELL", 0.8, 1.0)                                         # aanleiding NULL → telt als 'uur'
+        self.db._x("INSERT INTO ai_decisions(ts_utc, vertrouwen, voorstel, schaduw_r, aanleiding) "
+                   "VALUES('x', 0.8, 'SELL', -1.0, 'kwartier')")
+        self.assertEqual(stats(self.db.conn)["n"], 2)
+        self.assertEqual(stats(self.db.conn, alleen_uur=True)["n"], 1)
+
+    def test_snapshot_has_other_leg_signals(self):
+        from strategy.ai_trader import build_snapshot
+        self.db._x("INSERT INTO signals(ts_utc, action, reason, meta) VALUES(?, 'HOLD', 'wacht op omslag', ?)",
+                   ((T0 - timedelta(minutes=5)).isoformat(), json.dumps({"leg": "R"})))
+        snap = build_snapshot(T0, None, [], [], [], {}, self.db)
+        self.assertEqual(snap["signalen_strategie"][0]["poot"], "R")
+
     def test_model_does_not_calculate_prices(self):
         from strategy.ai_trader import normalize
         d = normalize({"actie": "NIETS", "voorkeur": "BUY", "stop": "middel", "doel_x": 3, "vertrouwen": .5}, 4000)

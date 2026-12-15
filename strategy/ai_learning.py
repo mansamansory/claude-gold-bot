@@ -43,7 +43,8 @@ CLAUDE_FILE = "claude_advies.json"
 COST_F = 0.32 / 3650          # kosten per trade als fractie van de prijs (zelfde als het onderzoek)
 TIMEOUT_H = 48
 NEW_COLS = {"voorstel": "TEXT", "sl_v": "REAL", "tp_v": "REAL", "werkboek": "INTEGER", "beeld": "TEXT",
-            "schaduw_r": "REAL", "mfe_r": "REAL", "mae_r": "REAL", "uitkomst": "TEXT", "gereflecteerd": "INTEGER"}
+            "schaduw_r": "REAL", "mfe_r": "REAL", "mae_r": "REAL", "uitkomst": "TEXT", "gereflecteerd": "INTEGER",
+            "aanleiding": "TEXT"}
 SCHEMA = [
     """CREATE TABLE IF NOT EXISTS ai_lessen (id INTEGER PRIMARY KEY, ts_utc TEXT, besluit_id INTEGER, r REAL,
        soort TEXT, les TEXT)""",
@@ -121,9 +122,10 @@ def _t(xs: list[float]) -> float:
     return mean(xs) / (pstdev(xs) / len(xs) ** 0.5)
 
 
-def stats(conn, versie: int | None = None, min_conf: float = 0.0) -> dict:
+def stats(conn, versie: int | None = None, min_conf: float = 0.0, alleen_uur: bool = False) -> dict:
     q = ("SELECT voorstel, vertrouwen, schaduw_r, beeld FROM ai_decisions WHERE schaduw_r IS NOT NULL"
-         + (" AND werkboek = ?" if versie is not None else ""))
+         + (" AND werkboek = ?" if versie is not None else "")
+         + (" AND COALESCE(aanleiding, 'uur') = 'uur'" if alleen_uur else ""))
     rows = conn.execute(q, (versie,) if versie is not None else ()).fetchall()
     rows = [r for r in rows if (r[1] or 0) >= min_conf]
     rs = [r[2] for r in rows]
@@ -360,7 +362,7 @@ class AILearner:
             req = required_t(load()["totaal"])
         except Exception:
             req = 3.57
-        s = stats(self.db.conn, min_conf=self.ai.min_conf)
+        s = stats(self.db.conn, min_conf=self.ai.min_conf, alleen_uur=True)   # één meting per uur: geen overlap
         if s["n"] >= 200 and (s["gem_r"] or 0) > 0 and s["t"] >= req:
             return f"criterium GEHAALD (n={s['n']}, {s['gem_r']:+.2f}R, t={s['t']} ≥ {req:.2f}) — eigenaar beslist"
         return f"ONBEWEZEN — criterium: ≥200 metingen, gem. R > 0, t ≥ {req:.2f} (nu n={s['n']}, t={s['t']})"

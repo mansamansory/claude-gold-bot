@@ -674,6 +674,9 @@ class Engine:
                 self.db.trade(t)
                 leg, r = self._leg_and_r(t)
                 self.tg.send(M.closed_msg(t, self.is_demo, leg, r))
+                if self.ai is not None:   # besluit eigenaar 15-12: na elke gesloten positie direct een nieuw instapmoment zoeken
+                    self.ai.trigger(utc_now(), {"poot": leg, "richting": t.side, "resultaat_r": r,
+                                                "sluitreden": t.close_reason, "prijs": t.price_close})
                 if self.ai is not None:
                     try:
                         from core import evidence

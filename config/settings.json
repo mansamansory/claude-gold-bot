@@ -188,7 +188,7 @@
     "model": "claude-sonnet-5-5",
     "min_vertrouwen": 0.6,
     "max_per_dag": 2,
-    "max_calls_per_dag": 24,
+    "max_calls_per_dag": 110,
     "minuut": 2,
     "max_tokens": 4000,
     "prijs_in_per_mtok": 2.0,
@@ -196,7 +196,10 @@
     "leren": {
       "max_lessen_per_dag": 8,
       "min_nieuwe_metingen": 15
-    }
+    },
+    "interval_minuten": 15,
+    "min_minuten_tussen_extra": 10,
+    "_interval_minuten": "Besluit eigenaar 15-12-2026: AI kijkt elke 15 minuten (minuut 2, 17, 32, 47) + direct na elke gesloten positie. Daglimiet AI-instappen (max_per_dag) blijft 2."
   },
   "deelnemen": {
     "_uitleg": "Gegevens delen met de hoofd-engine (zie DEELNEMEN.md). Standaard UIT voor deelnemers; aan/uit via /deelnemen.",

@@ -13,3 +13,8 @@ hypothesenteller op het moment van toetsen (nu 3,57+). Zolang niet gehaald: ONBE
 **Beperkingen (eerlijk):** metingen overlappen soms in de tijd (niet volledig onafhankelijk); het werkboek verandert
 het model onderweg (meting per werkboekversie wordt apart bijgehouden); schaduwmetingen negeren slippage.
 Ook bij een gehaald criterium beslist de eigenaar; live blijft geblokkeerd.
+
+**Aanvulling 15-12-2026 (vóór er 200 metingen waren; n≈5):** de AI kijkt voortaan elke 15 minuten en direct na
+een gesloten positie (besluit eigenaar). Kijkmomenten binnen hetzelfde uur overlappen sterk en zijn niet onafhankelijk.
+Daarom telt voor het criterium uitsluitend het EERSTE kijkmoment van elk uur (aanleiding = 'uur'). De extra
+kijkmomenten ('kwartier', 'na_sluiting') worden wel gemeten en gebruikt om te leren, maar niet voor het bewijs.

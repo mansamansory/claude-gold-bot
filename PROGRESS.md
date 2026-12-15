@@ -1246,3 +1246,13 @@ Tests 223 OK.
   bij twijfel geweigerd) — deelnemers met wie de pc gedeeld wordt komen alleen bij de hub.
 - Pakket-sjabloon: daglimiet_uit_op_demo=false voor deelnemers (voorzichtige standaard blijft 0,25%/1%/3%).
 - DELEN.md: stappen voor de beheerder (Tailscale Share-link, downloadlink via hub, /publiceer).
+
+## 15-12 01:30 NL: AI kijkt vaker (2 besluiten eigenaar, 01:17 en 01:18)
+- Direct na elke gesloten positie (alle poten + handmatig): AI zoekt binnen een minuut een nieuw instapmoment, met
+  "net_gesloten" (poot, richting, R, reden) en "signalen_strategie" (laatste signaal per poot, 2 u) in het marktbeeld.
+  Max 1 extra vraag per 10 min; trigger vervalt na 30 min. Aanleiding: 'na_sluiting'.
+- Vaste kijkmomenten elke 15 minuten (minuut 2/17/32/47; ai_trader.interval_minuten=15), max_calls_per_dag 110.
+- Ongewijzigd: max 2 AI-instappen/dag (echte orders), 1 AI-positie tegelijk, 2%/trade, rem, codegrenzen.
+- Criterium 'aangetoonde voorsprong' gebruikt alleen het eerste kijkmoment per uur (geen overlap) — aanvulling in
+  research/prereg_ai_leerlus.md vóór de meting (n≈5).
+- Vannacht: AI-SELL 0,12 lot (ticket 107297095) gesloten op SL 01:15 NL, −135,48 (≈ −1R).
