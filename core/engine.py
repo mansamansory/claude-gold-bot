@@ -80,6 +80,10 @@ class Engine:
             from strategy.ai_trader import AITrader
             self.ai = AITrader(cfg.get("ai_trader", {}), db, tg, cfg.get("secrets", {}).get("ANTHROPIC_API_KEY"))
             self.strategy.ai = self.ai
+        self.guard = None
+        if self.ai is not None and cfg.get("winstbescherming", {}).get("enabled", False):
+            from strategy.winstbescherming import ProfitGuard
+            self.guard = ProfitGuard(db, cfg["winstbescherming"])
         from strategy.manual_learning import ManualTracker
         self.manual = ManualTracker(db, tg, cfg.get("manual", {}))   # handmatige trades: alleen lezen + leren
         from core.config import ROOT as _ROOT
@@ -302,7 +306,7 @@ class Engine:
                 try:   # vraagt in een eigen draad; de beslissing komt de volgende minuut binnen
                     from strategy.ai_trader import build_snapshot
                     snap = build_snapshot(now, tick, h1, self._candles_cached("D1", 400, now), m15, legs_now, self.db,
-                                          self.news, round(tick.spread, 2) if tick else None)
+                                          self.news, round(tick.spread, 2) if tick else None, m5)
                     self.ai.ask_async(now, snap)
                 except Exception as e:
                     log.exception("AI-marktbeeld mislukt")
@@ -312,6 +316,23 @@ class Engine:
                     self.ai.learner.tick_open(now, m15)
                 except Exception:
                     log.exception("AI-leerlus mislukt")
+            if self.guard is not None and self.mode == "AUTO_DEMO" and positions:
+                try:   # winstbescherming AI-posities (regel eigenaar 15-12): ≥ €50 netto + aanwijzing + M1-bevestiging
+                    eur = self.broker.eurusd() if hasattr(self.broker, "eurusd") else None
+                    for pos, why in self.guard.check(positions, m1, m5, eur):
+                        r = self.broker.close_position(pos, f"{self.prefix}-winst")
+                        self.db.event("INFO" if r.ok else "WARNING", "WINSTBESCHERMING",
+                                      f"ticket {pos.ticket} {r.status}: {why}")
+                        if r.ok:
+                            self.tg.send(f"{M.HEADER}\n\n💰 AI-positie gesloten door winstbescherming\n"
+                                         f"{pos.side} {pos.volume} @ {pos.price_open:.2f}\nReden: {why}")
+                        else:
+                            self.tg.send(M.alert("WINSTBESCHERMING: SLUITEN MISLUKT", f"{r.status} {r.retcode} {r.message}"))
+                    positions = self.broker.positions(self.magic)
+                    legs_now = self._legs(positions)
+                except Exception as e:
+                    log.exception("Winstbescherming mislukt")
+                    self.db.event("WARNING", "WINSTBESCHERMING_FOUT", repr(e))
             sigs = self.strategy.evaluate_all(m1, m5, m15, h1, legs_now)
             if self.rlearner is not None:
                 try:  # bewaking/leerlus mag de bot nooit hinderen
@@ -678,6 +699,8 @@ class Engine:
             if t:
                 self.db.trade(t)
                 leg, r = self._leg_and_r(t)
+                if self.guard is not None:
+                    self.guard.forget(t.ticket)
                 self.tg.send(M.closed_msg(t, self.is_demo, leg, r))
                 if self.ai is not None:   # besluit eigenaar 15-12: na elke gesloten positie direct een nieuw instapmoment zoeken
                     self.ai.trigger(utc_now(), {"poot": leg, "richting": t.side, "resultaat_r": r,

@@ -44,5 +44,9 @@ class BrokerAdapter(ABC):
                      magic: int, comment: str) -> OrderResult: ...
     @abstractmethod
     def close_position(self, pos: Position, comment: str) -> OrderResult: ...
+
+    def eurusd(self) -> float | None:
+        """EURUSD-koers; standaard onbekend (sim/test)."""
+        return None
     @abstractmethod
     def closed_trade(self, ticket: int) -> ClosedTrade | None: ...

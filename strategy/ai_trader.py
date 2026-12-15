@@ -42,6 +42,11 @@ right now, based on "signalen_strategie" (what the other strategy legs say) and 
 NIETS is still the right answer when nothing concrete is there; do not trade just to be in the market.
 ALWAYS fill "voorkeur" (the direction you lean to), stop and doel_x, also when actie is NIETS: every hour is
 measured afterwards so you can learn which situations and confidence levels really work.
+"marktstructuur" gives computed market structure per timeframe (HH/HL = up, LH/LL = down; BOS = break WITH the
+trend, CHOCH = first break AGAINST it; sweep = wick through a swing that closed back = liquidity grab; open_fvg =
+unfilled gaps; candlekracht.verzwakking = the move is running out of steam). "tijdsprofiel" says how active this
+hour usually is and whether day highs/lows often form now. These are context, not guarantees: our own backtests
+found no stand-alone edge in SMC rules or candle patterns, so combine them with trend, levels, news and timing.
 In "reden" describe THIS hour's situation (levels from "niveaus", trend, news) — do not copy lessons verbatim.
 Lessons marked bron "claude" come from a stronger reviewer model; weigh them above your own.
 "vertrouwen" = your probability-like confidence 0.0-1.0 that a trade in your voorkeur direction ends positive.
@@ -381,6 +386,47 @@ class AITrader:
         return Signal(SELL, reason, bar.open_utc, e, round(e + p["sl"], 2), round(e - p["tp"], 2), {"leg": "AI", "vertrouwen": p.get("vertrouwen")})
 
 
+def _structure(m5, m15, h1) -> dict:
+    try:
+        from strategy.marktstructuur import summary
+        return summary(m5, m15, h1)
+    except Exception:
+        log.warning("AI-marktbeeld: marktstructuur mislukt", exc_info=True)
+        return {}
+
+
+_TP_CACHE = {}
+
+
+def time_profile(now) -> dict:
+    """Wat zegt 12 jaar geschiedenis over DIT uur? (research/tijdprofiel.py, beschrijvend, 2015-2026)."""
+    from pathlib import Path
+    if "d" not in _TP_CACHE:
+        f = Path(__file__).resolve().parents[1] / "research" / "data" / "tijdprofiel.json"
+        try:
+            _TP_CACHE["d"] = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _TP_CACHE["d"] = None
+    d = _TP_CACHE["d"]
+    if not d:
+        return {}
+    prof = d["2015_2026"]["per_ny_uur"]
+    hr = now.astimezone(NY_TZ).hour
+    cur = prof.get(str(hr), {})
+    avg = sum(v["gem_range_pct"] for v in prof.values()) / max(1, len(prof))
+    nxt = []
+    for k in range(1, 7):                         # komende 6 uur: welke uren zijn 'druk'?
+        h = (hr + k) % 24
+        v = prof.get(str(h), {})
+        if v and v["gem_range_pct"] >= 1.5 * avg:
+            nxt.append({"over_uur": k, "ny_uur": h, "beweging_x_gem": round(v["gem_range_pct"] / avg, 1)})
+    return {"ny_uur": hr, "beweging_x_gemiddeld": round(cur.get("gem_range_pct", 0) / avg, 2) if avg else None,
+            "kans_dagtop_dit_uur": cur.get("dagtop_kans"), "kans_dagbodem_dit_uur": cur.get("dagbodem_kans"),
+            "drukke_uren_straks": nxt,
+            "uitleg": "NY 08-11 u (NL 14-17 u) beweegt goud ~2x gemiddeld en vormt vaak dagtop/-bodem; "
+                      "NFP/CPI-dagen 08:30 NY: 1,6-2x zoveel beweging."}
+
+
 def _levels(h1, tick) -> dict:
     """Uitgerekende niveaus, zodat het model geen koersen hoeft af te lezen (gezien 14-12: qwen3 noemde $3690 bij $3700)."""
     if not h1 or not tick:
@@ -407,7 +453,7 @@ def _compact(snap: dict) -> str:
                        "h1_slot_laatste_12": [c[-1] for c in h1[-12:]]}, ensure_ascii=False)
 
 
-def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spread=None) -> dict:
+def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spread=None, m5=None) -> dict:
     """Marktbeeld voor de AI (geen accountgegevens, geen geheimen)."""
     ny = now.astimezone(NY_TZ)
     rg = {k: (db.get(f"regime_{k}") or {}).get("regime") for k in ("H1", "D1")}
@@ -417,6 +463,8 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
             "spread": spread,
             "trend": {"uur": name[rg["H1"]], "dag": name[rg["D1"]]},
             "niveaus": _levels(h1, tick),
+            "tijdsprofiel": time_profile(now),
+            "marktstructuur": _structure(m5, m15, h1),
             "h1_laatste_48": [[c.open_utc.strftime("%m-%d %H"), round(c.open, 2), round(c.high, 2), round(c.low, 2),
                                round(c.close, 2)] for c in h1[-48:]],
             "d1_slot_laatste_30": [round(c.close, 2) for c in d1[-30:]],
@@ -427,9 +475,13 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
         try:
             s = news.snapshot()
             snap["nieuws_koppen"] = [{"tijd": iso(h.time_utc)[11:16], "titel": h.title[:120], "score": h.score}
-                                     for h in s.headlines[:10]]
-            snap["agenda_24u"] = [{"tijd_utc": iso(ev.time_utc), "titel": ev.title, "impact": ev.impact}
-                                  for ev in s.events if now <= ev.time_utc <= now + timedelta(hours=24)][:8]
+                                     for h in s.headlines[:15]]
+            evs = [ev for ev in s.events if now - timedelta(hours=1) <= ev.time_utc <= now + timedelta(hours=24)
+                   and ev.impact in ("High", "Medium")]
+            evs.sort(key=lambda ev: (ev.impact != "High", ev.time_utc))
+            snap["agenda_24u"] = [{"tijd_utc": iso(ev.time_utc), "land": ev.country, "titel": ev.title,
+                                   "impact": ev.impact, "verwacht": ev.forecast, "vorige": ev.previous}
+                                  for ev in sorted(evs[:12], key=lambda ev: ev.time_utc)]
         except Exception:
             log.warning("AI-marktbeeld: nieuws/agenda niet beschikbaar", exc_info=True)
     rows = db.conn.execute("SELECT ts_utc, actie, reden, status FROM ai_decisions WHERE actie IN ('BUY','SELL') "

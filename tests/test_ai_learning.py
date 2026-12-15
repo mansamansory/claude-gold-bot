@@ -197,6 +197,22 @@ class LearnerTest(unittest.TestCase):
         sig = self.ai.evaluate([Candle(T0 + timedelta(minutes=1), 4000, 4000, 4000, 4000, 0)])
         self.assertEqual(sig.action, "SELL")                     # geen daglimiet meer
 
+    def test_snapshot_has_structure_time_profile_and_is_json(self):
+        from types import SimpleNamespace
+        from strategy.ai_trader import build_snapshot
+        import random
+        rnd, p, c = random.Random(1), 3700.0, []
+        for i in range(200):
+            o = p
+            p += rnd.gauss(0, 2)
+            c.append(Candle(T0 - timedelta(hours=200 - i), o, max(o, p) + 1, min(o, p) - 1, p, 0))
+        snap = build_snapshot(T0, SimpleNamespace(bid=p - 0.1, ask=p + 0.1), c, c[-30:], c, {}, self.db, None, 0.2, c)
+        self.assertIn("m5", snap["marktstructuur"])
+        self.assertIn("candlekracht", snap["marktstructuur"]["h1"])
+        self.assertEqual(snap["tijdsprofiel"]["ny_uur"], 5)              # 10:00 UTC = 05:00 NY
+        self.assertIn("beweging_x_gemiddeld", snap["tijdsprofiel"])
+        json.dumps(snap, ensure_ascii=False)                              # moet naar het model kunnen
+
     def test_snapshot_has_other_leg_signals(self):
         from strategy.ai_trader import build_snapshot
         self.db._x("INSERT INTO signals(ts_utc, action, reason, meta) VALUES(?, 'HOLD', 'wacht op omslag', ?)",

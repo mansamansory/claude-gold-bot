@@ -169,8 +169,20 @@ class MT5Adapter(BrokerAdapter):
                 continue  # handmatige of andere trades worden NOOIT aangeraakt
             out.append(Position(p.ticket, BUY if p.type == self.mt5.POSITION_TYPE_BUY else SELL,
                                 p.volume, p.price_open, p.sl, p.tp, p.magic, p.comment, p.profit,
-                                self.clock.server_to_utc(p.time_msc / 1000) if self.clock.verified else None))
+                                self.clock.server_to_utc(p.time_msc / 1000) if self.clock.verified else None,
+                                float(getattr(p, "swap", 0.0) or 0.0)))
         return out
+
+    def eurusd(self) -> float | None:
+        """Actuele EURUSD-koers (voor regels die in euro's zijn afgesproken). None als de broker hem niet geeft."""
+        try:
+            self.mt5.symbol_select("EURUSD", True)
+            t = self.mt5.symbol_info_tick("EURUSD")
+            if t and t.bid > 0 and t.ask > 0:
+                return (t.bid + t.ask) / 2
+        except Exception:
+            pass
+        return None
 
     def manual_positions(self, bot_magic: int) -> list[Position]:
         """Alleen LEZEN: posities op dit symbool die NIET van de bot zijn (handmatig). Worden nooit aangeraakt."""

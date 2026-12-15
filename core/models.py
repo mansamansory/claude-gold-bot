@@ -72,6 +72,7 @@ class Position:
     comment: str
     profit: float
     open_utc: datetime | None = None
+    swap: float = 0.0
 
 
 @dataclass

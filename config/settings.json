@@ -134,25 +134,41 @@
     "rss_feeds": [
       {
         "name": "Google News goud",
-        "min_minutes": 30,
+        "min_minutes": 15,
         "url": "https://news.google.com/rss/search?q=gold+price+OR+XAUUSD+when:1d&hl=en-US&gl=US&ceid=US:en"
       },
       {
         "name": "Google News Fed/dollar",
-        "min_minutes": 30,
+        "min_minutes": 15,
         "url": "https://news.google.com/rss/search?q=%22Federal+Reserve%22+OR+%22US+dollar%22+OR+%22Treasury+yields%22+when:1d&hl=en-US&gl=US&ceid=US:en"
       },
       {
         "name": "investingLive",
         "url": "https://investinglive.com/feed/news"
+      },
+      {
+        "name": "Google News geopolitiek",
+        "min_minutes": 15,
+        "url": "https://news.google.com/rss/search?q=geopolitical+OR+sanctions+OR+war+OR+tariffs+when:1d&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Google News centrale banken goud",
+        "min_minutes": 30,
+        "url": "https://news.google.com/rss/search?q=%22central+bank%22+gold+OR+%22gold+reserves%22+OR+%22gold+ETF%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Google News inflatie/banen VS",
+        "min_minutes": 15,
+        "url": "https://news.google.com/rss/search?q=%22US+inflation%22+OR+CPI+OR+%22nonfarm+payrolls%22+OR+%22jobs+report%22+when:1d&hl=en-US&gl=US&ceid=US:en"
       }
     ],
-    "refresh_minutes": 10,
+    "refresh_minutes": 5,
     "headline_max_age_hours": 24,
     "briefing_times_nl": [
       "07:30",
       "21:30"
-    ]
+    ],
+    "_bronnen": "15-12-2026 (vraag eigenaar 'elke invloed'): ook geopolitiek, centrale banken/ETF-goud, VS-inflatie/banen; verversen elke 5 min, Google-zoekfeeds max elke 15 min. AI krijgt agenda van alle landen (High+Medium, met verwachting/vorige); de handelsblokkade blijft alleen High USD."
   },
   "s1_observer": {
     "enabled": true,
@@ -220,5 +236,11 @@
     "_remote": "Telefoon via Tailscale (verzoek eigenaar 14-12-2026). Werkt pas met wachtwoord (DASHBOARD_WACHTWOORD.bat); zonder wachtwoord blijft het dashboard alleen op de pc. Alleen pc zelf + Tailscale-apparaten (100.64.0.0/10) worden toegelaten.",
     "alleen_eigen_account": true,
     "_alleen_eigen_account": "Alleen apparaten van jouw eigen Tailscale-account (tailscale whois). Deelnemers met wie je de pc deelt voor de hub kunnen het dashboard niet openen."
+  },
+  "winstbescherming": {
+    "_uitleg": "Regel eigenaar 15-12-2026: AI-posities met ≥ €50 netto winst sluiten als het doel waarschijnlijk niet gehaald wordt (winst ≥30% teruggezakt, M5-candles verzwakken of M5-structuur breekt tegen), bevestigd op M1, en alleen zolang nog ≥ €50 netto. Alleen AI-posities.",
+    "enabled": true,
+    "drempel_eur": 50.0,
+    "terugval": 0.3
   }
 }

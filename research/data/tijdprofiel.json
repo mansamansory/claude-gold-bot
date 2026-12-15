@@ -1,0 +1,335 @@
+{
+ "bron": "ft_XAUUSD_M1.csv 2003-05-06..2026-10-30",
+ "aangemaakt": "2026-12-15",
+ "uitleg": "beschrijvend; NY-tijd (NL = NY + 6 u, behalve rond de zomertijdwissels). Geen strategie.",
+ "2015_2026": {
+  "per_ny_uur": {
+   "0": {
+    "gem_range_pct": 0.1735,
+    "groot_uur_kans": 0.027,
+    "dagtop_kans": 0.011,
+    "dagbodem_kans": 0.015
+   },
+   "1": {
+    "gem_range_pct": 0.2258,
+    "groot_uur_kans": 0.054,
+    "dagtop_kans": 0.021,
+    "dagbodem_kans": 0.018
+   },
+   "2": {
+    "gem_range_pct": 0.2643,
+    "groot_uur_kans": 0.068,
+    "dagtop_kans": 0.033,
+    "dagbodem_kans": 0.029
+   },
+   "3": {
+    "gem_range_pct": 0.2869,
+    "groot_uur_kans": 0.086,
+    "dagtop_kans": 0.039,
+    "dagbodem_kans": 0.042
+   },
+   "4": {
+    "gem_range_pct": 0.254,
+    "groot_uur_kans": 0.058,
+    "dagtop_kans": 0.022,
+    "dagbodem_kans": 0.023
+   },
+   "5": {
+    "gem_range_pct": 0.2305,
+    "groot_uur_kans": 0.045,
+    "dagtop_kans": 0.022,
+    "dagbodem_kans": 0.021
+   },
+   "6": {
+    "gem_range_pct": 0.2315,
+    "groot_uur_kans": 0.051,
+    "dagtop_kans": 0.021,
+    "dagbodem_kans": 0.019
+   },
+   "7": {
+    "gem_range_pct": 0.2624,
+    "groot_uur_kans": 0.067,
+    "dagtop_kans": 0.024,
+    "dagbodem_kans": 0.029
+   },
+   "8": {
+    "gem_range_pct": 0.4636,
+    "groot_uur_kans": 0.312,
+    "dagtop_kans": 0.081,
+    "dagbodem_kans": 0.08
+   },
+   "9": {
+    "gem_range_pct": 0.4754,
+    "groot_uur_kans": 0.352,
+    "dagtop_kans": 0.085,
+    "dagbodem_kans": 0.093
+   },
+   "10": {
+    "gem_range_pct": 0.4553,
+    "groot_uur_kans": 0.31,
+    "dagtop_kans": 0.081,
+    "dagbodem_kans": 0.087
+   },
+   "11": {
+    "gem_range_pct": 0.3404,
+    "groot_uur_kans": 0.152,
+    "dagtop_kans": 0.059,
+    "dagbodem_kans": 0.05
+   },
+   "12": {
+    "gem_range_pct": 0.2652,
+    "groot_uur_kans": 0.077,
+    "dagtop_kans": 0.041,
+    "dagbodem_kans": 0.031
+   },
+   "13": {
+    "gem_range_pct": 0.2587,
+    "groot_uur_kans": 0.065,
+    "dagtop_kans": 0.044,
+    "dagbodem_kans": 0.041
+   },
+   "14": {
+    "gem_range_pct": 0.2509,
+    "groot_uur_kans": 0.088,
+    "dagtop_kans": 0.044,
+    "dagbodem_kans": 0.04
+   },
+   "15": {
+    "gem_range_pct": 0.2251,
+    "groot_uur_kans": 0.062,
+    "dagtop_kans": 0.051,
+    "dagbodem_kans": 0.041
+   },
+   "16": {
+    "gem_range_pct": 0.1633,
+    "groot_uur_kans": 0.027,
+    "dagtop_kans": 0.055,
+    "dagbodem_kans": 0.04
+   },
+   "17": {
+    "gem_range_pct": 0.0048,
+    "groot_uur_kans": 0.0,
+    "dagtop_kans": 0.0,
+    "dagbodem_kans": 0.0
+   },
+   "18": {
+    "gem_range_pct": 0.2241,
+    "groot_uur_kans": 0.081,
+    "dagtop_kans": 0.086,
+    "dagbodem_kans": 0.111
+   },
+   "19": {
+    "gem_range_pct": 0.1883,
+    "groot_uur_kans": 0.044,
+    "dagtop_kans": 0.038,
+    "dagbodem_kans": 0.032
+   },
+   "20": {
+    "gem_range_pct": 0.2567,
+    "groot_uur_kans": 0.086,
+    "dagtop_kans": 0.051,
+    "dagbodem_kans": 0.061
+   },
+   "21": {
+    "gem_range_pct": 0.287,
+    "groot_uur_kans": 0.114,
+    "dagtop_kans": 0.052,
+    "dagbodem_kans": 0.051
+   },
+   "22": {
+    "gem_range_pct": 0.2092,
+    "groot_uur_kans": 0.048,
+    "dagtop_kans": 0.026,
+    "dagbodem_kans": 0.029
+   },
+   "23": {
+    "gem_range_pct": 0.1691,
+    "groot_uur_kans": 0.025,
+    "dagtop_kans": 0.012,
+    "dagbodem_kans": 0.017
+   }
+  },
+  "n_handelsdagen": 3017,
+  "per_weekdag_gem_range_pct": {
+   "0": 0.2487,
+   "1": 0.2608,
+   "2": 0.2703,
+   "3": 0.2704,
+   "4": 0.2955,
+   "6": 0.2708
+  },
+  "groot_uur_drempel_pct": 0.4986
+ },
+ "2003_2014": {
+  "per_ny_uur": {
+   "0": {
+    "gem_range_pct": 0.241,
+    "groot_uur_kans": 0.018,
+    "dagtop_kans": 0.011,
+    "dagbodem_kans": 0.014
+   },
+   "1": {
+    "gem_range_pct": 0.2696,
+    "groot_uur_kans": 0.03,
+    "dagtop_kans": 0.022,
+    "dagbodem_kans": 0.014
+   },
+   "2": {
+    "gem_range_pct": 0.3217,
+    "groot_uur_kans": 0.055,
+    "dagtop_kans": 0.034,
+    "dagbodem_kans": 0.021
+   },
+   "3": {
+    "gem_range_pct": 0.3689,
+    "groot_uur_kans": 0.088,
+    "dagtop_kans": 0.044,
+    "dagbodem_kans": 0.032
+   },
+   "4": {
+    "gem_range_pct": 0.3391,
+    "groot_uur_kans": 0.062,
+    "dagtop_kans": 0.029,
+    "dagbodem_kans": 0.028
+   },
+   "5": {
+    "gem_range_pct": 0.3363,
+    "groot_uur_kans": 0.059,
+    "dagtop_kans": 0.025,
+    "dagbodem_kans": 0.028
+   },
+   "6": {
+    "gem_range_pct": 0.3247,
+    "groot_uur_kans": 0.053,
+    "dagtop_kans": 0.024,
+    "dagbodem_kans": 0.017
+   },
+   "7": {
+    "gem_range_pct": 0.3596,
+    "groot_uur_kans": 0.073,
+    "dagtop_kans": 0.025,
+    "dagbodem_kans": 0.025
+   },
+   "8": {
+    "gem_range_pct": 0.6074,
+    "groot_uur_kans": 0.363,
+    "dagtop_kans": 0.099,
+    "dagbodem_kans": 0.096
+   },
+   "9": {
+    "gem_range_pct": 0.5785,
+    "groot_uur_kans": 0.328,
+    "dagtop_kans": 0.078,
+    "dagbodem_kans": 0.075
+   },
+   "10": {
+    "gem_range_pct": 0.5951,
+    "groot_uur_kans": 0.346,
+    "dagtop_kans": 0.077,
+    "dagbodem_kans": 0.102
+   },
+   "11": {
+    "gem_range_pct": 0.5049,
+    "groot_uur_kans": 0.236,
+    "dagtop_kans": 0.07,
+    "dagbodem_kans": 0.07
+   },
+   "12": {
+    "gem_range_pct": 0.4502,
+    "groot_uur_kans": 0.182,
+    "dagtop_kans": 0.063,
+    "dagbodem_kans": 0.056
+   },
+   "13": {
+    "gem_range_pct": 0.398,
+    "groot_uur_kans": 0.123,
+    "dagtop_kans": 0.055,
+    "dagbodem_kans": 0.039
+   },
+   "14": {
+    "gem_range_pct": 0.3285,
+    "groot_uur_kans": 0.082,
+    "dagtop_kans": 0.035,
+    "dagbodem_kans": 0.03
+   },
+   "15": {
+    "gem_range_pct": 0.2969,
+    "groot_uur_kans": 0.056,
+    "dagtop_kans": 0.044,
+    "dagbodem_kans": 0.041
+   },
+   "16": {
+    "gem_range_pct": 0.2106,
+    "groot_uur_kans": 0.01,
+    "dagtop_kans": 0.028,
+    "dagbodem_kans": 0.021
+   },
+   "17": {
+    "gem_range_pct": 0.1582,
+    "groot_uur_kans": 0.005,
+    "dagtop_kans": 0.019,
+    "dagbodem_kans": 0.019
+   },
+   "18": {
+    "gem_range_pct": 0.2694,
+    "groot_uur_kans": 0.044,
+    "dagtop_kans": 0.068,
+    "dagbodem_kans": 0.103
+   },
+   "19": {
+    "gem_range_pct": 0.2858,
+    "groot_uur_kans": 0.054,
+    "dagtop_kans": 0.047,
+    "dagbodem_kans": 0.052
+   },
+   "20": {
+    "gem_range_pct": 0.3118,
+    "groot_uur_kans": 0.053,
+    "dagtop_kans": 0.047,
+    "dagbodem_kans": 0.052
+   },
+   "21": {
+    "gem_range_pct": 0.2717,
+    "groot_uur_kans": 0.032,
+    "dagtop_kans": 0.03,
+    "dagbodem_kans": 0.033
+   },
+   "22": {
+    "gem_range_pct": 0.2363,
+    "groot_uur_kans": 0.017,
+    "dagtop_kans": 0.014,
+    "dagbodem_kans": 0.015
+   },
+   "23": {
+    "gem_range_pct": 0.2352,
+    "groot_uur_kans": 0.017,
+    "dagtop_kans": 0.013,
+    "dagbodem_kans": 0.017
+   }
+  },
+  "n_handelsdagen": 3018,
+  "per_weekdag_gem_range_pct": {
+   "0": 0.3221,
+   "1": 0.3443,
+   "2": 0.3553,
+   "3": 0.355,
+   "4": 0.3897,
+   "6": 0.2771
+  },
+  "groot_uur_drempel_pct": 0.625
+ },
+ "macro_2015_2026": {
+  "nfp": {
+   "n": 118,
+   "gem_range_pct": 0.9215,
+   "gewone_dag_pct": 0.4452,
+   "factor": 2.07
+  },
+  "cpi": {
+   "n": 118,
+   "gem_range_pct": 0.722,
+   "gewone_dag_pct": 0.4532,
+   "factor": 1.59
+  }
+ }
+}
