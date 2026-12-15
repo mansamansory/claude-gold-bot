@@ -204,7 +204,7 @@
     "model": "claude-sonnet-5-5",
     "min_vertrouwen": 0.6,
     "max_per_dag": 0,
-    "max_calls_per_dag": 110,
+    "max_calls_per_dag": 200,
     "minuut": 2,
     "max_tokens": 4000,
     "prijs_in_per_mtok": 2.0,

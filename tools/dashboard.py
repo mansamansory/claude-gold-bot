@@ -471,6 +471,21 @@ def api_fabriek(root: Path) -> dict:
     return out
 
 
+def live_trend(c) -> dict | None:
+    """Actuele trend uit de engine (elke tick, ms), met NL-tijd voor de laatste tick."""
+    try:
+        row = c.execute("SELECT value FROM state WHERE key='live_trend'").fetchone()
+        if not row:
+            return None
+        lt = json.loads(row[0])
+        t = parse_utc(lt.get("laatste_tick_utc"))
+        lt["laatste_tick_nl"] = to_nl(t).strftime("%H:%M:%S.") + f"{t.microsecond // 1000:03d}"
+        lt["leeftijd_s"] = round((datetime.now(timezone.utc) - t).total_seconds(), 1)
+        return lt
+    except Exception:
+        return None
+
+
 def api_status(db_path: Path, src) -> dict:
     st = {"tijd": fmt_nl(datetime.now(timezone.utc)), "auto_trade": {"beschikbaar": False,
           "reden": "Aan/uit via Telegram (/auto). Dit dashboard is alleen-lezen. AUTO_LIVE blijft technisch geblokkeerd."}}
@@ -498,6 +513,7 @@ def api_status(db_path: Path, src) -> dict:
                 st["s1"] = (f"{len(rs)} meting{'en' if len(rs) != 1 else ''}, gem {sum(rs) / len(rs):+.3f} R"
                             if rs else "nog geen metingen")
             st["bot"] = bot_info(db_path, c)
+            st["live_trend"] = live_trend(c)
             if _has(c, "g1_obs"):
                 rs = [r[0] for r in c.execute("SELECT result_pct FROM g1_obs WHERE result_pct IS NOT NULL")]
                 st["g1"] = (f"{len(rs)} weekend{'en' if len(rs) != 1 else ''}, gem {sum(rs) / len(rs):+.3f}%"

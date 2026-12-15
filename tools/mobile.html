@@ -102,6 +102,7 @@
 </section>
 
 <section class="panel" id="p-pos">
+  <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
   <div class="card"><h2>Open posities</h2><div id="pos"><div class="note">Geen.</div></div></div>
   <div class="card"><h2>Resultaat 30 dagen (gesloten)</h2><div class="row"><span>Totaal</span><span id="r30">—</span></div>
     <div class="row"><span>Vandaag gesloten</span><span id="today">—</span></div></div>
@@ -240,6 +241,16 @@ async function load() {
     ]);
     const c = (cd && cd.candles) || [];
     series.setData(c); mergeLast(c);
+    try {
+      const lt = s.live_trend;
+      if (lt && lt.horizon) {
+        const N = {"1m":"1 min","5m":"5 min","15m":"15 min","1u":"1 uur","4u":"4 uur"};
+        const ar = r => r === "OP" ? "▲ OP" : r === "NEER" ? "▼ NEER" : "▬ VLAK";
+        el("lt").innerHTML = `<div class="row"><span>Kort / middellang</span><span><b>${lt.kort}</b> / <b>${lt.middellang}</b></span></div>` +
+          Object.entries(N).filter(([k]) => lt.horizon[k]).map(([k, n]) => `<div class="row"><span>${n}</span><span>${ar(lt.horizon[k].richting)} ${lt.horizon[k].verandering_usd >= 0 ? "+" : ""}${lt.horizon[k].verandering_usd} $</span></div>`).join("") +
+          `<div class="note">Laatste tick ${lt.laatste_tick_nl || "—"} · ${lt.ticks_laatste_minuut ?? "—"} ticks/min</div>`;
+      }
+    } catch (e) {}
     if (c.length) series.setMarkers((m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text})));
     if (first && c.length) { chart.timeScale().fitContent(); first = false; }
     lines.forEach(l => series.removePriceLine(l)); lines = [];

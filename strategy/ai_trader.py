@@ -45,7 +45,8 @@ You may hold several AI positions at once (see "jouw_open_posities", max given b
 a strong swing/turn that you can explain; you may also add to win back open losses, but the code decides the size
 (all AI positions together never risk more than the cap, so extra positions get SMALLER, never bigger). SLUIT
 closes ALL your positions.
-If the snapshot contains "aanleiding", a position has JUST CLOSED (see "net_gesloten"): actively look for a new entry
+If the snapshot contains "aanleiding", either a position has JUST CLOSED (see "net_gesloten") or the live short-term
+trend has JUST TURNED (aanleiding says so): actively look for a new entry
 right now, based on "signalen_strategie" (what the other strategy legs say) and your own pattern recognition.
 NIETS is still the right answer when nothing concrete is there; do not trade just to be in the market.
 ALWAYS fill "voorkeur" (the direction you lean to), stop and doel_x, also when actie is NIETS: every hour is
@@ -59,8 +60,12 @@ BOTH DIRECTIONS (owner's rule): every time, judge the BUY case AND the SELL case
 often as down; you must recognise when it is time to BUY and when it is time to SELL. "kansen" lists the concrete,
 code-computed reasons for each side right now (sweeps, structure breaks, reactions at day/previous-day highs and
 lows, a move that is running out of steam); "beweging" gives the plain % move over 12 and 24 hours and where the
-price sits in today's range. There is NO trend label any more: a slow up/down label has no edge (backtest round 14)
-and made you sell 68 times in a row. Give "koop_score" and "verkoop_score" (0.0-1.0 each, how strong the case is NOW)
+price sits in today's range. There is NO slow trend label any more: it has no edge (backtest round 14) and made you sell
+68 times in a row. Instead "actuele_trend" is computed LIVE from every tick (millisecond timestamps) up to this
+moment: per horizon 1m/5m/15m/1u/4u the move now vs then, "kracht" = that move in units of normal movement
+(>0.5 = clear), "richting" OP/NEER/VLAK, and summaries "kort" (5-15 min) and "middellang" (1-4 h).
+"lopende_candles" are the candles that are STILL FORMING (the h1/m15 lists only contain closed candles). Read the
+current trend from these, not from old candles. Knowing the current trend is context, not an edge by itself. Give "koop_score" and "verkoop_score" (0.0-1.0 each, how strong the case is NOW)
 with a short reason each. The code trades the side with the higher score, only when that score is high enough.
 After 3 stop-losses in a row in one direction, the code closes THAT direction for 4 hours; the other side stays
 open ("richting_dicht" tells you which one is closed) — then look especially at the other side.
@@ -326,6 +331,12 @@ class AITrader:
             # zodat een herstart de pauze niet opheft
             self.db.set("ai_afkoelen_tot", iso(now + timedelta(minutes=mins)))
 
+    def trend_trigger(self, now, text: str) -> None:
+        """Live-feed meldt een omslag van de korte-termijn-trend → bij de volgende minuut direct opnieuw kijken
+        (zelfde minimale tussentijd als na een gesloten positie)."""
+        if self._trigger is None:
+            self._trigger = {"ts": now, "poot": "TREND", "aanleiding_tekst": text}
+
     def cooling(self, now) -> bool:
         v = self.db.get("ai_afkoelen_tot")
         if not v:
@@ -371,10 +382,10 @@ class AITrader:
     def ask_async(self, now, snapshot: dict) -> None:
         if self._forced_due(now):
             t = {k: v for k, v in self._trigger.items() if k != "ts"}
-            snapshot["aanleiding"] = "positie net gesloten — zoek direct een nieuw instapmoment"
+            snapshot["aanleiding"] = t.pop("aanleiding_tekst", None) or "positie net gesloten — zoek direct een nieuw instapmoment"
             snapshot["net_gesloten"] = t
             self._trigger, self._last_forced = None, now
-            self._pending_reason = "na_sluiting"
+            self._pending_reason = "trendomslag" if t.get("poot") == "TREND" else "na_sluiting"
         else:
             self._asked_hour = self._slot(now)
             # 'uur' = eerste kijkmoment van het uur (telt voor het vooraf vastgelegde criterium, geen overlap);
@@ -607,7 +618,8 @@ def _compact(snap: dict) -> str:
                        "h1_slot_laatste_12": [c[-1] for c in h1[-12:]]}, ensure_ascii=False)
 
 
-def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spread=None, m5=None, ai_open=None) -> dict:
+def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spread=None, m5=None, ai_open=None,
+                   live=None) -> dict:
     if ai_open is None and positions_by_leg.get("AI") is not None:
         ai_open = [positions_by_leg["AI"]]
     """Marktbeeld voor de AI (geen accountgegevens, geen geheimen)."""
@@ -643,6 +655,12 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
                                   for ev in sorted(evs[:12], key=lambda ev: ev.time_utc)]
         except Exception:
             log.warning("AI-marktbeeld: nieuws/agenda niet beschikbaar", exc_info=True)
+    if live is not None:
+        try:   # eigenaar 15-12 20:37: uit ELKE tick (ms) berekend, inclusief de nog lopende candles
+            snap["actuele_trend"] = live.trend(m5)
+            snap["lopende_candles"] = {tf: live.forming(tf) for tf in ("M5", "M15", "H1")}
+        except Exception:
+            log.warning("AI-marktbeeld: live-trend niet beschikbaar", exc_info=True)
     snap["kansen"] = opportunities(snap.get("marktstructuur") or {}, snap.get("niveaus") or {}, snap.get("beweging") or {})
     rows = db.conn.execute("SELECT ts_utc, actie, reden, status FROM ai_decisions WHERE actie IN ('BUY','SELL') "
                            "ORDER BY id DESC LIMIT 5").fetchall()

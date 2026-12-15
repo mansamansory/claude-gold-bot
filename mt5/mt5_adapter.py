@@ -132,6 +132,23 @@ class MT5Adapter(BrokerAdapter):
         t_utc = self.clock.server_to_utc(src) if self.clock.verified else None
         return Tick(t_utc, t.bid, t.ask, int(t.time_msc), from_unix(recv))
 
+    def ticks_since(self, src_msc: int) -> list[tuple] | None:
+        """ALLE ticks (bid/ask-wijzigingen) na brontijd src_msc, met MT5-tijdstempel in ms → (utc_ms, bid, ask, src_msc).
+        None = niet bruikbaar (klok ongeverifieerd of MT5 gaf niets terug dat aansluit); de engine valt dan terug op tick()."""
+        if not self.clock.verified:
+            return None
+        cur = self.mt5.symbol_info_tick(self.symbol)
+        if cur is None:
+            return None
+        now_src = int(cur.time_msc)
+        start = src_msc if src_msc and now_src - src_msc < 3_600_000 else now_src - 15 * 60_000
+        arr = self.mt5.copy_ticks_from(self.symbol, int(start / 1000) - 1, 100000, self.mt5.COPY_TICKS_INFO)
+        if arr is None or len(arr) == 0 or int(arr[-1]["time_msc"]) < now_src - 10_000:
+            return None                       # sluit niet aan op de actuele koers: niet vertrouwen
+        off_ms = self.clock.server_to_utc(0).timestamp() * 1000      # server-epoch → UTC
+        return [(int(r["time_msc"]) + off_ms, float(r["bid"]), float(r["ask"]), int(r["time_msc"]))
+                for r in arr if int(r["time_msc"]) > src_msc]
+
     def candles(self, timeframe: str, count: int) -> list[Candle]:
         rates = self.mt5.copy_rates_from_pos(self.symbol, self._tf[timeframe], 0, count)
         if rates is None:

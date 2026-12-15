@@ -54,6 +54,7 @@
   .row + .row { border-top:1px dashed #20252d; }
   .row > span:first-child { color:var(--mut); }
   .tag { font-size:11px; padding:2px 8px; border-radius:6px; background:var(--panel2); color:var(--mut); border:1px solid var(--line); }
+  b.ok { color:var(--up); } b.bad { color:var(--dn); }
   .tag.ok { color:var(--up); border-color:rgba(22,179,74,.35); } .tag.bad { color:var(--dn); border-color:rgba(224,72,74,.35); } .tag.warn { color:var(--warn); border-color:rgba(242,166,0,.35); }
   table { width:100%; border-collapse:collapse; }
   th { text-align:left; font-weight:500; color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.6px; padding:6px 4px; border-bottom:1px solid var(--line); }
@@ -193,6 +194,9 @@
     <div class="row"><span>Lotgrootte</span><span><b class="num" id="lot">—</b></span></div>
     <div class="empty" id="lotnote">1 lot goud = 100 oz.</div>
   </div></div>
+  <div class="card"><div class="hd"><h2>Actuele trend (elke tick)</h2><div class="sp"><span class="tag" id="lt-tag">—</span></div></div><div class="bd" id="lt">
+    <div class="empty">Wacht op de engine…</div>
+  </div></div>
   <div class="card"><div class="hd"><h2>Tactiekfabriek</h2><div class="sp"><span class="tag" id="fb-tag">—</span></div></div><div class="bd" id="fb">
     <div class="empty">Nog geen generatie gedraaid.</div>
   </div></div>
@@ -274,6 +278,23 @@ function startTicks() {
   es.onmessage = e => { try { onTick(JSON.parse(e.data)); } catch (x) {} };
 }
 
+
+const LT_NAMES = {"1m":"1 min","5m":"5 min","15m":"15 min","1u":"1 uur","4u":"4 uur"};
+function ltArrow(r) { return r === "OP" ? "▲ OP" : r === "NEER" ? "▼ NEER" : r === "VLAK" ? "▬ VLAK" : (r || "—"); }
+function ltClass(r) { return r === "OP" ? "ok" : r === "NEER" ? "bad" : ""; }
+function renderLive(lt) {
+  if (!lt || !lt.horizon) return;
+  $("lt-tag").textContent = `kort ${lt.kort} · middel ${lt.middellang}`;
+  $("lt-tag").className = "tag " + ltClass(lt.kort);
+  const rows = Object.entries(LT_NAMES).filter(([k]) => lt.horizon[k]).map(([k, n]) => {
+    const h = lt.horizon[k];
+    return `<div class="row"><span>${n}</span><span class="num"><b class="${ltClass(h.richting)}">${ltArrow(h.richting)}</b> ${h.verandering_usd >= 0 ? "+" : ""}${h.verandering_usd} $ · kracht ${h.kracht ?? "—"}</span></div>`;
+  }).join("");
+  const h1 = (lt.lopend || {}).H1;
+  $("lt").innerHTML = rows +
+    (h1 ? `<div class="row"><span>Lopend uur (nog open)</span><span class="num">O ${h1.open} · H ${h1.high} · L ${h1.low} · nu ${h1.close} · ${h1.ticks} ticks</span></div>` : "") +
+    `<div class="empty" style="text-align:left">Laatste tick ${esc(lt.laatste_tick_nl || "—")} (${lt.leeftijd_s ?? "—"} s geleden) · ${lt.ticks_laatste_minuut ?? "—"} ticks/min. Feitelijk: wat de markt NU doet, geen voorspelling.</div>`;
+}
 async function fabriek() {
   try {
     const f = await fetch("/api/fabriek").then(r => r.json());
@@ -295,6 +316,7 @@ async function load() {
       fetch(`/api/status`).then(r => r.json()),
     ]);
     G = s;
+    try { renderLive(s.live_trend); } catch (e) {}
     const sessData = (c && c.sessies) || []; c = (c && c.candles) || [];
     series.setData(c); mergeLast(c); sess.setData(on("sessies") ? sessData : []);
     if (Array.isArray(m) && c.length) series.setMarkers(m.filter(x => x.time >= c[0].time && on(x.kind)).map(({kind, ...x}) => x));

@@ -83,6 +83,9 @@ class Engine:
         if cfg.get("kanaal_signalen", {}).get("enabled"):
             from news.kanaal_signalen import KanaalVolger
             self.kanalen = KanaalVolger(db, cfg.get("kanaal_signalen"))
+        from core.livefeed import LiveFeed
+        self.live = LiveFeed()          # eigenaar 15-12 20:37: elke tick (ms) → lopende candles + actuele trend
+        self._live_prev, self._live_saved, self._live_fallback_logged = None, 0.0, False
         self.ai = None
         if hasattr(self.strategy, "evaluate_all") and cfg.get("ai_trader", {}).get("enabled") is not None:
             from strategy.ai_trader import AITrader
@@ -193,6 +196,35 @@ class Engine:
                 self._trip_safety(f"Onverwachte fout: {e!r}")
             time.sleep(poll)
 
+    def _live_step(self, now, tick) -> None:
+        """Alle ticks sinds de vorige ronde ophalen (ms), actuele trend bijwerken, opslaan voor het dashboard en de AI
+        direct laten kijken bij een omslag van de korte-termijn-trend."""
+        got = self.broker.ticks_since(self.live.last_src_msc) if hasattr(self.broker, "ticks_since") else None
+        if got is None:
+            if not self._live_fallback_logged and hasattr(self.broker, "ticks_since"):
+                log.info("Live-feed: tickgeschiedenis niet bruikbaar, terugval op laatste koers per ronde")
+                self._live_fallback_logged = True
+            self.live.ingest_tick(tick)
+        else:
+            if self._live_fallback_logged or self.live.n_total == 0:
+                log.info("Live-feed: tickstroom actief (%d ticks binnen)", len(got))
+                self._live_fallback_logged = False
+            self.live.ingest(got)
+        if time.monotonic() - self._live_saved < 1.0:
+            return
+        self._live_saved = time.monotonic()
+        m5 = self._candles_cached("M5", 300, now)
+        cur = self.live.trend(m5)
+        if not cur:
+            return
+        cur["lopend"] = {tf: self.live.forming(tf) for tf in ("M1", "M5", "M15", "H1")}
+        self.db.set("live_trend", cur)
+        from core.livefeed import flip
+        txt = flip(self._live_prev, cur)
+        self._live_prev = cur
+        if txt and self.ai is not None and hasattr(self.ai, "trend_trigger"):
+            self.ai.trend_trigger(now, txt)
+
     stop_file = None  # pad naar data/STOP; aangemaakt door STOP_BOT.bat
 
     def step(self) -> None:
@@ -260,6 +292,12 @@ class Engine:
                     self.db.set(key, True)
                     self.db.event("INFO", "FEESTDAG_SLUITING", f"{hday}: geen ticks na 12:00 NY → GESLOTEN")
         self._set_status(status)
+        if status == market.OPEN:
+            try:   # live koersstroom mag de bot nooit hinderen
+                self._live_step(now, tick)
+            except Exception as e:
+                log.exception("Live-feed fout")
+                self.db.event("WARNING", "LIVE_ERROR", repr(e))
         if self.s1 is not None:
             try:  # observatie mag de bot nooit hinderen
                 self.s1.step(now, self.broker, status == market.OPEN)
@@ -338,7 +376,7 @@ class Engine:
                     from strategy.ai_trader import build_snapshot
                     snap = build_snapshot(now, tick, h1, self._candles_cached("D1", 400, now), m15, legs_now, self.db,
                                           self.news, round(tick.spread, 2) if tick else None, m5,
-                                          self._ai_positions(positions))
+                                          self._ai_positions(positions), live=self.live)
                     self.ai.ask_async(now, snap)
                 except Exception as e:
                     log.exception("AI-marktbeeld mislukt")
