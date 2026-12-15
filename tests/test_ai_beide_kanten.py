@@ -100,6 +100,20 @@ class DirectionBrakeTest(unittest.TestCase):
         self.assertIn("richting_dicht", json.loads(content))
 
 
+class LegSignalTest(unittest.TestCase):
+    def test_regime_reason_neutralised(self):
+        from types import SimpleNamespace
+        from strategy.ai_trader import build_snapshot
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        db = Database(Path(tmp.name) / "t.sqlite")
+        AITrader({"enabled": False}, db, FakeTG(), None, post=lambda b: {})
+        db._x("INSERT INTO signals(ts_utc, action, reason, meta) VALUES(?,?,?,?)",
+              (iso(T0), "SELL", "R: regime BEARISH, geen omslag", json.dumps({"leg": "R"})))
+        snap = build_snapshot(T0 + timedelta(minutes=5), SimpleNamespace(bid=4000, ask=4000.2), [], [], [], {}, db)
+        self.assertNotIn("BEARISH", json.dumps(snap["signalen_strategie"]))
+
+
 class LessonFilterTest(unittest.TestCase):
     def test_label_lessons_dropped(self):
         tmp = tempfile.TemporaryDirectory()

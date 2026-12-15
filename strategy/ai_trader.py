@@ -656,7 +656,11 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
             if leg in seen or leg == "AI":
                 continue
             seen.add(leg)
-            sig.append({"poot": leg, "tijd": ts[11:16], "actie": act, "reden": (reason or "")[:160]})
+            from strategy.ai_learning import LABEL_RE
+            r = (reason or "")[:160]
+            if LABEL_RE.search(r):          # eigenaar 15-12: regimelabel stuurde de AI eenzijdig naar SELL
+                r = "trendlabel-poot (traag regimelabel, geen bewezen voorsprong)"
+            sig.append({"poot": leg, "tijd": ts[11:16], "actie": act, "reden": r})
         snap["signalen_strategie"] = sig
     except Exception:
         log.warning("AI-marktbeeld: strategiesignalen niet beschikbaar", exc_info=True)
