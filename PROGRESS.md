@@ -1335,3 +1335,5 @@ Tests 223 OK.
 - Ronde 16 (feestdagen) en 17 (goud/zilver-terugkeer): geen kandidaat. Teller 155 (route A t 3,60).
 - Eigenaar wil alleen vooruitstrevende resultaten gemeld krijgen; afgevallen tests staan wel volledig in de catalogus.
 - 15-12 15:30 NL ronde 18 (Donchian M15 uit MQL5-onderzoek, Shanghai-goudveiling): geen kandidaat. Teller 157 (t 3,60).
+- 15-12 16:00 NL ronde 19 tijdframe-raster (36 cellen M5→D1): geen kandidaat. Inzicht: op M5–H1 zijn zowel 'mee' als
+  'tegen' negatief → de kosten bepalen alles; korte termijn is ruis. Teller 193; route A t 3,65.

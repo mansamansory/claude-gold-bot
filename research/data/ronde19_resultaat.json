@@ -1,0 +1,1185 @@
+{
+ "vereiste_t": 3.65,
+ "cellen": {
+  "M5_MOM_mee": {
+   "ontwikkeling": {
+    "n": 208032,
+    "gem_pct": -0.0095,
+    "t": -29.28,
+    "PF": 0.818,
+    "winst_pct": 43.6
+   },
+   "validatie": {
+    "n": 88316,
+    "gem_pct": -0.009,
+    "t": -28.46,
+    "PF": 0.741,
+    "winst_pct": 41.5
+   },
+   "test": {
+    "n": 87133,
+    "gem_pct": -0.0094,
+    "t": -23.84,
+    "PF": 0.776,
+    "winst_pct": 43.4
+   },
+   "zilver_bruto": {
+    "n": 362719,
+    "gem_pct": -0.0032,
+    "t": -4.22,
+    "PF": 0.977,
+    "winst_pct": 47.6
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M5_MOM_tegen": {
+   "ontwikkeling": {
+    "n": 208032,
+    "gem_pct": -0.0083,
+    "t": -25.65,
+    "PF": 0.838,
+    "winst_pct": 47.1
+   },
+   "validatie": {
+    "n": 88316,
+    "gem_pct": -0.0088,
+    "t": -27.79,
+    "PF": 0.744,
+    "winst_pct": 45.4
+   },
+   "test": {
+    "n": 87133,
+    "gem_pct": -0.0084,
+    "t": -21.2,
+    "PF": 0.797,
+    "winst_pct": 46.0
+   },
+   "zilver_bruto": {
+    "n": 362719,
+    "gem_pct": 0.0032,
+    "t": 4.22,
+    "PF": 1.024,
+    "winst_pct": 50.8
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M5_RANGE_mee": {
+   "ontwikkeling": {
+    "n": 32731,
+    "gem_pct": -0.0127,
+    "t": -13.55,
+    "PF": 0.788,
+    "winst_pct": 40.5
+   },
+   "validatie": {
+    "n": 16320,
+    "gem_pct": -0.0111,
+    "t": -14.68,
+    "PF": 0.702,
+    "winst_pct": 39.0
+   },
+   "test": {
+    "n": 18014,
+    "gem_pct": -0.0123,
+    "t": -13.31,
+    "PF": 0.729,
+    "winst_pct": 41.1
+   },
+   "zilver_bruto": {
+    "n": 49269,
+    "gem_pct": -0.0084,
+    "t": -5.35,
+    "PF": 0.916,
+    "winst_pct": 44.9
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M5_RANGE_tegen": {
+   "ontwikkeling": {
+    "n": 32731,
+    "gem_pct": -0.0051,
+    "t": -5.41,
+    "PF": 0.908,
+    "winst_pct": 50.9
+   },
+   "validatie": {
+    "n": 16320,
+    "gem_pct": -0.0067,
+    "t": -8.88,
+    "PF": 0.803,
+    "winst_pct": 48.6
+   },
+   "test": {
+    "n": 18014,
+    "gem_pct": -0.0056,
+    "t": -6.08,
+    "PF": 0.864,
+    "winst_pct": 48.5
+   },
+   "zilver_bruto": {
+    "n": 49269,
+    "gem_pct": 0.0084,
+    "t": 5.35,
+    "PF": 1.091,
+    "winst_pct": 53.2
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M5_GROOT_mee": {
+   "ontwikkeling": {
+    "n": 2887,
+    "gem_pct": 0.0003,
+    "t": 0.06,
+    "PF": 1.004,
+    "winst_pct": 42.2
+   },
+   "validatie": {
+    "n": 1827,
+    "gem_pct": -0.005,
+    "t": -1.49,
+    "PF": 0.888,
+    "winst_pct": 42.8
+   },
+   "test": {
+    "n": 1064,
+    "gem_pct": -0.0125,
+    "t": -2.21,
+    "PF": 0.79,
+    "winst_pct": 42.1
+   },
+   "zilver_bruto": {
+    "n": 4467,
+    "gem_pct": -0.0101,
+    "t": -2.0,
+    "PF": 0.906,
+    "winst_pct": 43.0
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M5_GROOT_tegen": {
+   "ontwikkeling": {
+    "n": 2887,
+    "gem_pct": -0.018,
+    "t": -4.04,
+    "PF": 0.78,
+    "winst_pct": 51.6
+   },
+   "validatie": {
+    "n": 1827,
+    "gem_pct": -0.0127,
+    "t": -3.8,
+    "PF": 0.734,
+    "winst_pct": 47.1
+   },
+   "test": {
+    "n": 1064,
+    "gem_pct": -0.0052,
+    "t": -0.91,
+    "PF": 0.906,
+    "winst_pct": 50.7
+   },
+   "zilver_bruto": {
+    "n": 4467,
+    "gem_pct": 0.0101,
+    "t": 2.0,
+    "PF": 1.103,
+    "winst_pct": 55.7
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M15_MOM_mee": {
+   "ontwikkeling": {
+    "n": 71159,
+    "gem_pct": -0.0104,
+    "t": -11.2,
+    "PF": 0.875,
+    "winst_pct": 45.0
+   },
+   "validatie": {
+    "n": 29479,
+    "gem_pct": -0.0095,
+    "t": -10.12,
+    "PF": 0.834,
+    "winst_pct": 44.4
+   },
+   "test": {
+    "n": 29064,
+    "gem_pct": -0.01,
+    "t": -8.46,
+    "PF": 0.856,
+    "winst_pct": 45.6
+   },
+   "zilver_bruto": {
+    "n": 124864,
+    "gem_pct": -0.0056,
+    "t": -3.39,
+    "PF": 0.97,
+    "winst_pct": 47.9
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M15_MOM_tegen": {
+   "ontwikkeling": {
+    "n": 71159,
+    "gem_pct": -0.0079,
+    "t": -8.51,
+    "PF": 0.903,
+    "winst_pct": 49.0
+   },
+   "validatie": {
+    "n": 29479,
+    "gem_pct": -0.0089,
+    "t": -9.42,
+    "PF": 0.844,
+    "winst_pct": 47.8
+   },
+   "test": {
+    "n": 29064,
+    "gem_pct": -0.0085,
+    "t": -7.18,
+    "PF": 0.876,
+    "winst_pct": 47.7
+   },
+   "zilver_bruto": {
+    "n": 124864,
+    "gem_pct": 0.0056,
+    "t": 3.39,
+    "PF": 1.031,
+    "winst_pct": 51.0
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M15_RANGE_mee": {
+   "ontwikkeling": {
+    "n": 10230,
+    "gem_pct": -0.0127,
+    "t": -4.57,
+    "PF": 0.866,
+    "winst_pct": 42.6
+   },
+   "validatie": {
+    "n": 4693,
+    "gem_pct": -0.0148,
+    "t": -6.21,
+    "PF": 0.761,
+    "winst_pct": 40.8
+   },
+   "test": {
+    "n": 5384,
+    "gem_pct": -0.0139,
+    "t": -5.06,
+    "PF": 0.809,
+    "winst_pct": 42.6
+   },
+   "zilver_bruto": {
+    "n": 14666,
+    "gem_pct": -0.0163,
+    "t": -4.07,
+    "PF": 0.894,
+    "winst_pct": 44.6
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M15_RANGE_tegen": {
+   "ontwikkeling": {
+    "n": 10230,
+    "gem_pct": -0.0057,
+    "t": -2.06,
+    "PF": 0.937,
+    "winst_pct": 52.2
+   },
+   "validatie": {
+    "n": 4693,
+    "gem_pct": -0.0035,
+    "t": -1.48,
+    "PF": 0.936,
+    "winst_pct": 51.9
+   },
+   "test": {
+    "n": 5384,
+    "gem_pct": -0.0046,
+    "t": -1.66,
+    "PF": 0.932,
+    "winst_pct": 50.9
+   },
+   "zilver_bruto": {
+    "n": 14666,
+    "gem_pct": 0.0163,
+    "t": 4.07,
+    "PF": 1.118,
+    "winst_pct": 54.4
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M15_GROOT_mee": {
+   "ontwikkeling": {
+    "n": 1057,
+    "gem_pct": 0.0138,
+    "t": 1.16,
+    "PF": 1.117,
+    "winst_pct": 46.1
+   },
+   "validatie": {
+    "n": 663,
+    "gem_pct": -0.0045,
+    "t": -0.5,
+    "PF": 0.944,
+    "winst_pct": 45.9
+   },
+   "test": {
+    "n": 490,
+    "gem_pct": -0.0176,
+    "t": -1.27,
+    "PF": 0.841,
+    "winst_pct": 41.0
+   },
+   "zilver_bruto": {
+    "n": 1666,
+    "gem_pct": -0.0102,
+    "t": -0.72,
+    "PF": 0.948,
+    "winst_pct": 44.7
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M15_GROOT_tegen": {
+   "ontwikkeling": {
+    "n": 1057,
+    "gem_pct": -0.0314,
+    "t": -2.65,
+    "PF": 0.775,
+    "winst_pct": 50.7
+   },
+   "validatie": {
+    "n": 663,
+    "gem_pct": -0.0132,
+    "t": -1.46,
+    "PF": 0.844,
+    "winst_pct": 48.7
+   },
+   "test": {
+    "n": 490,
+    "gem_pct": -0.0005,
+    "t": -0.04,
+    "PF": 0.995,
+    "winst_pct": 53.9
+   },
+   "zilver_bruto": {
+    "n": 1666,
+    "gem_pct": 0.0102,
+    "t": 0.72,
+    "PF": 1.055,
+    "winst_pct": 54.7
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M30_MOM_mee": {
+   "ontwikkeling": {
+    "n": 35898,
+    "gem_pct": -0.0103,
+    "t": -5.59,
+    "PF": 0.91,
+    "winst_pct": 46.0
+   },
+   "validatie": {
+    "n": 14760,
+    "gem_pct": -0.0076,
+    "t": -4.0,
+    "PF": 0.904,
+    "winst_pct": 46.2
+   },
+   "test": {
+    "n": 14534,
+    "gem_pct": -0.0085,
+    "t": -3.61,
+    "PF": 0.911,
+    "winst_pct": 46.6
+   },
+   "zilver_bruto": {
+    "n": 63183,
+    "gem_pct": 0.0049,
+    "t": 1.72,
+    "PF": 1.021,
+    "winst_pct": 48.6
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M30_MOM_tegen": {
+   "ontwikkeling": {
+    "n": 35898,
+    "gem_pct": -0.0089,
+    "t": -4.8,
+    "PF": 0.922,
+    "winst_pct": 49.4
+   },
+   "validatie": {
+    "n": 14760,
+    "gem_pct": -0.0117,
+    "t": -6.13,
+    "PF": 0.857,
+    "winst_pct": 48.3
+   },
+   "test": {
+    "n": 14534,
+    "gem_pct": -0.0108,
+    "t": -4.58,
+    "PF": 0.889,
+    "winst_pct": 48.5
+   },
+   "zilver_bruto": {
+    "n": 63183,
+    "gem_pct": -0.0049,
+    "t": -1.72,
+    "PF": 0.979,
+    "winst_pct": 50.7
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M30_RANGE_mee": {
+   "ontwikkeling": {
+    "n": 5092,
+    "gem_pct": -0.0143,
+    "t": -2.77,
+    "PF": 0.888,
+    "winst_pct": 43.3
+   },
+   "validatie": {
+    "n": 2324,
+    "gem_pct": -0.0113,
+    "t": -2.39,
+    "PF": 0.863,
+    "winst_pct": 42.7
+   },
+   "test": {
+    "n": 2670,
+    "gem_pct": -0.018,
+    "t": -3.37,
+    "PF": 0.82,
+    "winst_pct": 44.1
+   },
+   "zilver_bruto": {
+    "n": 6851,
+    "gem_pct": -0.0088,
+    "t": -1.08,
+    "PF": 0.957,
+    "winst_pct": 45.5
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M30_RANGE_tegen": {
+   "ontwikkeling": {
+    "n": 5092,
+    "gem_pct": -0.005,
+    "t": -0.96,
+    "PF": 0.959,
+    "winst_pct": 52.5
+   },
+   "validatie": {
+    "n": 2324,
+    "gem_pct": -0.0079,
+    "t": -1.67,
+    "PF": 0.901,
+    "winst_pct": 52.2
+   },
+   "test": {
+    "n": 2670,
+    "gem_pct": -0.0012,
+    "t": -0.23,
+    "PF": 0.986,
+    "winst_pct": 50.9
+   },
+   "zilver_bruto": {
+    "n": 6851,
+    "gem_pct": 0.0088,
+    "t": 1.08,
+    "PF": 1.045,
+    "winst_pct": 53.9
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M30_GROOT_mee": {
+   "ontwikkeling": {
+    "n": 628,
+    "gem_pct": 0.0002,
+    "t": 0.01,
+    "PF": 1.001,
+    "winst_pct": 46.0
+   },
+   "validatie": {
+    "n": 317,
+    "gem_pct": -0.0116,
+    "t": -0.64,
+    "PF": 0.902,
+    "winst_pct": 44.8
+   },
+   "test": {
+    "n": 312,
+    "gem_pct": -0.032,
+    "t": -1.27,
+    "PF": 0.804,
+    "winst_pct": 43.6
+   },
+   "zilver_bruto": {
+    "n": 846,
+    "gem_pct": -0.0481,
+    "t": -1.94,
+    "PF": 0.823,
+    "winst_pct": 44.2
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "M30_GROOT_tegen": {
+   "ontwikkeling": {
+    "n": 628,
+    "gem_pct": -0.0179,
+    "t": -0.91,
+    "PF": 0.899,
+    "winst_pct": 51.3
+   },
+   "validatie": {
+    "n": 317,
+    "gem_pct": -0.0064,
+    "t": -0.35,
+    "PF": 0.945,
+    "winst_pct": 52.1
+   },
+   "test": {
+    "n": 312,
+    "gem_pct": 0.0138,
+    "t": 0.55,
+    "PF": 1.1,
+    "winst_pct": 53.8
+   },
+   "zilver_bruto": {
+    "n": 846,
+    "gem_pct": 0.0481,
+    "t": 1.94,
+    "PF": 1.216,
+    "winst_pct": 55.2
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H1_MOM_mee": {
+   "ontwikkeling": {
+    "n": 18039,
+    "gem_pct": -0.0126,
+    "t": -3.41,
+    "PF": 0.924,
+    "winst_pct": 46.3
+   },
+   "validatie": {
+    "n": 7392,
+    "gem_pct": -0.0064,
+    "t": -1.68,
+    "PF": 0.943,
+    "winst_pct": 46.5
+   },
+   "test": {
+    "n": 7272,
+    "gem_pct": -0.0093,
+    "t": -1.97,
+    "PF": 0.933,
+    "winst_pct": 46.9
+   },
+   "zilver_bruto": {
+    "n": 31895,
+    "gem_pct": 0.0123,
+    "t": 2.49,
+    "PF": 1.043,
+    "winst_pct": 48.8
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H1_MOM_tegen": {
+   "ontwikkeling": {
+    "n": 18039,
+    "gem_pct": -0.0083,
+    "t": -2.25,
+    "PF": 0.949,
+    "winst_pct": 50.3
+   },
+   "validatie": {
+    "n": 7392,
+    "gem_pct": -0.0146,
+    "t": -3.81,
+    "PF": 0.876,
+    "winst_pct": 49.3
+   },
+   "test": {
+    "n": 7272,
+    "gem_pct": -0.0117,
+    "t": -2.48,
+    "PF": 0.916,
+    "winst_pct": 49.4
+   },
+   "zilver_bruto": {
+    "n": 31895,
+    "gem_pct": -0.0123,
+    "t": -2.49,
+    "PF": 0.959,
+    "winst_pct": 50.7
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H1_RANGE_mee": {
+   "ontwikkeling": {
+    "n": 2562,
+    "gem_pct": -0.0205,
+    "t": -1.85,
+    "PF": 0.892,
+    "winst_pct": 45.2
+   },
+   "validatie": {
+    "n": 1202,
+    "gem_pct": -0.009,
+    "t": -0.95,
+    "PF": 0.924,
+    "winst_pct": 44.5
+   },
+   "test": {
+    "n": 1325,
+    "gem_pct": -0.0267,
+    "t": -2.34,
+    "PF": 0.822,
+    "winst_pct": 42.9
+   },
+   "zilver_bruto": {
+    "n": 3487,
+    "gem_pct": -0.0138,
+    "t": -0.93,
+    "PF": 0.952,
+    "winst_pct": 44.7
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H1_RANGE_tegen": {
+   "ontwikkeling": {
+    "n": 2562,
+    "gem_pct": -0.0001,
+    "t": -0.01,
+    "PF": 0.999,
+    "winst_pct": 52.0
+   },
+   "validatie": {
+    "n": 1202,
+    "gem_pct": -0.0117,
+    "t": -1.23,
+    "PF": 0.902,
+    "winst_pct": 51.4
+   },
+   "test": {
+    "n": 1325,
+    "gem_pct": 0.0052,
+    "t": 0.45,
+    "PF": 1.039,
+    "winst_pct": 53.3
+   },
+   "zilver_bruto": {
+    "n": 3487,
+    "gem_pct": 0.0138,
+    "t": 0.93,
+    "PF": 1.051,
+    "winst_pct": 54.9
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H1_GROOT_mee": {
+   "ontwikkeling": {
+    "n": 498,
+    "gem_pct": 0.0142,
+    "t": 0.39,
+    "PF": 1.055,
+    "winst_pct": 50.2
+   },
+   "validatie": {
+    "n": 189,
+    "gem_pct": -0.0431,
+    "t": -1.42,
+    "PF": 0.747,
+    "winst_pct": 43.4
+   },
+   "test": {
+    "n": 183,
+    "gem_pct": -0.014,
+    "t": -0.28,
+    "PF": 0.937,
+    "winst_pct": 47.5
+   },
+   "zilver_bruto": {
+    "n": 551,
+    "gem_pct": 0.0512,
+    "t": 1.15,
+    "PF": 1.158,
+    "winst_pct": 46.5
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H1_GROOT_tegen": {
+   "ontwikkeling": {
+    "n": 498,
+    "gem_pct": -0.0343,
+    "t": -0.94,
+    "PF": 0.879,
+    "winst_pct": 47.8
+   },
+   "validatie": {
+    "n": 189,
+    "gem_pct": 0.0235,
+    "t": 0.78,
+    "PF": 1.173,
+    "winst_pct": 54.5
+   },
+   "test": {
+    "n": 183,
+    "gem_pct": -0.0051,
+    "t": -0.1,
+    "PF": 0.976,
+    "winst_pct": 51.9
+   },
+   "zilver_bruto": {
+    "n": 551,
+    "gem_pct": -0.0512,
+    "t": -1.15,
+    "PF": 0.863,
+    "winst_pct": 53.2
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H4_MOM_mee": {
+   "ontwikkeling": {
+    "n": 4542,
+    "gem_pct": 0.0008,
+    "t": 0.06,
+    "PF": 1.003,
+    "winst_pct": 48.5
+   },
+   "validatie": {
+    "n": 1927,
+    "gem_pct": -0.031,
+    "t": -2.15,
+    "PF": 0.875,
+    "winst_pct": 47.3
+   },
+   "test": {
+    "n": 1901,
+    "gem_pct": -0.0128,
+    "t": -0.73,
+    "PF": 0.955,
+    "winst_pct": 48.1
+   },
+   "zilver_bruto": {
+    "n": 8249,
+    "gem_pct": 0.0222,
+    "t": 1.23,
+    "PF": 1.04,
+    "winst_pct": 48.8
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H4_MOM_tegen": {
+   "ontwikkeling": {
+    "n": 4542,
+    "gem_pct": -0.0316,
+    "t": -2.15,
+    "PF": 0.91,
+    "winst_pct": 49.3
+   },
+   "validatie": {
+    "n": 1927,
+    "gem_pct": 0.0001,
+    "t": 0.01,
+    "PF": 1.001,
+    "winst_pct": 50.1
+   },
+   "test": {
+    "n": 1901,
+    "gem_pct": -0.018,
+    "t": -1.02,
+    "PF": 0.938,
+    "winst_pct": 49.9
+   },
+   "zilver_bruto": {
+    "n": 8249,
+    "gem_pct": -0.0222,
+    "t": -1.23,
+    "PF": 0.962,
+    "winst_pct": 51.0
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H4_RANGE_mee": {
+   "ontwikkeling": {
+    "n": 771,
+    "gem_pct": -0.0104,
+    "t": -0.28,
+    "PF": 0.971,
+    "winst_pct": 47.3
+   },
+   "validatie": {
+    "n": 335,
+    "gem_pct": 0.0182,
+    "t": 0.59,
+    "PF": 1.09,
+    "winst_pct": 49.3
+   },
+   "test": {
+    "n": 371,
+    "gem_pct": 0.0025,
+    "t": 0.06,
+    "PF": 1.009,
+    "winst_pct": 46.6
+   },
+   "zilver_bruto": {
+    "n": 999,
+    "gem_pct": 0.0804,
+    "t": 1.45,
+    "PF": 1.151,
+    "winst_pct": 48.5
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H4_RANGE_tegen": {
+   "ontwikkeling": {
+    "n": 771,
+    "gem_pct": -0.0207,
+    "t": -0.56,
+    "PF": 0.942,
+    "winst_pct": 49.7
+   },
+   "validatie": {
+    "n": 335,
+    "gem_pct": -0.0499,
+    "t": -1.63,
+    "PF": 0.788,
+    "winst_pct": 48.1
+   },
+   "test": {
+    "n": 371,
+    "gem_pct": -0.0333,
+    "t": -0.82,
+    "PF": 0.887,
+    "winst_pct": 50.7
+   },
+   "zilver_bruto": {
+    "n": 999,
+    "gem_pct": -0.0804,
+    "t": -1.45,
+    "PF": 0.869,
+    "winst_pct": 51.4
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H4_GROOT_mee": {
+   "ontwikkeling": {
+    "n": 111,
+    "gem_pct": 0.2146,
+    "t": 1.86,
+    "PF": 1.805,
+    "winst_pct": 57.7
+   },
+   "validatie": {
+    "n": 38,
+    "gem_pct": 0.1211,
+    "t": 1.33,
+    "PF": 1.736,
+    "winst_pct": 52.6
+   },
+   "test": {
+    "n": 37,
+    "gem_pct": 0.0204,
+    "t": 0.18,
+    "PF": 1.08,
+    "winst_pct": 54.1
+   },
+   "zilver_bruto": {
+    "n": 97,
+    "gem_pct": 0.2968,
+    "t": 1.83,
+    "PF": 1.675,
+    "winst_pct": 57.7
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H4_GROOT_tegen": {
+   "ontwikkeling": {
+    "n": 111,
+    "gem_pct": -0.2504,
+    "t": -2.18,
+    "PF": 0.502,
+    "winst_pct": 39.6
+   },
+   "validatie": {
+    "n": 38,
+    "gem_pct": -0.1538,
+    "t": -1.7,
+    "PF": 0.488,
+    "winst_pct": 44.7
+   },
+   "test": {
+    "n": 37,
+    "gem_pct": -0.0558,
+    "t": -0.49,
+    "PF": 0.809,
+    "winst_pct": 43.2
+   },
+   "zilver_bruto": {
+    "n": 97,
+    "gem_pct": -0.2968,
+    "t": -1.83,
+    "PF": 0.597,
+    "winst_pct": 42.3
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "D1_MOM_mee": {
+   "ontwikkeling": {
+    "n": 756,
+    "gem_pct": -0.094,
+    "t": -1.09,
+    "PF": 0.899,
+    "winst_pct": 49.7
+   },
+   "validatie": {
+    "n": 322,
+    "gem_pct": 0.0739,
+    "t": 0.85,
+    "PF": 1.13,
+    "winst_pct": 52.2
+   },
+   "test": {
+    "n": 317,
+    "gem_pct": -0.0542,
+    "t": -0.5,
+    "PF": 0.929,
+    "winst_pct": 48.9
+   },
+   "zilver_bruto": {
+    "n": 1380,
+    "gem_pct": 0.1319,
+    "t": 1.24,
+    "PF": 1.097,
+    "winst_pct": 51.4
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "D1_MOM_tegen": {
+   "ontwikkeling": {
+    "n": 756,
+    "gem_pct": -0.0028,
+    "t": -0.03,
+    "PF": 0.997,
+    "winst_pct": 48.9
+   },
+   "validatie": {
+    "n": 322,
+    "gem_pct": -0.1713,
+    "t": -1.97,
+    "PF": 0.753,
+    "winst_pct": 44.4
+   },
+   "test": {
+    "n": 317,
+    "gem_pct": -0.0431,
+    "t": -0.39,
+    "PF": 0.943,
+    "winst_pct": 48.6
+   },
+   "zilver_bruto": {
+    "n": 1380,
+    "gem_pct": -0.1319,
+    "t": -1.24,
+    "PF": 0.912,
+    "winst_pct": 48.6
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "D1_RANGE_mee": {
+   "ontwikkeling": {
+    "n": 173,
+    "gem_pct": 0.01,
+    "t": 0.06,
+    "PF": 1.013,
+    "winst_pct": 53.2
+   },
+   "validatie": {
+    "n": 75,
+    "gem_pct": 0.0308,
+    "t": 0.17,
+    "PF": 1.05,
+    "winst_pct": 53.3
+   },
+   "test": {
+    "n": 82,
+    "gem_pct": -0.351,
+    "t": -1.72,
+    "PF": 0.617,
+    "winst_pct": 43.9
+   },
+   "zilver_bruto": {
+    "n": 232,
+    "gem_pct": -0.2208,
+    "t": -0.85,
+    "PF": 0.853,
+    "winst_pct": 53.0
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "D1_RANGE_tegen": {
+   "ontwikkeling": {
+    "n": 173,
+    "gem_pct": -0.1054,
+    "t": -0.66,
+    "PF": 0.872,
+    "winst_pct": 43.4
+   },
+   "validatie": {
+    "n": 75,
+    "gem_pct": -0.1266,
+    "t": -0.68,
+    "PF": 0.82,
+    "winst_pct": 45.3
+   },
+   "test": {
+    "n": 82,
+    "gem_pct": 0.2517,
+    "t": 1.23,
+    "PF": 1.414,
+    "winst_pct": 54.9
+   },
+   "zilver_bruto": {
+    "n": 232,
+    "gem_pct": 0.2208,
+    "t": 0.85,
+    "PF": 1.172,
+    "winst_pct": 47.0
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "D1_GROOT_mee": {
+   "ontwikkeling": {
+    "n": 12,
+    "gem_pct": -0.642,
+    "t": -0.82,
+    "PF": 0.517,
+    "winst_pct": 41.7
+   },
+   "validatie": {
+    "n": 2
+   },
+   "test": {
+    "n": 4,
+    "gem_pct": 0.7372,
+    "t": 1.3,
+    "PF": 9.6,
+    "winst_pct": 75.0
+   },
+   "zilver_bruto": {
+    "n": 19,
+    "gem_pct": -0.7997,
+    "t": -0.88,
+    "PF": 0.581,
+    "winst_pct": 52.6
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "D1_GROOT_tegen": {
+   "ontwikkeling": {
+    "n": 12,
+    "gem_pct": 0.5469,
+    "t": 0.69,
+    "PF": 1.753,
+    "winst_pct": 58.3
+   },
+   "validatie": {
+    "n": 2
+   },
+   "test": {
+    "n": 4,
+    "gem_pct": -0.8324,
+    "t": -1.49,
+    "PF": 0.067,
+    "winst_pct": 25.0
+   },
+   "zilver_bruto": {
+    "n": 19,
+    "gem_pct": 0.7997,
+    "t": 0.88,
+    "PF": 1.722,
+    "winst_pct": 47.4
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  }
+ }
+}
