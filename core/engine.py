@@ -253,6 +253,12 @@ class Engine:
             except Exception as e:
                 log.exception("Noodstop mislukt")
                 self.db.event("ERROR", "NOODSTOP", repr(e))
+        if self.stop_file and (self.stop_file.parent / "VEILIGHEID_RESET").exists():
+            try:
+                self._veiligheid_reset(self.stop_file.parent)
+            except Exception as e:
+                log.exception("Veiligheidsreset mislukt")
+                self.db.event("ERROR", "VEILIGHEID_RESET", repr(e))
         if self.stop_file and (self.stop_file.parent / "TESTKNOP").exists():
             (self.stop_file.parent / "TESTKNOP").unlink()
             self.tg.send(self.send_test_buttons())
@@ -1113,6 +1119,41 @@ class Engine:
 
         # ---- AUTO_DEMO
         self._execute(sig, vol, sl, tp, risk_pct, mode)
+
+    def _veiligheid_reset(self, folder) -> bool:
+        """EENMALIG, op uitdrukkelijk verzoek van de eigenaar (bestand data/VEILIGHEID_RESET): veiligheidsstop, pauze en
+        modus-override opheffen en de drawdown-referentie op het HUIDIGE vermogen zetten (schone demo-start).
+        Alleen op een toegestaan demo-account. De plafonds zelf (core/config.py, settings) veranderen NIET."""
+        import json as _json
+        flag = folder / "VEILIGHEID_RESET"
+        try:
+            req = _json.loads(flag.read_text(encoding="utf-8") or "{}")
+        except ValueError:
+            req = {}
+        flag.unlink()
+        acc = self.broker.account()
+        if acc is None or not acc.is_demo or not self._account_ok(acc, "veiligheidsreset"):
+            self.db.event("WARNING", "VEILIGHEID_RESET", "geweigerd: geen (toegestaan) demo-account")
+            self.tg.send(M.alert("RESET GEWEIGERD", "Veiligheidsreset alleen op het toegestane demo-account."))
+            return False
+        oud = self.db.get("initial_equity")
+        self.safety_stop = False
+        self.paused = False
+        self.db.set("safety_stop", False)
+        self.db.set("paused", False)
+        self.db.set("mode_override", None)
+        self.db.set("initial_equity", acc.equity)
+        why = str(req.get("door", "eigenaar"))[:120]
+        self.db.event("WARN", "MANUAL_RESET",
+                      f"veiligheidsstop opgeheven ({why}); drawdown-referentie {oud} → {acc.equity:.2f}")
+        (folder / "VEILIGHEID_RESET_KLAAR").write_text(
+            _json.dumps({"tijd_utc": iso(utc_now()), "oude_referentie": oud, "nieuwe_referentie": acc.equity}),
+            encoding="utf-8")
+        dd = self.risk.cfg.get("max_total_drawdown_pct")
+        self.tg.send(f"{M.HEADER}\n\n✅ Veiligheidsstop opgeheven op verzoek van de eigenaar ({why}).\n"
+                     f"Drawdown wordt nu gemeten vanaf {acc.equity:.2f} {acc.currency} (was {oud}).\n"
+                     f"Plafonds ongewijzigd (max drawdown {dd}%). Modus: {self.mode}.")
+        return True
 
     def _noodstop(self, folder) -> list[dict]:
         """EENMALIG, op uitdrukkelijk verzoek van de eigenaar (data/NOODSTOP, JSON met ticketnummers): zet een stop-loss

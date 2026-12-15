@@ -220,3 +220,39 @@ class HerstelGeslotenTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VeiligheidResetTest(unittest.TestCase):
+    """Eigenaar 15-12 21:18 'ik wil dat de AI op de demo-account oefent': eenmalige reset via data/VEILIGHEID_RESET."""
+
+    def _engine(self):
+        import tempfile
+        from pathlib import Path
+        from tests.test_core import make_engine
+        e, b = make_engine()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        e.stop_file = Path(tmp.name) / "STOP"
+        return e, b, Path(tmp.name)
+
+    def test_reset_clears_stop_and_rebases_drawdown(self):
+        e, b, d = self._engine()
+        e.db.set("initial_equity", 10000.0)
+        e._trip_safety("test")
+        (d / "VEILIGHEID_RESET").write_text('{"door": "eigenaar via chat"}', encoding="utf-8")
+        self.assertTrue(e._veiligheid_reset(d))
+        self.assertFalse(e.safety_stop)
+        self.assertFalse(e.db.get("safety_stop"))
+        self.assertEqual(e.db.get("initial_equity"), b.account().equity)
+        self.assertFalse((d / "VEILIGHEID_RESET").exists())
+        self.assertTrue((d / "VEILIGHEID_RESET_KLAAR").exists())
+        self.assertIn("opgeheven", e.tg.sent[-1])
+
+    def test_refused_on_live_account(self):
+        e, b, d = self._engine()
+        e._trip_safety("test")
+        b.demo = False
+        (d / "VEILIGHEID_RESET").write_text("{}", encoding="utf-8")
+        self.assertFalse(e._veiligheid_reset(d))
+        self.assertTrue(e.safety_stop)
+        self.assertFalse((d / "VEILIGHEID_RESET").exists())
