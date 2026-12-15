@@ -1285,3 +1285,13 @@ Tests 223 OK.
   winst% 22–85%, gem R overal −0,02…−0,05 (≈ kosten). Conclusie: winst% via uitstap ≠ geld; voorsprong moet uit de
   instap komen. Beste combinatie hier: winstbescherming €25/15% (74%, −0,018 R) — NIET ingevoerd zonder akkoord
   (eigenaar koos €50).
+
+## 15-12 12:45 NL: meebewegende winststop (regel eigenaar 12:14; keuzes: alle botposities, "vastzetten op €50, daarna mee")
+- strategy/winststop.py (ProfitLock) + broker.modify_sl (TRADE_ACTION_SLTP; sim + basis): vanaf €60 netto stop bij de
+  broker naar +€50 netto, daarna max(€50, 70% van de piek); nooit terug; minimale brokerafstand; stap ≥ 0,20; TP blijft;
+  één Telegram-bericht per positie ("Winst vastgezet"); handmatige trades nooit. winststop.poten = null (alle).
+- Tests: tests/test_winststop.py (rekensom exact €50, EUR-omrekening, meeschuiven/nooit terug, brokerafstand, engine:
+  alleen botposities, één bericht).
+- Backtest (research/winststop_effect.py): G1 zoals live +0,051 → +0,012 R/trade (verschil −0,039, t −3,2), W3 en
+  willekeurig n.s. negatief; winst% stijgt overal (G1 51→58, W3 43→71, willekeurig 39→74). G1 handelt pas vr 19-12 —
+  eigenaar beslist of G1 wordt uitgezonderd.

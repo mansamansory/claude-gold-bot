@@ -237,6 +237,16 @@ class MT5Adapter(BrokerAdapter):
         return OrderResult(ok, "FILLED" if ok else "REJECTED", pos.ticket, r.price, r.volume,
                            r.retcode, r.comment)
 
+    def modify_sl(self, pos: Position, sl: float) -> OrderResult:
+        """Alleen de stop-loss van een BESTAANDE botpositie verplaatsen (TP blijft gelijk)."""
+        req = {"action": self.mt5.TRADE_ACTION_SLTP, "symbol": self.symbol, "position": pos.ticket,
+               "sl": float(sl), "tp": float(pos.tp or 0.0), "magic": pos.magic}
+        r = self.mt5.order_send(req)
+        if r is None:
+            return OrderResult(False, "UNKNOWN", message=str(self.mt5.last_error()))
+        ok = r.retcode == self.mt5.TRADE_RETCODE_DONE
+        return OrderResult(ok, "MODIFIED" if ok else "REJECTED", pos.ticket, retcode=r.retcode, message=r.comment)
+
     def closed_trade(self, ticket: int) -> ClosedTrade | None:
         deals = self.mt5.history_deals_get(position=ticket)
         if not deals:

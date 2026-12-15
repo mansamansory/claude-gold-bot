@@ -45,6 +45,10 @@ class BrokerAdapter(ABC):
     @abstractmethod
     def close_position(self, pos: Position, comment: str) -> OrderResult: ...
 
+    def modify_sl(self, pos: Position, sl: float) -> OrderResult:
+        """Stop-loss van een bestaande positie verplaatsen; standaard niet ondersteund."""
+        return OrderResult(False, "UNSUPPORTED", pos.ticket)
+
     def eurusd(self) -> float | None:
         """EURUSD-koers; standaard onbekend (sim/test)."""
         return None

@@ -80,6 +80,10 @@ class Engine:
             from strategy.ai_trader import AITrader
             self.ai = AITrader(cfg.get("ai_trader", {}), db, tg, cfg.get("secrets", {}).get("ANTHROPIC_API_KEY"))
             self.strategy.ai = self.ai
+        self.lock = None
+        if cfg.get("winststop", {}).get("enabled", False):
+            from strategy.winststop import ProfitLock
+            self.lock = ProfitLock(db, cfg["winststop"])
         self.guard = None
         if self.ai is not None and cfg.get("winstbescherming", {}).get("enabled", False):
             from strategy.winstbescherming import ProfitGuard
@@ -316,6 +320,21 @@ class Engine:
                     self.ai.learner.tick_open(now, m15)
                 except Exception:
                     log.exception("AI-leerlus mislukt")
+            if self.lock is not None and self.mode == "AUTO_DEMO" and positions:
+                try:   # meebewegende winststop (regel eigenaar 15-12): ≥ €60 → stop op +€50, daarna 70% van de piek
+                    eur = self.broker.eurusd() if hasattr(self.broker, "eurusd") else None
+                    for pos, sl, why in self.lock.plan(positions, tick, eur, self.spec):
+                        r = self.broker.modify_sl(pos, sl)
+                        self.db.event("INFO" if r.ok else "WARNING", "WINSTSTOP",
+                                      f"ticket {pos.ticket} {pos.sl} → {sl} {r.status}: {why}")
+                        if r.ok and self._first_lock(pos.ticket):
+                            self.tg.send(f"{M.HEADER}\n\n🔒 Winst vastgezet ({self._legs_name(pos)})\n"
+                                         f"{pos.side} {pos.volume} @ {pos.price_open:.2f} · stop → {sl:.2f}\n{why}")
+                    positions = self.broker.positions(self.magic)
+                    legs_now = self._legs(positions)
+                except Exception as e:
+                    log.exception("Winststop mislukt")
+                    self.db.event("WARNING", "WINSTSTOP_FOUT", repr(e))
             if self.guard is not None and self.mode == "AUTO_DEMO" and positions:
                 try:   # winstbescherming AI-posities (regel eigenaar 15-12): ≥ €50 netto + aanwijzing + M1-bevestiging
                     eur = self.broker.eurusd() if hasattr(self.broker, "eurusd") else None
@@ -663,6 +682,19 @@ class Engine:
             self.db.set("day", day)
             self.db.set("day_start_equity", equity)
 
+    def _first_lock(self, ticket: int) -> bool:
+        """Eén Telegram-bericht per positie (eerste keer vastzetten); latere stapjes alleen in de log."""
+        key = f"ws_gemeld_{ticket}"
+        if self.db.get(key):
+            return False
+        self.db.set(key, True)
+        return True
+
+    @staticmethod
+    def _legs_name(pos) -> str:
+        parts = (pos.comment or "").split("-")
+        return parts[1] if len(parts) >= 3 else "bot"
+
     def _ai_unlimited(self) -> bool:
         """Besluit eigenaar 15-12-2026: AI-instappen onbeperkt → AI-orders tellen niet mee voor max_trades_per_day
         (die geldt dan alleen voor G1/W3/R). Grenzen die blijven: rem AI, 15% drawdown, 2%/trade, 1 AI-positie."""
@@ -701,6 +733,9 @@ class Engine:
                 leg, r = self._leg_and_r(t)
                 if self.guard is not None:
                     self.guard.forget(t.ticket)
+                if self.lock is not None:
+                    self.lock.forget(t.ticket)
+                    self.db._x("DELETE FROM state WHERE key=?", (f"ws_gemeld_{t.ticket}",))
                 self.tg.send(M.closed_msg(t, self.is_demo, leg, r))
                 if self.ai is not None:   # besluit eigenaar 15-12: na elke gesloten positie direct een nieuw instapmoment zoeken
                     self.ai.trigger(utc_now(), {"poot": leg, "richting": t.side, "resultaat_r": r,

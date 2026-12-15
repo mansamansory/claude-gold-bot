@@ -242,5 +242,15 @@
     "enabled": true,
     "drempel_eur": 50.0,
     "terugval": 0.3
+  },
+  "winststop": {
+    "_uitleg": "Regel eigenaar 15-12-2026: ALLE botposities (G1/W3/R/AI, nooit handmatig). Vanaf €60 netto winst gaat de stop bij de broker naar +€50 netto; groeit de winst, dan schuift de stop mee en houdt 70% van de hoogste netto winst vast. Nooit terug, TP blijft.",
+    "enabled": true,
+    "activeren_eur": 60.0,
+    "vastzetten_eur": 50.0,
+    "meenemen_deel": 0.7,
+    "min_stap_prijs": 0.2,
+    "poten": null,
+    "_poten": "null = alle botposities (keuze eigenaar). Backtest 15-12: G1 verliest met de regel −0,039 R/trade (t −3,2) — G1 handelt pas weer vr 19-12 15:00 NL; eigenaar beslist of G1 uitgezonderd wordt (bv. [\"AI\",\"R\",\"W3\"])."
   }
 }

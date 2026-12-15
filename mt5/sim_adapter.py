@@ -66,6 +66,14 @@ class SimBroker(BrokerAdapter):
         self.sim_close(pos.ticket, self._tick.bid if pos.side == BUY else self._tick.ask, "BOT")
         return OrderResult(True, "FILLED", pos.ticket)
 
+    def modify_sl(self, pos, sl):
+        from dataclasses import replace
+        if pos.ticket not in self._pos:
+            return OrderResult(False, "REJECTED", pos.ticket)
+        self._pos[pos.ticket] = replace(self._pos[pos.ticket], sl=sl)
+        self.sl_changes = getattr(self, "sl_changes", []) + [(pos.ticket, sl)]
+        return OrderResult(True, "MODIFIED", pos.ticket)
+
     def sim_close(self, ticket: int, price: float, reason: str):
         p = self._pos.pop(ticket)
         sign = 1 if p.side == BUY else -1
