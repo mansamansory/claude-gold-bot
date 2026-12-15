@@ -1356,3 +1356,10 @@ Tests 223 OK.
   slot; sqlite3 hergebruikt voorbereide queries, dus gelijktijdige lezers verstoren elkaar. Stresstest: oude verbinding
   128 kapotte resultaten, nieuwe data/db.SafeConnection (query + ophalen onder één slot) 0. Ook de hub beschermd.
   tests/test_db_threads.py. 305 tests OK.
+- 15-12 17:50 NL **afrondingsfout AI opgelost** (GETEST): doel = 1,5× stop viel door afronding 1 cent onder de grens
+  (bv. 16,60 < 1,5 × 11,07) → geldig voorstel werd stil NIETS en niet gemeten (vandaag 23×). Doel nu uit de afgeronde
+  stop, naar boven afgerond, en grenscontrole met 1 cent marge. Getest op 17.000 koersen × alle stop/doel-combinaties.
+- Live geverifieerd na herstart: minimumstop werkt (AI-stop $18,44 i.p.v. $11), nieuws-meting legde de goudreactie op
+  PPI 15-12 13:30Z vast (−0,19% / −0,47% / −0,65% na 5/15/60 min), EURUSD-download loopt (2026 eerst).
+- Let op (gezien live): de 3e AI-positie werd geweigerd door MARGE (nodig 7.730, vrij 3.668). Met de hefboom van dit
+  demo-account zijn 5 AI-posities van 0,10–0,12 lot in de praktijk niet haalbaar; de risicocontrole blokkeert correct.

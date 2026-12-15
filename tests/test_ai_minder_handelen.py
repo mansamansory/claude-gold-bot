@@ -69,3 +69,26 @@ class MinderHandelenTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AfrondingTest(unittest.TestCase):
+    def test_target_1_5x_never_rejected_by_rounding(self):
+        from strategy.ai_learning import proposal
+        from strategy.ai_trader import normalize, validate
+        bad = 0
+        for cents in range(300000, 420000, 7):            # koersen 3000-4200
+            price = cents / 100
+            for stop in ("klein", "middel", "groot"):
+                for x in (1.5, 2, 3, 4):
+                    d = normalize({"actie": "SELL", "voorkeur": "SELL", "stop": stop, "doel_x": x, "vertrouwen": 0.8,
+                                   "reden": "t"}, price)
+                    if validate(d, price, 0.6)["actie"] != "SELL" or proposal(d, price) is None:
+                        bad += 1
+        self.assertEqual(bad, 0)
+
+    def test_log_example_from_pc(self):
+        from strategy.ai_learning import proposal
+        from strategy.ai_trader import validate
+        d = {"actie": "SELL", "voorkeur": "BUY", "sl_afstand_usd": 18.44, "tp_afstand_usd": 27.65, "vertrouwen": 0.7}
+        self.assertIsNotNone(proposal(d, 3688.0))            # 1 cent afrondingsverschil mag geen meting kosten
+        self.assertEqual(validate(d, 3688.0, 0.6)["actie"], "SELL")

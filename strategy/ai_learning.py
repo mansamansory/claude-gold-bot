@@ -85,7 +85,7 @@ def proposal(d: dict | None, price: float) -> dict | None:
         sl, tp = float(d.get("sl_afstand_usd", 0)), float(d.get("tp_afstand_usd", 0))
     except (TypeError, ValueError):
         return None
-    if not price or not (0.0025 * price <= sl <= 0.008 * price) or not (1.5 * sl <= tp <= 5 * sl):
+    if not price or not (0.0025 * price <= sl <= 0.008 * price) or not (1.5 * sl - 0.011 <= tp <= 5 * sl + 0.011):
         return None
     return {"voorstel": side, "sl_v": round(sl, 2), "tp_v": round(tp, 2)}
 

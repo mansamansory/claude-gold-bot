@@ -14,6 +14,7 @@ Wat de AI NIET kan (afgedwongen in code, niet in de prompt):
 from __future__ import annotations
 
 import json
+import math
 import logging
 import re
 import threading
@@ -92,7 +93,10 @@ def normalize(d: dict | None, price: float) -> dict | None:
     except (TypeError, ValueError):
         x = 2.0
     x = min(4.0, max(1.5, x))
-    return {**d, "sl_afstand_usd": round(pct * price, 2), "tp_afstand_usd": round(pct * price * x, 2)}
+    sl = round(pct * price, 2)
+    # doel uit de AFGERONDE stop en naar boven afronden: anders viel 1,5× net onder de grens (16,60 < 1,5 × 11,07)
+    # en werd een geldig voorstel stil NIETS en niet gemeten (gezien op de pc 15-12: 23× 'niet meetbaar')
+    return {**d, "sl_afstand_usd": sl, "tp_afstand_usd": math.ceil(round(sl * x * 100, 6)) / 100}
 
 
 def parse_decision(text: str) -> dict | None:
@@ -125,7 +129,7 @@ def validate(d: dict | None, price: float, min_conf: float) -> dict:
         return {"actie": "NIETS", "reden": f"vertrouwen {conf:.2f} < {min_conf}: {reden}", "vertrouwen": conf}
     if not (0.0025 * price <= sl <= 0.008 * price):
         return {"actie": "NIETS", "reden": f"stop {sl:.2f} buiten 0,25-0,8% van de prijs", "vertrouwen": conf}
-    if not (1.5 * sl <= tp <= 5 * sl):
+    if not (1.5 * sl - 0.011 <= tp <= 5 * sl + 0.011):
         return {"actie": "NIETS", "reden": f"doel {tp:.2f} niet 1,5-5x de stop", "vertrouwen": conf}
     return {"actie": a, "sl": round(sl, 2), "tp": round(tp, 2), "vertrouwen": conf, "reden": reden}
 
