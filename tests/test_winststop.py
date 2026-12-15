@@ -75,6 +75,12 @@ class LockMathTest(unittest.TestCase):
         self.assertEqual(lock(enabled=False).plan([pos(profit=99.0)], NS(bid=2008, ask=2008.2), None, SPEC), [])
 
 
+class SettingsTest(unittest.TestCase):
+    def test_g1_excluded_by_owner(self):
+        d = json.loads((Path(__file__).resolve().parents[1] / "config" / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(d["winststop"]["poten"]), ["AI", "R", "W3"])
+
+
 class EngineLockTest(unittest.TestCase):
     def test_engine_moves_stops_for_all_bot_legs_only(self):
         import tests.test_multi_leg as T

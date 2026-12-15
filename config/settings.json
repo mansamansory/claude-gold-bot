@@ -250,7 +250,11 @@
     "vastzetten_eur": 50.0,
     "meenemen_deel": 0.7,
     "min_stap_prijs": 0.2,
-    "poten": null,
-    "_poten": "null = alle botposities (keuze eigenaar). Backtest 15-12: G1 verliest met de regel −0,039 R/trade (t −3,2) — G1 handelt pas weer vr 19-12 15:00 NL; eigenaar beslist of G1 uitgezonderd wordt (bv. [\"AI\",\"R\",\"W3\"])."
+    "poten": [
+      "AI",
+      "R",
+      "W3"
+    ],
+    "_poten": "Besluit eigenaar 15-12-2026 12:32: G1 BUITEN de winststop (backtest: kost G1 −0,039 R/trade, t −3,2; G1-voorsprong zit in het vasthouden over het weekend). Geldt voor AI, R en W3."
   }
 }

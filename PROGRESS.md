@@ -1295,3 +1295,4 @@ Tests 223 OK.
 - Backtest (research/winststop_effect.py): G1 zoals live +0,051 → +0,012 R/trade (verschil −0,039, t −3,2), W3 en
   willekeurig n.s. negatief; winst% stijgt overal (G1 51→58, W3 43→71, willekeurig 39→74). G1 handelt pas vr 19-12 —
   eigenaar beslist of G1 wordt uitgezonderd.
+- 12:32 NL besluit eigenaar: G1 BUITEN de winststop (winststop.poten = AI, R, W3).
