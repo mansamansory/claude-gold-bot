@@ -45,6 +45,10 @@ class BrokerAdapter(ABC):
     @abstractmethod
     def close_position(self, pos: Position, comment: str) -> OrderResult: ...
 
+    def margin_per_lot(self, side: str) -> float | None:
+        """Benodigde marge voor 1,0 lot (valuta van het account); None = onbekend (geen margebeperking op maat)."""
+        return None
+
     def modify_sl(self, pos: Position, sl: float) -> OrderResult:
         """Stop-loss van een bestaande positie verplaatsen; standaard niet ondersteund."""
         return OrderResult(False, "UNSUPPORTED", pos.ticket)

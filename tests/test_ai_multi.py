@@ -61,13 +61,18 @@ class ConfigCapTest(unittest.TestCase):
     def test_caps(self):
         from core.config import load_config, validate
         cfg = load_config()
-        self.assertEqual(cfg["ai_trader"]["max_posities"], 5)
+        self.assertEqual(cfg["ai_trader"]["max_posities"], 10)            # eigenaar 15-12 15:58
+        self.assertEqual(cfg["ai_trader"]["risico_per_positie_pct"], 0.6)
         validate(cfg)
         bad = json.loads(json.dumps(cfg, default=str))
-        bad["ai_trader"]["max_posities"] = 6
+        bad["ai_trader"]["max_posities"] = 11
         with self.assertRaises(SystemExit):
             validate(bad)
-        bad["ai_trader"]["max_posities"] = 5
+        bad["ai_trader"]["max_posities"] = 10
+        bad["ai_trader"]["risico_per_positie_pct"] = 2.5
+        with self.assertRaises(SystemExit):
+            validate(bad)
+        bad["ai_trader"]["risico_per_positie_pct"] = 0.6
         bad["ai_trader"]["max_risico_totaal_pct"] = 8
         with self.assertRaises(SystemExit):
             validate(bad)
@@ -127,6 +132,60 @@ class EngineAIMultiTest(unittest.TestCase):
         e._handle_signal(Signal(CLOSE, "AI sluit", meta={"leg": "AI"}), b.tick(), b.account(), ps, None)
         left = {p.ticket for p in b.positions(e.magic)}
         self.assertEqual(left, {400})
+
+
+class TenSmallPositionsTest(unittest.TestCase):
+    """Eigenaar 15-12 15:58: 'AI mag ook 10 posities openen van kleinere marges'."""
+
+    def make(self, margin_per_lot=None):
+        import tests.test_multi_leg as T
+        cfg = json.loads(json.dumps(T.CFG))
+        cfg["ai_trader"] = {"enabled": False, "max_posities": 10, "max_risico_totaal_pct": 6.0, "max_per_dag": 0,
+                            "risico_per_positie_pct": 0.6, "marge_reserve_pct": 20}
+        cfg["risk"]["max_volume_lots"] = 0.12
+        with mock.patch.object(T, "CFG", cfg):
+            e, b = T.EngineMultiLegTest.make(None)
+        b.sim_margin_per_lot = margin_per_lot
+        from strategy.regime_r import RegimeR
+        with mock.patch.object(RegimeR, "entry_allowed", staticmethod(lambda slot: (False, "test"))):
+            self.assertTrue(e.startup())
+        return e, b
+
+    def fire(self, e, b):
+        ps = b.positions(e.magic)
+        acc = b.account()
+        sig = Signal(SELL, "test", datetime.now(timezone.utc), 2000.0, 2010.0, 1980.0, {"leg": "AI"})
+        e._handle_signal(sig, b.tick(), acc, ps, e._risk_ctx(acc, ps, b.tick(), "OPEN", datetime.now(timezone.utc)))
+
+    def test_ten_positions_each_small_total_within_6pct_eleventh_refused(self):
+        e, b = self.make()
+        eq = b.account().equity
+        for k in range(12):
+            self.fire(e, b)
+        ai = e._ai_positions(b.positions(e.magic))
+        self.assertEqual(len(ai), 10)                                       # elfde en twaalfde geweigerd
+        for p in ai:
+            self.assertLessEqual(RiskManager.open_risk_pct([p], eq, e.spec), 0.6 + 1e-6)   # elk ≤ 0,6%
+        self.assertLessEqual(RiskManager.open_risk_pct(ai, eq, e.spec), 6.0 + 1e-6)        # samen ≤ 6%
+
+    def test_lot_shrinks_to_free_margin_and_keeps_buffer(self):
+        eq = 10000.0
+        # 1 lot kost 80.000 marge (zoals live, hefboom ~1:4): vrij 10.000, buffer 20% = 2.000 → ruimte 8.000 → 0,10 lot
+        e, b = self.make(margin_per_lot=80000.0)
+        b.equity = eq
+        acc = b.account()
+        vol, money, why = e._fit_margin(SELL, 0.30, 300.0, acc, 2000.0, 2010.0)
+        self.assertAlmostEqual(vol, 0.10)
+        self.assertAlmostEqual(money, 100.0)                                 # risico schaalt mee omlaag
+        # te weinig ruimte voor zelfs 0,01 lot → geen order, duidelijke reden
+        b.equity = 900.0                                                       # ruimte 720 < 800 (0,01 lot)
+        vol, _, why = e._fit_margin(SELL, 0.05, 50.0, b.account(), 2000.0, 2010.0)
+        self.assertIsNone(vol)
+        self.assertIn("te weinig vrije marge", why)
+
+    def test_unknown_margin_changes_nothing(self):
+        e, b = self.make(None)
+        self.assertEqual(e._fit_margin(SELL, 0.05, 50.0, b.account(), 2000.0, 2010.0), (0.05, 50.0, "OK"))
 
 
 if __name__ == "__main__":

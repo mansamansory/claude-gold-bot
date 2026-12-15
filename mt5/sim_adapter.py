@@ -50,7 +50,14 @@ class SimBroker(BrokerAdapter):
     def candles(self, tf, count): return self._candles.get(tf, [])[-count:]
     def positions(self, magic): return [p for p in self._pos.values() if p.magic == magic]
     def manual_positions(self, bot_magic): return [p for p in self._pos.values() if p.magic != bot_magic]
-    def check_margin(self, side, volume): return True, "sim"
+    def check_margin(self, side, volume):
+        mpl = getattr(self, "sim_margin_per_lot", None)
+        if mpl and self.account().margin_free < mpl * volume:
+            return False, f"Onvoldoende marge (nodig {mpl * volume:.2f}, vrij {self.account().margin_free:.2f})"
+        return True, "sim"
+
+    def margin_per_lot(self, side):
+        return getattr(self, "sim_margin_per_lot", None)
 
     def market_order(self, side, volume, sl, tp, magic, comment):
         self.sent_orders.append(dict(side=side, volume=volume, sl=sl, tp=tp, comment=comment))

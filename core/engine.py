@@ -830,7 +830,8 @@ class Engine:
         sl, tp = self._levels(sig, price)
         ai_pct = None
         if sig.meta.get("leg") == "AI":
-            # besluit eigenaar 15-12-2026: max 5 AI-posities, samen max 6% risico; extra posities kleiner, nooit groter
+            # besluit eigenaar 15-12-2026: max 5 (15:58: 10) AI-posities, samen max 6% risico, elke positie klein
+            # (risico_per_positie_pct) en passend in de vrije marge; nooit groter dan een normale 2%-positie
             ac = self.cfg.get("ai_trader", {})
             mine = self._ai_positions(positions)
             # het plafond van 3 geldt voor G1/W3/R; de AI heeft een eigen plafond
@@ -841,8 +842,10 @@ class Engine:
             if left < 0.2:
                 decision.reasons.append(f"AI-risicoplafond bereikt (nog {max(0.0, left):.2f}% vrij)")
             decision.allowed = not decision.reasons
-            ai_pct = max(0.0, left)
+            ai_pct = max(0.0, min(left, float(ac.get("risico_per_positie_pct", left))))
         vol, risk_money, why = self.risk.position_size(acc.equity, price, sl, self.spec, ai_pct)
+        if sig.meta.get("leg") == "AI" and vol is not None:
+            vol, risk_money, why = self._fit_margin(sig.action, vol, risk_money, acc, price, sl)
         if not decision.allowed or vol is None:
             reasons = decision.reasons + ([] if vol is not None else [why])
             self.db.signal(sig, mode, "GEBLOKKEERD: " + "; ".join(reasons))
@@ -862,6 +865,26 @@ class Engine:
 
         # ---- AUTO_DEMO
         self._execute(sig, vol, sl, tp, risk_pct, mode)
+
+    def _fit_margin(self, side, vol, risk_money, acc, price, sl):
+        """AI-positie verkleinen tot ze in de vrije marge past, met een vaste buffer (eigenaar 15-12: 10 kleine
+        posities). Buffer = ai_trader.marge_reserve_pct van het vermogen blijft altijd vrij (geen gedwongen sluiting)."""
+        mpl = self.broker.margin_per_lot(side)
+        if not mpl:
+            return vol, risk_money, "OK"
+        reserve = acc.equity * float(self.cfg.get("ai_trader", {}).get("marge_reserve_pct", 20)) / 100
+        room = acc.margin_free - reserve
+        step = self.spec.volume_step or 0.01
+        fit = int(max(0.0, room) / mpl / step + 1e-9) * step
+        vmin = max(self.spec.volume_min, 0.01)
+        if fit < vmin - 1e-9:
+            return None, 0.0, (f"te weinig vrije marge voor nog een AI-positie (vrij {acc.margin_free:.0f}, buffer "
+                               f"{reserve:.0f}, nodig {mpl * vmin:.0f} voor {vmin} lot)")
+        if fit < vol:
+            per_lot = risk_money / vol
+            vol = round(fit, 2)
+            return vol, vol * per_lot, "OK (verkleind voor marge)"
+        return vol, risk_money, "OK"
 
     def _execute(self, sig: Signal, vol, sl, tp, risk_pct, mode: str) -> bool:
         """Plaatst een marktorder met verplichte SL/TP en verifieert die bij de broker. Alleen demo."""

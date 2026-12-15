@@ -209,6 +209,14 @@ class MT5Adapter(BrokerAdapter):
                     magic=magic, comment=comment[:31], type_time=self.mt5.ORDER_TIME_GTC,
                     type_filling=self._filling(), **extra)
 
+    def margin_per_lot(self, side: str) -> float | None:
+        t = self.mt5.symbol_info_tick(self.symbol)
+        if not t:
+            return None
+        typ = self.mt5.ORDER_TYPE_BUY if side == BUY else self.mt5.ORDER_TYPE_SELL
+        m = self.mt5.order_calc_margin(typ, self.symbol, 1.0, t.ask if side == BUY else t.bid)
+        return float(m) if m and m > 0 else None
+
     def check_margin(self, side: str, volume: float) -> tuple[bool, str]:
         r = self.mt5.order_check(self._request(side, volume, 0, "check"))
         if r is None:

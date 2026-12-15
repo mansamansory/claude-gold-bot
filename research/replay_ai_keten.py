@@ -9,7 +9,7 @@ positie → winstbescherming → sluiten → direct opnieuw kijken → schaduwsc
 Gecontroleerde regels (invarianten); elke overtreding wordt geteld en getoond:
  I1 geen enkele fout/uitzondering in de keten;
  I2 elk uitgevoerd AI-besluit ('instap') heeft BUY/SELL, vertrouwen ≥ minimum, stop 0,25–0,8% en doel 1,5–5× de stop;
- I3 nooit meer AI-posities dan ai_trader.max_posities (5) tegelijk;
+ I3 nooit meer AI-posities dan ai_trader.max_posities (10) tegelijk; elke AI-positie ≤ 0,6% risico;
  I9 geen AI-stop kleiner dan 0,5% (min_stop middel) en geen AI-instap binnen 60 min na een AI-verlies;
  I8 alle open AI-posities samen nooit meer dan 6% risico; geen enkele positie groter dan een normale 2%-positie;
  I4 vaste kijkmomenten max 4 per uur; extra 'na_sluiting'-vragen minstens 10 minuten uit elkaar;
@@ -116,7 +116,7 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
     tmp = Path(tempfile.mkdtemp())
     db, tg = Database(tmp / "replay.sqlite"), TG()
     cfg = {"enabled": True, "provider": "anthropic", "interval_minuten": 15, "max_per_dag": 0, "min_vertrouwen": 0.6,
-           "max_posities": 5, "max_risico_totaal_pct": 6.0, "min_stop": "middel", "afkoelen_minuten": 60,
+           "max_posities": 10, "max_risico_totaal_pct": 6.0, "risico_per_positie_pct": 0.6, "min_stop": "middel", "afkoelen_minuten": 60,
            "max_calls_per_dag": 110, "leren": {"max_lessen_per_dag": 8, "min_nieuwe_metingen": 15}}
     ai = AITrader(cfg, db, tg, "nep", post=fake_model(rnd))
     guard = ProfitGuard(db, {"enabled": True, "drempel_eur": 50, "terugval": 0.3})
@@ -197,9 +197,9 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
                             viol.append(f"I9 stop kleiner dan 0,5% {now}")
                         if losses and now - losses[-1] < timedelta(minutes=59):
                             viol.append(f"I9 instap binnen afkoelperiode {now}")
-                        if len(open_pos) >= 5:
+                        if len(open_pos) >= 10:
                             viol.append(f"I3 AI gaf instap bij {len(open_pos)} posities {now}")
-                        left = 6.0 - RiskManager.open_risk_pct(open_pos, EQUITY, SPEC)
+                        left = min(0.6, 6.0 - RiskManager.open_risk_pct(open_pos, EQUITY, SPEC))
                         if left >= 0.2:
                             vol, money, _ = RM.position_size(EQUITY, sig.entry_ref, sig.sl, SPEC, left)
                             full, _, _ = RM.position_size(EQUITY, sig.entry_ref, sig.sl, SPEC)
@@ -214,7 +214,9 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
                                 stats["max_risico"] = max(stats["max_risico"], tot)
                                 if tot > 6.0 + 1e-6:
                                     viol.append(f"I8 AI-risico samen {tot:.2f}% > 6% {now}")
-                                if len(open_pos) > 5:
+                                if RiskManager.open_risk_pct([open_pos[-1]], EQUITY, SPEC) > 0.6 + 1e-6:
+                                    viol.append(f"I3 positie boven 0,6% {now}")
+                                if len(open_pos) > 10:
                                     viol.append(f"I3 {len(open_pos)} AI-posities {now}")
                     elif sig.action == "CLOSE" and open_pos:
                         for p in open_pos:

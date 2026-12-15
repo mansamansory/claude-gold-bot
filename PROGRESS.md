@@ -1367,3 +1367,7 @@ Tests 223 OK.
   /api/ticks (Server-Sent Events). Eén lezer (TickFeed) kijkt elke 0,15 s in MT5 en stuurt alleen NIEUWE koersen naar
   alle open dashboards (pc + telefoon); de laatste candle beweegt per tick mee (hoog/laag/slot, nieuwe candle op de
   grens). Markers/posities/status blijven elke 5 s herladen. Verbinding herstelt zichzelf. tests/test_dashboard_ticks.py.
+- 15-12 18:40 NL **AI max 10 posities 'van kleinere marges'** (besluit eigenaar 15:58) (GETEST): max_posities 10
+  (plafond 10), risico_per_positie_pct 0,6 (samen blijft max 6%), en de lot past zich vooraf aan de vrije marge aan
+  met 20% van het vermogen als buffer (broker.margin_per_lot via order_calc_margin). Naspeeltest 0 overtredingen.
+  Effect (geen voorsprong verondersteld): slechtste dag −6,5% i.p.v. −15,8% bij 5 × 2%.
