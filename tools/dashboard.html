@@ -324,7 +324,21 @@ function renderArena(a) {
     <div class="row"><span>Oefentrades vandaag</span><span class="num">${a.trades_vandaag} · gem ${f(a.gem_vandaag)} R</span></div>
     <div class="row"><span>Oefentrades totaal</span><span class="num">${a.trades_totaal}</span></div>` +
     (a.top || []).map(t => `<div class="empty" style="text-align:left;margin-top:4px">#${t.id} ${t.status === "kandidaat" ? "⭐" : ""} ${t.n} trades, gem <b class="${t.gem_r >= 0 ? "ok" : "bad"}">${f(t.gem_r)} R</b><br>${esc(t.regel)}</div>`).join("") +
-    (a.laatste || []).slice(0, 5).map(t => `<div class="row"><span>${esc((t.tijd || "").slice(11, 19))} UTC · #${t.speler} ${t.side} · ${esc(t.reden)}</span><span class="num"><b class="${t.r >= 0 ? "ok" : "bad"}">${f(t.r)} R</b></span></div>`).join("");
+    (a.laatste || []).slice(0, 5).map(t => `<div class="row"><span>${esc((t.tijd || "").slice(11, 19))} UTC · #${t.speler} ${t.side} · ${esc(t.reden)}</span><span class="num"><b class="${t.r >= 0 ? "ok" : "bad"}">${f(t.r)} R</b></span></div>`).join("") +
+    renderFamilies(a.families, f);
+}
+function renderFamilies(fams, f) {
+  // tactiek-families (S1/G1/W3/R): beste variant vs basis — papier, nooit automatisch actief
+  if (!fams || !Object.keys(fams).length) return "";
+  const g = x => (x === null || x === undefined) ? "—" : f(x) + " R";
+  return `<div class="row" style="margin-top:6px"><span><b>Tactieken oefenen (beste variant vs basis)</b></span><span></span></div>` +
+    Object.entries(fams).map(([k, v]) => {
+      const b = v.basis || {}, x = v.beste;
+      return `<div class="empty" style="text-align:left;margin-top:4px"><b>${esc(k)}</b> · ${v.spelers} varianten · ${v.trades} oefentrades${v.kandidaten ? ` · ${v.kandidaten} ⭐` : ""}<br>` +
+        `basis: ${b.n || 0} trades, gem ${g(b.gem_r)}<br>` +
+        (x ? `beste #${x.id} ${x.status === "kandidaat" ? "⭐" : ""}: ${x.n} trades, gem <b class="${x.gem_r >= 0 ? "ok" : "bad"}">${g(x.gem_r)}</b>${x.vs_basis !== undefined ? ` (${f(x.vs_basis)} vs basis)` : ""}<br>${esc(x.regel)}`
+           : "nog geen variant met ≥ 3 oefentrades") + `</div>`;
+    }).join("");
 }
 async function fabriek() {
   try {

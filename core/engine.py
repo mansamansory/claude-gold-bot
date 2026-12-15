@@ -89,7 +89,7 @@ class Engine:
         self.arena = None
         if cfg.get("oefenarena", {}).get("enabled", False):
             from strategy.oefenarena import Arena
-            self.arena = Arena(db, tg, cfg["oefenarena"])   # eigenaar 15-12 20:46: 24/7 oefenen op de live koers (papier)
+            self.arena = Arena(db, tg, cfg["oefenarena"], strategy_cfg=cfg.get("strategy"))   # eigenaar 15-12 20:46: 24/7 oefenen op de live koers (papier); 20:50: ook S1/G1/W3/R-families
         self.ai = None
         if hasattr(self.strategy, "evaluate_all") and cfg.get("ai_trader", {}).get("enabled") is not None:
             from strategy.ai_trader import AITrader
@@ -226,7 +226,7 @@ class Engine:
         if self.arena is not None:
             try:   # oefenen mag de bot nooit hinderen
                 from core.livefeed import _atr_m5
-                self.arena.step(now, self.live, _atr_m5(m5))
+                self.arena.step(now, self.live, _atr_m5(m5), self._arena_h1(now))
             except Exception as e:
                 log.exception("Oefenarena fout")
                 self.db.event("WARNING", "ARENA_ERROR", repr(e))
@@ -592,6 +592,17 @@ class Engine:
             return "Hoofdlus: nog geen metingen"
         return (f"Hoofdlus: gem {p['sum'] / p['n']:.0f} ms, max {p['max']:.0f} ms, {p['traag']}× > 1 s "
                 f"({p['n']} rondes)")
+
+    def _arena_h1(self, now):
+        """Afgeronde H1-candles voor de oefenarena (S1-stop, R-regime): de engine-cache, hooguit 1× per minuut ververst."""
+        if time.monotonic() - getattr(self, "_arena_h1_at", -1e9) >= 60 or "H1" not in self._tf_cache:
+            self._arena_h1_at = time.monotonic()
+            try:
+                return self._candles_cached("H1", 1000, now)
+            except Exception:
+                log.warning("Oefenarena: H1-candles niet beschikbaar", exc_info=True)
+        c = self._tf_cache.get("H1")
+        return c[1] if c else None
 
     def _candles_cached(self, tf: str, count: int, now):
         """H1/D1 alleen opnieuw ophalen bij een nieuw uur (H1: ook de eerste 3 minuten, zodat de net

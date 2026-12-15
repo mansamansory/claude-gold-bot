@@ -1437,3 +1437,19 @@ Tests 223 OK.
 - engine: matching op comment, orderticket, positie-id en broker-orderhistorie (order_lookup); blokkade bij PENDING/UNKNOWN blijft.
 - /bewijs: regel 'Orderafhandeling (30 d)' (vulgraad, niet-gevuld per categorie, slippage gem/max, deelvullingen).
 - Tests: tests/test_orderafhandeling.py (20). Nog niet op de demo-pc geverifieerd.
+
+## 15-12 ±21:30 NL — Oefenarena-families: S1, G1, W3 en R leren in de praktijk (opdracht eigenaar 20:50) — GETEST (nog niet op de pc)
+- strategy/oefenarena.py: naast de 60 vrije spelers (familie 'vrij') per tactiek een familie van 8 varianten
+  (oefenarena.familie_spelers). Basis = huidige regels uit code/config (family_seeds; S1 uit s1_observer.py,
+  G1/W3 uit weekend_g1_w3.py + strategy.g1_sl_pct/w3_sl_pct/g1w3_reward_risk, R uit regime_r.py + r_*), plus spiegel
+  (andere richting) en gemuteerde buren (instapuur ±15-60 min, duur, stop, doel; R: EMA-paar, max duur).
+- Gebeurtenis-gebaseerd op de live tickstroom: S1/G1/W3 stappen in bij de eerste verse tick (≤ 2 min oud) in hun
+  venster (S1 in servertijd via de brokerregel in core/timeutil, G1/W3 in NY-tijd), uit op wandklok-tijd/stop/doel.
+  R: omslag op afgeronde H1 (engine geeft H1-cache mee, max 1×/min ververst), instap ≤ 5 min na het slot, uit bij
+  volgende omslag/stop/doel/max duur/vr 16:30 NY. G1/W3 handelen max 1×/week per variant → oordeel duurt maanden.
+- Evolutie elke 4 u binnen de familie: zwakste negatieve variant (≥ 8 trades, familie_min_trades) eruit, mutatie van
+  de beste erbij. Basis blijft altijd (nooit vervangen, nooit kandidaat). Kandidaat → bevroren → oordeel op 30
+  vooruit-trades; NOOIT automatisch actief. Echte poten, S1-observatie en risicoplafonds ongewijzigd. Papier.
+- DB-migratie: arena_spelers krijgt kolommen familie (standaard 'vrij') en basis via ALTER TABLE.
+- Status/dashboard/telefoon/dagrapport: per tactiek 'beste variant vs basis'.
+- Tests: tests/test_oefenarena_families.py (22); volledige suite 373 GESLAAGD.

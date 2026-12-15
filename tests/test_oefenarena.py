@@ -39,10 +39,11 @@ class ArenaTest(unittest.TestCase):
         return pid
 
     def test_population_created_and_persisted(self):
-        n = self.db.conn.execute("SELECT COUNT(*) FROM arena_spelers WHERE status='actief'").fetchone()[0]
+        n = self.db.conn.execute("SELECT COUNT(*) FROM arena_spelers WHERE status='actief' AND familie='vrij'").fetchone()[0]
         self.assertEqual(n, 6)
         b = Arena(self.db, self.tg, {"spelers": 6}, seed=2)          # herstart: zelfde spelers terug
-        self.assertEqual(len(b.players), 6)
+        self.assertEqual(len(b.players), len(self.a.players))
+        self.assertEqual(len(b._fam_players("vrij")), 6)
 
     def test_buy_hits_target_tick_precise_with_costs(self):
         pid = self.one_player({"voorwaarden": [["k1", ">", 0.5]], "richting": "BUY", "stop_pct": 0.0025,
@@ -105,12 +106,13 @@ class ArenaTest(unittest.TestCase):
         self.assertIn("alleen met jouw akkoord", self.tg.sent[-1])
 
     def test_evolution_replaces_losers(self):
-        ids = list(self.a.players)
+        ids = [p["id"] for p in self.a._fam_players("vrij")]
         for i, pid in enumerate(ids):
             self.db._x("UPDATE arena_spelers SET n=12, som_r=? WHERE id=?", (1.2 if i < 2 else -3.0, pid))
         self.a.last_evolve = (T0 - timedelta(hours=5)).isoformat()
         self.a._maybe_evolve(T0)
-        rows = dict(self.db.conn.execute("SELECT status, COUNT(*) FROM arena_spelers GROUP BY status").fetchall())
+        rows = dict(self.db.conn.execute("SELECT status, COUNT(*) FROM arena_spelers WHERE familie='vrij' "
+                                         "GROUP BY status").fetchall())
         self.assertGreaterEqual(rows.get("verdronken", 0), 1)
         self.assertEqual(rows["actief"], 6)
 
@@ -125,7 +127,7 @@ class ArenaTest(unittest.TestCase):
 
     def test_status_for_dashboard(self):
         st = self.a.status(T0)
-        self.assertEqual(st["spelers"], 6)
+        self.assertEqual(st["spelers"], 6 + 4 * 8)                   # 6 vrij + 4 tactiek-families × 8
         json.dumps(st)
 
 
