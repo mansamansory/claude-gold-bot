@@ -112,3 +112,22 @@ class EngineNewsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HostSpacingTest(unittest.TestCase):
+    def test_requests_to_same_host_are_spaced(self):
+        import time as _t
+        from news.feed import NewsService
+        calls = []
+
+        def fetch(url):
+            calls.append((url, _t.time()))
+            if "kalender" in url or "cal" in url:
+                return b"[]"
+            return b"<rss><channel></channel></rss>"
+        cfg = {"calendar_url": "https://cal.example/x.json", "seconden_tussen_zelfde_host": 0.3,
+               "rss_feeds": [{"name": f"G{i}", "url": f"https://news.google.com/rss/{i}"} for i in range(3)]}
+        NewsService(cfg, fetch=fetch).refresh()
+        g = [t for u, t in calls if "news.google.com" in u]
+        self.assertEqual(len(g), 3)
+        self.assertTrue(all(b - a >= 0.29 for a, b in zip(g, g[1:])))

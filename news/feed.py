@@ -129,6 +129,8 @@ class NewsService:
         self._skip_until: dict[str, float] = {}   # bron → tijdstip (time.time) tot wanneer overslaan
         self._refused: dict[str, int] = {}        # bron → aantal opeenvolgende 401/403-weigeringen
         self._fetched_at: dict[str, float] = {}   # bron → laatste geslaagde ophaling (voor min_minutes per bron)
+        self._host_last: dict[str, float] = {}    # host → laatste verzoek (spreiding per host)
+        self._host_gap = float(self.cfg.get("seconden_tussen_zelfde_host", 4))
         self._cache: dict[str, list] = {}         # bron → koppen van de laatste ophaling
 
     BACKOFF_S = 3600   # na 'te veel aanvragen' (HTTP 429) of serverfout een bron 60 min overslaan
@@ -170,6 +172,11 @@ class NewsService:
                 if fresh:                         # bron wil niet vaker dan min_minutes bevraagd worden (Google: 429)
                     items = self._cache.get(src["name"], [])
                 else:
+                    host = src["url"].split("/")[2] if "://" in src["url"] else ""
+                    wait = self._host_gap - (time.time() - self._host_last.get(host, 0))
+                    if wait > 0:                  # niet alle Google-zoekvragen tegelijk (gaf HTTP 429 op 15-12)
+                        time.sleep(wait)
+                    self._host_last[host] = time.time()
                     items = parse_rss(self._get(src["name"], src["url"]), src["name"])
                     self._fetched_at[src["name"]], self._cache[src["name"]] = time.time(), items
                 for h in items:

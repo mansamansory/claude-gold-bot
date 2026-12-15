@@ -1279,3 +1279,5 @@ Tests 223 OK.
 - Keten-naspeeltest (research/replay_ai_keten.py; tests/test_replay_keten.py): 8 weken 2025, 3.628 besluiten,
   313 instappen, 45× winstbescherming, 7 werkboekversies, nep-model met onzin/kapotte JSON: 0 overtredingen (I1-I7).
 - Tests: alle groen (zie commit).
+- 11:31 NL herstart OK; eerste AI-besluit met nieuw marktbeeld 11:32 (geen fouten). Google News gaf HTTP 429 bij de
+  opstart-burst → nieuws spreidt nu verzoeken per host (4 s; news.seconden_tussen_zelfde_host).
