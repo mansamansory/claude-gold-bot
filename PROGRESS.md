@@ -1402,3 +1402,13 @@ Tests 223 OK.
 - Commits 2203c50, f2da12a; md5 op de pc OK; herstart 20:24 NL; eerste besluiten met kansenlijst zichtbaar, SELL-rem actief.
 - Veiligheidsstop blijft staan (alleen eigenaar heft op).
 
+
+## 15-12 20:40–20:47 NL — Live-feed: elke tick (ms) voor engine, AI en dashboard (opdracht eigenaar 20:37) — GEVERIFIEERD op de pc
+- core/livefeed.py: engine haalt per lusronde ALLE ticks op (MT5 copy_ticks_from, brontijd ms → UTC), geen tick overgeslagen;
+  lopende candles M1/M5/M15/H1 uit ticks; actuele trend 1m/5m/15m/1u/4u (verandering vs ATR → OP/NEER/VLAK; 'kort'/'middellang').
+  Vangnet: sluit de tickgeschiedenis niet aan, dan terugval op laatste koers (gelogd).
+- AI-marktbeeld: 'actuele_trend' + 'lopende_candles' (ook het nog open uur); omslag van de korte trend → AI kijkt direct
+  (min. 10 min tussen extra vragen); max_calls_per_dag 110 → 200 (lokaal model, gratis).
+- Dashboard + telefoon: paneel 'Actuele trend (elke tick)', laatste tick in NL-tijd tot op de ms.
+- Live gecontroleerd 20:46: tickstroom actief (3.198 ticks bij start), ~210 ticks/min, laatste tick 0,8–1,6 s oud, lopend uur 3.883 ticks.
+- Commit 291e75a; md5 op de pc OK.
