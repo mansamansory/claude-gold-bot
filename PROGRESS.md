@@ -1304,3 +1304,13 @@ Tests 223 OK.
 - Tests: tests/test_ai_multi.py (risicoverdeling, 6e positie geweigerd, SLUIT alleen AI) — 286 tests OK. GETEST.
 - Keten-naspeeltest 8 weken (6-1 t/m 1-3-2025, nepmodel): 3639 besluiten, 456 instappen, max 5 AI-posities tegelijk, hoogste AI-risico samen 5,99%, 0 overtredingen (I3 max 5, I8 ≤ 6% en geen te grote lots).
 - Effectstudie (research/ai_meerdere_posities_effect.py, catalogus): zonder instapvoorsprong versnelt stapelen het verlies; bij 'koppige' richting raakt de −15%-stop na ~4 weken i.p.v. ~20. Eigenaar gemeld; de −15%-drawdownstop blijft de vangrail.
+
+## 15-12 14:30 NL: ronde 14 — onderzoek naar een echte instapvoorsprong (verzoek eigenaar 13:54)
+- Vooraf vastgelegd (commit bca2c62, research/prereg_ronde14_voorsprong.md), één run, teller 149 (vereiste t 3,59).
+- Uitslag: 0 van 5 geslaagd (zie catalogus). Belangrijkste: de AI-kernregel 'mee met het uurregime' heeft op 23 jaar
+  géén voorsprong (−0,025 R, t −3,2 = precies de kosten). Dat verklaart de live-reeks van 25 stops (bijna alle SELL).
+- Verbetering AI (GETEST): spiegelmeting per besluit (zelfde stop/doel, andere richting) + richtingstoets met clusters
+  (opeenvolgende besluiten in één richting tellen als één meting). Oordeel VERKEERD / GEEN_VOORSPRONG / GOED in /bewijs
+  en in de snapshot van de AI. Prompt: trendlabel = traag, nooit de enige reden; niet blijven herhalen na stops;
+  verouderde regel 'At most one AI position' verwijderd. Claude-advies (3 lessen + werkboek 6 regels) via claude_inbox.
+- Voorstel route B (herhaling in drie tijdvakken) in PROTOCOL.md — wacht op akkoord eigenaar.

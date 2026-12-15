@@ -16,3 +16,9 @@ Doel: blijvend zoeken naar tactieken met een echte voorsprong, zonder toevallige
 6. **Uitkomst**: KANDIDAAT → voorstel observatie (geen orders) aan eigenaar; VOLGLIJST; AFGEVALLEN. Alles in
    `research/STRATEGIE_CATALOGUS.md`. De ronde wijzigt NOOIT risicolimieten of bot-code zonder akkoord.
 7. **Rapport**: kort bericht aan de eigenaar na elke ronde + voortgangsgrafiek.
+
+## Voorstel 15-12-2026 (NIET actief zonder akkoord eigenaar): route B 'herhaling in drie tijdvakken'
+Naast het bestaande criterium: een hypothese slaagt ook als ontwikkeling t ≥ 2,58 én validatie t ≥ 1,65 én test
+t ≥ 1,65. Een regel zonder voorsprong haalt dat met kans ≈ 1,25·10⁻⁵; over 150 hypothesen ≈ 0,2% kans op één valse
+winnaar. Voordeel: kleine maar stabiele effecten worden niet meer weggefilterd door de steeds hogere Bonferroni-drempel
+(nu t 3,59). In ronde 14 alleen informatief gerapporteerd (geen enkele hypothese haalde het).

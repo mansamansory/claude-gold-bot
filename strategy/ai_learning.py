@@ -44,7 +44,7 @@ COST_F = 0.32 / 3650          # kosten per trade als fractie van de prijs (zelfd
 TIMEOUT_H = 48
 NEW_COLS = {"voorstel": "TEXT", "sl_v": "REAL", "tp_v": "REAL", "werkboek": "INTEGER", "beeld": "TEXT",
             "schaduw_r": "REAL", "mfe_r": "REAL", "mae_r": "REAL", "uitkomst": "TEXT", "gereflecteerd": "INTEGER",
-            "aanleiding": "TEXT"}
+            "aanleiding": "TEXT", "spiegel_r": "REAL"}
 SCHEMA = [
     """CREATE TABLE IF NOT EXISTS ai_lessen (id INTEGER PRIMARY KEY, ts_utc TEXT, besluit_id INTEGER, r REAL,
        soort TEXT, les TEXT)""",
@@ -116,6 +116,45 @@ def score(side: str, entry: float, sl: float, tp: float, ts, bars, now) -> dict 
     return None
 
 
+MIRROR = {"BUY": "SELL", "SELL": "BUY"}
+
+
+def direction_test(conn, gap_hours: float = 4.0) -> dict:
+    """Toets of de AI de goede RICHTING kiest: elk besluit naast zijn spiegel (zelfde tijd, stop en doel, andere
+    richting). Besluiten die elkaar opvolgen in dezelfde richting (minder dan gap_hours ertussen) zijn geen
+    onafhankelijke metingen; ze vormen één cluster en tellen één keer (gemiddelde)."""
+    rows = conn.execute("SELECT ts_utc, voorstel, schaduw_r, spiegel_r FROM ai_decisions WHERE schaduw_r IS NOT NULL "
+                        "AND spiegel_r IS NOT NULL AND voorstel IN ('BUY','SELL') ORDER BY ts_utc").fetchall()
+    clusters, cur, last = [], [], None
+    for ts, side, r, m in rows:
+        t = parse_iso(ts)
+        if cur and (side != cur[-1][0] or (t - last).total_seconds() > gap_hours * 3600):
+            clusters.append(cur)
+            cur = []
+        cur.append((side, r, m))
+        last = t
+    if cur:
+        clusters.append(cur)
+    diffs = [mean(r - m for _, r, m in c) for c in clusters]
+    out = {"metingen": len(rows), "clusters": len(clusters),
+           "ai_r": round(mean(r for _, _, r, _ in rows), 3) if rows else None,
+           "spiegel_r": round(mean(m for _, _, _, m in rows), 3) if rows else None,
+           "verschil_per_cluster": round(mean(diffs), 3) if diffs else None, "t": round(_t(diffs), 2)}
+    if len(clusters) < 10:
+        out["oordeel"] = f"te weinig onafhankelijke metingen ({len(clusters)} van min. 10 clusters)"
+        out["status"] = "ONBEKEND"
+    elif out["t"] <= -2.0:
+        out["oordeel"] = "AI kiest aantoonbaar de VERKEERDE richting (omgekeerd deed het beter)"
+        out["status"] = "VERKEERD"
+    elif out["t"] >= 3.0:
+        out["oordeel"] = "AI kiest aantoonbaar de goede richting"
+        out["status"] = "GOED"
+    else:
+        out["oordeel"] = "geen aantoonbaar verschil met omgekeerd: (nog) geen richtingsvoorsprong"
+        out["status"] = "GEEN_VOORSPRONG"
+    return out
+
+
 def _t(xs: list[float]) -> float:
     if len(xs) < 2 or pstdev(xs) == 0:
         return 0.0
@@ -154,6 +193,11 @@ def stats(conn, versie: int | None = None, min_conf: float = 0.0, alleen_uur: bo
         out["met_uurtrend"] = {"n": len(mee), "gem_r": round(mean(mee), 2)}
     if tegen:
         out["tegen_uurtrend"] = {"n": len(tegen), "gem_r": round(mean(tegen), 2)}
+    if versie is None and not alleen_uur and min_conf == 0.0:
+        try:
+            out["richtingstoets"] = direction_test(conn)
+        except Exception:     # nooit de leerlus laten vallen op de toets
+            pass
     return out
 
 
@@ -213,10 +257,20 @@ class AILearner:
                 self.db._x("UPDATE ai_decisions SET uitkomst='te oud' WHERE id=?", (i,))
                 continue
             res = score(side, price, sl, tp, t0, m15, now)
-            if res:
-                self.db._x("UPDATE ai_decisions SET schaduw_r=?, uitkomst=?, mfe_r=?, mae_r=? WHERE id=?",
-                           (res["r"], res["uitkomst"], res["mfe"], res["mae"], i))
+            mir = score(MIRROR.get(side, side), price, sl, tp, t0, m15, now)
+            if res and mir:
+                self.db._x("UPDATE ai_decisions SET schaduw_r=?, uitkomst=?, mfe_r=?, mae_r=?, spiegel_r=? WHERE id=?",
+                           (res["r"], res["uitkomst"], res["mfe"], res["mae"], mir["r"], i))
                 done += 1
+        # spiegel nameten voor oudere metingen zolang de koersen het begin nog dekken
+        for i, ts, side, price, sl, tp in self.db.conn.execute(
+                "SELECT id, ts_utc, voorstel, prijs, sl_v, tp_v FROM ai_decisions WHERE schaduw_r IS NOT NULL "
+                "AND spiegel_r IS NULL AND voorstel IN ('BUY','SELL')").fetchall():
+            t0 = parse_iso(ts)
+            if price and sl and tp and m15[0].open_utc <= t0 + timedelta(minutes=15):
+                mir = score(MIRROR.get(side, side), price, sl, tp, t0, m15, now)
+                if mir:
+                    self.db._x("UPDATE ai_decisions SET spiegel_r=? WHERE id=?", (mir["r"], i))
         return done
 
     # ------------------------------------------------------------------ 2. reflectie

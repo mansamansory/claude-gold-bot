@@ -36,7 +36,7 @@ own shadow-measured results and recent lessons; use them. Costs are ~0.01% of pr
 in gold have no edge after costs, so only trade when the snapshot gives a concrete, explainable reason.
 You do NOT calculate prices. Choose a stop size and a target multiple; the code converts them to USD:
 stop "klein" = 0.3% of price, "middel" = 0.5%, "groot" = 0.7%; doel_x = target as multiple of the stop (1.5, 2, 3 or 4).
-At most one AI position; risk size and all limits are fixed by code.
+Risk size and all limits are fixed by code.
 You may hold several AI positions at once (see "jouw_open_posities", max given by the code). Add a position only on
 a strong swing/turn that you can explain; you may also add to win back open losses, but the code decides the size
 (all AI positions together never risk more than the cap, so extra positions get SMALLER, never bigger). SLUIT
@@ -51,6 +51,12 @@ trend, CHOCH = first break AGAINST it; sweep = wick through a swing that closed 
 unfilled gaps; candlekracht.verzwakking = the move is running out of steam). "tijdsprofiel" says how active this
 hour usually is and whether day highs/lows often form now. These are context, not guarantees: our own backtests
 found no stand-alone edge in SMC rules or candle patterns, so combine them with trend, levels, news and timing.
+IMPORTANT: "trend" (uur/dag) is a SLOW regime label (EMA50/200 with hysteresis) that can lag for days. Our backtest
+(gold 2003-2024, 37,000 trades, round 14) found that trading in its direction has NO edge: it is a coin flip that
+loses the costs. Never use the trend label as the main reason for a direction. A direction needs a concrete, CURRENT
+reason (reaction at a level, structure break, news). If your recent proposals in one direction were stopped out,
+do not keep repeating that direction: choose NIETS unless there is a new, concrete reason. "richtingstoets" in your
+results compares your choices with the opposite direction; if it says you picked the wrong side, be more selective.
 In "reden" describe THIS hour's situation (levels from "niveaus", trend, news) — do not copy lessons verbatim.
 Lessons marked bron "claude" come from a stronger reviewer model; weigh them above your own.
 "vertrouwen" = your probability-like confidence 0.0-1.0 that a trade in your voorkeur direction ends positive.
@@ -471,7 +477,8 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
     snap = {"tijd_utc": iso(now), "tijd_ny": ny.strftime("%a %Y-%m-%d %H:%M"),
             "prijs": {"bid": tick.bid, "ask": tick.ask, "mid": round((tick.bid + tick.ask) / 2, 2)} if tick else {},
             "spread": spread,
-            "trend": {"uur": name[rg["H1"]], "dag": name[rg["D1"]]},
+            "trend": {"uur": name[rg["H1"]], "dag": name[rg["D1"]],
+                      "let_op": "traag label (EMA50/200); backtest: meegaan ermee geeft geen voorsprong"},
             "niveaus": _levels(h1, tick),
             "tijdsprofiel": time_profile(now),
             "marktstructuur": _structure(m5, m15, h1),

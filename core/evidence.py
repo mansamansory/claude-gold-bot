@@ -147,6 +147,11 @@ def ai_shadow_lines(conn) -> list[str]:
                                "hoger vertrouwen geeft GEEN beter resultaat: het vertrouwen van het model is (nog) niet bruikbaar"))
         else:
             L.append("  → te weinig metingen per vertrouwensniveau (min. 10) voor een kalibratie-oordeel")
+    rt = s.get("richtingstoets")
+    if rt and rt.get("metingen"):
+        L.append(f"  Richtingstoets (AI vs omgekeerde richting, {rt['clusters']} onafhankelijke clusters uit "
+                 f"{rt['metingen']} metingen): AI {rt['ai_r']:+.2f}R · omgekeerd {rt['spiegel_r']:+.2f}R · t {rt['t']:.1f}")
+        L.append(f"  → {rt['oordeel']}")
     return L
 
 

@@ -1,5 +1,5 @@
 {
- "totaal": 144,
+ "totaal": 149,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -112,6 +112,13 @@
    "datum": "2026-12-15",
    "totaal_na": 144,
    "vereiste_t": 3.58
+  },
+  {
+   "ronde": "ronde14_voorsprong",
+   "aantal": 5,
+   "datum": "2026-12-15",
+   "totaal_na": 149,
+   "vereiste_t": 3.59
   }
  ]
 }
