@@ -1412,3 +1412,20 @@ Tests 223 OK.
 - Dashboard + telefoon: paneel 'Actuele trend (elke tick)', laatste tick in NL-tijd tot op de ms.
 - Live gecontroleerd 20:46: tickstroom actief (3.198 ticks bij start), ~210 ticks/min, laatste tick 0,8–1,6 s oud, lopend uur 3.883 ticks.
 - Commit 291e75a; md5 op de pc OK.
+
+
+## 15-12 ±21:30 NL — Oefenarena-families: S1, G1, W3 en R leren in de praktijk (opdracht eigenaar 20:50) — GETEST (nog niet op de pc)
+- strategy/oefenarena.py: naast de 60 vrije spelers (familie 'vrij') per tactiek een familie van 8 varianten
+  (oefenarena.familie_spelers). Basis = huidige regels uit code/config (family_seeds; S1 uit s1_observer.py,
+  G1/W3 uit weekend_g1_w3.py + strategy.g1_sl_pct/w3_sl_pct/g1w3_reward_risk, R uit regime_r.py + r_*), plus spiegel
+  (andere richting) en gemuteerde buren (instapuur ±15-60 min, duur, stop, doel; R: EMA-paar, max duur).
+- Gebeurtenis-gebaseerd op de live tickstroom: S1/G1/W3 stappen in bij de eerste verse tick (≤ 2 min oud) in hun
+  venster (S1 in servertijd via de brokerregel in core/timeutil, G1/W3 in NY-tijd), uit op wandklok-tijd/stop/doel.
+  R: omslag op afgeronde H1 (engine geeft H1-cache mee, max 1×/min ververst), instap ≤ 5 min na het slot, uit bij
+  volgende omslag/stop/doel/max duur/vr 16:30 NY. G1/W3 handelen max 1×/week per variant → oordeel duurt maanden.
+- Evolutie elke 4 u binnen de familie: zwakste negatieve variant (≥ 8 trades, familie_min_trades) eruit, mutatie van
+  de beste erbij. Basis blijft altijd (nooit vervangen, nooit kandidaat). Kandidaat → bevroren → oordeel op 30
+  vooruit-trades; NOOIT automatisch actief. Echte poten, S1-observatie en risicoplafonds ongewijzigd. Papier.
+- DB-migratie: arena_spelers krijgt kolommen familie (standaard 'vrij') en basis via ALTER TABLE.
+- Status/dashboard/telefoon/dagrapport: per tactiek 'beste variant vs basis'.
+- Tests: tests/test_oefenarena_families.py (22); volledige suite 373 GESLAAGD.

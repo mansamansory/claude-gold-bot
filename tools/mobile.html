@@ -247,7 +247,12 @@ async function load() {
       if (a) el("ar").innerHTML = `<div class="row"><span>Generatie / spelers</span><span>${a.generatie} / ${a.spelers}</span></div>
         <div class="row"><span>Oefentrades vandaag</span><span>${a.trades_vandaag} · gem ${a.gem_vandaag >= 0 ? "+" : ""}${a.gem_vandaag} R</span></div>
         <div class="row"><span>Kandidaten / geslaagd</span><span>${a.kandidaten} / ${a.geslaagd}</span></div>` +
-        (a.top || []).slice(0, 3).map(t => `<div class="note">#${t.id} ${t.n} trades, gem ${t.gem_r >= 0 ? "+" : ""}${t.gem_r} R — ${t.regel}</div>`).join("");
+        (a.top || []).slice(0, 3).map(t => `<div class="note">#${t.id} ${t.n} trades, gem ${t.gem_r >= 0 ? "+" : ""}${t.gem_r} R — ${t.regel}</div>`).join("") +
+        Object.entries(a.families || {}).map(([k, v]) => {
+          const b = v.basis || {}, x = v.beste, p = y => (y === null || y === undefined) ? "—" : (y >= 0 ? "+" : "") + y + " R";
+          return `<div class="row"><span>${k}: basis ${b.n || 0} tr ${p(b.gem_r)}</span><span>${x ? `beste #${x.id} ${x.n} tr ${p(x.gem_r)}` : "beste —"}</span></div>` +
+            (x ? `<div class="note">${x.vs_basis !== undefined ? p(x.vs_basis) + " vs basis · " : ""}${esc(x.regel)}</div>` : "");
+        }).join("");
     } catch (e) {}
     try {
       const lt = s.live_trend;

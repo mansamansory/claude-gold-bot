@@ -284,6 +284,9 @@
     "_uitleg": "Besluit eigenaar 15-12-2026 20:46: de bot oefent 24/7 met papieren trades op de live koers (60 spelers, evolutie elke 4 uur). Geen orders. Een kandidaat telt pas na 30 bevroren vooruit-trades; activeren voor demo alleen met akkoord eigenaar.",
     "enabled": true,
     "spelers": 60,
-    "evolutie_uren": 4
+    "evolutie_uren": 4,
+    "familie_spelers": 8,
+    "familie_min_trades": 8,
+    "_families": "Opdracht eigenaar 15-12-2026 20:50: S1, G1, W3 en R oefenen elk als familie van 8 varianten (basis = huidige regels, blijft altijd; spiegel + mutaties). Evolutie binnen de familie elke 4 u (afvallen pas na ≥ 8 trades en negatief gemiddelde). Papier; nooit automatisch actief."
   }
 }
