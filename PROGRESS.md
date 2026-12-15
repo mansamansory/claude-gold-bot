@@ -1281,3 +1281,7 @@ Tests 223 OK.
 - Tests: alle groen (zie commit).
 - 11:31 NL herstart OK; eerste AI-besluit met nieuw marktbeeld 11:32 (geen fouten). Google News gaf HTTP 429 bij de
   opstart-burst → nieuws spreidt nu verzoeken per host (4 s; news.seconden_tussen_zelfde_host).
+- 12:00 NL vraag eigenaar "63% → 100%": research/winrate_varianten.py (1500 willekeurige instappen, 9 uitstapregels):
+  winst% 22–85%, gem R overal −0,02…−0,05 (≈ kosten). Conclusie: winst% via uitstap ≠ geld; voorsprong moet uit de
+  instap komen. Beste combinatie hier: winstbescherming €25/15% (74%, −0,018 R) — NIET ingevoerd zonder akkoord
+  (eigenaar koos €50).

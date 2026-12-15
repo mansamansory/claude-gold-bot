@@ -1,0 +1,56 @@
+{
+ "A. Geen regel (stop 1R, doel 2R)": {
+  "winst_pct": 39.3,
+  "gem_R": -0.046,
+  "min_R": -1.03,
+  "som_R": -69.6
+ },
+ "B. Winstbescherming nu (€50, 30%)": {
+  "winst_pct": 63.0,
+  "gem_R": -0.021,
+  "min_R": -1.03,
+  "som_R": -31.0
+ },
+ "C. Winstbescherming €25, 15%": {
+  "winst_pct": 74.3,
+  "gem_R": -0.018,
+  "min_R": -1.03,
+  "som_R": -27.5
+ },
+ "D. Stop naar instap na +0,5R": {
+  "winst_pct": 22.3,
+  "gem_R": -0.036,
+  "min_R": -1.03,
+  "som_R": -53.8
+ },
+ "E. Meeschuivende stop 0,5R": {
+  "winst_pct": 62.5,
+  "gem_R": -0.032,
+  "min_R": -1.03,
+  "som_R": -48.1
+ },
+ "F. Halve positie dicht op +1R, rest stop naar instap": {
+  "winst_pct": 48.7,
+  "gem_R": -0.045,
+  "min_R": -1.03,
+  "som_R": -67.3
+ },
+ "G. Klein doel 0,5R, stop 1R": {
+  "winst_pct": 64.8,
+  "gem_R": -0.021,
+  "min_R": -1.03,
+  "som_R": -31.5
+ },
+ "H. Heel klein doel 0,25R, stop 1R": {
+  "winst_pct": 77.8,
+  "gem_R": -0.027,
+  "min_R": -1.03,
+  "som_R": -39.8
+ },
+ "I. Doel 0,25R, stop 3R (bijna altijd 'winst')": {
+  "winst_pct": 85.2,
+  "gem_R": -0.022,
+  "min_R": -3.03,
+  "som_R": -33.1
+ }
+}
