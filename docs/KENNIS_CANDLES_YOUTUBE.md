@@ -83,3 +83,14 @@ Uitstapregels veranderen wel het winstpercentage, niet de verwachting (winrate_v
   alleen geen bewezen voorsprong hebben (strategy/ai_trader.py).
 - Nieuw idee voor de wekelijkse onderzoeksronde: **dollar-voorsprong (DXY/EURUSD leidt goud)** — vereist lange
   EURUSD- of DXY-M1-data (Forex Tester) vóór het vooraf vastgelegd getoetst kan worden.
+
+## 8. Aanvulling 15-12 middag: andere sites met video-inhoud en strategieregels
+| Bron | Wat het geeft | Wat we ermee deden |
+|---|---|---|
+| [tubescript.cc — transcript '3 Best Gold Trading Scalping Strategy' (Smart Risk)](https://tubescript.cc/transcript/xXy2CBssQQA) | Volledige YouTube-ondertitels als tekst: 3 scalp-modellen (sweep+BOS+IFVG op 15/30m→1/5m; demand-zone+breaker na 2× BOS op 1h→5m; CHoCH+FVG+IFVG na 3× BOS op 4h/1h→15/5m), stop onder swing-low, doel = dichtstbijzijnde liquiditeit | Zelfde bouwstenen als ronde 13 en SMC-tests (afgevallen). Bruikbaar als bron: deze site maakt transcripts leesbaar voor AI |
+| [youtubesummary.com](https://youtubesummary.com/summary/en8RMFRqSME) | AI-samenvattingen van video's | Bron voor regels als er geen transcript is |
+| [MQL5-blog: virale goud-scalpvideo in code, 222 trades](https://www.mql5.com/en/blogs/post/783797) en [40 trades in 6 jaar](https://www.mql5.com/en/blogs/post/784095) | Onafhankelijke codering van virale video's (2021–2026, M5, echte spread) | Geen voorsprong te scheiden van toeval — bevestigt onze eigen SMC-uitkomsten |
+| [Trader's Second Brain — gold 5-min US-session scalp](https://traderssecondbrain.com/strategies/gold-5-minute-us-session-scalp) | Video-regels gereplayed op 3 jaar: 321 trades, PF 0,67, 27 varianten | Idem |
+| [Quantpedia — Cultural Calendars and the Gold Drift](https://quantpedia.com/tag/christmas/) | Goud-drift rond cadeaufeesten (4 culturen) | Ronde 16 (datums berekend: research/feestdagen.py) |
+| [CBS-scriptie 'Gold Price Dynamics Around the Clock'](https://research.cbs.dk/en/studentProjects/gold-price-dynamics-around-the-clock/) | Goud stijgt in Oosterse uren, daalt in Westerse | Al getest (G2/G3/U2) |
+| [Awartani e.a. 2024, goud en Fed-schokken](https://e-space.mmu.ac.uk/635429) | Reactie in 5 min sterker bij rentebesluit naar soepeler | Idee pre-/post-FOMC staat op de lijst voor de wekelijkse ronde |

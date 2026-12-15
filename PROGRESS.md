@@ -1327,3 +1327,10 @@ Tests 223 OK.
 - docs/KENNIS_CANDLES_YOUTUBE.md: ~20 tutorials (titels/beschrijvingen/hoofdstukken; video's zelf kan Claude niet
   bekijken), candle-anatomie, de bekende patronen, het 3-stappenfilter, SMC, en per les wat ons onderzoek zegt.
 - Nieuw idee voor de onderzoeksronde: DXY/EURUSD leidt goud (vereist lange EURUSD-M1-data).
+
+## 15-12 16:00 NL: video's/AI-bronnen + rondes 16–17 (opdracht eigenaar 14:36: blijven zoeken tot resultaat)
+- Bronnen met leesbare video-inhoud gevonden (tubescript.cc transcripts, youtubesummary.com) + onafhankelijke
+  codeertests van virale goudvideo's; alles in docs/KENNIS_CANDLES_YOUTUBE.md §8.
+- research/feestdagen.py: datums Chinees Nieuwjaar/Diwali/Eid uit nieuwe maan, gevalideerd (24/24, 24/24, ±1 dag).
+- Ronde 16 (feestdagen) en 17 (goud/zilver-terugkeer): geen kandidaat. Teller 155 (route A t 3,60).
+- Eigenaar wil alleen vooruitstrevende resultaten gemeld krijgen; afgevallen tests staan wel volledig in de catalogus.

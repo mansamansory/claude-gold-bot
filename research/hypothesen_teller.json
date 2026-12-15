@@ -1,5 +1,5 @@
 {
- "totaal": 154,
+ "totaal": 155,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -133,6 +133,13 @@
    "datum": "2026-12-15",
    "totaal_na": 154,
    "vereiste_t": 3.59
+  },
+  {
+   "ronde": "ronde17_ratio_terugkeer",
+   "aantal": 1,
+   "datum": "2026-12-15",
+   "totaal_na": 155,
+   "vereiste_t": 3.6
   }
  ]
 }

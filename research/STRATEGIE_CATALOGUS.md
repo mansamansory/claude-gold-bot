@@ -124,3 +124,6 @@ Status: ONBEWEZEN; draait op demo als poot R met schaduwleerlus + automatische r
 | 15-12 | Ronde 15 H15B liquiditeitsschok in dunne uren (|60 min| > 3σ, 02-08 server) terugdraaien 2 u (Nagel 2012) | ronde15 | −0,002 / −0,029 / −0,010 % · zilver bruto +0,079 t 2,3 | AFGEVALLEN (goud ≈ 0) |
 | 15-12 | Ronde 15 H15F Aziatische overreactie (> 0,5 ATR) keert om 09-16 server | ronde15 | +0,065 t 0,9 / −0,069 / +0,042 % · zilver +0,15 t 1,4 | AFGEVALLEN |
 | — | IDEE (YouTube 'Dollar Flip'): dollar beweegt eerst, goud volgt — lead-lag EURUSD/DXY → goud | — | nog niet getest: lange EURUSD/DXY-M1-data nodig (Forex Tester) | IDEE |
+| 15-12 | Ronde 16 H16A feestdagen-goudvraag (Chinees Nieuwjaar + Diwali + Eid, long 5 handelsdagen vóór; Quantpedia 08-2025) | ronde16 | niet gehaald (zie research/data/ronde16_resultaat.json) | AFGEVALLEN |
+| 15-12 | Ronde 16 H16B idem alleen Azië (Nieuwjaar + Diwali) | ronde16 | +0,54% t 0,8 / +0,31% / −0,77% | AFGEVALLEN |
+| 15-12 | Ronde 17 H17A goud/zilver-verhouding terugkeer (z ±2, 60 d, 5 dagen), goudbeen | ronde17 | +0,16% t 0,6 / −0,23% / −0,25%; zilverbeen −0,17% | AFGEVALLEN |
