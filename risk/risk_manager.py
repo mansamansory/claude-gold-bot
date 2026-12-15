@@ -44,14 +44,16 @@ class RiskManager:
         self.cfg = cfg
 
     def position_size(self, equity: float, entry: float, sl: float,
-                      spec: SymbolSpec) -> tuple[float | None, float, str]:
-        """Geeft (volume, risico_in_valuta, reden). volume None = geen trade."""
+                      spec: SymbolSpec, risk_pct: float | None = None) -> tuple[float | None, float, str]:
+        """Geeft (volume, risico_in_valuta, reden). volume None = geen trade.
+        risk_pct: lager risico voor deze trade (bv. AI-plafond); nooit hoger dan risk_per_trade_pct."""
         if sl == entry:
             return None, 0.0, "SL gelijk aan entry"
         min_dist = spec.stops_level_points * spec.point
         if abs(entry - sl) < min_dist:
             return None, 0.0, f"SL-afstand kleiner dan brokerminimum ({min_dist})"
-        budget = equity * self.cfg["risk_per_trade_pct"] / 100
+        pct = self.cfg["risk_per_trade_pct"] if risk_pct is None else min(risk_pct, self.cfg["risk_per_trade_pct"])
+        budget = equity * pct / 100
         lpl = loss_per_lot(entry, sl, spec)
         vmin = max(spec.volume_min, self.cfg.get("min_volume_lots", 0.01))
         vmax = min(spec.volume_max, self.cfg.get("max_volume_lots", 0.12))

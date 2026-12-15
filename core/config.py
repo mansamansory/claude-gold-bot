@@ -51,6 +51,11 @@ def validate(cfg: dict) -> None:
     # 14-12-2026 08:36-08:41 (alleen demo): 2% per trade, max 3 posities, lot 0,01-0,12, dag 6%, drawdown 15%.
     if r["risk_per_trade_pct"] > 2.0:
         raise SystemExit("risk_per_trade_pct > 2% is niet toegestaan (plafond eigenaar 14-12-2026).")
+    ai = cfg.get("ai_trader", {}) or {}
+    if not 1 <= int(ai.get("max_posities", 1)) <= 5:
+        raise SystemExit("ai_trader.max_posities moet 1 t/m 5 zijn (plafond eigenaar 15-12-2026).")
+    if float(ai.get("max_risico_totaal_pct", 2.0)) > 6.0:
+        raise SystemExit("ai_trader.max_risico_totaal_pct mag niet boven 6 (plafond eigenaar 15-12-2026).")
     if not 1 <= r["max_open_positions"] <= 3:
         raise SystemExit("max_open_positions moet 1 t/m 3 zijn (plafond eigenaar 14-12-2026).")
     if r.get("max_volume_lots", 0.12) > 0.12 or r.get("min_volume_lots", 0.01) < 0.01:

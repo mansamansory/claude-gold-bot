@@ -1,0 +1,133 @@
+"""Meerdere AI-posities (besluit eigenaar 15-12-2026): max 5, samen max 6% risico, extra posities kleiner, nooit
+groter dan 2%; G1/W3/R houden hun eigen max 3; SLUIT sluit alle AI-posities."""
+import json
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+from core.models import BUY, CLOSE, SELL, Candle, Position, Signal, SymbolSpec
+from data.db import Database
+from risk.risk_manager import RiskManager
+from strategy.ai_trader import AITrader
+from tests.test_core import FakeTG
+
+SPEC = SymbolSpec("XAUUSD", 2, 0.01, 0.01, 1.0, 100.0, 0.01, 100, 0.01, 0, 0)
+T0 = datetime(2026, 12, 15, 10, tzinfo=timezone.utc)
+
+
+class RiskSizeTest(unittest.TestCase):
+    def test_lower_risk_never_higher(self):
+        rm = RiskManager({"risk_per_trade_pct": 2.0, "max_volume_lots": 0.12})
+        full, _, _ = rm.position_size(10000, 3700, 3720, SPEC)            # 2%: $200 / $2000 per lot = 0,10
+        half, _, _ = rm.position_size(10000, 3700, 3720, SPEC, 1.0)
+        more, _, _ = rm.position_size(10000, 3700, 3720, SPEC, 5.0)        # gevraagd 5% → toch max 2%
+        self.assertAlmostEqual(full, 0.10)
+        self.assertAlmostEqual(half, 0.05)
+        self.assertAlmostEqual(more, 0.10)
+
+
+class AIEvaluateTest(unittest.TestCase):
+    def setUp(self):
+        self.db = Database(Path(tempfile.mkdtemp()) / "t.sqlite")
+        self.ai = AITrader({"enabled": True, "provider": "anthropic", "max_posities": 5, "max_per_dag": 0}, self.db,
+                           FakeTG(), "x", post=lambda b: {})
+
+    def pend(self, actie="SELL"):
+        self.ai.pending = {"actie": actie, "sl": 20.0, "tp": 40.0, "vertrouwen": 0.8, "reden": "x", "ts": T0,
+                           "prijs": 4000.0, "tokens": (0, 0)}
+
+    def pos(self, k):
+        return Position(k, SELL, 0.05, 4000, 4020, 3960, 1, f"CGB-AI-{k}", 0.0)
+
+    def test_up_to_five(self):
+        bar = [Candle(T0 + timedelta(minutes=1), 4000, 4000, 4000, 4000, 0)]
+        self.pend()
+        self.assertEqual(self.ai.evaluate(bar, [self.pos(k) for k in range(4)]).action, SELL)
+        self.pend()
+        self.assertEqual(self.ai.evaluate(bar, [self.pos(k) for k in range(5)]).action, "HOLD")
+        self.pend("SLUIT")
+        self.assertEqual(self.ai.evaluate(bar, [self.pos(1), self.pos(2)]).action, CLOSE)
+
+    def test_default_still_one(self):
+        self.ai.cfg["max_posities"] = 1
+        self.pend()
+        bar = [Candle(T0 + timedelta(minutes=1), 4000, 4000, 4000, 4000, 0)]
+        self.assertEqual(self.ai.evaluate(bar, self.pos(1)).action, "HOLD")
+
+
+class ConfigCapTest(unittest.TestCase):
+    def test_caps(self):
+        from core.config import load_config, validate
+        cfg = load_config()
+        self.assertEqual(cfg["ai_trader"]["max_posities"], 5)
+        validate(cfg)
+        bad = json.loads(json.dumps(cfg, default=str))
+        bad["ai_trader"]["max_posities"] = 6
+        with self.assertRaises(SystemExit):
+            validate(bad)
+        bad["ai_trader"]["max_posities"] = 5
+        bad["ai_trader"]["max_risico_totaal_pct"] = 8
+        with self.assertRaises(SystemExit):
+            validate(bad)
+
+
+class EngineAIMultiTest(unittest.TestCase):
+    def make(self):
+        import tests.test_multi_leg as T
+        cfg = json.loads(json.dumps(T.CFG))
+        cfg["ai_trader"] = {"enabled": False, "max_posities": 5, "max_risico_totaal_pct": 6.0, "max_per_dag": 0}
+        cfg["risk"]["max_volume_lots"] = 0.12
+        with mock.patch.object(T, "CFG", cfg):
+            e, b = T.EngineMultiLegTest.make(None)
+        return e, b
+
+    def test_ai_cap_split_and_g1_cap_separate(self):
+        from strategy.regime_r import RegimeR
+        e, b = self.make()
+        with mock.patch.object(RegimeR, "entry_allowed", staticmethod(lambda slot: (False, "test"))):
+            self.assertTrue(e.startup())
+        acc = b.account()
+        eq = acc.equity
+        # 4 AI-posities met samen ≈ 5% risico (elk 1,25%): stop 10 dollar weg → lot = 1,25% eq / (10*100)
+        lot = round(0.0125 * eq / 1000, 2)
+        for k in range(4):
+            b._pos[100 + k] = Position(100 + k, SELL, lot, 2000.0, 2010.0, 1980.0, e.magic, f"CGB-AI-{k}", 0.0)
+        # en 3 andere botposities: die mogen de AI NIET blokkeren (eigen plafond)
+        for k, leg in enumerate(("G1", "R", "W3")):
+            b._pos[200 + k] = Position(200 + k, BUY, 0.01, 2000.0, 1990.0, 2020.0, e.magic, f"CGB-{leg}-{k}", 0.0)
+        ps = b.positions(e.magic)
+        ctx = e._risk_ctx(acc, ps, b.tick(), "OPEN", datetime.now(timezone.utc))
+        self.assertEqual(ctx.open_bot_positions, 3)                      # AI telt niet mee voor de 3
+        n0 = len(b.sent_orders)
+        sig = Signal(SELL, "test", datetime.now(timezone.utc), 2000.0, 2010.0, 1980.0, {"leg": "AI"})
+        e._handle_signal(sig, b.tick(), acc, ps, ctx)
+        last = e.db.conn.execute("SELECT outcome FROM signals ORDER BY id DESC LIMIT 1").fetchone()
+        self.assertEqual(len(b.sent_orders), n0 + 1, last)
+        vol = b.sent_orders[-1]["volume"]
+        self.assertLessEqual(vol, 0.12)                                    # nooit groter dan het lotplafond
+        total = RiskManager.open_risk_pct(e._ai_positions(b.positions(e.magic)), eq, e.spec)
+        self.assertLessEqual(total, 6.0 + 1e-6)                            # alle AI-posities samen ≤ 6%
+        # vijfde positie staat er nu: een zesde wordt geweigerd
+        ps = b.positions(e.magic)
+        self.assertEqual(len(e._ai_positions(ps)), 5)
+        e._handle_signal(sig, b.tick(), acc, ps, e._risk_ctx(acc, ps, b.tick(), "OPEN", datetime.now(timezone.utc)))
+        self.assertEqual(len(b.sent_orders), n0 + 1)
+
+    def test_sluit_closes_all_ai_positions_only(self):
+        from strategy.regime_r import RegimeR
+        e, b = self.make()
+        with mock.patch.object(RegimeR, "entry_allowed", staticmethod(lambda slot: (False, "test"))):
+            self.assertTrue(e.startup())
+        for k in range(3):
+            b._pos[300 + k] = Position(300 + k, SELL, 0.02, 2000.0, 2010.0, 1980.0, e.magic, f"CGB-AI-{k}", 0.0)
+        b._pos[400] = Position(400, BUY, 0.01, 2000.0, 1990.0, 2020.0, e.magic, "CGB-G1-x", 0.0)
+        ps = b.positions(e.magic)
+        e._handle_signal(Signal(CLOSE, "AI sluit", meta={"leg": "AI"}), b.tick(), b.account(), ps, None)
+        left = {p.ticket for p in b.positions(e.magic)}
+        self.assertEqual(left, {400})
+
+
+if __name__ == "__main__":
+    unittest.main()

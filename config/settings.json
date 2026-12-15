@@ -216,7 +216,10 @@
     "interval_minuten": 15,
     "min_minuten_tussen_extra": 10,
     "_interval_minuten": "Besluit eigenaar 15-12-2026: AI kijkt elke 15 minuten (minuut 2, 17, 32, 47) + direct na elke gesloten positie.",
-    "_max_per_dag": "Besluit eigenaar 15-12-2026 11:10: AI-instappen ONBEPERKT (0). AI-orders tellen niet mee voor risk.max_trades_per_day. Blijft: 1 AI-positie tegelijk, rem (8 verliezen op rij of ≤ −6R over 12 trades), 2%/trade, 15% drawdown."
+    "_max_per_dag": "Besluit eigenaar 15-12-2026 11:10: AI-instappen ONBEPERKT (0). AI-orders tellen niet mee voor risk.max_trades_per_day. Blijft: 1 AI-positie tegelijk, rem (8 verliezen op rij of ≤ −6R over 12 trades), 2%/trade, 15% drawdown.",
+    "max_posities": 5,
+    "max_risico_totaal_pct": 6.0,
+    "_max_posities": "Besluit eigenaar 15-12-2026 12:34/12:36: AI max 5 posities tegelijk bij een sterke omslag/swing, ook om verlies terug te winnen; alle AI-posities samen max 6% risico (extra posities kleiner, nooit groter dan 2%). Winststop/winstbescherming gelden per positie. G1/W3/R houden samen max 3."
   },
   "deelnemen": {
     "_uitleg": "Gegevens delen met de hoofd-engine (zie DEELNEMEN.md). Standaard UIT voor deelnemers; aan/uit via /deelnemen.",

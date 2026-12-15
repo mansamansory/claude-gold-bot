@@ -37,6 +37,10 @@ in gold have no edge after costs, so only trade when the snapshot gives a concre
 You do NOT calculate prices. Choose a stop size and a target multiple; the code converts them to USD:
 stop "klein" = 0.3% of price, "middel" = 0.5%, "groot" = 0.7%; doel_x = target as multiple of the stop (1.5, 2, 3 or 4).
 At most one AI position; risk size and all limits are fixed by code.
+You may hold several AI positions at once (see "jouw_open_posities", max given by the code). Add a position only on
+a strong swing/turn that you can explain; you may also add to win back open losses, but the code decides the size
+(all AI positions together never risk more than the cap, so extra positions get SMALLER, never bigger). SLUIT
+closes ALL your positions.
 If the snapshot contains "aanleiding", a position has JUST CLOSED (see "net_gesloten"): actively look for a new entry
 right now, based on "signalen_strategie" (what the other strategy legs say) and your own pattern recognition.
 NIETS is still the right answer when nothing concrete is there; do not trade just to be in the market.
@@ -346,6 +350,9 @@ class AITrader:
 
     # ------------------------------------------------------------------ beslissen (in de engine-lus)
     def evaluate(self, m1, position=None) -> Signal:
+        """position: None, één Position of een lijst open AI-posities (max ai_trader.max_posities)."""
+        positions = [] if position is None else (list(position) if isinstance(position, (list, tuple)) else [position])
+        position = positions[0] if positions else None
         if not m1:
             return Signal(HOLD, "Geen candles", meta={"leg": "AI"})
         bar = m1[-1]
@@ -364,9 +371,10 @@ class AITrader:
         if p["actie"] not in ("BUY", "SELL"):
             self._record(p, "niets")
             return Signal(HOLD, f"AI: {p.get('reden', '')[:80]}", bar.open_utc, meta={"leg": "AI"})
-        if position is not None:
-            self._record(p, "al een AI-positie")
-            return Signal(HOLD, "AI: al een positie open", bar.open_utc, meta={"leg": "AI"})
+        max_pos = int(self.cfg.get("max_posities", 1))
+        if len(positions) >= max_pos:
+            self._record(p, "al een AI-positie" if max_pos == 1 else f"max {max_pos} AI-posities")
+            return Signal(HOLD, f"AI: al {len(positions)} positie(s) open (max {max_pos})", bar.open_utc, meta={"leg": "AI"})
         day = bar.open_utc.date().isoformat()
         # telt ECHTE AI-orders van vandaag (verzonden, niet afgewezen); geblokkeerde voorstellen tellen nooit mee
         n = self.db.conn.execute("SELECT COUNT(*) FROM orders WHERE client_id LIKE 'CGB-AI-%' AND ts_utc >= ? AND "
@@ -453,7 +461,9 @@ def _compact(snap: dict) -> str:
                        "h1_slot_laatste_12": [c[-1] for c in h1[-12:]]}, ensure_ascii=False)
 
 
-def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spread=None, m5=None) -> dict:
+def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spread=None, m5=None, ai_open=None) -> dict:
+    if ai_open is None and positions_by_leg.get("AI") is not None:
+        ai_open = [positions_by_leg["AI"]]
     """Marktbeeld voor de AI (geen accountgegevens, geen geheimen)."""
     ny = now.astimezone(NY_TZ)
     rg = {k: (db.get(f"regime_{k}") or {}).get("regime") for k in ("H1", "D1")}
@@ -470,7 +480,9 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
             "d1_slot_laatste_30": [round(c.close, 2) for c in d1[-30:]],
             "m15_laatste_16": [[round(c.open, 2), round(c.high, 2), round(c.low, 2), round(c.close, 2)] for c in m15[-16:]],
             "open_posities": [{"poot": k, "richting": p.side, "instap": p.price_open, "sl": p.sl, "tp": p.tp}
-                              for k, p in positions_by_leg.items()]}
+                              for k, p in positions_by_leg.items() if k != "AI"],
+            "jouw_open_posities": [{"richting": p.side, "instap": p.price_open, "sl": p.sl, "tp": p.tp,
+                                    "open_resultaat_usd": round(p.profit, 2)} for p in (ai_open or [])]}
     if news is not None:
         try:
             s = news.snapshot()

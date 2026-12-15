@@ -1296,3 +1296,11 @@ Tests 223 OK.
   willekeurig n.s. negatief; winst% stijgt overal (G1 51→58, W3 43→71, willekeurig 39→74). G1 handelt pas vr 19-12 —
   eigenaar beslist of G1 wordt uitgezonderd.
 - 12:32 NL besluit eigenaar: G1 BUITEN de winststop (winststop.poten = AI, R, W3).
+
+## 15-12 13:30 NL: AI tot 5 posities tegelijk (besluit eigenaar 12:34/12:36: swing/omslag, samen max 6%, ook verlies terugwinnen — nooit grotere lots)
+- `ai_trader.max_posities` 5 (config-validatie 1..5), `max_risico_totaal_pct` 6.0 (≤ 6). Elke AI-positie: risico = min(2%, wat over is van 6%); onder 0,2% over → geen instap. Lot nooit groter dan een normale 2%-positie (plafond 0,12).
+- De 3-posities-grens geldt nu alleen voor G1/W3/R; AI heeft een eigen grens. SLUIT van de AI sluit al haar posities, nooit handmatige of andere poten.
+- Prompt: de AI ziet al haar open posities met open resultaat; bijstappen om terug te winnen alleen met kleinere positie.
+- Tests: tests/test_ai_multi.py (risicoverdeling, 6e positie geweigerd, SLUIT alleen AI) — 286 tests OK. GETEST.
+- Keten-naspeeltest 8 weken (6-1 t/m 1-3-2025, nepmodel): 3639 besluiten, 456 instappen, max 5 AI-posities tegelijk, hoogste AI-risico samen 5,99%, 0 overtredingen (I3 max 5, I8 ≤ 6% en geen te grote lots).
+- Effectstudie (research/ai_meerdere_posities_effect.py, catalogus): zonder instapvoorsprong versnelt stapelen het verlies; bij 'koppige' richting raakt de −15%-stop na ~4 weken i.p.v. ~20. Eigenaar gemeld; de −15%-drawdownstop blijft de vangrail.

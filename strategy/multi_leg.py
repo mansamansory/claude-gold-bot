@@ -40,7 +40,8 @@ class MultiLegStrategy:
         out.append(s)
         out.append(self.r.evaluate(m1, h1, legs.get("R")))
         if self.ai is not None:
-            out.append(self.ai.evaluate(m1, legs.get("AI")))
+            ai_open = getattr(self, "ai_open", None)
+            out.append(self.ai.evaluate(m1, ai_open if ai_open is not None else legs.get("AI")))
         return out
 
     def release(self, sig) -> None:

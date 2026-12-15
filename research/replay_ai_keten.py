@@ -9,7 +9,8 @@ positie → winstbescherming → sluiten → direct opnieuw kijken → schaduwsc
 Gecontroleerde regels (invarianten); elke overtreding wordt geteld en getoond:
  I1 geen enkele fout/uitzondering in de keten;
  I2 elk uitgevoerd AI-besluit ('instap') heeft BUY/SELL, vertrouwen ≥ minimum, stop 0,25–0,8% en doel 1,5–5× de stop;
- I3 nooit twee AI-posities tegelijk;
+ I3 nooit meer AI-posities dan ai_trader.max_posities (5) tegelijk;
+ I8 alle open AI-posities samen nooit meer dan 6% risico; geen enkele positie groter dan een normale 2%-positie;
  I4 vaste kijkmomenten max 4 per uur; extra 'na_sluiting'-vragen minstens 10 minuten uit elkaar;
  I5 schaduwscores = onafhankelijke herberekening (steekproef);
  I6 winstbescherming sluit alleen AI-posities met ≥ €50 netto en een M1-bevestiging;
@@ -40,6 +41,12 @@ from strategy import ai_learning  # noqa: E402
 from strategy.ai_learning import score  # noqa: E402
 from strategy.ai_trader import AITrader, build_snapshot  # noqa: E402
 from strategy.winstbescherming import ProfitGuard, m1_confirms, net_eur  # noqa: E402
+from core.models import SymbolSpec  # noqa: E402
+from risk.risk_manager import RiskManager  # noqa: E402
+
+SPEC = SymbolSpec("XAUUSD", 2, 0.01, 0.01, 1.0, 100.0, 0.01, 100, 0.01, 0, 0)
+EQUITY = 10000.0
+RM = RiskManager({"risk_per_trade_pct": 2.0, "max_volume_lots": 0.12, "min_volume_lots": 0.01})
 
 SRC = Path("/home/claude/data_in/ft_XAUUSD_M1.csv")
 REQUIRED = {"prijs", "trend", "niveaus", "tijdsprofiel", "marktstructuur", "h1_laatste_48", "signalen_strategie",
@@ -108,11 +115,13 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
     tmp = Path(tempfile.mkdtemp())
     db, tg = Database(tmp / "replay.sqlite"), TG()
     cfg = {"enabled": True, "provider": "anthropic", "interval_minuten": 15, "max_per_dag": 0, "min_vertrouwen": 0.6,
+           "max_posities": 5, "max_risico_totaal_pct": 6.0,
            "max_calls_per_dag": 110, "leren": {"max_lessen_per_dag": 8, "min_nieuwe_metingen": 15}}
     ai = AITrader(cfg, db, tg, "nep", post=fake_model(rnd))
     guard = ProfitGuard(db, {"enabled": True, "drempel_eur": 50, "terugval": 0.3})
-    viol, stats = [], {"vragen": 0, "extra": 0, "instap": 0, "gesloten": 0, "winstbescherming": 0, "fouten": 0}
-    pos, ticket, last_forced, asks_hour = None, 1000, None, {}
+    viol, stats = [], {"vragen": 0, "extra": 0, "instap": 0, "gesloten": 0, "winstbescherming": 0, "fouten": 0,
+                       "max_tegelijk": 0, "max_risico": 0.0}
+    open_pos, ticket, last_forced, asks_hour = [], 1000, None, {}
     start_i = bisect.bisect_left(m1_t, pd.Timestamp(start, tz="UTC").to_pydatetime())
 
     with mock.patch.object(ai_learning.threading, "Thread", SyncThread), \
@@ -131,8 +140,9 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
                     t += timedelta(hours=1)
             win = {k: v[:bisect.bisect_right(closes_at[k], now)] for k, v in tf.items()}
             try:
-                # positie bijwerken / sluiten op SL of TP
-                if pos is not None:
+                # posities bijwerken / sluiten op SL of TP / winstbescherming
+                still = []
+                for pos in open_pos:
                     hit_sl = bar.low <= pos.sl if pos.side == "BUY" else bar.high >= pos.sl
                     hit_tp = bar.high >= pos.tp if pos.side == "BUY" else bar.low <= pos.tp
                     px = pos.sl if hit_sl else pos.tp if hit_tp else bar.close
@@ -149,7 +159,10 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
                         stats["gesloten"] += 1
                         guard.forget(pos.ticket)
                         ai.trigger(now, {"poot": "AI", "richting": pos.side, "resultaat_r": None, "sluitreden": "naspeel"})
-                        pos = None
+                    else:
+                        still.append(pos)
+                open_pos = still
+                stats["max_tegelijk"] = max(stats["max_tegelijk"], len(open_pos))
                 # kijkmoment?
                 if ai.should_ask(now):
                     forced = ai._forced_due(now)
@@ -164,26 +177,42 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
                         if asks_hour[key] > 4:
                             viol.append(f"I4 >4 vaste vragen in uur {key}")
                     snap = build_snapshot(now, SimpleNamespace(bid=bar.close - 0.1, ask=bar.close + 0.1), win["H1"][-1000:],
-                                          win["D1"][-400:], win["M15"][-300:], {"AI": pos} if pos else {}, db, None, 0.2,
-                                          win["M5"][-300:])
+                                          win["D1"][-400:], win["M15"][-300:], {"AI": open_pos[0]} if open_pos else {}, db,
+                                          None, 0.2, win["M5"][-300:], open_pos)
                     json.dumps(snap, ensure_ascii=False)
                     if not REQUIRED <= set(snap):
                         viol.append(f"I7 marktbeeld mist {REQUIRED - set(snap)}")
                     ai.ask_async(now, snap)
                     stats["vragen"] += 1
-                # besluit verwerken op de volgende candle
-                if ai.pending is not None and pos is None or (ai.pending is not None and pos is not None):
-                    sig = ai.evaluate(m1[max(0, i - 299):i + 1], pos)
+                # besluit verwerken op de volgende candle (zelfde regels als de engine: max 5, samen max 6%)
+                if ai.pending is not None:
+                    sig = ai.evaluate(m1[max(0, i - 299):i + 1], open_pos)
                     if sig.action in ("BUY", "SELL"):
-                        if pos is not None:
-                            viol.append(f"I3 tweede AI-positie {now}")
-                        ticket += 1
-                        pos = Position(ticket, sig.action, 0.12, sig.entry_ref, sig.sl, sig.tp, 1, f"CGB-AI-{ticket:x}", 0.0)
-                        stats["instap"] += 1
-                    elif sig.action == "CLOSE" and pos is not None:
-                        guard.forget(pos.ticket)
-                        ai.trigger(now, {"poot": "AI", "richting": pos.side, "resultaat_r": None, "sluitreden": "AI"})
-                        pos, stats["gesloten"] = None, stats["gesloten"] + 1
+                        if len(open_pos) >= 5:
+                            viol.append(f"I3 AI gaf instap bij {len(open_pos)} posities {now}")
+                        left = 6.0 - RiskManager.open_risk_pct(open_pos, EQUITY, SPEC)
+                        if left >= 0.2:
+                            vol, money, _ = RM.position_size(EQUITY, sig.entry_ref, sig.sl, SPEC, left)
+                            full, _, _ = RM.position_size(EQUITY, sig.entry_ref, sig.sl, SPEC)
+                            if vol:
+                                if full and vol > full + 1e-9:
+                                    viol.append(f"I8 positie groter dan normaal {vol} > {full}")
+                                ticket += 1
+                                open_pos.append(Position(ticket, sig.action, vol, sig.entry_ref, sig.sl, sig.tp, 1,
+                                                         f"CGB-AI-{ticket:x}", 0.0))
+                                stats["instap"] += 1
+                                tot = RiskManager.open_risk_pct(open_pos, EQUITY, SPEC)
+                                stats["max_risico"] = max(stats["max_risico"], tot)
+                                if tot > 6.0 + 1e-6:
+                                    viol.append(f"I8 AI-risico samen {tot:.2f}% > 6% {now}")
+                                if len(open_pos) > 5:
+                                    viol.append(f"I3 {len(open_pos)} AI-posities {now}")
+                    elif sig.action == "CLOSE" and open_pos:
+                        for p in open_pos:
+                            guard.forget(p.ticket)
+                        ai.trigger(now, {"poot": "AI", "richting": open_pos[0].side, "resultaat_r": None, "sluitreden": "AI"})
+                        stats["gesloten"] += len(open_pos)
+                        open_pos = []
                 ai.learner.tick_open(now, win["M15"][-300:])
                 ai.learner.tick_any(now)
             except Exception:
@@ -214,6 +243,7 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
     print(f"  besluiten {n_dec} (vaste vragen {stats['vragen'] - stats['extra']}, extra na sluiting {stats['extra']}), "
           f"instappen {stats['instap']}, gesloten {stats['gesloten']} (winstbescherming {stats['winstbescherming']})")
     print(f"  schaduwscores {n_sc}, lessen {n_les}, werkboekversies {n_wb}, Telegram-berichten {len(tg.sent)}")
+    print(f"  max AI-posities tegelijk {stats['max_tegelijk']}, hoogste AI-risico samen {stats['max_risico']:.2f}%")
     print(f"  overtredingen: {len(viol)}")
     for v in viol[:15]:
         print("   -", v)

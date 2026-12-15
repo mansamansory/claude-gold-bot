@@ -306,11 +306,13 @@ class Engine:
         if hasattr(self.strategy, "evaluate_all"):
             h1 = self._candles_cached("H1", 1000, now)
             legs_now = self._legs(positions)
+            self.strategy.ai_open = self._ai_positions(positions)
             if self.ai is not None and self.ai.should_ask(now):
                 try:   # vraagt in een eigen draad; de beslissing komt de volgende minuut binnen
                     from strategy.ai_trader import build_snapshot
                     snap = build_snapshot(now, tick, h1, self._candles_cached("D1", 400, now), m15, legs_now, self.db,
-                                          self.news, round(tick.spread, 2) if tick else None, m5)
+                                          self.news, round(tick.spread, 2) if tick else None, m5,
+                                          self._ai_positions(positions))
                     self.ai.ask_async(now, snap)
                 except Exception as e:
                     log.exception("AI-marktbeeld mislukt")
@@ -383,6 +385,10 @@ class Engine:
                 fn(sig)
             except Exception:
                 log.exception("release mislukt")
+
+    @staticmethod
+    def _ai_positions(positions) -> list:
+        return [p for p in positions if (p.comment or "").startswith("CGB-AI-")]
 
     def _legs(self, positions) -> dict:
         """Poot per open botpositie, uit het ordercommentaar CGB-<poot>-…; oude posities: BUY=G1, SELL=W3."""
@@ -703,7 +709,8 @@ class Engine:
     def _risk_ctx(self, acc, positions, tick, status, now) -> RiskContext:
         spread_pts = (tick.spread / self.spec.point) if tick else 1e9
         return RiskContext(acc.equity, self.db.get("day_start_equity", acc.equity),
-                           self.db.get("initial_equity", acc.equity), len(positions),
+                           self.db.get("initial_equity", acc.equity),
+                           len([p for p in positions if not (p.comment or "").startswith("CGB-AI-")]),
                            self.db.trades_on(now.date().isoformat(), exclude_ai=self._ai_unlimited()), spread_pts, status,
                            acc.margin_free, self.paused, self.safety_stop,
                            RiskManager.open_risk_pct(positions, acc.equity, self.spec) if self.spec else 0.0,
@@ -769,6 +776,11 @@ class Engine:
                 self._last_hold[key] = (sig.reason, mode)
                 self.db.signal(sig, mode, "HOLD")
             return
+        if sig.action == CLOSE and sig.meta.get("leg") == "AI" and len(self._ai_positions(positions)) > 1:
+            for p in self._ai_positions(positions):     # AI 'SLUIT' met meerdere posities: alles van de AI dicht
+                self._handle_signal(Signal(CLOSE, sig.reason, sig.candle_utc, meta={"leg": "AI", "_ticket": p.ticket}),
+                                    tick, acc, [p], ctx)
+            return
         if sig.action == CLOSE:
             leg = sig.meta.get("leg")
             target = self._legs(positions).get(leg) if leg else (positions[0] if positions else None)
@@ -806,7 +818,21 @@ class Engine:
         decision = self.risk.check_new_trade(ctx)
         price = tick.ask if sig.action == BUY else tick.bid
         sl, tp = self._levels(sig, price)
-        vol, risk_money, why = self.risk.position_size(acc.equity, price, sl, self.spec)
+        ai_pct = None
+        if sig.meta.get("leg") == "AI":
+            # besluit eigenaar 15-12-2026: max 5 AI-posities, samen max 6% risico; extra posities kleiner, nooit groter
+            ac = self.cfg.get("ai_trader", {})
+            mine = self._ai_positions(positions)
+            # het plafond van 3 geldt voor G1/W3/R; de AI heeft een eigen plafond
+            decision.reasons = [r for r in decision.reasons if r != "Maximaal aantal botposities bereikt"]
+            if len(mine) >= int(ac.get("max_posities", 1)):
+                decision.reasons.append(f"max {ac.get('max_posities', 1)} AI-posities bereikt")
+            left = float(ac.get("max_risico_totaal_pct", 2.0)) - RiskManager.open_risk_pct(mine, acc.equity, self.spec)
+            if left < 0.2:
+                decision.reasons.append(f"AI-risicoplafond bereikt (nog {max(0.0, left):.2f}% vrij)")
+            decision.allowed = not decision.reasons
+            ai_pct = max(0.0, left)
+        vol, risk_money, why = self.risk.position_size(acc.equity, price, sl, self.spec, ai_pct)
         if not decision.allowed or vol is None:
             reasons = decision.reasons + ([] if vol is not None else [why])
             self.db.signal(sig, mode, "GEBLOKKEERD: " + "; ".join(reasons))
