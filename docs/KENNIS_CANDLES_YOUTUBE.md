@@ -94,3 +94,12 @@ Uitstapregels veranderen wel het winstpercentage, niet de verwachting (winrate_v
 | [Quantpedia — Cultural Calendars and the Gold Drift](https://quantpedia.com/tag/christmas/) | Goud-drift rond cadeaufeesten (4 culturen) | Ronde 16 (datums berekend: research/feestdagen.py) |
 | [CBS-scriptie 'Gold Price Dynamics Around the Clock'](https://research.cbs.dk/en/studentProjects/gold-price-dynamics-around-the-clock/) | Goud stijgt in Oosterse uren, daalt in Westerse | Al getest (G2/G3/U2) |
 | [Awartani e.a. 2024, goud en Fed-schokken](https://e-space.mmu.ac.uk/635429) | Reactie in 5 min sterker bij rentebesluit naar soepeler | Idee pre-/post-FOMC staat op de lijst voor de wekelijkse ronde |
+
+## 9. Aanvulling 15-12 avond: wetenschappelijke herkenningsmechanismen (ronde 21)
+| Bron | Mechanisme | Onze toets (goud 2003–2024, na kosten) |
+|---|---|---|
+| [Lo, Mamaysky & Wang 2000, Journal of Finance](https://web.mit.edu/Alo/www/Papers/techanal.html) | Grafiekvormen objectief herkennen met kernel-regressie (hoofd-schouders, driehoeken, rechthoeken, verbredingen); vonden op aandelen 'enige extra informatie' | 8 vormen × H1/H4: geen enkele voorspelt goud |
+| [Jiang, Kelly & Xiu 2023, (Re-)Imag(in)ing Price Trends](https://papers.ssrn.com/abstract=3756587) | Een netwerk leest grafiekbeelden en leert zelf welke vormen voorspellen (CNN, aandelen) | Lichte variant (geen CNN: torch ontbreekt): leert het verleden, faalt daarna — overfit |
+| [Fernández-Rodríguez e.a. (FEDEA)](https://documentos.fedea.net/documento/dt-2002-05/texto) | Analoge voorspelling: zoek de meest gelijkende momenten uit het verleden en volg hun vervolg | H1/H4: geen voorsprong na kosten |
+Conclusie: 'patroon herkennen' — met de hand, met algoritme of met een netwerk — gaf op goud na kosten geen instapvoorsprong.
+Een echt CNN zoals in Jiang-Kelly-Xiu kan pas getest worden als pakketinstallaties zijn toegestaan.

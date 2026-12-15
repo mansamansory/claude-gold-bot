@@ -1,5 +1,5 @@
 {
- "totaal": 213,
+ "totaal": 233,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -168,6 +168,13 @@
    "datum": "2026-12-15",
    "totaal_na": 213,
    "vereiste_t": 3.68
+  },
+  {
+   "ronde": "ronde21_herkenning",
+   "aantal": 20,
+   "datum": "2026-12-15",
+   "totaal_na": 233,
+   "vereiste_t": 3.7
   }
  ]
 }

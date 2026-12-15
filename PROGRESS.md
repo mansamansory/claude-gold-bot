@@ -1337,6 +1337,8 @@ Tests 223 OK.
 - 15-12 15:30 NL ronde 18 (Donchian M15 uit MQL5-onderzoek, Shanghai-goudveiling): geen kandidaat. Teller 157 (t 3,60).
 - 15-12 16:00 NL ronde 19 tijdframe-raster (36 cellen M5→D1): geen kandidaat. Inzicht: op M5–H1 zijn zowel 'mee' als
   'tegen' negatief → de kosten bepalen alles; korte termijn is ruis. Teller 193; route A t 3,65.
+- 15-12 20:00 NL ronde 21 herkenningsmechanismen (Lo-Mamaysky-Wang-vormen, naaste buren, lichte beeldlezer; 20 hyp.,
+  teller → vereiste t 3,70): 0 geslaagd. Bronnen in docs/KENNIS_CANDLES_YOUTUBE.md §9. Echt CNN wacht op pakketinstallaties.
 
 ## 15-12 17:00 NL: drie uitbreidingen (keuze eigenaar: "alle 3 op volgorde en niet afraffelen")
 1. **AI minder en langer handelen** (GETEST): ai_trader.min_stop "middel" (klein → 0,5%) en afkoelen_minuten 60
