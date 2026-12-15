@@ -1412,3 +1412,17 @@ Tests 223 OK.
 - Dashboard + telefoon: paneel 'Actuele trend (elke tick)', laatste tick in NL-tijd tot op de ms.
 - Live gecontroleerd 20:46: tickstroom actief (3.198 ticks bij start), ~210 ticks/min, laatste tick 0,8–1,6 s oud, lopend uur 3.883 ticks.
 - Commit 291e75a; md5 op de pc OK.
+
+## 15-12 — Geldkritieke veiligheidsgaten uit audit (GAP 1, 4, 6) — GETEST (simulator), nog niet op de pc
+- GAP 1 live-blokkade: `Engine._account_ok` haalt het account VERS op vlak vóór elke order (2× in `_execute`: vóór
+  vastleggen en direct vóór `market_order`), elke lusronde en na herverbinden. Eis: demo EN (als MT5_LOGIN ingesteld)
+  zelfde login. Anders: order geweigerd, is_demo uit (SIGNAL_ONLY), event ACCOUNT_NIET_TOEGESTAAN, Telegram
+  'LIVE-BLOKKADE' (1× per reden) en veiligheidsstop (bij orderpoging of wissel tijdens draaien in AUTO_DEMO).
+  Start op een bewust live-account in SIGNAL_ONLY: gedrag ongewijzigd. AUTO_LIVE blijft geblokkeerd.
+- GAP 4 SL-bewaking: `Engine._guard_stops` elke ronde; alleen botposities (magic), alleen sl == 0. Eén alarm per ticket,
+  herstel met oorspronkelijke stop uit `orders`; onbekend/gepasseerd → beschermende stop 15 USD (min. brokerafstand +
+  spread) van de koers, zoals `_noodstop`. Mislukt herstel: 1 melding, elke ronde opnieuw proberen.
+- GAP 6 herstel na herstart: `BrokerAdapter.closed_position_tickets` (MT5: history_deals_get; sim; basis = None) +
+  `Engine._reconcile_closed` bij start; sluitpad gedeeld via `Engine._record_close`. Geen dubbele regels, één
+  samenvattend Telegram-bericht; terugval op orders-tabel als dealhistorie ontbreekt.
+- Tests: tests/test_live_veiligheid.py (16).

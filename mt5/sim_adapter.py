@@ -23,6 +23,7 @@ class SimBroker(BrokerAdapter):
         self._candles: dict[str, list[Candle]] = {"M1": [], "M5": [], "M15": []}
         self._pos: dict[int, Position] = {}
         self._closed: dict[int, ClosedTrade] = {}
+        self._closed_magic: dict[int, int] = {}
         self._ids = itertools.count(1000)
         self.sent_orders: list[dict] = []
         self.fail_next_order: str | None = None  # "UNKNOWN" of "REJECTED" voor tests
@@ -88,5 +89,10 @@ class SimBroker(BrokerAdapter):
         self.equity += profit
         self._closed[ticket] = ClosedTrade(ticket, p.side, p.volume, p.price_open, price, profit,
                                            0.0, 0.0, utc_now(), reason)
+        self._closed_magic[ticket] = p.magic
 
     def closed_trade(self, ticket): return self._closed.get(ticket)
+
+    def closed_position_tickets(self, magic, since_utc):
+        return sorted(t for t, c in self._closed.items()
+                      if self._closed_magic.get(t) == magic and c.close_utc >= since_utc)
