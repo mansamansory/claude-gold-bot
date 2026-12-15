@@ -58,3 +58,8 @@ class BrokerAdapter(ABC):
         return None
     @abstractmethod
     def closed_trade(self, ticket: int) -> ClosedTrade | None: ...
+
+    def closed_position_tickets(self, magic: int, since_utc) -> list[int] | None:
+        """Positietickets van BOTposities (magic) die sinds since_utc (UTC) gesloten zijn, uit de dealhistorie.
+        None = onbekend/niet ondersteund (de engine valt dan terug op de orders-tabel)."""
+        return None

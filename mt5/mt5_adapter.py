@@ -273,6 +273,20 @@ class MT5Adapter(BrokerAdapter):
         ok = r.retcode == self.mt5.TRADE_RETCODE_DONE
         return OrderResult(ok, "MODIFIED" if ok else "REJECTED", pos.ticket, retcode=r.retcode, message=r.comment)
 
+    def closed_position_tickets(self, magic: int, since_utc) -> list[int] | None:
+        """Gesloten BOTposities sinds since_utc via history_deals_get. MT5 leest de grenzen als servertijd; we nemen
+        een ruime marge (± 1 dag, geen aangenomen offset) en filteren daarna op magic + uitstapdeal."""
+        a = from_unix(since_utc.timestamp() - 86400)
+        b = from_unix(time.time() + 86400)
+        deals = self.mt5.history_deals_get(a, b)
+        if deals is None:
+            log.warning("history_deals_get gaf niets terug: %s", self.mt5.last_error())
+            return None
+        bot = {d.position_id for d in deals if d.magic == magic and d.entry == self.mt5.DEAL_ENTRY_IN}
+        out = {d.position_id for d in deals if d.entry == self.mt5.DEAL_ENTRY_OUT}
+        bot |= {d.position_id for d in deals if d.magic == magic and d.entry == self.mt5.DEAL_ENTRY_OUT}
+        return sorted(t for t in bot & out if t)
+
     def closed_trade(self, ticket: int) -> ClosedTrade | None:
         deals = self.mt5.history_deals_get(position=ticket)
         if not deals:

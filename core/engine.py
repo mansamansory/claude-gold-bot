@@ -136,14 +136,15 @@ class Engine:
         if acc is None or self.spec is None:
             self.tg.send(M.alert("START MISLUKT", "Account- of symboolinformatie ontbreekt."))
             return False
-        self.is_demo = acc.is_demo
-        if self.config_mode == "AUTO_DEMO" and not acc.is_demo:
+        if not self._account_ok(acc, "start") and self.config_mode == "AUTO_DEMO":
             self.tg.send(M.alert("GEEN DEMO-ACCOUNT",
-                                 "Account is geen demo. Automatische handel geblokkeerd; modus SIGNAL_ONLY."))
+                                 "Account is geen demo (of niet MT5_LOGIN). Automatische handel geblokkeerd; "
+                                 "modus SIGNAL_ONLY."))
         if self.db.get("initial_equity") is None:
             self.db.set("initial_equity", acc.equity)
         self.known_tickets = {p.ticket for p in self.broker.positions(self.magic)}
         self._check_unclean_restart()
+        self._reconcile_closed()
         self.db.event("INFO", "START", f"mode={self.mode} login={acc.login} server={acc.server}")
         self.tg.send("\n".join([M.HEADER, "", "Bot GESTART", f"Modus: {self.mode}",
                                 f"Account: {'DEMO' if acc.is_demo else 'LIVE'} {acc.login} @ {acc.server}",
@@ -279,6 +280,7 @@ class Engine:
             else:
                 self.db.event("INFO", "KORTE_HAPERING", f"verbinding {secs} s weg, zonder melding hersteld")
             self.reconnect_failures = 0
+            self._account_ok(self.broker.account(), "na herverbinden")
         self.waiting_terminal = False
         self.disconnected_since = 0.0
 
@@ -344,9 +346,15 @@ class Engine:
         if acc is None:
             self._set_status(market.DISCONNECTED)
             return
+        self._account_ok(acc, "lus")
         self._day_rollover(now, acc.equity)
         positions = self.broker.positions(self.magic)
         self._sync_positions(positions)
+        try:   # GAP 4: elke botpositie moet een stop-loss houden
+            self._guard_stops(positions, tick)
+        except Exception as e:
+            log.exception("SL-bewaking mislukt")
+            self.db.event("ERROR", "SL_BEWAKING_FOUT", repr(e))
         self._resolve_pending(positions, now)
         try:  # handmatige trades vastleggen (alleen lezen) — mag de bot nooit hinderen
             extra = {"spread": round(tick.spread, 2) if tick else None,
@@ -811,28 +819,165 @@ class Engine:
         for ticket in self.known_tickets - current:
             t = self.broker.closed_trade(ticket)
             if t:
-                self.db.trade(t)
-                leg, r = self._leg_and_r(t)
-                if self.guard is not None:
-                    self.guard.forget(t.ticket)
-                if self.lock is not None:
-                    self.lock.forget(t.ticket)
-                    self.db._x("DELETE FROM state WHERE key=?", (f"ws_gemeld_{t.ticket}",))
-                self.tg.send(M.closed_msg(t, self.is_demo, leg, r))
-                if self.ai is not None:   # besluit eigenaar 15-12: na elke gesloten positie direct een nieuw instapmoment zoeken
-                    self.ai.trigger(utc_now(), {"poot": leg, "richting": t.side, "resultaat_r": r,
-                                                "sluitreden": t.close_reason, "prijs": t.price_close})
-                if self.ai is not None:
-                    try:
-                        from core import evidence
-                        self.ai.check_brake(evidence.bot_trades(self.db.conn).get("AI", []))
-                    except Exception:
-                        log.exception("AI-rem controle mislukt")
+                self._record_close(t)
             else:
                 self.db.event("WARN", "CLOSE_UNKNOWN", f"ticket {ticket} verdwenen zonder deal-info")
         for ticket in current - self.known_tickets:
             self.db.event("INFO", "POSITION_SEEN", f"ticket {ticket}")
         self.known_tickets = current
+
+    def _record_close(self, t, live: bool = True) -> tuple:
+        """Eén gesloten botpositie vastleggen (trades-tabel, opruimen, AI-rem). live=False: herstel na herstart —
+        geen los Telegram-bericht en geen nieuw AI-instapmoment (verouderd); de aanroeper stuurt één samenvatting."""
+        self.db.trade(t)
+        leg, r = self._leg_and_r(t)
+        if self.guard is not None:
+            self.guard.forget(t.ticket)
+        if self.lock is not None:
+            self.lock.forget(t.ticket)
+        for k in (f"ws_gemeld_{t.ticket}", f"sl_alarm_{t.ticket}", f"sl_fout_{t.ticket}"):
+            self.db._x("DELETE FROM state WHERE key=?", (k,))
+        if live:
+            self.tg.send(M.closed_msg(t, self.is_demo, leg, r))
+            if self.ai is not None:   # besluit eigenaar 15-12: na elke gesloten positie direct een nieuw instapmoment zoeken
+                self.ai.trigger(utc_now(), {"poot": leg, "richting": t.side, "resultaat_r": r,
+                                            "sluitreden": t.close_reason, "prijs": t.price_close})
+        if self.ai is not None:
+            try:
+                from core import evidence
+                self.ai.check_brake(evidence.bot_trades(self.db.conn).get("AI", []))
+            except Exception:
+                log.exception("AI-rem controle mislukt")
+        return leg, r
+
+    RECONCILE_DAYS = 14   # standaard terugkijkperiode als er geen open order zonder trade bekend is
+
+    def _reconcile_closed(self) -> list:
+        """GAP 6: posities die sloten terwijl de bot uit stond, alsnog vastleggen. Kandidaten = gesloten botposities uit
+        de dealhistorie van de broker + gevulde eigen orders zonder trade-regel. Nooit dubbel (bestaand ticket wordt
+        overgeslagen), één samenvattend Telegram-bericht."""
+        try:
+            rows = self.db.conn.execute(
+                "SELECT ticket, ts_utc FROM orders WHERE status='FILLED' AND ticket IS NOT NULL").fetchall()
+            have = {r[0] for r in self.db.conn.execute("SELECT ticket FROM trades").fetchall()}
+            missing_orders = {(int(t), ts) for t, ts in rows if t not in have}
+            since = utc_now() - timedelta(days=self.RECONCILE_DAYS)
+            for _, ts in missing_orders:
+                try:
+                    since = min(since, parse_iso(ts))
+                except Exception:
+                    pass
+            cand = {t for t, _ in missing_orders}
+            hist = self.broker.closed_position_tickets(self.magic, since) \
+                if hasattr(self.broker, "closed_position_tickets") else None
+            if hist is None:
+                self.db.event("WARNING", "HERSTEL_GESLOTEN", "dealhistorie niet beschikbaar; alleen orders-tabel gebruikt")
+            cand |= set(hist or [])
+            cand -= have
+            cand -= self.known_tickets          # nog open: wordt normaal gevolgd
+            done = []
+            for ticket in sorted(cand):
+                t = self.broker.closed_trade(ticket)
+                if t is None:
+                    continue
+                if self.db.conn.execute("SELECT 1 FROM trades WHERE ticket=?", (t.ticket,)).fetchone():
+                    continue
+                leg, r = self._record_close(t, live=False)
+                done.append((t, leg, r))
+                self.db.event("INFO", "HERSTEL_GESLOTEN", f"ticket {t.ticket} {t.side} {t.volume} "
+                              f"{t.close_reason} {t.profit:+.2f} (gesloten terwijl bot uit stond)")
+            if done:
+                lines = [f"• {t.ticket} {leg} {t.side} {t.volume} · {t.close_reason} · {t.profit:+.2f}"
+                         + (f" ({r:+.2f}R)" if r is not None else "") for t, leg, r in done]
+                self.tg.send(f"{M.HEADER}\n\n🔁 {len(done)} positie(s) gesloten terwijl de bot uit stond — alsnog "
+                             f"vastgelegd ({'DEMO' if self.is_demo else 'LIVE'}):\n" + "\n".join(lines)
+                             + f"\nTotaal: {sum(t.profit for t, _, _ in done):+.2f}")
+            return done
+        except Exception as e:
+            log.exception("Herstel gesloten posities mislukt")
+            self.db.event("ERROR", "HERSTEL_GESLOTEN_FOUT", repr(e))
+            return []
+
+    # ------------------------------------------------------------------ live-blokkade (GAP 1)
+    def _account_ok(self, acc, waar: str) -> bool:
+        """Vers opgehaald account controleren: demo EN (als MT5_LOGIN is ingesteld) hetzelfde loginnummer.
+        Zo niet: is_demo uit (modus valt terug naar SIGNAL_ONLY), event + Telegram (één keer per reden) en een
+        veiligheidsstop als er net een order zou worden verstuurd of als het account TIJDENS het draaien (lus / na
+        herverbinden) van een toegestaan demo-account wisselde in AUTO_DEMO. Bij de start blijft het gedrag als
+        voorheen: alleen SIGNAL_ONLY (een bewust live-account in SIGNAL_ONLY blijft dus signalen krijgen)."""
+        want = str(self.cfg.get("secrets", {}).get("MT5_LOGIN") or "").strip()
+        reason = None
+        if acc is None:
+            reason = "accountinformatie ontbreekt"
+        elif not acc.is_demo:
+            reason = f"account {acc.login} @ {acc.server} is GEEN demo-account"
+        elif want and str(acc.login) != want:
+            reason = f"ingelogd account {acc.login} is niet het ingestelde MT5_LOGIN"
+        if reason is None:
+            self.is_demo = True
+            self._account_alarm = None
+            return True
+        if acc is None and waar in ("lus", "na herverbinden"):
+            return False                         # verbindingsprobleem: lus handelt dat zelf af (DISCONNECTED)
+        was_demo, self.is_demo = self.is_demo, False
+        if waar == "start":
+            self.db.event("WARNING", "ACCOUNT_NIET_TOEGESTAAN", f"start: {reason}")
+            return False
+        if getattr(self, "_account_alarm", None) != reason:
+            self._account_alarm = reason
+            self.db.event("CRITICAL", "ACCOUNT_NIET_TOEGESTAAN", f"{waar}: {reason}")
+            self.tg.send(M.alert("LIVE-BLOKKADE: ACCOUNT NIET TOEGESTAAN",
+                                 f"{reason} ({waar}).\nAutomatische orders geweigerd; AUTO_LIVE blijft geblokkeerd."))
+        if waar == "vlak voor order" or (was_demo and self.config_mode == "AUTO_DEMO"):
+            self._trip_safety(f"Account niet toegestaan ({waar}): {reason}")
+        return False
+
+    # ------------------------------------------------------------------ SL-bewaking (GAP 4)
+    SL_AFSTAND_USD = 15.0   # zelfde standaardafstand als _noodstop
+
+    def _guard_stops(self, positions, tick) -> list:
+        """Elke ronde: BOTpositie (magic) zonder stop-loss → één alarm per ticket en stop herstellen. Eerst de
+        oorspronkelijke stop uit de orders-tabel; is die onbekend of al gepasseerd, dan een beschermende stop op
+        afstand van de actuele koers (zoals _noodstop). Handmatige trades worden nooit aangeraakt; een bestaande
+        stop wordt nooit verplaatst (alleen sl == 0)."""
+        out = []
+        for p in positions:
+            if p.magic != self.magic or p.sl:
+                continue
+            key = f"sl_alarm_{p.ticket}"
+            if not self.db.get(key):
+                self.db.set(key, True)
+                self.db.event("CRITICAL", "SL_ONTBREEKT", f"botpositie {p.ticket} {p.side} {p.volume} zonder stop-loss")
+                self.tg.send(M.alert("STOP-LOSS ONTBREEKT",
+                                     f"Botpositie {p.ticket} {p.side} {p.volume} @ {p.price_open:.2f} heeft GEEN "
+                                     "stop-loss. De bot zet hem terug."))
+            if tick is None or self.spec is None:
+                continue
+            row = self.db.conn.execute(
+                "SELECT sl FROM orders WHERE (ticket=? OR client_id=?) AND sl IS NOT NULL AND sl>0 "
+                "ORDER BY ts_utc DESC LIMIT 1", (p.ticket, p.comment or "")).fetchone()
+            orig = float(row[0]) if row else None
+            pt = self.spec.point or 0.01
+            minimum = (self.spec.stops_level_points or 0) * pt + (tick.ask - tick.bid)
+            if orig is not None and ((p.side == BUY and orig < tick.bid - minimum)
+                                     or (p.side == SELL and orig > tick.ask + minimum)):
+                sl, why = round(orig, self.spec.digits), "oorspronkelijke stop"
+            else:
+                d = max(self.SL_AFSTAND_USD, minimum + pt)
+                sl = round(tick.bid - d, self.spec.digits) if p.side == BUY else round(tick.ask + d, self.spec.digits)
+                why = "beschermende stop (oorspronkelijke " + ("onbekend" if orig is None else f"{orig} al gepasseerd") + ")"
+            r = self.broker.modify_sl(p, sl)
+            out.append((p.ticket, sl, r.ok, why))
+            if r.ok:
+                self.db.event("WARNING", "SL_HERSTELD", f"ticket {p.ticket} {p.side} → stop {sl} ({why})")
+                self.tg.send(f"{M.HEADER}\n\n🛡️ Stop-loss hersteld: ticket {p.ticket} {p.side} {p.volume} → {sl:.2f}\n{why}")
+            elif not self.db.get(f"sl_fout_{p.ticket}"):
+                self.db.set(f"sl_fout_{p.ticket}", True)
+                self.db.event("ERROR", "SL_HERSTEL_MISLUKT", f"ticket {p.ticket} → {sl}: {r.status} {getattr(r, 'message', '')}")
+                self.tg.send(M.alert("STOP-LOSS HERSTEL MISLUKT",
+                                     f"Ticket {p.ticket}: {r.status} {getattr(r, 'message', '')}. Bot blijft het elke ronde "
+                                     "proberen; controleer de positie in MT5."))
+        return out
 
     def _resolve_pending(self, positions, now) -> None:
         for cid, ts in self.db.pending_orders_with_ts():
@@ -998,6 +1143,9 @@ class Engine:
         if not self.is_demo:
             self.db.signal(sig, mode, "GEBLOKKEERD: geen demo-account")
             return False
+        if not self._account_ok(self.broker.account(), "vlak voor order"):   # nooit op een gecachte waarde vertrouwen
+            self.db.signal(sig, mode, "GEBLOKKEERD: account niet (meer) toegestaan (geen demo / niet MT5_LOGIN)")
+            return False
         if self.db.pending_orders_with_ts():
             self.db.signal(sig, mode, "GEBLOKKEERD: onopgeloste eerdere order")
             self._release(sig)
@@ -1011,6 +1159,10 @@ class Engine:
         cid = f"{self.prefix}-{leg}-{uuid.uuid4().hex[:8]}" if leg else f"{self.prefix}-{uuid.uuid4().hex[:10]}"
         self.db.order_intent(cid, sig.action, vol, sl, tp)  # eerst vastleggen, dan versturen
         self.tg.send(M.signal_msg(sig, "INGEDIEND", self.symbol, self.is_demo, vol, risk_pct))
+        if not self._account_ok(self.broker.account(), "vlak voor order"):   # laatste controle direct vóór verzenden
+            self.db.order_update(cid, "NOT_SENT", detail="account niet toegestaan vlak voor verzenden")
+            self.db.signal(sig, mode, "GEBLOKKEERD: account niet (meer) toegestaan vlak voor verzenden")
+            return False
         r = self.broker.market_order(sig.action, vol, sl, tp, self.magic, cid)
         # Werkelijke brokerstatus controleren — nooit blind vertrouwen op de respons
         live = [p for p in self.broker.positions(self.magic) if p.comment == cid or p.ticket == r.ticket]
