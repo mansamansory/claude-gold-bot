@@ -1391,3 +1391,14 @@ Tests 223 OK.
   (MT5 M1, eerst stop of eerst doel). Nooit orders. Vooraf vastgelegd: research/prereg_kanaal_signalen.md (≥ 30 goud).
   Eerste blik (40 berichten): goud alleen achteraf als '+pips', geen verliezen gemeld, veel betaalde-VIP-reclame
   ('profit guarantee', 'deposit bonus'); geen VIP/broker-aanmelding zonder toestemming eigenaar.
+
+## 15-12 20:10–20:35 NL — AI herkent kopen én verkopen (opdracht eigenaar 20:07/20:08) — GEVERIFIEERD op de pc
+- Aanleiding: 68 van 69 AI-instapvoorstellen waren SELL (trendlabel BEARISH bleef staan terwijl goud 3652→3713 steeg).
+- Trendlabel uit het marktbeeld (ook uit signalen van andere poten en uit lessen/werkboekregels die erop leunden).
+  In de plaats: 'beweging' (12u/24u %, positie in dagrange) en 'kansen' (koop/verkoop, gespiegeld door de code berekend).
+- Model geeft koop_score en verkoop_score; de code kiest de sterkste kant (balance()).
+- Rem per richting: 3 stops op rij (echt of op papier) → alleen die richting 4 uur dicht (rem_richting_stops/uren).
+  Op 61 gemeten voorstellen: −22,6 R → −11,1 R (één dag data, aanwijzing).
+- Commits 2203c50, f2da12a; md5 op de pc OK; herstart 20:24 NL; eerste besluiten met kansenlijst zichtbaar, SELL-rem actief.
+- Veiligheidsstop blijft staan (alleen eigenaar heft op).
+
