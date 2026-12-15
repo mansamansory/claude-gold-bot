@@ -199,6 +199,12 @@ class Engine:
             return
         self._process_commands()
         self._maybe_raise_problem()
+        if self.stop_file and (self.stop_file.parent / "NOODSTOP").exists():
+            try:
+                self._noodstop(self.stop_file.parent)
+            except Exception as e:
+                log.exception("Noodstop mislukt")
+                self.db.event("ERROR", "NOODSTOP", repr(e))
         if self.stop_file and (self.stop_file.parent / "TESTKNOP").exists():
             (self.stop_file.parent / "TESTKNOP").unlink()
             self.tg.send(self.send_test_buttons())
@@ -865,6 +871,48 @@ class Engine:
 
         # ---- AUTO_DEMO
         self._execute(sig, vol, sl, tp, risk_pct, mode)
+
+    def _noodstop(self, folder) -> list[dict]:
+        """EENMALIG, op uitdrukkelijk verzoek van de eigenaar (data/NOODSTOP, JSON met ticketnummers): zet een stop-loss
+        op posities die GEEN stop hebben (ook handmatige, alleen de genoemde tickets). Nooit sluiten of openen, nooit een
+        bestaande stop verruimen. SELL: stop = vraagprijs + afstand; BUY: bied − afstand (min. brokerafstand)."""
+        import json as _json
+        flag = folder / "NOODSTOP"
+        try:
+            req = _json.loads(flag.read_text(encoding="utf-8") or "{}")
+        except ValueError:
+            req = {}
+        flag.unlink()
+        tickets = {int(t) for t in req.get("tickets", [])}
+        dist = float(req.get("afstand_usd", 15.0))
+        tick = self.broker.tick()
+        out = []
+        if not tickets or tick is None:
+            out.append({"fout": "geen tickets of geen koers"})
+        else:
+            allpos = {p.ticket: p for p in self.broker.positions(self.magic) + self.broker.manual_positions(self.magic)}
+            pt = self.spec.point or 0.01
+            minimum = (self.spec.stops_level_points or 0) * pt + (tick.ask - tick.bid)
+            for t in sorted(tickets):
+                p = allpos.get(t)
+                if p is None:
+                    out.append({"ticket": t, "resultaat": "niet (meer) open"})
+                    continue
+                if p.sl:
+                    out.append({"ticket": t, "resultaat": f"heeft al een stop ({p.sl}); niet aangeraakt"})
+                    continue
+                d = max(dist, minimum + pt)
+                sl = round(tick.ask + d, self.spec.digits) if p.side == SELL else round(tick.bid - d, self.spec.digits)
+                r = self.broker.modify_sl(p, sl)
+                out.append({"ticket": t, "kant": p.side, "lot": p.volume, "stop": sl, "resultaat": r.status,
+                            "melding": getattr(r, "message", "")})
+                self.db.event("WARNING" if r.ok else "ERROR", "NOODSTOP",
+                              f"ticket {t} {p.side} {p.volume} → stop {sl}: {r.status} {getattr(r, 'message', '')}")
+        (folder / "NOODSTOP_KLAAR").write_text(_json.dumps(out, ensure_ascii=False), encoding="utf-8")
+        lines = [f"• {o.get('ticket', '')} {o.get('kant', '')} {o.get('lot', '')} → stop {o.get('stop', '-')}: "
+                 f"{o.get('resultaat', o.get('fout'))}" for o in out]
+        self.tg.send("🛑 NOODSTOP (op verzoek eigenaar): stop-loss gezet op posities zonder stop\n" + "\n".join(lines))
+        return out
 
     def _fit_margin(self, side, vol, risk_money, acc, price, sl):
         """AI-positie verkleinen tot ze in de vrije marge past, met een vaste buffer (eigenaar 15-12: 10 kleine

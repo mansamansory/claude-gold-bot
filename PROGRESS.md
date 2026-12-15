@@ -1371,3 +1371,8 @@ Tests 223 OK.
   (plafond 10), risico_per_positie_pct 0,6 (samen blijft max 6%), en de lot past zich vooraf aan de vrije marge aan
   met 20% van het vermogen als buffer (broker.margin_per_lot via order_calc_margin). Naspeeltest 0 overtredingen.
   Effect (geen voorsprong verondersteld): slechtste dag −6,5% i.p.v. −15,8% bij 5 × 2%.
+- 15-12 19:35 NL **NOODSTOP** (keuze eigenaar: "Bot: nood-stop op alle 5"). Situatie: 15:51 NL veiligheidsstop (drawdown
+  15,06%); 5 SELL-posities (AI 107449106 0,12 + handmatig 107453819, 107455354, 107455953, 107456468 à 0,10) stonden
+  ZONDER stop-loss (bij openen waren er wel stops; het weghalen is niet door de bot gebeurd — de bot logt elke
+  stopwijziging). Eenmalige functie Engine._noodstop (vlag data/NOODSTOP met ticketnummers): stop = vraagprijs + $15
+  alleen op genoemde posities zonder stop; nooit sluiten/openen/verruimen. tests/test_noodstop.py.
