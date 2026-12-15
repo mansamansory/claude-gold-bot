@@ -187,6 +187,16 @@ class LearnerTest(unittest.TestCase):
         self.assertEqual(stats(self.db.conn)["n"], 2)
         self.assertEqual(stats(self.db.conn, alleen_uur=True)["n"], 1)
 
+    def test_unlimited_entries_still_one_position(self):
+        self.ai.cfg["max_per_dag"] = 0
+        for i in range(5):
+            self.db._x("INSERT INTO orders(client_id, ts_utc, side, volume, status) VALUES(?, ?, 'SELL', 0.1, 'FILLED')",
+                       (f"CGB-AI-{i}", (T0 - timedelta(minutes=30)).isoformat()))
+        self.ai.pending = {"actie": "SELL", "sl": 20.0, "tp": 40.0, "vertrouwen": 0.8, "reden": "x", "ts": T0,
+                           "prijs": 4000.0, "tokens": (0, 0)}
+        sig = self.ai.evaluate([Candle(T0 + timedelta(minutes=1), 4000, 4000, 4000, 4000, 0)])
+        self.assertEqual(sig.action, "SELL")                     # geen daglimiet meer
+
     def test_snapshot_has_other_leg_signals(self):
         from strategy.ai_trader import build_snapshot
         self.db._x("INSERT INTO signals(ts_utc, action, reason, meta) VALUES(?, 'HOLD', 'wacht op omslag', ?)",

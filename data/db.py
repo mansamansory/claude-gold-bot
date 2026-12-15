@@ -68,9 +68,11 @@ class Database:
     def trades(self) -> list[tuple]:
         return list(self._x("SELECT ticket,side,volume,profit,commission,swap,close_utc FROM trades ORDER BY close_utc"))
 
-    def trades_on(self, day_prefix: str) -> int:
-        return self._x("SELECT COUNT(*) FROM orders WHERE status='FILLED' AND ts_utc LIKE ?",
-                       (day_prefix + "%",)).fetchone()[0]
+    def trades_on(self, day_prefix: str, exclude_ai: bool = False) -> int:
+        q = "SELECT COUNT(*) FROM orders WHERE status='FILLED' AND ts_utc LIKE ?"
+        if exclude_ai:
+            q += " AND client_id NOT LIKE 'CGB-AI-%'"
+        return self._x(q, (day_prefix + "%",)).fetchone()[0]
 
     def news(self, headlines) -> int:
         n = 0

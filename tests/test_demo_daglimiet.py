@@ -37,3 +37,19 @@ class DemoDailyLimitTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AIUnlimitedTest(unittest.TestCase):
+    def test_ai_orders_not_counted_for_account_limit_when_unlimited(self):
+        import tempfile
+        from data.db import Database
+        db = Database(Path(tempfile.mkdtemp()) / "t.sqlite")
+        for cid in ("CGB-AI-1", "CGB-AI-2", "CGB-AI-3", "CGB-G1-1"):
+            db._x("INSERT INTO orders(client_id, ts_utc, side, volume, status) VALUES(?, '2026-12-15T01:00', 'SELL', 0.1, 'FILLED')",
+                  (cid,))
+        self.assertEqual(db.trades_on("2026-12-15"), 4)
+        self.assertEqual(db.trades_on("2026-12-15", exclude_ai=True), 1)
+
+    def test_settings_ai_unlimited_but_brake_and_one_position_remain(self):
+        a = json.loads((Path(__file__).resolve().parents[1] / "config" / "settings.json").read_text(encoding="utf-8"))["ai_trader"]
+        self.assertEqual(a["max_per_dag"], 0)

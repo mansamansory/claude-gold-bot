@@ -1256,3 +1256,10 @@ Tests 223 OK.
 - Criterium 'aangetoonde voorsprong' gebruikt alleen het eerste kijkmoment per uur (geen overlap) — aanvulling in
   research/prereg_ai_leerlus.md vóór de meting (n≈5).
 - Vannacht: AI-SELL 0,12 lot (ticket 107297095) gesloten op SL 01:15 NL, −135,48 (≈ −1R).
+
+## 15-12 11:15 NL: BESLUIT EIGENAAR — AI-instappen ONBEPERKT ("Voer die instap momenten ook uit")
+- Vooraf voorgelegd (cijfers): 3 echte AI-SELLs vannacht alle 3 SL (−$397); 19 SELL-momenten door daglimiet
+  tegengehouden, waarvan 11 nagerekend: alle 11 stop (−11R). Alle 28 metingen: 2 winst, gem −0,85R. Account ~−6%.
+  Eigenaar koos uit 3 opties: "Onbeperkt".
+- ai_trader.max_per_dag = 0 (onbeperkt); AI-orders tellen niet mee voor risk.max_trades_per_day (blijft 6 voor G1/W3/R).
+- Blijft: 1 AI-positie tegelijk, rem AI (8 verliezen op rij of ≤ −6R over 12 trades), 2%/trade, 15% drawdown.

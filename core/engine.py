@@ -642,11 +642,16 @@ class Engine:
             self.db.set("day", day)
             self.db.set("day_start_equity", equity)
 
+    def _ai_unlimited(self) -> bool:
+        """Besluit eigenaar 15-12-2026: AI-instappen onbeperkt → AI-orders tellen niet mee voor max_trades_per_day
+        (die geldt dan alleen voor G1/W3/R). Grenzen die blijven: rem AI, 15% drawdown, 2%/trade, 1 AI-positie."""
+        return self.ai is not None and not self.cfg.get("ai_trader", {}).get("max_per_dag")
+
     def _risk_ctx(self, acc, positions, tick, status, now) -> RiskContext:
         spread_pts = (tick.spread / self.spec.point) if tick else 1e9
         return RiskContext(acc.equity, self.db.get("day_start_equity", acc.equity),
                            self.db.get("initial_equity", acc.equity), len(positions),
-                           self.db.trades_on(now.date().isoformat()), spread_pts, status,
+                           self.db.trades_on(now.date().isoformat(), exclude_ai=self._ai_unlimited()), spread_pts, status,
                            acc.margin_free, self.paused, self.safety_stop,
                            RiskManager.open_risk_pct(positions, acc.equity, self.spec) if self.spec else 0.0,
                            bool(acc.is_demo))

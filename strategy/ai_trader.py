@@ -366,7 +366,8 @@ class AITrader:
         # telt ECHTE AI-orders van vandaag (verzonden, niet afgewezen); geblokkeerde voorstellen tellen nooit mee
         n = self.db.conn.execute("SELECT COUNT(*) FROM orders WHERE client_id LIKE 'CGB-AI-%' AND ts_utc >= ? AND "
                                  "status IN ('PENDING','FILLED','UNKNOWN')", (day,)).fetchone()[0]
-        if n >= self.cfg.get("max_per_dag", 2):
+        limit = self.cfg.get("max_per_dag", 2)          # 0/None = onbeperkt (besluit eigenaar 15-12-2026)
+        if limit and n >= limit:
             self._record(p, "daglimiet AI")
             return Signal(HOLD, "AI: max instappen vandaag bereikt", bar.open_utc, meta={"leg": "AI"})
         e = bar.close

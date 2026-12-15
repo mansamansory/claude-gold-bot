@@ -187,7 +187,7 @@
     "timeout_lokaal_s": 300,
     "model": "claude-sonnet-5-5",
     "min_vertrouwen": 0.6,
-    "max_per_dag": 2,
+    "max_per_dag": 0,
     "max_calls_per_dag": 110,
     "minuut": 2,
     "max_tokens": 4000,
@@ -199,7 +199,8 @@
     },
     "interval_minuten": 15,
     "min_minuten_tussen_extra": 10,
-    "_interval_minuten": "Besluit eigenaar 15-12-2026: AI kijkt elke 15 minuten (minuut 2, 17, 32, 47) + direct na elke gesloten positie. Daglimiet AI-instappen (max_per_dag) blijft 2."
+    "_interval_minuten": "Besluit eigenaar 15-12-2026: AI kijkt elke 15 minuten (minuut 2, 17, 32, 47) + direct na elke gesloten positie.",
+    "_max_per_dag": "Besluit eigenaar 15-12-2026 11:10: AI-instappen ONBEPERKT (0). AI-orders tellen niet mee voor risk.max_trades_per_day. Blijft: 1 AI-positie tegelijk, rem (8 verliezen op rij of ≤ −6R over 12 trades), 2%/trade, 15% drawdown."
   },
   "deelnemen": {
     "_uitleg": "Gegevens delen met de hoofd-engine (zie DEELNEMEN.md). Standaard UIT voor deelnemers; aan/uit via /deelnemen.",
