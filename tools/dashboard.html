@@ -226,7 +226,7 @@ document.querySelectorAll("#chk input").forEach(el => {
 });
 const on = k => { const el = document.querySelector(`#chk input[data-k="${k}"]`); return el ? el.checked : true; };
 function tfButtons() { $("tfs").innerHTML = TFS.map(t => `<button class="${t===tf?'on':''}" onclick="setTf('${t}')">${t}</button>`).join(""); }
-function setTf(t) { tf = t; localStorage.setItem("cgb_tf", t); first = true; tfButtons(); load(); }
+function setTf(t) { tf = t; localStorage.setItem("cgb_tf", t); first = true; lastBar = null; tfButtons(); load(); }
 const spark = (() => {
   const ch = LightweightCharts.createChart($("spark"), { layout: { background: { color: "#161a20" }, textColor: "#8b929c" },
     grid: { vertLines: { visible: false }, horzLines: { visible: false } }, rightPriceScale: { visible: false },
@@ -239,6 +239,38 @@ function dot(id, cls) { $(id).className = "dot " + cls; }
 function dur(s) { if (s <= 0) return "nu"; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
   return d ? `${d}d ${h}u ${String(m).padStart(2,"0")}m` : `${h}u ${String(m).padStart(2,"0")}m`; }
 
+
+// ---- live koers: elke tick direct in de laatste candle (eigenaar 15-12-2026) ----
+const TFSEC = {M1:60, M5:300, M15:900, H1:3600, H4:14400, D1:86400};
+let lastBar = null, lastTick = null, es = null;
+function mergeLast(c) {          // na het volledig herladen niet terugvallen achter de live koers
+  if (!c.length) { lastBar = null; return; }
+  const nb = {...c[c.length - 1]};
+  if (lastBar && lastBar.time === nb.time) {
+    nb.high = Math.max(nb.high, lastBar.high); nb.low = Math.min(nb.low, lastBar.low);
+    if (lastTick && lastTick.t >= nb.time) nb.close = lastTick.bid;
+    series.update(nb);
+  }
+  lastBar = nb;
+}
+function onTick(k) {
+  lastTick = k; $("k-px").textContent = f2(k.bid);
+  if (!lastBar || k.t < lastBar.time) return;
+  const st = TFSEC[tf];
+  if (k.t >= lastBar.time + st) {
+    const bt = lastBar.time + Math.floor((k.t - lastBar.time) / st) * st;
+    lastBar = {time: bt, open: k.bid, high: k.bid, low: k.bid, close: k.bid};
+  } else {
+    lastBar.high = Math.max(lastBar.high, k.bid); lastBar.low = Math.min(lastBar.low, k.bid); lastBar.close = k.bid;
+  }
+  series.update({...lastBar});
+}
+function startTicks() {
+  if (!window.EventSource) return;
+  es = new EventSource("/api/ticks");            // verbindt na een onderbreking vanzelf opnieuw
+  es.onmessage = e => { try { onTick(JSON.parse(e.data)); } catch (x) {} };
+}
+
 async function load() {
   try {
     let [c, m, s] = await Promise.all([
@@ -248,7 +280,7 @@ async function load() {
     ]);
     G = s;
     const sessData = (c && c.sessies) || []; c = (c && c.candles) || [];
-    series.setData(c); sess.setData(on("sessies") ? sessData : []);
+    series.setData(c); mergeLast(c); sess.setData(on("sessies") ? sessData : []);
     if (Array.isArray(m) && c.length) series.setMarkers(m.filter(x => x.time >= c[0].time && on(x.kind)).map(({kind, ...x}) => x));
     if (first && c.length) { chart.timeScale().fitContent(); first = false; }
     lines.forEach(l => series.removePriceLine(l)); lines = [];
@@ -393,7 +425,7 @@ window.addEventListener("pywebviewready", () => {
   appUpdCheck(); setInterval(appUpdCheck, 30 * 60 * 1000);   // alleen in de Windows-app: bedieningsknoppen tonen
   $("appctl").style.display = "flex"; document.querySelectorAll(".web-only").forEach(e => e.style.display = "none"); appTick(); setInterval(appTick, 3000);
 });
-tfButtons(); sessions(); load(); setInterval(load, 5000); setInterval(tick, 1000); setInterval(sessions, 30000);
+tfButtons(); sessions(); load(); startTicks(); setInterval(load, 5000); setInterval(tick, 1000); setInterval(sessions, 30000);
 </script>
 </body>
 </html>

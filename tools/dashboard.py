@@ -83,6 +83,18 @@ class MT5Source:
             out.append((t, float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"])))
         return out
 
+    def tick(self):
+        """Laatste koers (bid/ask) met tijd; voor de live grafiek."""
+        with self.lock:
+            t = self.mt5.symbol_info_tick(self.symbol)
+        if not t:
+            return None
+        try:
+            ts = server_epoch_to_utc_ny_close(float(t.time))
+        except ValueError:
+            return None
+        return ts, float(t.bid), float(t.ask)
+
     def positions(self):
         with self.lock:
             ps = self.mt5.positions_get(symbol=self.symbol) or []
@@ -120,6 +132,46 @@ class MT5Source:
         return acc
 
 
+class TickFeed:
+    """Eén lezer van de MT5-koers voor ALLE open dashboards (pc + telefoon): elke 0,15 s kijken, en alleen bij een
+    nieuwe koers iedereen wakker maken. Zo krijgt de grafiek elke tick, zonder MT5 per browser te belasten."""
+
+    def __init__(self, src, interval: float = 0.15):
+        self.src, self.interval = src, interval
+        self.cond = threading.Condition()
+        self.seq, self.last = 0, None
+        self._started = False
+
+    def _run(self):
+        import time
+        while True:
+            try:
+                tk = self.src.tick()
+                if tk:
+                    ts, bid, ask = tk
+                    if not self.last or (bid, ask) != (self.last["bid"], self.last["ask"]):
+                        with self.cond:
+                            self.last = {"t": nl_ts(ts), "bid": bid, "ask": ask}
+                            self.seq += 1
+                            self.cond.notify_all()
+                time.sleep(self.interval)
+            except Exception:
+                time.sleep(1.0)
+
+    def start(self):
+        if not self._started:
+            self._started = True
+            threading.Thread(target=self._run, name="ticks", daemon=True).start()
+
+    def wait(self, seen: int, timeout: float):
+        """Wacht op een koers nieuwer dan `seen`; geeft (seq, laatste) terug (zelfde seq = time-out)."""
+        self.start()
+        with self.cond:
+            if self.seq == seen:
+                self.cond.wait(timeout)
+            return self.seq, self.last
+
+
 class StaticSource:
     """Voor tests/droogdraai: vaste candles (UTC) en geen posities."""
 
@@ -128,6 +180,9 @@ class StaticSource:
 
     def candles(self, tf, n):
         return self.c.get(tf, [])[-n:]
+
+    def tick(self):
+        return getattr(self, "t", None)
 
     def positions(self):
         return self.p
@@ -460,6 +515,7 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
     icon = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" '
             'fill="#111317"/><path d="M110 360 L200 250 L270 300 L400 150" stroke="#d4a72c" stroke-width="44" fill="none" '
             'stroke-linecap="round" stroke-linejoin="round"/><circle cx="400" cy="150" r="30" fill="#0aac23"/></svg>')
+    feed = TickFeed(src) if hasattr(src, "tick") else None
     csp = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline'; "
            "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'")
 
@@ -484,6 +540,30 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
             self._headers()
             self.end_headers()
             self.wfile.write(b)
+
+        def _stream_ticks(self, q):
+            """Server-Sent Events: elke nieuwe koers direct naar de browser (eigenaar 15-12: 'elke tick').
+            Na max. 5 minuten sluiten; de browser verbindt vanzelf opnieuw."""
+            import time
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("X-Accel-Buffering", "no")
+            self._headers()
+            self.end_headers()
+            seen, end = -1, time.time() + float(q.get("max_s", 300))
+            try:
+                self.wfile.write(b"retry: 1000\n\n")
+                while time.time() < end:
+                    seq, last = feed.wait(seen, 10.0)
+                    if seq != seen and last:
+                        seen = seq
+                        self.wfile.write(f"data: {json.dumps(last)}\n\n".encode())
+                    else:
+                        self.wfile.write(b": ping\n\n")
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                pass
+            return None
 
         def _cookie(self):
             for part in (self.headers.get("Cookie") or "").split(";"):
@@ -567,6 +647,8 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                     self.end_headers()
                     self.wfile.write(b)
                     return None
+                if u.path == "/api/ticks" and feed is not None:
+                    return self._stream_ticks(q)
                 if u.path == "/api/status":
                     return self._send(200, json.dumps(api_status(db_path, src), default=str), "application/json")
                 return self._send(404, "niet gevonden", "text/plain")

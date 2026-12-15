@@ -189,7 +189,7 @@ chart.subscribeCrosshairMove(p => {
 
 function tfButtons() {
   el("tfs").innerHTML = TFS.map(t => `<button class="${t===tf?'on':''}" data-tf="${t}">${t}</button>`).join("");
-  el("tfs").querySelectorAll("button").forEach(b => b.onclick = () => { tf = b.dataset.tf; localStorage.setItem("cgb_m_tf", tf); first = true; tfButtons(); load(); });
+  el("tfs").querySelectorAll("button").forEach(b => b.onclick = () => { tf = b.dataset.tf; localStorage.setItem("cgb_m_tf", tf); first = true; lastBar = null; tfButtons(); load(); });
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
@@ -199,6 +199,38 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 function toast(t) { el("toast").textContent = t; el("toast").style.display = "block"; setTimeout(() => el("toast").style.display = "none", 8000);
   try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
 
+
+// ---- live koers: elke tick direct in de laatste candle (eigenaar 15-12-2026) ----
+const TFSEC = {M1:60, M5:300, M15:900, H1:3600, H4:14400, D1:86400};
+let lastBar = null, lastTick = null, es = null;
+function mergeLast(c) {          // na het volledig herladen niet terugvallen achter de live koers
+  if (!c.length) { lastBar = null; return; }
+  const nb = {...c[c.length - 1]};
+  if (lastBar && lastBar.time === nb.time) {
+    nb.high = Math.max(nb.high, lastBar.high); nb.low = Math.min(nb.low, lastBar.low);
+    if (lastTick && lastTick.t >= nb.time) nb.close = lastTick.bid;
+    series.update(nb);
+  }
+  lastBar = nb;
+}
+function onTick(k) {
+  lastTick = k; el("last").textContent = f2(k.bid);
+  if (!lastBar || k.t < lastBar.time) return;
+  const st = TFSEC[tf];
+  if (k.t >= lastBar.time + st) {
+    const bt = lastBar.time + Math.floor((k.t - lastBar.time) / st) * st;
+    lastBar = {time: bt, open: k.bid, high: k.bid, low: k.bid, close: k.bid};
+  } else {
+    lastBar.high = Math.max(lastBar.high, k.bid); lastBar.low = Math.min(lastBar.low, k.bid); lastBar.close = k.bid;
+  }
+  series.update({...lastBar});
+}
+function startTicks() {
+  if (!window.EventSource) return;
+  es = new EventSource("/api/ticks");            // verbindt na een onderbreking vanzelf opnieuw
+  es.onmessage = e => { try { onTick(JSON.parse(e.data)); } catch (x) {} };
+}
+
 async function load() {
   try {
     const [cd, m, s] = await Promise.all([
@@ -207,7 +239,7 @@ async function load() {
       fetch(`/api/status`).then(r => r.json()),
     ]);
     const c = (cd && cd.candles) || [];
-    series.setData(c);
+    series.setData(c); mergeLast(c);
     if (c.length) series.setMarkers((m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text})));
     if (first && c.length) { chart.timeScale().fitContent(); first = false; }
     lines.forEach(l => series.removePriceLine(l)); lines = [];
@@ -304,7 +336,7 @@ function countdown() {
   el("cd").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
-tfButtons(); load(); setInterval(load, 5000); setInterval(countdown, 1000); countdown();
+tfButtons(); load(); startTicks(); setInterval(load, 5000); setInterval(countdown, 1000); countdown();
 </script>
 </body>
 </html>

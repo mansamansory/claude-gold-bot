@@ -1363,3 +1363,7 @@ Tests 223 OK.
   PPI 15-12 13:30Z vast (−0,19% / −0,47% / −0,65% na 5/15/60 min), EURUSD-download loopt (2026 eerst).
 - Let op (gezien live): de 3e AI-positie werd geweigerd door MARGE (nodig 7.730, vrij 3.668). Met de hefboom van dit
   demo-account zijn 5 AI-posities van 0,10–0,12 lot in de praktijk niet haalbaar; de risicocontrole blokkeert correct.
+- 15-12 18:15 NL **live koers in de grafiek** (verzoek eigenaar 15:45: "elke tick i.p.v. elke zoveel seconden") (GETEST):
+  /api/ticks (Server-Sent Events). Eén lezer (TickFeed) kijkt elke 0,15 s in MT5 en stuurt alleen NIEUWE koersen naar
+  alle open dashboards (pc + telefoon); de laatste candle beweegt per tick mee (hoog/laag/slot, nieuwe candle op de
+  grens). Markers/posities/status blijven elke 5 s herladen. Verbinding herstelt zichzelf. tests/test_dashboard_ticks.py.
