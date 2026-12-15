@@ -1,0 +1,115 @@
+{
+ "vereiste_t": 3.59,
+ "H16A_drie_feesten": {
+  "ontwikkeling": {
+   "n": 33,
+   "gem_pct": 0.0807,
+   "t": 0.16,
+   "PF": 1.085,
+   "winst_pct": 60.6
+  },
+  "validatie": {
+   "n": 13,
+   "gem_pct": 0.1361,
+   "t": 0.25,
+   "PF": 1.227,
+   "winst_pct": 53.8
+  },
+  "test": {
+   "n": 15,
+   "gem_pct": -0.5041,
+   "t": -1.03,
+   "PF": 0.521,
+   "winst_pct": 46.7
+  },
+  "zilver_bruto": {
+   "n": 55,
+   "gem_pct": 0.236,
+   "t": 0.44,
+   "PF": 1.162,
+   "winst_pct": 50.9
+  },
+  "route_A": false,
+  "route_B": false,
+  "per_feest_info": {
+   "lny": {
+    "n": 20,
+    "gem_pct": 0.4253,
+    "t": 0.78,
+    "PF": 1.624,
+    "winst_pct": 55.0
+   },
+   "diwali": {
+    "n": 22,
+    "gem_pct": -0.0586,
+    "t": -0.09,
+    "PF": 0.944,
+    "winst_pct": 68.2
+   },
+   "eid": {
+    "n": 19,
+    "gem_pct": -0.5444,
+    "t": -1.21,
+    "PF": 0.431,
+    "winst_pct": 42.1
+   }
+  },
+  "geslaagd": false
+ },
+ "H16B_azie_lny_diwali": {
+  "ontwikkeling": {
+   "n": 22,
+   "gem_pct": 0.5384,
+   "t": 0.79,
+   "PF": 1.615,
+   "winst_pct": 68.2
+  },
+  "validatie": {
+   "n": 10,
+   "gem_pct": 0.3078,
+   "t": 0.45,
+   "PF": 1.495,
+   "winst_pct": 60.0
+  },
+  "test": {
+   "n": 10,
+   "gem_pct": -0.7705,
+   "t": -1.4,
+   "PF": 0.306,
+   "winst_pct": 50.0
+  },
+  "zilver_bruto": {
+   "n": 37,
+   "gem_pct": 0.3734,
+   "t": 0.54,
+   "PF": 1.256,
+   "winst_pct": 51.4
+  },
+  "route_A": false,
+  "route_B": false,
+  "per_feest_info": {
+   "lny": {
+    "n": 20,
+    "gem_pct": 0.4253,
+    "t": 0.78,
+    "PF": 1.624,
+    "winst_pct": 55.0
+   },
+   "diwali": {
+    "n": 22,
+    "gem_pct": -0.0586,
+    "t": -0.09,
+    "PF": 0.944,
+    "winst_pct": 68.2
+   }
+  },
+  "geslaagd": false
+ },
+ "info_altijd_long_5d": {
+  "n": 1041,
+  "gem_pct": 0.0791,
+  "t": 1.07,
+  "PF": 1.093,
+  "winst_pct": 53.1
+ }
+}
