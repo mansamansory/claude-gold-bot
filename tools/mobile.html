@@ -26,7 +26,8 @@
   .tfs { display:flex; gap:6px; padding:6px 14px; overflow-x:auto; }
   .tfs button { flex:1; min-width:44px; height:34px; background:var(--panel); color:var(--mut); border:1px solid var(--line); border-radius:8px; font-size:13px; }
   .tfs button.on { color:var(--txt); border-color:var(--acc); }
-  #chart { height:52vh; min-height:280px; margin:4px 8px; border-radius:12px; overflow:hidden; background:var(--panel); border:1px solid var(--line); }
+  #chart { height:52vh; min-height:280px; margin:4px 8px; border-radius:12px; overflow:hidden; background:#12151a; border:1px solid var(--line); }
+  #handelbar.hb { top:12px; left:16px; }
   .meta { display:flex; justify-content:space-between; padding:4px 16px; font-size:12px; color:var(--mut); }
   .panel { display:none; padding:6px 10px 12px; } .panel.on { display:block; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; }
@@ -79,7 +80,7 @@
   </div>
 </div>
 <div class="tfs" id="tfs"></div>
-<div id="chart"></div>
+<div style="position:relative"><div id="handelbar"></div><div id="chart"></div></div>
 <div class="meta"><span id="ohlc">Tik op een candle voor details</span><span id="upd">—</span></div>
 <div class="err" id="err"></div>
 
@@ -172,6 +173,7 @@
 </nav>
 
 <script src="/static/meldingen.js"></script>
+<script src="/static/handel.js"></script>
 <script src="/static/lwc.js"></script>
 <script>if (!window.LightweightCharts) document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>');</script>
 <script>
@@ -181,15 +183,16 @@ const f2 = v => (v === null || v === undefined || v === "") ? "—" : Number(v).
 const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const el = id => document.getElementById(id);
 
-const chart = LightweightCharts.createChart(el("chart"), {
-  layout: { background: { color: "#1a1d23" }, textColor: "#9c9c9c", fontSize: 11 },
-  grid: { vertLines: { visible: false }, horzLines: { color: "#22262d" } },
+const chart = LightweightCharts.createChart(el("chart"), {   // eigenaar 16-12: strakker, rustiger raster
+  layout: { background: { color: "#12151a" }, textColor: "#9aa3ad", fontSize: 11 },
+  grid: { vertLines: { color: "rgba(120,130,145,.10)" }, horzLines: { color: "rgba(120,130,145,.14)" } },
   timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#2a2e36", rightOffset: 3 },
   rightPriceScale: { borderColor: "#2a2e36" },
   handleScale: { pinch: true, mouseWheel: true }, handleScroll: { horzTouchDrag: true, vertTouchDrag: false },
   crosshair: { mode: 0 },
 });
-const series = chart.addCandlestickSeries({ upColor:"#0aac23", downColor:"#dc3c3d", borderVisible:false, wickUpColor:"#0aac23", wickDownColor:"#dc3c3d" });
+const series = chart.addCandlestickSeries({ upColor:"#1fa856", downColor:"#e04a4d", borderVisible:true,
+  borderUpColor:"#5fe08f", borderDownColor:"#ff8a8c", wickUpColor:"#5fe08f", wickDownColor:"#ff8a8c" });
 
 // Eigenaar 15-12: uitgezoomd alleen de pijltjes/tekens (in/uit), tekst pas bij inzoomen (minder dan ZOOM_TEKST candles in beeld)
 const ZOOM_TEKST = 40;
@@ -241,6 +244,7 @@ function mergeLast(c) {          // na het volledig herladen niet terugvallen ac
 }
 function onTick(k) {
   lastTick = k; el("last").textContent = f2(k.bid);
+  try { window.Handel && Handel.tick(k.bid, k.ask); } catch (e) {}
   if (!lastBar || k.t < lastBar.time) return;
   const st = TFSEC[tf];
   if (k.t >= lastBar.time + st) {
@@ -265,6 +269,7 @@ async function load() {
       fetch(`/api/status`).then(r => { if (r.status === 503) { location.reload(); throw new Error('onderhoud'); } return r.json(); }),
     ]);
     try { window.Meldingen && Meldingen.update(s); } catch (e) {}
+    try { window.Handel && Handel.account(s.account); } catch (e) {}
     const c = (cd && cd.candles) || [];
     series.setData(c); mergeLast(c);
     try {
@@ -336,7 +341,7 @@ async function load() {
                <div class="row note"><span>${p.side==='BUY'?'SL':'TP'} ${f2(lo)}</span><span>${p.side==='BUY'?'TP':'SL'} ${f2(hi)}</span></div>`;
       }
       return `<div class="item"><div class="row"><span><b class="${p.side==='BUY'?'buy':'sell'}">${p.side} ${p.volume}</b> @ ${f2(p.open)} · <span class="note">${esc(p.poot || (p.bot ? "bot" : "handmatig"))}</span></span>
-              <b class="${p.profit>=0?'buy':'sell'}">${f2(p.profit)}</b></div>${bar}</div>`;
+              <span><b class="${p.profit>=0?'buy':'sell'}">${f2(p.profit)}</b>${window.Handel ? Handel.closeBtn(p.ticket) : ""}</span></div>${bar}</div>`;
     }).join("") : `<div class="note">Geen.</div>`;
     const eqc = s.equity_curve || [];
     el("r30").innerHTML = eqc.length ? `<b class="${eqc[eqc.length-1].value>=0?'buy':'sell'}">${f2(eqc[eqc.length-1].value)}</b> (${eqc.length} deals)` : "—";

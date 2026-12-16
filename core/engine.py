@@ -5,6 +5,7 @@ Bij twijfel over de werkelijke systeemstatus worden GEEN nieuwe posities geopend
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
@@ -313,6 +314,11 @@ class Engine:
         self.disconnected_since = 0.0
 
         tick = self.broker.tick()
+        try:   # handmatige orders vanuit het dashboard (eigenaar 16-12 18:31); mag de bot nooit hinderen
+            self._dash_orders(now, tick)
+        except Exception as e:
+            log.exception("Dashboard-order fout")
+            self.db.event("WARNING", "DASH_ORDER_FOUT", repr(e))
         age = (now - tick.time_utc).total_seconds() if tick and tick.time_utc else None
         d = self.cfg["data"]
         offset = self.broker.server_offset
@@ -1428,6 +1434,93 @@ class Engine:
                                     "candle": iso(sig.candle_utc) if sig.candle_utc else None,
                                     "entry_ref": sig.entry_ref, "sl": sig.sl, "tp": sig.tp, "price": price,
                                     "created": iso(utc_now()), "msg_id": mid, "used": False})
+
+    def _dash_orders(self, now, tick) -> None:
+        """Handmatige orders van de eigenaar via het dashboard (eigenaar 16-12-2026 18:31: koop/verkoop/sluiten vanuit
+        het dashboard). Het dashboard schrijft alleen een verzoek in data/handel/; DEZE engine voert uit met de vaste
+        controles: alleen een demo-account, lot 0,01 t/m max_lot, stop-loss verplicht, verzoek hooguit 20 s oud,
+        markt open. Posities krijgen magic 0 (= handmatig): de bot past ze nooit aan."""
+        cfg = self.cfg.get("dashboard_handel", {})
+        if not cfg.get("enabled", True) or not self.stop_file:
+            return
+        d = self.stop_file.parent / "handel"
+        if not d.exists():
+            return
+        for f in sorted(d.glob("verzoek_*.json"))[:5]:
+            rid = f.stem.split("_", 1)[1]
+            try:
+                req = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                req = {}
+            f.unlink(missing_ok=True)
+            res = self._dash_order_one(req, now, tick, cfg)
+            res["id"] = rid
+            (d / f"resultaat_{rid}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+            self.db.event("INFO" if res.get("ok") else "WARNING", "DASH_ORDER",
+                          f"{req.get('soort')} {req.get('side', '')} {req.get('lot', '')} ticket {req.get('ticket', '')}: "
+                          f"{res.get('detail')}")
+            if res.get("ok"):
+                self.tg.send(f"{M.HEADER}\n\n🖐 Handmatig via dashboard: {res.get('detail')}")
+        for f in d.glob("resultaat_*.json"):          # oude resultaten opruimen
+            try:
+                if time.time() - f.stat().st_mtime > 600:
+                    f.unlink()
+            except OSError:
+                pass
+
+    def _dash_order_one(self, req: dict, now, tick, cfg: dict) -> dict:
+        try:
+            age = (now - parse_iso(req.get("ts_utc"))).total_seconds()
+        except Exception:
+            age = 1e9
+        if age > float(cfg.get("max_leeftijd_s", 20)):
+            return {"ok": False, "detail": "verzoek te oud (niet uitgevoerd)"}
+        if not self.is_demo:
+            return {"ok": False, "detail": "alleen op een demo-account (live is geblokkeerd)"}
+        if req.get("soort") == "sluit":
+            try:
+                ticket = int(req.get("ticket"))
+            except (TypeError, ValueError):
+                return {"ok": False, "detail": "ongeldig ticket"}
+            allp = list(self.broker.positions(self.magic)) + list(self.broker.manual_positions(self.magic))
+            pos = next((p for p in allp if p.ticket == ticket), None)
+            if pos is None:
+                return {"ok": False, "detail": f"positie {ticket} niet (meer) open"}
+            r = self.broker.close_position(pos, "CGB-HAND-sluit")
+            if not r.ok:
+                return {"ok": False, "detail": f"sluiten mislukt: {r.status} {r.retcode} {r.message}"}
+            return {"ok": True, "ticket": ticket, "prijs": r.price,
+                    "detail": f"positie {ticket} {pos.side} {pos.volume} gesloten @ {r.price}"}
+        if req.get("soort") != "open":
+            return {"ok": False, "detail": "onbekend verzoek"}
+        side = req.get("side")
+        if side not in (BUY, SELL):
+            return {"ok": False, "detail": "richting moet BUY of SELL zijn"}
+        if self.status != market.OPEN or tick is None:
+            return {"ok": False, "detail": f"markt niet open ({self.status})"}
+        try:
+            lot = round(float(req.get("lot")), 2)
+            sl_usd = float(req.get("sl_usd"))
+            tp_usd = float(req.get("tp_usd") or 0)
+        except (TypeError, ValueError):
+            return {"ok": False, "detail": "ongeldige invoer"}
+        max_lot = float(cfg.get("max_lot", 0.10))
+        if not 0.01 <= lot <= max_lot:
+            return {"ok": False, "detail": f"lot moet tussen 0,01 en {max_lot:.2f} liggen"}
+        if not 1 <= sl_usd <= 100 or not (tp_usd == 0 or 1 <= tp_usd <= 300):
+            return {"ok": False, "detail": "stop-loss 1–100 USD afstand verplicht; take-profit 0 of 1–300 USD"}
+        px = tick.ask if side == BUY else tick.bid
+        sg = 1 if side == BUY else -1
+        sl = round(px - sg * sl_usd, 2)
+        tp = round(px + sg * tp_usd, 2) if tp_usd else 0.0
+        ok, why = self.broker.check_margin(side, lot) if hasattr(self.broker, "check_margin") else (True, "")
+        if not ok:
+            return {"ok": False, "detail": why}
+        r = self.broker.market_order(side, lot, sl, tp, 0, "CGB-HAND-dash")
+        if not r.ok:
+            return {"ok": False, "detail": f"order niet uitgevoerd: {r.status} {r.retcode} {r.message}"}
+        return {"ok": True, "ticket": r.position or r.ticket, "prijs": r.price,
+                "detail": f"{side} {lot} @ {r.price} · SL {sl:.2f}" + (f" · TP {tp:.2f}" if tp else " · geen TP")}
 
     def send_test_buttons(self) -> str:
         """Testbericht met knoppen. Een tik plaatst NOOIT een order (aparte callback 'tx'/'ts')."""

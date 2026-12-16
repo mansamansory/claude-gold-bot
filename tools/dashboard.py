@@ -583,6 +583,48 @@ def ai_notes(c, n: int = 8):
     return notes, plan
 
 
+def handel_verzoek(data_dir: Path, req: dict) -> str | None:
+    """Legt een handmatig orderverzoek neer voor de engine (data/handel/verzoek_<id>.json). Alleen geldige velden."""
+    import secrets as _sec
+    soort = req.get("soort")
+    if soort == "open":
+        if req.get("side") not in ("BUY", "SELL"):
+            return None
+        try:
+            clean = {"soort": "open", "side": req["side"], "lot": float(req.get("lot")),
+                     "sl_usd": float(req.get("sl_usd")), "tp_usd": float(req.get("tp_usd") or 0)}
+        except (TypeError, ValueError):
+            return None
+    elif soort == "sluit":
+        try:
+            clean = {"soort": "sluit", "ticket": int(req.get("ticket"))}
+        except (TypeError, ValueError):
+            return None
+    else:
+        return None
+    clean["ts_utc"] = datetime.now(timezone.utc).isoformat()
+    rid = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + _sec.token_hex(3)
+    d = data_dir / "handel"
+    d.mkdir(parents=True, exist_ok=True)
+    tmp = d / f"_{rid}.tmp"
+    tmp.write_text(json.dumps(clean), encoding="utf-8")
+    tmp.replace(d / f"verzoek_{rid}.json")
+    return rid
+
+
+def handel_resultaat(data_dir: Path, rid: str) -> dict:
+    if not rid.isalnum():
+        return {"status": "fout", "detail": "ongeldig id"}
+    f = data_dir / "handel" / f"resultaat_{rid}.json"
+    if not f.exists():
+        return {"status": "wacht"}
+    try:
+        r = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"status": "wacht"}
+    return {"status": "ok" if r.get("ok") else "fout", **r}
+
+
 def api_meldingen(c, now: datetime | None = None, hours: int = 6, venster_min: int = 15, n: int = 8) -> list[dict]:
     """Instapmeldingen voor de telefoon/dashboard (eigenaar 16-12 18:06): elke ECHT geopende bot-positie (alle tactieken)
     met richting, instapzone, SL, TP, geldigheidsvenster en de actuele trend. Alles demo en ONBEWEZEN."""
@@ -631,7 +673,7 @@ def live_trend(c) -> dict | None:
 
 def api_status(db_path: Path, src) -> dict:
     st = {"tijd": fmt_nl(datetime.now(timezone.utc)), "auto_trade": {"beschikbaar": False,
-          "reden": "Aan/uit via Telegram (/auto). Dit dashboard is alleen-lezen. AUTO_LIVE blijft technisch geblokkeerd."}}
+          "reden": "Aan/uit via Telegram (/auto). Handmatig handelen via de knoppen alleen op demo (engine controleert). AUTO_LIVE blijft technisch geblokkeerd."}}
     if db_path.exists():
         c = _db(db_path)
         try:
@@ -834,6 +876,24 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
             ip = self._ip()
             if self._maintenance(u.path, {}):
                 return None
+            if u.path == "/api/handel":
+                # Handmatig handelen (eigenaar 16-12-2026 18:31). Alleen ingelogd + eigen apparaat + eigen kopregel
+                # X-CGB (een andere website kan die niet meesturen). Het dashboard voert NIETS uit: het legt een verzoek
+                # neer dat de engine met vaste controles (alleen demo, lot-plafond, verplichte SL) wel of niet uitvoert.
+                if not allowed_client(ip, owner_check) or not (auth is None or not auth.needs_login(ip)
+                                                               or auth.session_ok(self._cookie())):
+                    return self._send(401, "inloggen vereist", "text/plain")
+                if self.headers.get("X-CGB") != "1":
+                    return self._send(403, "ontbrekende kopregel", "text/plain")
+                n = min(int(self.headers.get("Content-Length") or 0), 2048)
+                try:
+                    req = json.loads(self.rfile.read(n).decode("utf-8", "ignore") or "{}")
+                except ValueError:
+                    req = {}
+                rid = handel_verzoek(db_path.parent, req)
+                if not rid:
+                    return self._send(400, json.dumps({"ok": False, "fout": "ongeldig verzoek"}), "application/json")
+                return self._send(200, json.dumps({"ok": True, "id": rid}), "application/json")
             if u.path in ("/api/push/abonneer", "/api/push/test"):
                 # Enige 'schrijf'-actie: een telefoon meldt zich aan voor meldingen (geen handelsrechten).
                 if not allowed_client(ip, owner_check) or not (auth is None or not auth.needs_login(ip)
@@ -888,6 +948,8 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                 if u.path == "/sw.js":
                     return self._send(200, (Path(__file__).resolve().parent / "sw.js").read_text(encoding="utf-8"),
                                       "application/javascript", {"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"})
+                if u.path == "/api/handel/resultaat":
+                    return self._send(200, json.dumps(handel_resultaat(db_path.parent, q.get("id", ""))), "application/json")
                 if u.path == "/api/push/sleutel":
                     from core import webpush
                     ok = webpush.available()
@@ -913,6 +975,9 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                 if u.path == "/api/markers":
                     return self._send(200, json.dumps(api_markers(db_path, tf, None) + api_journal(db_path, tf)),
                                       "application/json")
+                if u.path == "/static/handel.js":
+                    return self._send(200, (Path(__file__).resolve().parent / "handel.js").read_text(encoding="utf-8"),
+                                      "application/javascript")
                 if u.path == "/static/meldingen.js":
                     return self._send(200, (Path(__file__).resolve().parent / "meldingen.js").read_text(encoding="utf-8"),
                                       "application/javascript")

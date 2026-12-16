@@ -142,7 +142,7 @@
           </details>
         </div>
       </div>
-      <div id="chart"></div>
+      <div style="position:relative"><div id="handelbar"></div><div id="chart"></div></div>
     </div>
   </div>
 
@@ -214,6 +214,7 @@
 <div class="foot">Alleen lezen — dit dashboard plaatst geen orders en wijzigt geen instellingen. Tijden in NL-tijd. <span class="err" id="err"></span></div>
 
 <script src="/static/meldingen.js"></script>
+<script src="/static/handel.js"></script>
 <script src="/static/lwc.js"></script>
 <script>if (!window.LightweightCharts) document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>');</script>
 <script>
@@ -223,15 +224,18 @@ const $ = id => document.getElementById(id);
 const f2 = v => (v === null || v === undefined || v === "") ? "—" : Number(v).toFixed(2);
 const sg = v => (v >= 0 ? "+" : "") + f2(v);
 const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const chart = LightweightCharts.createChart($("chart"), {
-  layout: { background: { color: "#161a20" }, textColor: "#8b929c", fontFamily: "Inter, system-ui, sans-serif" },
-  grid: { vertLines: { color: "#1d222a" }, horzLines: { color: "#1d222a" } },
-  timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#262c35", rightOffset: 4 },
-  rightPriceScale: { borderColor: "#262c35" }, crosshair: { mode: 0 },
+const chart = LightweightCharts.createChart($("chart"), {   // eigenaar 16-12: strakker, rustiger raster
+  layout: { background: { color: "#12151a" }, textColor: "#9aa3ad", fontFamily: "Inter, system-ui, sans-serif", fontSize: 11 },
+  grid: { vertLines: { color: "rgba(120,130,145,.10)", style: 0 }, horzLines: { color: "rgba(120,130,145,.14)", style: 0 } },
+  timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#2a303a", rightOffset: 6, barSpacing: 8, minBarSpacing: 3 },
+  rightPriceScale: { borderColor: "#2a303a", scaleMargins: { top: 0.08, bottom: 0.08 } },
+  crosshair: { mode: 0, vertLine: { color: "rgba(200,210,225,.35)", width: 1, style: 3, labelBackgroundColor: "#2a303a" },
+               horzLine: { color: "rgba(200,210,225,.35)", width: 1, style: 3, labelBackgroundColor: "#2a303a" } },
 });
 const sess = chart.addHistogramSeries({ priceScaleId: "sess", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
 chart.priceScale("sess").applyOptions({ scaleMargins: { top: 0.97, bottom: 0 }, visible: false });
-const series = chart.addCandlestickSeries({ upColor:"#16b34a", downColor:"#e0484a", borderVisible:false, wickUpColor:"#16b34a", wickDownColor:"#e0484a" });
+const series = chart.addCandlestickSeries({ upColor:"#1fa856", downColor:"#e04a4d", borderVisible:true,
+  borderUpColor:"#5fe08f", borderDownColor:"#ff8a8c", wickUpColor:"#5fe08f", wickDownColor:"#ff8a8c" });
 
 // Eigenaar 15-12: uitgezoomd alleen de pijltjes/tekens (in/uit), tekst pas bij inzoomen (minder dan ZOOM_TEKST candles in beeld)
 const ZOOM_TEKST = 80;
@@ -290,6 +294,7 @@ function mergeLast(c) {          // na het volledig herladen niet terugvallen ac
 }
 function onTick(k) {
   lastTick = k; $("k-px").textContent = f2(k.bid);
+  try { window.Handel && Handel.tick(k.bid, k.ask); } catch (e) {}
   if (!lastBar || k.t < lastBar.time) return;
   const st = TFSEC[tf];
   if (k.t >= lastBar.time + st) {
@@ -372,6 +377,7 @@ async function load() {
     try { renderLive(s.live_trend); } catch (e) {}
     try { renderArena(s.arena); } catch (e) {}
     try { window.Meldingen && Meldingen.update(s); } catch (e) {}
+    try { window.Handel && Handel.account(s.account); } catch (e) {}
     const sessData = (c && c.sessies) || []; c = (c && c.candles) || [];
     series.setData(c); mergeLast(c); sess.setData(on("sessies") ? sessData : []);
     if (Array.isArray(m) && c.length) { allMarkers = m.filter(x => x.time >= c[0].time && on(x.kind)).map(({kind, ...x}) => x); applyMarkers(); }
@@ -450,7 +456,7 @@ async function load() {
         bar = `<div class="pbar"><span style="left:${x*100}%;width:3px;background:#fff"></span></div>
                <div class="row" style="border:0;padding:0"><span class="num">${p.side==='BUY'?'SL':'TP'} ${f2(lo)}</span><span class="num">${p.side==='BUY'?'TP':'SL'} ${f2(hi)}</span></div>`; }
       return `<div style="margin-bottom:10px"><div class="row" style="border:0"><span><b class="${p.side==='BUY'?'up':'dn'}">${p.side} ${p.volume}</b> @ <span class="num">${f2(p.open)}</span>
-        <span class="tag">${esc(p.poot || (p.bot ? "bot" : "handmatig"))}</span></span><b class="num ${p.profit>=0?'up':'dn'}">${sg(p.profit)}</b></div>${bar}</div>`;
+        <span class="tag">${esc(p.poot || (p.bot ? "bot" : "handmatig"))}</span></span><span><b class="num ${p.profit>=0?'up':'dn'}">${sg(p.profit)}</b>${window.Handel ? Handel.closeBtn(p.ticket) : ""}</span></div>${bar}</div>`;
     }).join("") : `<div class="empty">Geen open posities.</div>`;
     // signalen
     const sig = s.signalen || [];

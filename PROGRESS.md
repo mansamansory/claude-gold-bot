@@ -1571,3 +1571,10 @@ Tests 223 OK.
 - Dashboard: /sw.js, /api/push/sleutel, POST /api/push/abonneer en /api/push/test (alleen met sessie); X-Forwarded-For via Tailscale Serve
   → telefoon via https moet inloggen en alleen eigen apparaten (test). meldingen.js: abonneren + Test-knop.
 - Waakhond-vlag data/PUSH_SETUP → tools/push_setup.py: cryptography in .venv + `tailscale serve --bg 8765` (alleen tailnet, geen funnel) + https-adres via Telegram.
+
+### 16-12-2026 18:31 — Handmatig handelen vanuit dashboard + mooiere chart (eigenaar)
+- tools/handel.js (dashboard + telefoon): compacte cTrader-balk linksboven in de chart: [SELL bid] [− lot +] [BUY ask], SL/TP in USD-afstand,
+  twee tikken = bevestigen (⚡ = één tik), ✕ per positie om te sluiten. Alleen actief op demo.
+- Dashboard legt alleen een verzoek neer (data/handel/); engine `_dash_order_one` voert uit: alleen demo, lot 0,01–0,10, SL 1–100 USD verplicht,
+  TP 0/1–300, verzoek ≤ 20 s, markt open, margecheck; magic 0 (handmatig → bot past niet aan). POST alleen met sessie + kopregel X-CGB.
+- Chart: candles met randen, fijner rustig raster, gestippelde kruisdraad, donkerder achtergrond.
