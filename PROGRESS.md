@@ -1463,3 +1463,10 @@ Tests 223 OK.
   orderafhandeling (slippage/deelvulling/retcodes/koppeling via ticket, KPI in /bewijs), families in de arena.
 - Grafiek: uitgezoomd alleen pijltjes/tekens, tekst bij inzoomen (pc ≤ 80, telefoon ≤ 40 candles).
 - Veiligheidsstop blijft actief (drawdown 18,6%); alleen eigenaar heft op.
+
+## 16-12 10:39–10:50 NL — Deelpakket 1.3.0 (opdracht eigenaar: downloadbaar, met alle instructies)
+- make_package: HANDLEIDING.md meegeleverd; LEESMIJ verwijst ernaar; HANDLEIDING §9 'Nieuw in 1.3.0'. VERSION 1.3.0.
+- Gebouwd op de pc via BUILD_PAKKET: data\releases\Claude-Gold-Bot-1.3.0.zip (62 MB, 2.139 bestanden, met .exe en Python).
+- Zelf gecontroleerd: geen secrets/databases/logs/tokens; pakketstandaard 0,25%/trade, drawdown 3%, delen en hub UIT.
+  Bevat wel het hub-adres (Tailscale 100.108.13.54) voor 'deelnemen' — alleen binnen het eigen tailnet bereikbaar.
+- Als bestand in de chat gestuurd aan de eigenaar.
