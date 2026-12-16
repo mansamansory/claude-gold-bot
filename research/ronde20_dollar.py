@@ -109,7 +109,7 @@ def main(gold, silver, folder):
     for name, fn in (("H20A_dollar_leidt_5min", h20a), ("H20B_dagdivergentie_herstelt", h20b)):
         sp, years = split(fn(g, eur))
         a, b = verdict(sp, req_t)
-        zil = summ([r for _, _, r in fn(s, eur, costs=False) if _.year <= 2024])
+        zil = summ([r for t, _s, r in fn(s, eur, costs=False) if t.year <= 2024])
         res[name] = {**sp, "zilver_bruto": zil, "route_A": a, "route_B": b,
                      "geslaagd": bool((a or b) and zil.get("gem_pct", -1) > 0)}
     Path("research/data/ronde20_resultaat.json").write_text(json.dumps(res, indent=1, default=str))

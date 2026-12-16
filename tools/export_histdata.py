@@ -104,9 +104,11 @@ def main(argv=None) -> int:
     folder = ROOT / "data"
     op = opener()
     done, fout = [], []
+    marker = folder / "histdata_tijdzone.txt"            # oude bestanden (vaste EST, 16-12) opnieuw ophalen
+    fresh = marker.exists() and marker.read_text(encoding="utf-8").strip() == "America/New_York"
     for y in range(van, tot + 1):
         path = folder / f"histdata_{pair}_M1_{y}.csv"
-        if path.exists():
+        if path.exists() and fresh:
             done.append(f"{y} (al aanwezig)")
             continue
         for poging in range(3):
@@ -120,6 +122,8 @@ def main(argv=None) -> int:
         else:
             fout.append(err)
         time.sleep(3)                     # rustig aan voor de gratis site
+    if not fout:
+        marker.write_text("America/New_York", encoding="utf-8")
     status = "OK" if not fout else "DEELS"
     (folder / "HISTDATA_KLAAR").write_text(f"{status} | binnen: {', '.join(done)} | mislukt: {'; '.join(fout) or '-'}",
                                            encoding="utf-8")

@@ -22,3 +22,12 @@ het goud (Forex Tester); de 5-minutenvakken blijven gelijk. Kanttekening in de u
 Tijdcontrole vóór de toets (16-12-2026): kruiscorrelatie 1-min-rendementen EURUSD×goud 2015 → winter piek lag 0, zomer
 piek +60 min. HistData volgt dus New Yorkse tijd MÉT zomertijd; omzetting aangepast (America/New_York). Na correctie
 piek op lag 0 in 2008, 2015 zomer en winter. Regels en criterium ongewijzigd.
+
+## Uitslag (16-12-2026 19:25) — NIET GESLAAGD (vereiste t 3,72; route B dev ≥ 2,58, val/test ≥ 1,65)
+EURUSD 2003-01-02 t/m 2024-11-29 (HistData, NY-tijd gecorrigeerd).
+| | ontwikkeling 2003–14 | validatie 2015–19 | test 2020–24 | zilver bruto |
+|---|---|---|---|---|
+| H20A dollar leidt (5 min) | n 4.757, +0,0075 %, t 3,03 | n 1.575, −0,0064 %, t −1,87 | n 1.691, −0,0070 %, t −2,03 | +0,030 %, t 5,79 |
+| H20B dagdivergentie | n 51, −0,07 %, t −0,42 | n 9, +0,01 % | n 29, +0,18 %, t 0,65 | −0,23 % |
+H20A: bruto bestaat het effect (zilver), maar na kosten verdwijnt het na 2014 en wordt het negatief → niet bruikbaar.
+H20B: te weinig gevallen, geen effect. Scriptfout (zilver-filter op jaar) hersteld vóór de uitslag; regels ongewijzigd.

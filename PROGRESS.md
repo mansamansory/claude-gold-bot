@@ -1580,3 +1580,5 @@ Tests 223 OK.
 - Chart: candles met randen, fijner rustig raster, gestippelde kruisdraad, donkerder achtergrond.
 - 16-12 18:55: push naar Apple faalde op Windows (CERTIFICATE_VERIFY_FAILED) → webpush gebruikt truststore (Windows-certificaatcontrole), anders certifi; controle blijft aan. push_setup installeert truststore+certifi.
 - 16-12 19:10: ontbrekende info: (1) EURUSD 2003–2024 via HistData.com (tools/export_histdata.py, waakhondvlag EXPORT_HISTDATA; ronde 20 kiest per jaar HistData > Dukascopy; prereg-aanvulling databron). (2) Retail Sales/Core Retail/PPI/Core PPI echte uitkomst via FRED (RSAFS/RSFSXMV/PPIFIS/PPIFES), apart als MV2; eerdere 'klaar'-events zonder uitkomst heropend.
+- 16-12 19:25: Ronde 20 (dollar) NIET GESLAAGD: H20A ontw t 3,03 → val −1,87, test −2,03 na kosten; H20B geen effect. HistData-tijden bleken NY-tijd mét zomertijd (kruiscorrelatie) → exporter gecorrigeerd en haalt oude bestanden opnieuw op (marker histdata_tijdzone.txt).
+  FRED: PPI/Core PPI (15-12) en Retail/Core Retail (16-12) echte uitkomst binnen; Core PPI +0,4 vs 0,2 verwacht.
