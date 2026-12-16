@@ -289,7 +289,7 @@ class PakketTest(unittest.TestCase):
         self.assertFalse(U.merge_settings(nieuw, {})["ai_trader"]["enabled"])
 
     def test_versie(self):
-        self.assertEqual((MP.ROOT / "VERSION").read_text(encoding="utf-8").strip(), "1.4.0")
+        self.assertEqual((MP.ROOT / "VERSION").read_text(encoding="utf-8").strip(), "1.5.0")
 
 
 if __name__ == "__main__":
