@@ -1470,3 +1470,11 @@ Tests 223 OK.
 - Zelf gecontroleerd: geen secrets/databases/logs/tokens; pakketstandaard 0,25%/trade, drawdown 3%, delen en hub UIT.
   Bevat wel het hub-adres (Tailscale 100.108.13.54) voor 'deelnemen' — alleen binnen het eigen tailnet bereikbaar.
 - Als bestand in de chat gestuurd aan de eigenaar.
+
+## 16-12 14:17–14:40 NL — AI regelboek (opdracht eigenaar: puur op regels, autonoom blijven, scherpere grenzen)
+- Marktbeeld AI zonder signalen/posities van andere poten en zonder nieuwskoppen (vaste agenda blijft).
+- Regelboek R1–R7 in code (docs/AI_REGELS.md, settings ai_trader.regels): score ≥ 0,65 en ≥ 0,20 marge; ≥ 1 concrete kans;
+  max 3 per richting; ≥ 30 min tussen instappen; spread ≤ 0,50; dagstop −3 R; geen tegenpositie. Gebroken regel →
+  status 'regel R…' in ai_decisions.
+- Stand AI sinds reset 15-12 21:21 → 16-12 14:30: 26 orders, 17 gesloten, +$110,06 (9 SELL doel +$55, 8 BUY stop −$37
+  tegelijk open → aanleiding R7). Oefenarena: 372 oefentrades, gem +0,019 R.
