@@ -1586,3 +1586,4 @@ Tests 223 OK.
 - 16-12 22:45: Ronde 27 (EURUSD-patronen voor meerdere markten: sweep dagextreem, Azië-doorbraak, RSI-uitputting H1): alle drie NIET geslaagd op EURUSD en goud na kosten.
 - 16-12 22:55: AI-aanroepen onbeperkt (max_calls_per_dag 0 = zoveel als nodig; eigenaar). Tempo begrensd door kijkmomenten, extra-aanroepen ≥10 min uit elkaar en nooit twee tegelijk.
 - 16-12 23:05: AI-verliespauze (eigenaar): 2 verliezen op rij of ≥2R verlies in 2 u → 25 min niet kijken/handelen, daarna frisse blik (aanleiding PAUZE, schone lei). Telegram-melding. Ook AIDAG telt mee.
+- 16-12 23:13: eigenaar bevestigt testmelding op vergrendelde iPhone ontvangen → pushmeldingen GEVERIFIEERD.
