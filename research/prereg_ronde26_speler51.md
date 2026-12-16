@@ -21,3 +21,13 @@ Vergelijkingen (geen eigen slaagcriterium): 'altijd SELL' met dezelfde uitstap (
 gewoon short zijn), en de spiegel 'k1 > +0,10 → BUY'.
 Uitkomst: geslaagd → voorstel aan eigenaar (nooit automatisch activeren). Niet geslaagd → speler 51 blijft alleen in
 de arena; geen gebruik in AI of bot.
+
+## Uitslag (16-12-2026 17:40) — NIET GESLAAGD
+| | dev 2003–14 | val 2015–19 | test 2020–24 |
+|---|---|---|---|
+| speler 51 (k1<−0,1 → SELL) | n 139.782, −0,032 R, t −21,7 | n 58.385, −0,028 R, t −18,5 | n 60.420, −0,033 R, t −18,6 |
+| altijd SELL (zelfde uitstap) | −0,031 R, t −21,6 | −0,027 R, t −18,3 | −0,031 R, t −17,4 |
+| spiegel k1>+0,1 → BUY | −0,028 R, t −19,5 | −0,033 R, t −21,8 | −0,030 R, t −17,0 |
+| zilver speler 51 | negatief | −0,027 R | −0,029 R |
+Conclusie: de regel is in feite 'altijd short'; k1 voegt niets toe. Na kosten in alle perioden significant negatief.
+De arena-winst kwam uit één dalende dag (−2,6 %). Niet gebruiken in AI of bot; speler 51 blijft alleen in de arena.

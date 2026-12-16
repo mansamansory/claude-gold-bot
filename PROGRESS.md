@@ -1556,3 +1556,5 @@ Tests 223 OK.
 - Ongewijzigd: max 10 AI-posities (−13,2R tegengehouden = nuttig), R1–R8, dagstop 3R, risico. R1-blokkades waren de scores-fout (al hersteld 16:21).
 - 16-12 17:15: VERSION 1.5.0 (AI-aantekeningen dashboard + MT5, minder blokkades); deelpakket gebouwd via BUILD_PAKKET op de pc.
 - 16-12 17:30: HERSTEL 'app werkt niet meer': JS-syntaxfout in mobile.html (ontbrekende ')' bij .join in AIDAG-regel van de agent, mee uitgerold 16:21) → telefoonpagina laadde niet. Plus equity-minigrafiek: ongesorteerde/dubbele tijden → 'Value is null'. Test tests/test_html_syntax.py (node --check op alle pagina-scripts).
+- 16-12 17:40: Ronde 26 arena-kandidaat speler 51 (k1<−0,1 → SELL, stop 0,3 %, 1×, 30 min): historisch NIET geslaagd
+  (−0,03 R/trade, t ≈ −18 à −22 in dev/val/test; gelijk aan 'altijd SELL'). Arena-winst = de daling van 15/16-12. Niet in gebruik.
