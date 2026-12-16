@@ -203,6 +203,7 @@
     "model_lokaal": "qwen3:8b",
     "ollama_url": "http://127.0.0.1:11434",
     "timeout_lokaal_s": 300,
+    "num_ctx_lokaal": 12288,
     "model": "claude-sonnet-5-5",
     "min_vertrouwen": 0.6,
     "max_per_dag": 0,

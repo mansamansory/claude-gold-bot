@@ -112,3 +112,35 @@ class OllamaTest(unittest.TestCase):
         e, b = EngineMultiLegTest.make(None)
         ai = AITrader({"enabled": True, "provider": "ollama", "ollama_url": "http://127.0.0.1:1"}, e.db, FakeTG(), None)
         self.assertIn("ollama.com", ai.ensure_model())
+
+
+class OllamaContextTest(unittest.TestCase):
+    """16-12-2026: Ollama knipte de invoer af op 2.048 tokens; het venster moet groot genoeg staan."""
+
+    def test_num_ctx_sent(self):
+        import json as _j
+        from unittest import mock
+        from strategy.ai_trader import AITrader
+        from tests.test_core import FakeTG, make_engine
+        e = make_engine()[0]
+        ai = AITrader({"enabled": True, "provider": "ollama"}, e.db, FakeTG(), None)
+        seen = {}
+
+        class R:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return _j.dumps({"message": {"content": "{}"}, "prompt_eval_count": 7000}).encode()
+
+        def fake(req, timeout=0):
+            seen.update(_j.loads(req.data.decode()))
+            return R()
+
+        with mock.patch("urllib.request.urlopen", fake):
+            out = ai._ollama_post({"system": "s", "messages": [{"role": "user", "content": "x"}]})
+        self.assertGreaterEqual(seen["options"]["num_ctx"], 8192)
+        self.assertEqual(out["usage"]["input_tokens"], 7000)

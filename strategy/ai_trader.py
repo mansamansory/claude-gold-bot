@@ -271,7 +271,9 @@ class AITrader:
     def _ollama_post(self, body: dict) -> dict:
         """Lokaal model via Ollama; zelfde antwoordvorm als de Anthropic API."""
         payload = {"model": self.model, "stream": False, "format": body.get("schema", DECISION_SCHEMA), "think": False,
-                   "options": {"temperature": 0.2},
+                   # Ollama knipt standaard alles boven 2.048 tokens weg (gezien 16-12: alle 246 besluiten exact 2.050
+                   # tokens → model zag maar een deel van regels en marktbeeld). Groter venster = alles zichtbaar.
+                   "options": {"temperature": 0.2, "num_ctx": int(self.cfg.get("num_ctx_lokaal", 12288))},
                    "messages": [{"role": "system", "content": body["system"]}] + body["messages"]}
         req = urllib.request.Request(self.ollama + "/api/chat", data=json.dumps(payload).encode("utf-8"),
                                      headers={"content-type": "application/json"})
