@@ -359,9 +359,14 @@ class AITrader:
         if self.provider != "anthropic" and self.ensure_model() != "model klaar":
             self._asked_hour = slot                 # dit kwartier niet nogmaals proberen
             return False
+        cap = int(self.cfg.get("max_calls_per_dag", 24) or 0)
+        if cap <= 0:
+            # 0 = zoveel als nodig (eigenaar 16-12-2026 22:51; lokaal model = gratis). Het tempo blijft begrensd door
+            # de vaste kijkmomenten en de minimale tijd tussen extra aanroepen, en er loopt er nooit meer dan één tegelijk.
+            return True
         day = now.date().isoformat()
         calls = self.db.conn.execute("SELECT COUNT(*) FROM ai_decisions WHERE ts_utc >= ?", (day,)).fetchone()[0]
-        return calls < self.cfg.get("max_calls_per_dag", 24)
+        return calls < cap
 
     def _interval(self) -> int:
         """Minuten tussen vaste kijkmomenten (besluit eigenaar 15-12-2026: elke 15 minuten; was 60)."""

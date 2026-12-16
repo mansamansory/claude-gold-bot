@@ -1584,3 +1584,4 @@ Tests 223 OK.
   FRED: PPI/Core PPI (15-12) en Retail/Core Retail (16-12) echte uitkomst binnen; Core PPI +0,4 vs 0,2 verwacht.
 - 16-12 22:30: 'geen signalen sinds vanochtend': (1) AI-daglimiet 200 aanroepen bereikt 20:17 NL → AI stil tot middernacht UTC; limiet → 500 (lokaal, gratis). (2) AI koos sinds 16:21 NL steeds NIETS (geen concrete kans); zijn 19 overgeslagen SELL-ideeën zouden alle 19 verloren hebben (−19,3R schaduw). Laatste echte instap 13:18 NL. Overige tactieken: geen signaal vandaag (zeldzaam by design).
 - 16-12 22:45: Ronde 27 (EURUSD-patronen voor meerdere markten: sweep dagextreem, Azië-doorbraak, RSI-uitputting H1): alle drie NIET geslaagd op EURUSD en goud na kosten.
+- 16-12 22:55: AI-aanroepen onbeperkt (max_calls_per_dag 0 = zoveel als nodig; eigenaar). Tempo begrensd door kijkmomenten, extra-aanroepen ≥10 min uit elkaar en nooit twee tegelijk.

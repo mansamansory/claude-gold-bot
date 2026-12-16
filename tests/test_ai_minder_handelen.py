@@ -92,3 +92,26 @@ class AfrondingTest(unittest.TestCase):
         d = {"actie": "SELL", "voorkeur": "BUY", "sl_afstand_usd": 18.44, "tp_afstand_usd": 27.65, "vertrouwen": 0.7}
         self.assertIsNotNone(proposal(d, 3688.0))            # 1 cent afrondingsverschil mag geen meting kosten
         self.assertEqual(validate(d, 3688.0, 0.6)["actie"], "SELL")
+
+
+class OnbeperktAanroepenTest(unittest.TestCase):
+    """Eigenaar 16-12 22:51: AI mag zoveel aanroepen als nodig (max_calls_per_dag 0)."""
+
+    def test_zero_means_unlimited(self):
+        import sqlite3
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from strategy.ai_trader import AITrader
+        now = datetime(2026, 12, 16, 14, 7, tzinfo=timezone.utc)          # woensdag, buiten de dagpauze
+        conn = sqlite3.connect(":memory:")
+        conn.execute("CREATE TABLE ai_decisions(ts_utc TEXT)")
+        conn.executemany("INSERT INTO ai_decisions VALUES(?)", [(now.isoformat(),)] * 300)
+        for cap, expect in ((0, True), (200, False)):
+            me = SimpleNamespace(enabled=True, braked=lambda: False, _busy=False, _asked_hour=None, provider="anthropic",
+                                 cfg={"max_calls_per_dag": cap, "interval_minuten": 15, "minuut": 2},
+                                 db=SimpleNamespace(conn=conn), _trigger=None, _last_forced=None)
+            me._slot = lambda n, me=me: AITrader._slot(me, n)
+            me._interval = lambda me=me: AITrader._interval(me)
+            me._forced_due = lambda n, me=me: AITrader._forced_due(me, n)
+            me.ensure_model = lambda: "n.v.t."
+            self.assertEqual(AITrader.should_ask(me, now), expect, cap)
