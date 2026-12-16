@@ -1,0 +1,172 @@
+{
+ "vereiste_t": 3.71,
+ "hypothesen": {
+  "H22A_open": {
+   "ontwikkeling": {
+    "n": 1527,
+    "gem_pct": 0.0294,
+    "t": 1.02,
+    "PF": 1.067,
+    "winst_pct": 50.1
+   },
+   "validatie": {
+    "n": 684,
+    "gem_pct": -0.0024,
+    "t": -0.07,
+    "PF": 0.993,
+    "winst_pct": 49.1
+   },
+   "test": {
+    "n": 693,
+    "gem_pct": 0.0327,
+    "t": 0.86,
+    "PF": 1.082,
+    "winst_pct": 50.6
+   },
+   "zilver_bruto": {
+    "n": 2682,
+    "gem_pct": -0.1535,
+    "t": -7.49,
+    "PF": 0.7,
+    "winst_pct": 44.6
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H22B_londen": {
+   "ontwikkeling": {
+    "n": 2017,
+    "gem_pct": 0.0426,
+    "t": 1.8,
+    "PF": 1.106,
+    "winst_pct": 51.1
+   },
+   "validatie": {
+    "n": 877,
+    "gem_pct": 0.0083,
+    "t": 0.3,
+    "PF": 1.026,
+    "winst_pct": 50.2
+   },
+   "test": {
+    "n": 893,
+    "gem_pct": 0.0176,
+    "t": 0.56,
+    "PF": 1.047,
+    "winst_pct": 51.3
+   },
+   "zilver_bruto": {
+    "n": 3635,
+    "gem_pct": -0.1475,
+    "t": -8.2,
+    "PF": 0.716,
+    "winst_pct": 44.1
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H22C_newyork": {
+   "ontwikkeling": {
+    "n": 2023,
+    "gem_pct": -0.0046,
+    "t": -0.21,
+    "PF": 0.988,
+    "winst_pct": 48.8
+   },
+   "validatie": {
+    "n": 877,
+    "gem_pct": -0.0227,
+    "t": -0.94,
+    "PF": 0.922,
+    "winst_pct": 51.3
+   },
+   "test": {
+    "n": 893,
+    "gem_pct": 0.0034,
+    "t": 0.12,
+    "PF": 1.01,
+    "winst_pct": 51.0
+   },
+   "zilver_bruto": {
+    "n": 3658,
+    "gem_pct": -0.0803,
+    "t": -4.64,
+    "PF": 0.826,
+    "winst_pct": 48.1
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H22D_londen_azie": {
+   "ontwikkeling": {
+    "n": 993,
+    "gem_pct": 0.0932,
+    "t": 2.79,
+    "PF": 1.247,
+    "winst_pct": 53.1
+   },
+   "validatie": {
+    "n": 412,
+    "gem_pct": -0.026,
+    "t": -0.66,
+    "PF": 0.923,
+    "winst_pct": 47.3
+   },
+   "test": {
+    "n": 458,
+    "gem_pct": 0.0211,
+    "t": 0.49,
+    "PF": 1.057,
+    "winst_pct": 51.5
+   },
+   "zilver_bruto": {
+    "n": 1669,
+    "gem_pct": -0.204,
+    "t": -7.33,
+    "PF": 0.646,
+    "winst_pct": 40.1
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H22E_newyork_nacht": {
+   "ontwikkeling": {
+    "n": 1022,
+    "gem_pct": 0.0126,
+    "t": 0.41,
+    "PF": 1.032,
+    "winst_pct": 47.9
+   },
+   "validatie": {
+    "n": 425,
+    "gem_pct": -0.0481,
+    "t": -1.36,
+    "PF": 0.846,
+    "winst_pct": 48.7
+   },
+   "test": {
+    "n": 454,
+    "gem_pct": 0.0492,
+    "t": 1.16,
+    "PF": 1.146,
+    "winst_pct": 50.9
+   },
+   "zilver_bruto": {
+    "n": 1722,
+    "gem_pct": -0.1227,
+    "t": -4.66,
+    "PF": 0.755,
+    "winst_pct": 44.7
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  }
+ },
+ "keuze_bot_op_ontwikkeling": "H22D_londen_azie",
+ "geslaagd": []
+}

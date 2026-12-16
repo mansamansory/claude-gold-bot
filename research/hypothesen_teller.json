@@ -1,5 +1,5 @@
 {
- "totaal": 233,
+ "totaal": 238,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -175,6 +175,13 @@
    "datum": "2026-12-15",
    "totaal_na": 233,
    "vereiste_t": 3.7
+  },
+  {
+   "ronde": "ronde22_daghandel",
+   "aantal": 5,
+   "datum": "2026-12-16",
+   "totaal_na": 238,
+   "vereiste_t": 3.71
   }
  ]
 }
