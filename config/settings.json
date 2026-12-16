@@ -224,9 +224,10 @@
     "max_risico_totaal_pct": 6.0,
     "_max_posities": "Besluit eigenaar 15-12-2026 12:34/12:36: AI max 5 posities tegelijk bij een sterke omslag/swing, ook om verlies terug te winnen; alle AI-posities samen max 6% risico (extra posities kleiner, nooit groter dan 2%). Winststop/winstbescherming gelden per positie. G1/W3/R houden samen max 3. UPDATE 15-12 15:58 (eigenaar): max 10 AI-posities 'van kleinere marges': elke positie max 0,6% risico (samen blijft max 6%), lot past in de vrije marge met 20% van het vermogen als buffer.",
     "min_stop": "middel",
-    "afkoelen_minuten": 60,
+    "afkoelen_minuten": 0,
     "rem_richting_stops": 3,
-    "rem_richting_uren": 4,
+    "rem_richting_uren": 1,
+    "_blokkades_16_12": "Besluit eigenaar 16-12-2026 17:10 'niet steeds geblokkeerd door onnodige blokkades'. Schaduwmeting sinds reset 15-12 21:21: afkoelen na stop hield 16 gemeten voorstellen tegen (+8,7R, 10 winst) → uit (R4: 30 min tussen instappen blijft); 'richting dicht na 3 stops' hield 14 SELL-voorstellen tegen (+20,8R, 14 winst) → 4u naar 1u. Blijft ongewijzigd: max 10 AI-posities (hield 40 voorstellen tegen, −13,2R = nuttig), R1–R8, dagstop 3R, risico 0,5%/0,6%, 6% totaal.",
     "regels": {
       "_uitleg": "Regelboek eigenaar 16-12-2026: AI handelt autonoom maar puur binnen deze regels (code dwingt af). R1 sterkste score >= min_score en >= min_verschil boven de andere kant; R2 >= min_kansen concrete kans in die richting; R3 max_per_richting open AI-posities per richting; R4 min_minuten_tussen instappen; R5 spread <= max_spread_usd; R6 na dagstop_r R verlies (UTC-dag) geen nieuwe instappen. Alleen strenger maken zonder akkoord eigenaar.",
       "min_score": 0.65,

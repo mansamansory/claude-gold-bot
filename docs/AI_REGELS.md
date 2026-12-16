@@ -19,7 +19,7 @@ economische agenda, eigen posities en eigen gemeten resultaten.
 | R7 | Geen positie tegen de eigen open AI-posities in (16-12: 8 BUY's verloren terwijl de SELL's tegelijk wonnen) |
 | R6 | Dagstop: na −3 R gerealiseerd AI-resultaat op een UTC-dag geen nieuwe instappen tot morgen |
 
-Bestaande regels blijven: 60 min afkoelen na een stop; richting 4 uur dicht na 3 stops op rij; nieuws-blackout en
+Bestaande regels blijven: richting 1 uur dicht na 3 stops op rij (afkoelen na een stop is uit sinds 16-12 17:10, eigenaar: schaduwmeting liet zien dat het vooral winnende instappen tegenhield); nieuws-blackout en
 risicocontrole van de engine; 0,6% risico per positie, max 6% samen, max 10 posities; stop minimaal 'middel';
 koers niet weggelopen (> 0,25 × stop); live-blokkade en demo-accountcontrole vóór elke order.
 

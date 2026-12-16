@@ -71,7 +71,7 @@ drawn on the chart next to your decision; no price numbers needed, the code draw
 R8 historical check: "historie_situatie" shows how EXACTLY this situation (direction + types of kansen) did in
 2003-2019 (n trades, gem_r = average R after costs, t). Prefer the side that history supports; the code may block an
 entry whose situation has no historical support (depending on the tested filter mode);
-plus the existing ones: 60 min cooldown after a stop, a direction closes 4 h after 3 stops in a row, no entries
+plus the existing ones: a direction closes 1 h after 3 stops in a row (no cooldown after a stop), no entries
 around high-impact news, risk per position and in total capped by the code. Work WITHIN these rules: propose an
 entry only when they are met, otherwise NIETS (still fill voorkeur + scores, every hour is measured).
 BOTH DIRECTIONS (owner's rule): every time, judge the BUY case AND the SELL case separately. Gold goes up as
@@ -388,6 +388,8 @@ class AITrader:
             self._trigger = {"ts": now, "poot": "TREND", "aanleiding_tekst": text}
 
     def cooling(self, now) -> bool:
+        if not int(self.cfg.get("afkoelen_minuten", 0) or 0):
+            return False                     # afkoelen uit (eigenaar 16-12 17:10): ook een oude pauze telt niet meer
         v = self.db.get("ai_afkoelen_tot")
         if not v:
             return False
