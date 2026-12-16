@@ -148,3 +148,6 @@ H20A (EURUSD beweegt fors, goud nog niet → goud volgt, 15 min): ontwikkeling t
 
 ### Ronde 27 — EURUSD-patronen voor meerdere markten (16-12-2026) — NIET GESLAAGD
 H27A sweep van het dagextreem (omslag), H27B doorbraak Aziatische range (instapmoment), H27C uitputting RSI H1 (omslag): op EURUSD na kosten in alle drie perioden ≤ 0, op goud ook ≤ 0. Zie research/prereg_ronde27_eurusd_patronen.md.
+
+### Data: zilver opgeschoond (16-12-2026)
+ft_XAGUSD_M1 2003–2010 bleek onbruikbaar (mediane 1-min-range 65–234 bp tegen 3–7 bp vanaf 2011; tienduizenden sprongen > 1 %/min). research/zilver_schoon.py: alleen vanaf 2011, spikes > 5 % van de 24-uursmediaan weg (2.189 candles). Zilvercontroles van ronde 20 en 27 gebruikten nog het ruwe bestand; hun oordeel steunde niet op zilver (beide al gezakt op de hoofdmarkt). Voortaan: ft_XAGUSD_M1_schoon.csv.

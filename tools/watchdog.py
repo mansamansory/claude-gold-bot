@@ -284,6 +284,35 @@ def install_ollama() -> str:
     return "gestart"
 
 
+def opruimen() -> str:
+    """Eenmalig (bestand data/OPRUIMEN, eigenaar 16-12-2026 23:14): overbodige bestanden naar de prullenbak
+    (tools/opruimen.py). Resultaat data/OPRUIMEN_KLAAR → Telegram."""
+    flag, done = ROOT / "data" / "OPRUIMEN", ROOT / "data" / "OPRUIMEN_KLAAR"
+    if done.exists():
+        try:
+            r = json.loads(done.read_text(encoding="utf-8"))
+        except Exception as e:
+            r = {"ok": False, "code": repr(e)}
+        done.unlink()
+        msg = (f"🧹 Opgeruimd: {r.get('aantal')} bestanden/mappen ({r.get('mb')} MB) naar de prullenbak. Ruimte komt vrij "
+               "zodra je de prullenbak leegt; terugzetten kan via de prullenbak." if r.get("ok") else
+               f"⚠️ Opruimen niet helemaal gelukt (code {r.get('code')}): {r.get('niet_gelukt')}")
+        log(msg)
+        telegram(msg)
+        return msg
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
+               if p.exists()), None)
+    if sys.platform == "win32" and py:
+        subprocess.Popen([str(py), str(ROOT / "tools" / "opruimen.py")], cwd=str(ROOT),
+                         creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("opruimen gestart (achtergrond)")
+    return "gestart"
+
+
 def export_histdata() -> str:
     """Eenmalig (bestand data/EXPORT_HISTDATA, eigenaar 16-12-2026 'vind andere wegen'): EURUSD-minuutdata 2003-2024
     via HistData.com (tweede gratis bron; Dukascopy ging te traag). Achtergrond; resultaat data/HISTDATA_KLAAR."""
@@ -480,6 +509,7 @@ def main() -> int:
         push_setup()
         export_dollar()
         export_histdata()
+        opruimen()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()
