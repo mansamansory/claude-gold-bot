@@ -127,11 +127,38 @@ def _remove(ep: str, path: Path = SUBS) -> None:
         path.write_text(json.dumps([s for s in load_subs(path) if s.get("endpoint") != ep]), encoding="utf-8")
 
 
-def send_one(sub: dict, data: dict, k: dict, opener=urllib.request.urlopen) -> int:
+_CTX = None
+
+
+def ssl_context():
+    """Certificaatcontrole die ook op Windows werkt: Windows-Python vindt niet altijd de rootcertificaten van
+    Apple's pushserver (CERTIFICATE_VERIFY_FAILED, 16-12-2026). Voorkeur: truststore (laat Windows zelf controleren),
+    anders certifi, anders de standaard. Controle blijft altijd AAN."""
+    global _CTX
+    if _CTX is None:
+        import ssl
+        try:
+            import truststore
+            _CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        except ImportError:
+            try:
+                import certifi
+                _CTX = ssl.create_default_context(cafile=certifi.where())
+            except ImportError:
+                _CTX = ssl.create_default_context()
+    return _CTX
+
+
+def _urlopen(req, timeout):
+    return urllib.request.urlopen(req, timeout=timeout, context=ssl_context())
+
+
+def send_one(sub: dict, data: dict, k: dict, opener=None) -> int:
     body = encrypt(json.dumps(data, ensure_ascii=False).encode(), sub["keys"]["p256dh"], sub["keys"]["auth"])
     req = urllib.request.Request(sub["endpoint"], data=body, method="POST", headers={
         "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", "TTL": "900",
         "Urgency": "high", "Authorization": vapid_header(sub["endpoint"], k)})
+    opener = opener or _urlopen
     try:
         with opener(req, timeout=15) as r:
             return r.status
@@ -139,7 +166,7 @@ def send_one(sub: dict, data: dict, k: dict, opener=urllib.request.urlopen) -> i
         return e.code
 
 
-def send_all(data: dict, subs_path: Path = SUBS, keys_path: Path = KEYS, opener=urllib.request.urlopen) -> list[int]:
+def send_all(data: dict, subs_path: Path = SUBS, keys_path: Path = KEYS, opener=None) -> list[int]:
     if not available():
         return []
     subs = load_subs(subs_path)

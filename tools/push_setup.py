@@ -33,12 +33,13 @@ def _run(args, timeout):
 
 def main() -> int:
     res = {"ok": False}
-    try:
-        import cryptography  # noqa: F401
+    import importlib.util
+    missing = [m for m in ("cryptography", "truststore", "certifi") if importlib.util.find_spec(m) is None]
+    if not missing:
         res["cryptography"] = "al aanwezig"
-    except ImportError:
-        code, out = _run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "cryptography"], 600)
-        res["cryptography"] = "geïnstalleerd" if code == 0 else f"MISLUKT: {out[-300:]}"
+    else:   # truststore/certifi: certificaatcontrole van Apple's pushserver op Windows (16-12-2026)
+        code, out = _run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *missing], 600)
+        res["cryptography"] = f"geïnstalleerd: {', '.join(missing)}" if code == 0 else f"MISLUKT: {out[-300:]}"
     exe = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Tailscale", "tailscale.exe")
     if not os.path.exists(exe):
         res["serve"] = "Tailscale niet gevonden"

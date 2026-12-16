@@ -4,3 +4,6 @@ MetaTrader5>=5.0.45; sys_platform == "win32"
 tzdata; sys_platform == "win32"
 # Versleutelde pushmeldingen naar de telefoon (vergrendeld scherm, 16-12-2026)
 cryptography
+# Certificaatcontrole via Windows zelf (Apple-pushserver)
+truststore
+certifi

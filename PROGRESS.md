@@ -1578,3 +1578,4 @@ Tests 223 OK.
 - Dashboard legt alleen een verzoek neer (data/handel/); engine `_dash_order_one` voert uit: alleen demo, lot 0,01–0,10, SL 1–100 USD verplicht,
   TP 0/1–300, verzoek ≤ 20 s, markt open, margecheck; magic 0 (handmatig → bot past niet aan). POST alleen met sessie + kopregel X-CGB.
 - Chart: candles met randen, fijner rustig raster, gestippelde kruisdraad, donkerder achtergrond.
+- 16-12 18:55: push naar Apple faalde op Windows (CERTIFICATE_VERIFY_FAILED) → webpush gebruikt truststore (Windows-certificaatcontrole), anders certifi; controle blijft aan. push_setup installeert truststore+certifi.
