@@ -1521,3 +1521,20 @@ Tests 223 OK.
 - LEESMIJ, HANDLEIDING §0 + §11, DEELNEMEN 'Installeren (3 klikken)'. VERSION 1.4.0.
 - Alleen op Windows te verifiëren: echte Tk-schermen/opmaak, browser openen, terminal-detectie op echte paden,
   origin.txt-codering, INSTALL_OLLAMA via winget, autostart-snelkoppeling, dashboard opent na 'Opslaan en starten'.
+
+## 16-12 — Eigen AI-daghandelpositie: poot AIDAG (besluit eigenaar 16:22, optie 'Eigen AI-daghandelpositie') — GETEST (simulator), nog niet op de pc
+- AI-besluit krijgt veld `daghandel` BUY/SELL/NIETS (verplicht in het Ollama-schema; ontbreekt/onzin = NIETS) + uitleg in
+  de SYSTEM-prompt; marktbeeld krijgt `dagpositie` (beschikbaar ja/nee + reden).
+- strategy/ai_daghandel.py (AIDagLeg, erft de mechaniek van DagLeg; DagLeg nu met poot/prefix als klasse-attribuut,
+  gedrag DAG ongewijzigd): max 1 per handelsdag, instap alleen vóór 12:00 NY (ai_daghandel.laatste_instap_ny), richting =
+  sterkste score + R1/R2 (gedeelde AITrader.score_rules), 0,01 lot, €25-stop incl. kosten, geen TP, meeloop vanaf +€25,
+  uit 16:50 NY, eigen boekhouding (aidag_resultaten/aidag_blokkade/aidag_vrijgegeven_utc), blokkade −€50 → /aidag_vrijgeven;
+  /aidag. Los van max_posities/R3/R4/R6/R7; telt wel mee voor het botplafond van 3 (zoals DAG). Winststop/winstbescherming
+  sluiten AIDAG uit.
+- Meting: ai_decisions.daghandel + daghandel_status (migratie); poot AIDAG in /bewijs (+ regel 'AI-daghandel (AIDAG)'),
+  dashboard/telefoon, filter 'Winst & verlies sinds start'. Config-blok ai_daghandel + validatie.
+- Tests: tests/test_ai_daghandel.py (21).
+- OPEN (gevonden, niet gewijzigd): regelboek R1 van de GEWONE AI faalt altijd ('R1 (geen koop/verkoopscore)') omdat
+  validate() de scores uit het besluit haalt vóór rulebook() ze leest → sinds het regelboek (16-12 ~14:40) kan de gewone
+  AI niet meer instappen. AIDAG gebruikt de scores apart en heeft hier geen last van. Herstel = koop_score/verkoop_score
+  in pending zetten; vraagt akkoord eigenaar (verandert het handelsgedrag van de AI).

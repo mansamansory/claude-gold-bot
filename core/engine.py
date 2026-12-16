@@ -22,7 +22,7 @@ from telegram import messages as M
 
 log = logging.getLogger("cgb.engine")
 MODE_RANK = {"READ_ONLY": 0, "SIGNAL_ONLY": 1, "AUTO_DEMO": 2}
-LEGS = ("G1", "W3", "R", "AI", "DAG")   # poten die in het ordercommentaar CGB-<poot>-… herkend worden
+LEGS = ("G1", "W3", "R", "AI", "DAG", "AIDAG")   # poten die in het ordercommentaar CGB-<poot>-… herkend worden
 
 
 def closed_only(candles, tf: str, now):
@@ -102,7 +102,12 @@ class Engine:
             from strategy.daghandel import DagLeg
             self.dag = DagLeg(cfg["daghandel"], db, tg)
             self.strategy.dag = self.dag
-        self._acc_ccy = None        # accountvaluta (voor de €-regels van DAG)
+        self.aidag = None           # poot AIDAG: eigen AI-daghandelpositie (besluit eigenaar 16-12-2026 16:22, ONBEWEZEN)
+        if self.ai is not None and cfg.get("ai_daghandel", {}).get("enabled"):
+            from strategy.ai_daghandel import AIDagLeg
+            self.aidag = AIDagLeg(cfg["ai_daghandel"], db, tg, self.ai)
+            self.strategy.aidag = self.aidag
+        self._acc_ccy = None        # accountvaluta (voor de €-regels van DAG/AIDAG)
         self.lock = None
         if cfg.get("winststop", {}).get("enabled", False):
             from strategy.winststop import ProfitLock
@@ -413,6 +418,8 @@ class Engine:
                     snap = build_snapshot(now, tick, h1, self._candles_cached("D1", 400, now), m15, legs_now, self.db,
                                           self.news, round(tick.spread, 2) if tick else None, m5,
                                           self._ai_positions(positions), live=self.live)
+                    if self.aidag is not None:   # eigen AI-daghandelpositie: kan die vandaag nog?
+                        snap["dagpositie"] = self.aidag.snapshot_info(now, legs_now.get("AIDAG"))
                     self.ai.ask_async(now, snap)
                 except Exception as e:
                     log.exception("AI-marktbeeld mislukt")
@@ -422,22 +429,24 @@ class Engine:
                     self.ai.learner.tick_open(now, m15)
                 except Exception:
                     log.exception("AI-leerlus mislukt")
-            if self.dag is not None and self.mode == "AUTO_DEMO" and positions:
-                try:   # DAG-meeloopstop (regel eigenaar 16-12): < +€25 stop vast; vanaf +€25 volgt hij de beste koers
+            for dl in (self.dag, self.aidag):
+                if dl is None or self.mode != "AUTO_DEMO" or not positions:
+                    continue
+                try:   # DAG/AIDAG-meeloopstop (regel eigenaar 16-12): < +€25 stop vast; vanaf +€25 volgt hij de beste koers
                     rate = self._eur_rate(acc)
-                    for pos, sl, why in self.dag.trail_plan(positions, tick, rate, self.spec, self._orig_sl):
+                    for pos, sl, why in dl.trail_plan(positions, tick, rate, self.spec, self._orig_sl):
                         r = self.broker.modify_sl(pos, sl)
-                        self.db.event("INFO" if r.ok else "WARNING", "DAG_MEELOOP",
+                        self.db.event("INFO" if r.ok else "WARNING", f"{dl.leg}_MEELOOP",
                                       f"ticket {pos.ticket} {pos.sl} → {sl} {r.status}: {why}")
-                        if r.ok and not self.db.get(f"dag_gemeld_{pos.ticket}"):
-                            self.db.set(f"dag_gemeld_{pos.ticket}", True)
-                            self.tg.send(f"{M.HEADER}\n\n🔒 DAG: winst ≥ €{self.dag.trail_from:.0f} — stop loopt nu mee\n"
+                        if r.ok and not self.db.get(f"{dl.prefix}_gemeld_{pos.ticket}"):
+                            self.db.set(f"{dl.prefix}_gemeld_{pos.ticket}", True)
+                            self.tg.send(f"{M.HEADER}\n\n🔒 {dl.leg}: winst ≥ €{dl.trail_from:.0f} — stop loopt nu mee\n"
                                          f"{pos.side} {pos.volume} @ {pos.price_open:.2f} · stop → {sl:.2f}\n{why}")
                     positions = self.broker.positions(self.magic)
                     legs_now = self._legs(positions)
                 except Exception as e:
-                    log.exception("DAG-meeloopstop mislukt")
-                    self.db.event("WARNING", "DAG_MEELOOP_FOUT", repr(e))
+                    log.exception("%s-meeloopstop mislukt", dl.leg)
+                    self.db.event("WARNING", f"{dl.leg}_MEELOOP_FOUT", repr(e))
             if self.lock is not None and self.mode == "AUTO_DEMO" and positions:
                 try:   # meebewegende winststop (regel eigenaar 15-12): ≥ €60 → stop op +€50, daarna 70% van de piek
                     eur = self.broker.eurusd() if hasattr(self.broker, "eurusd") else None
@@ -905,13 +914,14 @@ class Engine:
             self.guard.forget(t.ticket)
         if self.lock is not None:
             self.lock.forget(t.ticket)
-        if leg == "DAG" and self.dag is not None:
-            try:   # netto resultaat in euro's bijhouden (dagverlies + blokkade bij −€50 opgeteld)
+        dl = self._day_leg(leg)
+        if dl is not None:
+            try:   # netto resultaat in euro's bijhouden (dagverlies + blokkade bij −€50 opgeteld), per poot apart
                 net = t.profit + (t.commission or 0.0) + (t.swap or 0.0)
-                self.dag.record_close(t.ticket, net / self._eur_rate(None), t.close_utc)
-                self.dag.forget(t.ticket)
+                dl.record_close(t.ticket, net / self._eur_rate(None), t.close_utc)
+                dl.forget(t.ticket)
             except Exception:
-                log.exception("DAG-boekhouding mislukt")
+                log.exception("%s-boekhouding mislukt", leg)
         for k in (f"ws_gemeld_{t.ticket}", f"sl_alarm_{t.ticket}", f"sl_fout_{t.ticket}"):
             self.db._x("DELETE FROM state WHERE key=?", (k,))
         if live:
@@ -1141,8 +1151,9 @@ class Engine:
 
         decision = self.risk.check_new_trade(ctx)
         price = tick.ask if sig.action == BUY else tick.bid
-        if sig.meta.get("leg") == "DAG" and self.dag is not None:
-            self._handle_dag(sig, tick, acc, price, decision, mode)
+        dl = self._day_leg(sig.meta.get("leg"))
+        if dl is not None:
+            self._handle_dag(sig, tick, acc, price, decision, mode, dl)
             return
         sl, tp = self._levels(sig, price)
         ai_pct = None
@@ -1183,16 +1194,22 @@ class Engine:
         # ---- AUTO_DEMO
         self._execute(sig, vol, sl, tp, risk_pct, mode)
 
-    def _handle_dag(self, sig: Signal, tick, acc, price: float, decision, mode: str) -> None:
-        """DAG-instap: vast volume (daghandel.volume_lot), stop = €-verlies incl. kosten, geen TP. Gewone risico-
+    def _day_leg(self, leg):
+        """DagLeg-object (DAG of AIDAG) bij een poot, anders None."""
+        return {"DAG": self.dag, "AIDAG": self.aidag}.get(leg) if leg else None
+
+    def _handle_dag(self, sig: Signal, tick, acc, price: float, decision, mode: str, dl=None) -> None:
+        """DAG/AIDAG-instap: vast volume (volume_lot), stop = €-verlies incl. kosten, geen TP. Gewone risico-
         controles blijven: nieuws (al gedaan), risicobesluit (spread, posities, drawdown, pauze, veiligheidsstop),
-        positiegrootte-check (budget/brokerminimum), marge en demo-account in _execute."""
+        positiegrootte-check (budget/brokerminimum), marge en demo-account in _execute. AIDAG valt NIET onder de
+        AI-grenzen (max_posities, AI-risicoplafond): die worden hier niet toegepast."""
         from risk.risk_manager import loss_per_lot
-        lv = self.dag.levels(sig.action, price, tick.spread, self.spec, self._eur_rate(acc))
+        dl = dl or self.dag
+        lv = dl.levels(sig.action, price, tick.spread, self.spec, self._eur_rate(acc))
         reasons = list(decision.reasons)
-        vol, risk_money = self.dag.volume, 0.0
+        vol, risk_money = dl.volume, 0.0
         if lv is None:
-            reasons.append("DAG: stopafstand voor €-verlies niet te berekenen (kosten te hoog?)")
+            reasons.append(f"{dl.leg}: stopafstand voor €-verlies niet te berekenen (kosten te hoog?)")
         else:
             sl, tp = lv
             v_ok, _, why = self.risk.position_size(acc.equity, price, sl, self.spec)
@@ -1200,13 +1217,13 @@ class Engine:
                 reasons.append(why)
             vmin = max(self.spec.volume_min, 0.01)
             if vol < vmin - 1e-9 or vol > self.spec.volume_max + 1e-9:
-                reasons.append(f"DAG-volume {vol} buiten de brokergrenzen ({vmin}–{self.spec.volume_max})")
+                reasons.append(f"{dl.leg}-volume {vol} buiten de brokergrenzen ({vmin}–{self.spec.volume_max})")
             risk_money = loss_per_lot(price, sl, self.spec) * vol
             sig.entry_ref, sig.sl, sig.tp = price, sl, tp
         if reasons:
             self.db.signal(sig, mode, "GEBLOKKEERD: " + "; ".join(reasons))
             self._release(sig)
-            log.info("DAG-signaal %s geblokkeerd: %s", sig.action, reasons)
+            log.info("%s-signaal %s geblokkeerd: %s", dl.leg, sig.action, reasons)
             return
         risk_pct = risk_money / acc.equity * 100
         if mode == "SIGNAL_ONLY":                      # geen knoppen: een knop-order zou de €-stop niet volgen
@@ -1781,7 +1798,7 @@ class Engine:
             L.append(f"Volgende W3 (maandag short): {self._next_ny(now, 6, 18, 31)} NL")
         if hasattr(self.strategy, "evaluate_all"):
             rk = self.risk.cfg
-            L.append(f"Poten: G1 · W3 · R (trendomslag H1){' · DAG (daghandel)' if self.dag else ''} · max {rk['max_open_positions']} posities · "
+            L.append(f"Poten: G1 · W3 · R (trendomslag H1){' · DAG (daghandel)' if self.dag else ''}{' · AIDAG (AI-daghandel)' if self.aidag else ''} · max {rk['max_open_positions']} posities · "
                      f"{rk['risk_per_trade_pct']}% per trade · lot {rk.get('min_volume_lots', 0.01)}–{rk.get('max_volume_lots', 0.12)}")
         if self.learner is not None:
             L.append(self.learner.summary_line())
@@ -1861,6 +1878,11 @@ class Engine:
             return self.dag.status_text(now) if self.dag else "Daghandel (DAG) staat uit (daghandel.enabled)."
         if cmd == "/dag_vrijgeven":
             return self.dag.unblock("eigenaar via Telegram") if self.dag else "Daghandel (DAG) staat uit."
+        if cmd == "/aidag":
+            return (self.aidag.status_text(now) if self.aidag else
+                    "AI-daghandel (AIDAG) staat uit (ai_daghandel.enabled, en de AI-trader moet bestaan).")
+        if cmd == "/aidag_vrijgeven":
+            return self.aidag.unblock("eigenaar via Telegram") if self.aidag else "AI-daghandel (AIDAG) staat uit."
         if cmd == "/s1":
             return self.s1.report() if self.s1 else "S1-observatie staat uit."
         if cmd == "/week":

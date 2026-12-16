@@ -24,3 +24,27 @@ risicocontrole van de engine; 0,6% risico per positie, max 6% samen, max 10 posi
 koers niet weggelopen (> 0,25 × stop); live-blokkade en demo-accountcontrole vóór elke order.
 
 Daghandel (poot DAG, 16-12-2026) heeft een eigen regelboek: docs/DAGHANDEL_REGELS.md (staat los van de AI).
+
+## Eigen AI-daghandelpositie — poot AIDAG (besluit eigenaar 16-12-2026 16:22) — ONBEWEZEN
+
+Naast zijn gewone trades mag de AI **één keer per handelsdag** zelf moment en richting kiezen voor één eigen
+daghandelpositie onder de DAG-regels. Hij doet dat met het veld `"daghandel": "BUY" | "SELL" | "NIETS"` in zijn
+gewone besluit (verplicht in het Ollama-schema; ontbreekt het toch of is het onzin → NIETS). Code:
+`strategy/ai_daghandel.py`; instellingen `config/settings.json` → `ai_daghandel`.
+
+| Regel (code) | Inhoud |
+|---|---|
+| Max 1 per handelsdag | Handelsdag 18:00 NY → 17:00 NY, ma-vr; geteld via de orders-tabel (`CGB-AIDAG-…`), overleeft een herstart |
+| Instapvenster | Alleen tot `laatste_instap_ny` (12:00 NY, zomer-/wintertijd automatisch) — daarna geen tijd meer tot 16:50 NY; nooit in de dagpauze of het weekend |
+| Richting | Moet gelijk zijn aan de **sterkste** van koop_score/verkoop_score, en **R1** + **R2** moeten gelden |
+| Positie | Vast 0,01 lot · stop = €25 verlies incl. kosten · geen vast doel · meeloopstop vanaf +€25 · uit uiterlijk 16:50 NY (zelfde mechaniek als DAG) |
+| Blokkade | Eigen boekhouding; opgeteld ≤ −€50 sinds vrijgave → geblokkeerd tot **/aidag_vrijgeven**; status **/aidag** |
+
+**Los van de gewone AI:** AIDAG telt niet mee voor max_posities, R3, R4, R6, R7, het AI-risicoplafond of de
+AI-daglimiet, en de gewone AI-posities tellen niet mee voor AIDAG (R7 blokkeert AIDAG nooit; AIDAG blokkeert geen
+gewone AI-instap). Afkoelen en 'richting dicht' gelden alleen voor de gewone AI. Wel via de gewone engine: nieuws-
+blackout, spread, max botposities (AIDAG telt, net als DAG, mee voor het plafond van 3), dag-/drawdownlimiet,
+pauze, marge, demo-accountcontrole en live-blokkade. Winststop en winstbescherming raken AIDAG nooit aan.
+
+**Meting:** `ai_decisions.daghandel` (keuze) en `ai_decisions.daghandel_status` (instap / regel R1… / na 12:00 NY /
+al gehandeld / geblokkeerd / verlopen …); trades als eigen poot AIDAG in /bewijs, dashboard en resultaatgrafiek.

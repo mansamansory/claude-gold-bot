@@ -545,7 +545,7 @@ async function resLoad() {
     ? `${d.n_winst} winst (${fmt(d.winst)}) · ${d.n_verlies} verlies (${fmt(d.verlies)}) · groen/rood = per trade, gele lijn = opgeteld`
     : "Nog geen gesloten trades.";
   const key = (d.poten || []).join(",");
-  if (key !== resPoten) {                  // keuzelijst aanvullen met de tactieken (G1, W3, R, AI, DAG, handmatig)
+  if (key !== resPoten) {                  // keuzelijst aanvullen met de tactieken (G1, W3, R, AI, DAG, AIDAG, handmatig)
     resPoten = key;
     const sel = document.getElementById("res-f"), cur = sel.value;
     sel.innerHTML = '<option value="alles">Alle trades</option><option value="bot">Alleen de bot</option>' +

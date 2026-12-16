@@ -56,6 +56,8 @@ Je ziet er alleen statuswissels in, plus een "heartbeat" één keer per uur.
 | /s1 | stand van de S1-observatie |
 | /dag | daghandel (DAG): instapvariant, vandaag, opgeteld sinds vrijgave, geblokkeerd ja/nee |
 | /dag_vrijgeven | DAG weer vrijgeven na de blokkade (−€50 opgeteld) |
+| /aidag | eigen AI-daghandelpositie (AIDAG): vandaag, opgeteld sinds vrijgave, geblokkeerd ja/nee, keuzes van de AI |
+| /aidag_vrijgeven | AIDAG weer vrijgeven na de blokkade (−€50 opgeteld); teller begint opnieuw bij €0 |
 | /testknop | testbericht met knoppen — een tik plaatst GEEN order |
 | /btc | BTC-EUR-analyse nu: advies (BUY/SELL/HOLD), stop-loss, take-profit, steun/weerstand (informatief) |
 | /news | nieuwsbriefing goud en USD |
@@ -158,6 +160,11 @@ Rond belangrijke Amerikaanse cijfers, zoals CPI, NFP en FOMC, geeft de bot 30 mi
 - Opgeteld −€50 sinds de laatste vrijgave → DAG stopt (melding) tot jij **/dag_vrijgeven** stuurt. Stand: **/dag**.
 - Draait op de demo én in de oefenarena (alle 5 instapmomenten op papier). Backtest: 0 van 5 varianten geslaagd —
   dit is een experiment, geen bewezen tactiek. Alle regels: docs/DAGHANDEL_REGELS.md.
+- **Eigen AI-daghandelpositie (poot AIDAG, besluit 16-12 16:22) — ONBEWEZEN:** naast zijn gewone trades kiest de AI
+  één keer per handelsdag zelf moment en richting voor één daghandelpositie met precies de DAG-regels (0,01 lot,
+  €25-stop incl. kosten, meeloop vanaf +€25, uit 16:50 NY). Instap alleen vóór 12:00 NY, in de richting van zijn
+  sterkste score en volgens R1/R2. Eigen blokkade bij −€50 opgeteld: **/aidag_vrijgeven**. Stand: **/aidag**.
+  Apart gemeten in /bewijs (regel 'AI-daghandel (AIDAG)'), het dashboard en de grafiek 'Winst & verlies sinds start'.
 
 ## 11. Nieuw in versie 1.4.0 (16-12-2026)
 - **Installeren in 3 klikken:** MetaTrader 5 downloaden + automatisch vinden + inloggen (alleen demo), Telegram

@@ -7,7 +7,8 @@ from core.timeutil import fmt_nl, to_nl, utc_now
 
 HEADER = "CLAUDE GOLD BOT"
 LEG_NAMES = {"G1": "G1 · weekend-long", "W3": "W3 · maandag-short", "R": "R · trendomslag",
-             "AI": "AI-handelaar (ONBEWEZEN)", "DAG": "DAG · daghandel (ONBEWEZEN)", "handmatig": "handmatig"}
+             "AI": "AI-handelaar (ONBEWEZEN)", "DAG": "DAG · daghandel (ONBEWEZEN)",
+             "AIDAG": "AIDAG · eigen AI-daghandelpositie (ONBEWEZEN)", "handmatig": "handmatig"}
 
 
 def leg_line(meta: dict) -> str:
@@ -15,7 +16,7 @@ def leg_line(meta: dict) -> str:
     if not leg:
         return ""
     line = f"Strategie: {LEG_NAMES.get(leg, leg)}"
-    if leg == "AI" and (meta or {}).get("vertrouwen") is not None:
+    if leg in ("AI", "AIDAG") and (meta or {}).get("vertrouwen") is not None:
         line += f" · vertrouwen {float(meta['vertrouwen']):.2f}"
     return line
 
@@ -123,6 +124,8 @@ INFORMATIE
 /g1 — stand G1-weekendobservatie (geen orders)
 /dag — daghandel (DAG): instapvariant, vandaag, opgeteld sinds vrijgave, geblokkeerd ja/nee
 /dag_vrijgeven — DAG weer vrijgeven na de blokkade (−€50 opgeteld); teller begint opnieuw
+/aidag — eigen AI-daghandelpositie (AIDAG): vandaag, opgeteld sinds vrijgave, geblokkeerd ja/nee, keuzes van de AI
+/aidag_vrijgeven — AIDAG weer vrijgeven na de blokkade (−€50 opgeteld); teller begint opnieuw
 /health — gezondheid van bot, data, back-ups, schijf en waakhond
 /btc — BTC-EUR analyse (informatief, alleen lezen)
 /testknop — testbericht met knoppen (plaatst geen order)

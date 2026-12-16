@@ -355,7 +355,8 @@ function renderBot(bi) {
   el("b-h1").innerHTML = pr(rg.H1); el("b-d1").innerHTML = pr(rg.D1);
   const rem = bi.rem || {};
   el("b-legs").innerHTML = ["G1", "W3", "R", "AI"].map(k => `<div class="leg"><b>${k}</b><small class="${rem[k] ? "sell" : "buy"}">${rem[k] ? "REM" : "actief"}</small></div>`).join(""
-    + (bi.dag && bi.dag.aan ? `<div class="leg"><b>DAG</b><small class="${bi.dag.geblokkeerd ? "sell" : "buy"}">${bi.dag.geblokkeerd ? "GEBLOKKEERD" : "actief"} · ${bi.dag.sinds_vrijgave_eur >= 0 ? "+" : ""}€${Number(bi.dag.sinds_vrijgave_eur).toFixed(0)}</small></div>` : "");
+    + (bi.dag && bi.dag.aan ? `<div class="leg"><b>DAG</b><small class="${bi.dag.geblokkeerd ? "sell" : "buy"}">${bi.dag.geblokkeerd ? "GEBLOKKEERD" : "actief"} · ${bi.dag.sinds_vrijgave_eur >= 0 ? "+" : ""}€${Number(bi.dag.sinds_vrijgave_eur).toFixed(0)}</small></div>` : "")
+    + (bi.aidag && bi.aidag.aan ? `<div class="leg"><b>AIDAG</b><small class="${bi.aidag.geblokkeerd ? "sell" : "buy"}">${bi.aidag.geblokkeerd ? "GEBLOKKEERD" : "actief"} · ${bi.aidag.sinds_vrijgave_eur >= 0 ? "+" : ""}€${Number(bi.aidag.sinds_vrijgave_eur).toFixed(0)}</small></div>` : "");
   const ai = bi.ai || {}, l = ai.laatste, m = ai.metingen || {};
   if (!l) { el("b-ai").innerHTML = '<div class="note">Nog geen AI-besluiten.</div>'; return; }
   const cls = l.actie === "BUY" ? "buy" : l.actie === "SELL" ? "sell" : "";
@@ -414,7 +415,7 @@ async function resLoad() {
     ? `${d.n_winst} winst (${fmt(d.winst)}) · ${d.n_verlies} verlies (${fmt(d.verlies)}) · groen/rood = per trade, gele lijn = opgeteld`
     : "Nog geen gesloten trades.";
   const key = (d.poten || []).join(",");
-  if (key !== resPoten) {                  // keuzelijst aanvullen met de tactieken (G1, W3, R, AI, DAG, handmatig)
+  if (key !== resPoten) {                  // keuzelijst aanvullen met de tactieken (G1, W3, R, AI, DAG, AIDAG, handmatig)
     resPoten = key;
     const sel = document.getElementById("res-f"), cur = sel.value;
     sel.innerHTML = '<option value="alles">Alle trades</option><option value="bot">Alleen de bot</option>' +

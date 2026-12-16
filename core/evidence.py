@@ -14,7 +14,7 @@ import sqlite3
 from pathlib import Path
 
 TARGET_R, DEFAULT_SD = 0.10, 1.2
-LEGS = ("G1", "W3", "R", "AI", "DAG")
+LEGS = ("G1", "W3", "R", "AI", "DAG", "AIDAG")
 
 
 def stats(rs: list[float]) -> dict:
@@ -122,6 +122,7 @@ def report(conn, hub_path: Path | None = None) -> str:
         L.append(ai_vooruit_line(conn))
     except Exception:
         pass
+    L.append(aidag_line(conn, bt.get("AIDAG", [])))
     total = sum(len(v) for v in bt.values())
     req = required_t()
     L += ["", "Oordeel: " + ("te weinig trades voor een oordeel — dit is pas het begin." if total < 30 else
@@ -228,6 +229,21 @@ def summary_line(conn) -> str:
     if man:
         parts.append(f"handmatig {len(man)}× {sum(man):+.1f}R")
     return "Bewijs live: " + (", ".join(parts) if parts else "nog geen gesloten trades") + " (/bewijs)"
+
+
+def aidag_line(conn, rs: list[float]) -> str:
+    """Eigen AI-daghandelpositie (AIDAG, eigenaar 16-12-2026 16:22): apart gemeten — trades + keuzes van de AI."""
+    s = stats(rs)
+    head = (f"AI-daghandel (AIDAG, ONBEWEZEN): n {s['n']} · gem {s['gem']:+.2f} R · totaal {s['totaal']:+.1f} R"
+            if s.get("n") else "AI-daghandel (AIDAG, ONBEWEZEN): n 0 · nog geen gesloten trades")
+    try:
+        rows = conn.execute("SELECT daghandel, COUNT(*), SUM(CASE WHEN daghandel_status='instap' THEN 1 ELSE 0 END) "
+                            "FROM ai_decisions WHERE daghandel IN ('BUY','SELL') GROUP BY daghandel").fetchall()
+    except sqlite3.Error:
+        rows = []
+    if rows:
+        head += " · keuzes AI: " + ", ".join(f"{d} {n}× (instap {i or 0})" for d, n, i in rows)
+    return head
 
 
 # ------------------------------------------------------------------ sequentiële toets AI (research/prereg_ai_vooruit.md)

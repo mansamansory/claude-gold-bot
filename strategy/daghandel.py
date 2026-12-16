@@ -137,21 +137,30 @@ def net_eur(pos, rate: float) -> float:
     return (pos.profit + getattr(pos, "swap", 0.0) - COMMISSION_PER_LOT * pos.volume) / (rate or 1.0)
 
 
-def is_dag(comment: str | None) -> bool:
+def is_dag(comment: str | None, leg: str = LEG) -> bool:
     parts = (comment or "").split("-")
-    return len(parts) >= 3 and parts[1] == LEG
+    return len(parts) >= 3 and parts[1] == leg
 
 
 # ====================================================================== de poot
 class DagLeg:
-    leg = LEG
+    """Mechaniek van een daghandelpoot: €-stop, meeloopstop, uit 16:50 NY, eigen boekhouding + blokkade.
+    AIDagLeg (strategy/ai_daghandel.py) gebruikt dezelfde mechaniek met een eigen poot en eigen state-sleutels."""
+    leg = LEG                      # poot in het ordercommentaar CGB-<poot>-…
+    prefix = "dag"                 # state-sleutels <prefix>_resultaten / _blokkade / _vrijgegeven_utc / _orig_<ticket> …
+    naam = "Daghandel (DAG)"
+    titel = "DAGHANDEL"
+    cmd = "/dag"
 
     def __init__(self, cfg: dict, db, tg=None):
-        self.cfg = cfg or {}
-        self.db, self.tg = db, tg
+        self._common(cfg, db, tg)
         self.variant = self.cfg.get("instap", "newyork")
         if self.variant not in VARIANTEN:
             raise ValueError(f"daghandel.instap onbekend: {self.variant!r}")
+
+    def _common(self, cfg: dict, db, tg) -> None:
+        self.cfg = cfg or {}
+        self.db, self.tg = db, tg
         self.volume = float(self.cfg.get("volume_lot", 0.01))
         self.max_loss = float(self.cfg.get("max_dagverlies_eur", 25.0))
         self.block_eur = float(self.cfg.get("blokkade_eur", 50.0))
@@ -162,7 +171,7 @@ class DagLeg:
 
     # ------------------------------------------------------------------ boekhouding (state-sleutels in de DB)
     def _ledger(self) -> dict:
-        return self.db.get("dag_resultaten", {}) or {}
+        return self.db.get(f"{self.prefix}_resultaten", {}) or {}
 
     def record_close(self, ticket: int, eur: float, close_utc: datetime) -> None:
         """Gesloten DAG-positie vastleggen (idempotent per ticket) en de blokkade controleren."""
@@ -170,11 +179,11 @@ class DagLeg:
         old = led.get(str(ticket))
         rec = old[2] if old and len(old) > 2 else iso(utc_now())      # boekmoment: telt voor de blokkade-teller
         led[str(ticket)] = [iso(close_utc), round(float(eur), 2), rec]
-        self.db.set("dag_resultaten", led)
+        self.db.set(f"{self.prefix}_resultaten", led)
         self.check_block()
 
     def since_release(self) -> float:
-        rel = self.db.get("dag_vrijgegeven_utc")
+        rel = self.db.get(f"{self.prefix}_vrijgegeven_utc")
         return round(sum(x[1] for x in self._ledger().values() if rel is None or x[-1] >= rel), 2)
 
     def day_result(self, day: date) -> float:
@@ -182,19 +191,19 @@ class DagLeg:
         return round(sum(x[1] for x in self._ledger().values() if a <= x[0] < b), 2)
 
     def blocked(self) -> bool:
-        return bool(self.db.get("dag_blokkade", False))
+        return bool(self.db.get(f"{self.prefix}_blokkade", False))
 
     def check_block(self) -> bool:
         cum = self.since_release()
         if not self.blocked() and cum <= -self.block_eur + 1e-9:
-            self.db.set("dag_blokkade", True)
-            self.db.set("dag_blokkade_utc", iso(utc_now()))
-            self.db.event("WARNING", "DAG_BLOKKADE", f"opgeteld netto €{cum:.2f} sinds vrijgave ≤ −€{self.block_eur:.0f}")
+            self.db.set(f"{self.prefix}_blokkade", True)
+            self.db.set(f"{self.prefix}_blokkade_utc", iso(utc_now()))
+            self.db.event("WARNING", f"{self.leg}_BLOKKADE", f"opgeteld netto €{cum:.2f} sinds vrijgave ≤ −€{self.block_eur:.0f}")
             if self.tg is not None:
                 try:
-                    self.tg.send(f"CLAUDE GOLD BOT\n\n⛔ DAGHANDEL GEBLOKKEERD\nOpgeteld netto resultaat sinds de laatste "
-                                 f"vrijgave: €{cum:.2f} (grens −€{self.block_eur:.0f}).\nGeen nieuwe DAG-trades tot jij "
-                                 "hem vrijgeeft met /dag_vrijgeven. Andere poten draaien gewoon door.")
+                    self.tg.send(f"CLAUDE GOLD BOT\n\n⛔ {self.titel} GEBLOKKEERD ({self.leg})\nOpgeteld netto resultaat sinds de laatste "
+                                 f"vrijgave: €{cum:.2f} (grens −€{self.block_eur:.0f}).\nGeen nieuwe {self.leg}-trades tot jij "
+                                 f"hem vrijgeeft met {self.cmd}_vrijgeven. Andere poten draaien gewoon door.")
                 except Exception:
                     pass
             return True
@@ -204,19 +213,19 @@ class DagLeg:
         was = self.blocked()
         cum = self.since_release()
         now = utc_now()
-        self.db.set("dag_blokkade", False)
-        self.db.set("dag_vrijgegeven_utc", iso(now))
-        self.db.event("WARN", "DAG_VRIJGEGEVEN", f"door {by}; stand sinds vorige vrijgave €{cum:.2f}; teller op 0")
-        return (f"✅ Daghandel (DAG) vrijgegeven ({'was geblokkeerd' if was else 'was niet geblokkeerd'}).\n"
+        self.db.set(f"{self.prefix}_blokkade", False)
+        self.db.set(f"{self.prefix}_vrijgegeven_utc", iso(now))
+        self.db.event("WARN", f"{self.leg}_VRIJGEGEVEN", f"door {by}; stand sinds vorige vrijgave €{cum:.2f}; teller op 0")
+        return (f"✅ {self.naam} vrijgegeven ({'was geblokkeerd' if was else 'was niet geblokkeerd'}).\n"
                 f"Stand sinds vorige vrijgave: €{cum:.2f}. De teller voor de blokkade (−€{self.block_eur:.0f}) begint "
                 f"nu opnieuw bij €0 ({fmt_nl(now)[:16]}).")
 
     def traded_on(self, day: date) -> bool:
-        """Is er op deze handelsdag al een DAG-order verstuurd (gevuld, of nog onbekend)? Overleeft een herstart."""
+        """Is er op deze handelsdag al een order van deze poot verstuurd (gevuld, of nog onbekend)? Overleeft een herstart."""
         a, b = iso(day_start_utc(day)), iso(_ny_utc(day, PAUSE_NY))
         row = self.db.conn.execute(
             "SELECT COUNT(*) FROM orders WHERE client_id LIKE ? AND status IN ('FILLED','PENDING','UNKNOWN','PARTIAL') "
-            "AND ts_utc >= ? AND ts_utc < ?", (f"%-{LEG}-%", a, b)).fetchone()
+            "AND ts_utc >= ? AND ts_utc < ?", (f"%-{self.leg}-%", a, b)).fetchone()
         return bool(row and row[0])
 
     def status_text(self, now: datetime | None = None) -> str:
@@ -232,12 +241,12 @@ class DagLeg:
                          f"{'al gehandeld' if self.traded_on(day) else 'nog niet gehandeld'} · resultaat €{self.day_result(day):+.2f}")
         else:
             lines.append("Weekend: geen handelsdag.")
-        rel = self.db.get("dag_vrijgegeven_utc")
+        rel = self.db.get(f"{self.prefix}_vrijgegeven_utc")
         lines.append(f"Opgeteld netto sinds vrijgave{' ' + fmt_nl(parse_iso(rel))[:16] if rel else ' (start)'}: "
                      f"€{self.since_release():+.2f} (blokkade bij −€{self.block_eur:.0f})")
-        lines.append("Geblokkeerd: " + ("JA — vrijgeven met /dag_vrijgeven" if self.blocked() else "nee"))
+        lines.append("Geblokkeerd: " + (f"JA — vrijgeven met {self.cmd}_vrijgeven" if self.blocked() else "nee"))
         n = len(self._ledger())
-        lines.append(f"Gesloten DAG-trades totaal: {n}")
+        lines.append(f"Gesloten {self.leg}-trades totaal: {n}")
         return "\n".join(lines)
 
     def info(self, now: datetime | None = None) -> dict:
@@ -254,6 +263,19 @@ class DagLeg:
             day = trading_day(sig.candle_utc + timedelta(minutes=1))
             self._done.discard(day)
 
+    def manage(self, position, now: datetime, bar) -> Signal:
+        """Open positie van deze poot: uiterlijk 16:50 NY van haar handelsdag sluiten (nooit door pauze/weekend)."""
+        meta = {"leg": self.leg}
+        pday = trading_day(position.open_utc) if position.open_utc else None
+        if pday is not None:
+            if now >= exit_utc(pday):
+                return Signal(CLOSE, f"{self.leg}: einde handelsdag (16:50 NY)", bar.open_utc, meta=meta)
+        else:
+            ny = now.astimezone(NY_TZ)
+            if ny.weekday() >= 5 or EXIT_NY <= ny.time() < DAY_START_NY:
+                return Signal(CLOSE, f"{self.leg}: einde handelsdag (16:50 NY)", bar.open_utc, meta=meta)
+        return Signal(HOLD, f"{self.leg}-positie open", bar.open_utc, meta=meta)
+
     def evaluate(self, m1, h1, d1, position=None) -> Signal:
         if not m1:
             return Signal(HOLD, "Geen candles", meta={"leg": LEG})
@@ -261,15 +283,7 @@ class DagLeg:
         now = bar.open_utc + timedelta(minutes=1)
         meta = {"leg": LEG}
         if position is not None:
-            pday = trading_day(position.open_utc) if position.open_utc else None
-            if pday is not None:
-                if now >= exit_utc(pday):
-                    return Signal(CLOSE, "DAG: einde handelsdag (16:50 NY)", bar.open_utc, meta=meta)
-            else:
-                ny = now.astimezone(NY_TZ)
-                if ny.weekday() >= 5 or EXIT_NY <= ny.time() < DAY_START_NY:
-                    return Signal(CLOSE, "DAG: einde handelsdag (16:50 NY)", bar.open_utc, meta=meta)
-            return Signal(HOLD, "DAG-positie open", bar.open_utc, meta=meta)
+            return self.manage(position, now, bar)
         day = trading_day(now)
         if day is None:
             return Signal(HOLD, "DAG: weekend", bar.open_utc, meta=meta)
@@ -311,32 +325,32 @@ class DagLeg:
 
     # ------------------------------------------------------------------ meeloopstop
     def trail_plan(self, positions, tick, rate: float, spec, orig_sl) -> list[tuple[object, float, str]]:
-        """(positie, nieuwe stop, uitleg) voor DAG-posities. orig_sl(pos) = oorspronkelijke stop uit de orders-tabel."""
+        """(positie, nieuwe stop, uitleg) voor posities van deze poot. orig_sl(pos) = oorspronkelijke stop uit de orders-tabel."""
         if tick is None:
             return []
         out = []
         for pos in positions:
-            if not is_dag(pos.comment):
+            if not is_dag(pos.comment, self.leg):
                 continue
             k = pos.ticket
-            orig = self.db.get(f"dag_orig_{k}")
+            orig = self.db.get(f"{self.prefix}_orig_{k}")
             if orig is None:
                 orig = orig_sl(pos) or pos.sl
                 if not orig:
                     continue
-                self.db.set(f"dag_orig_{k}", orig)
+                self.db.set(f"{self.prefix}_orig_{k}", orig)
             dist = abs(pos.price_open - orig)
             if dist <= 0:
                 continue
             px = tick.bid if pos.side == BUY else tick.ask
-            best = self.db.get(f"dag_best_{k}")
+            best = self.db.get(f"{self.prefix}_best_{k}")
             best = px if best is None else (max(best, px) if pos.side == BUY else min(best, px))
-            self.db.set(f"dag_best_{k}", best)
-            active = bool(self.db.get(f"dag_meeloop_{k}"))
+            self.db.set(f"{self.prefix}_best_{k}", best)
+            active = bool(self.db.get(f"{self.prefix}_meeloop_{k}"))
             if not active:
                 if net_eur(pos, rate) < self.trail_from:
                     continue                                   # onder +€25: stop blijft op de originele plek
-                self.db.set(f"dag_meeloop_{k}", True)
+                self.db.set(f"{self.prefix}_meeloop_{k}", True)
             gap = (spec.stops_level_points or 0) * spec.point if spec else 0.0
             if pos.side == BUY:
                 sl = max(best - dist, pos.price_open)          # eerste stap minstens break-even
@@ -348,9 +362,9 @@ class DagLeg:
                 sl = math.ceil(sl / spec.tick_size - 1e-9) * spec.tick_size
                 if sl < tick.ask + gap or (pos.sl and sl > pos.sl - self.min_step):
                     continue
-            out.append((pos, round(sl, spec.digits), f"meeloopstop DAG: beste koers {best:.2f}, afstand {dist:.2f}"))
+            out.append((pos, round(sl, spec.digits), f"meeloopstop {self.leg}: beste koers {best:.2f}, afstand {dist:.2f}"))
         return out
 
     def forget(self, ticket: int) -> None:
         for k in ("orig", "best", "meeloop", "gemeld"):
-            self.db._x("DELETE FROM state WHERE key=?", (f"dag_{k}_{ticket}",))
+            self.db._x("DELETE FROM state WHERE key=?", (f"{self.prefix}_{k}_{ticket}",))

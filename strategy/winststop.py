@@ -15,7 +15,7 @@ Werking (per positie, elke minuut):
 from __future__ import annotations
 
 COMMISSION_PER_LOT = 7.0
-NOOIT_POTEN = ("DAG",)   # DAG heeft een eigen meeloopstop (regel eigenaar 16-12-2026): winststop raakt hem nooit aan
+NOOIT_POTEN = ("DAG", "AIDAG")   # DAG en AIDAG hebben een eigen meeloopstop (regel eigenaar 16-12-2026): winststop raakt hem nooit aan
 
 
 class ProfitLock:

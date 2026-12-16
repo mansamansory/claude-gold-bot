@@ -79,6 +79,7 @@ def validate(cfg: dict) -> None:
     if not 0 <= float(ai.get("rem_richting_uren", 4) or 0) <= 48:
         raise SystemExit("ai_trader.rem_richting_uren moet 0 t/m 48 zijn.")
     validate_daghandel(cfg.get("daghandel"))
+    validate_ai_daghandel(cfg.get("ai_daghandel"))
     if not 1 <= r["max_open_positions"] <= 3:
         raise SystemExit("max_open_positions moet 1 t/m 3 zijn (plafond eigenaar 14-12-2026).")
     if r.get("max_volume_lots", 0.12) > 0.12 or r.get("min_volume_lots", 0.01) < 0.01:
@@ -106,3 +107,29 @@ def validate_daghandel(d: dict | None) -> None:
         raise SystemExit("daghandel.meeloop_vanaf_eur moet > 0 zijn.")
     if not 0.5 <= float(d.get("eurusd_fallback", 1.05)) <= 2.0:
         raise SystemExit("daghandel.eurusd_fallback moet 0,5 t/m 2,0 zijn.")
+
+
+def validate_ai_daghandel(d: dict | None) -> None:
+    """Poot AIDAG (eigen AI-daghandelpositie, eigenaar 16-12-2026 16:22): zelfde plafonds als DAG; instap uiterlijk
+    12:00 NY (later mag niet: de positie moet tijd hebben tot 16:50 NY)."""
+    if not d:
+        return
+    if not isinstance(d.get("enabled", False), bool):
+        raise SystemExit("ai_daghandel.enabled moet true of false zijn.")
+    t = str(d.get("laatste_instap_ny", "12:00"))
+    try:
+        h, m = (int(x) for x in t.split(":"))
+    except ValueError:
+        raise SystemExit("ai_daghandel.laatste_instap_ny moet 'UU:MM' zijn (NY-tijd).")
+    if not (0 <= h <= 12 and 0 <= m < 60) or h * 60 + m > 12 * 60:
+        raise SystemExit("ai_daghandel.laatste_instap_ny moet tussen 00:00 en 12:00 NY liggen.")
+    if not 0.01 <= float(d.get("volume_lot", 0.01)) <= 0.10:
+        raise SystemExit("ai_daghandel.volume_lot moet 0,01 t/m 0,10 zijn.")
+    if not 0 < float(d.get("max_dagverlies_eur", 25)) <= 25:
+        raise SystemExit("ai_daghandel.max_dagverlies_eur moet > 0 en ≤ 25 zijn (plafond eigenaar 16-12-2026).")
+    if not 0 < float(d.get("blokkade_eur", 50)) <= 50:
+        raise SystemExit("ai_daghandel.blokkade_eur moet > 0 en ≤ 50 zijn (plafond eigenaar 16-12-2026).")
+    if not 0 < float(d.get("meeloop_vanaf_eur", 25)) <= 1000:
+        raise SystemExit("ai_daghandel.meeloop_vanaf_eur moet > 0 zijn.")
+    if not 0.5 <= float(d.get("eurusd_fallback", 1.05)) <= 2.0:
+        raise SystemExit("ai_daghandel.eurusd_fallback moet 0,5 t/m 2,0 zijn.")

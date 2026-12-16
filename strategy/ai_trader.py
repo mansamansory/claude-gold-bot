@@ -87,10 +87,19 @@ open ("richting_dicht" tells you which one is closed) — then look especially a
 In "reden" describe THIS hour's situation (levels from "niveaus", kansen, news) — do not copy lessons verbatim.
 Lessons marked bron "claude" come from a stronger reviewer model; weigh them above your own.
 "vertrouwen" = your probability-like confidence 0.0-1.0 that a trade in your voorkeur direction ends positive.
+OWN DAY-TRADE POSITION (owner 16-12-2026, field "daghandel"): next to your normal trades, once per trading day
+(18:00 NY to 17:00 NY, Monday-Friday) you may open ONE day-trade position under the DAG rules: fixed 0.01 lot, stop
+at EUR 25 loss including costs, no fixed target, the stop trails from +EUR 25 profit at the original distance, closed
+at 16:50 NY at the latest, max EUR 25 loss per day, blocked after -EUR 50 cumulative until the owner releases it.
+You pick the moment and the direction you find best for the rest of the day; "dagpositie" in the snapshot says
+whether it is still available today. It is measured SEPARATELY and does not count toward your normal positions or
+limits. The code only executes it before 12:00 NY, when the direction equals your stronger score (koop_score vs
+verkoop_score) and R1 and R2 are met. "daghandel": "BUY" or "SELL" to open it now, "NIETS" if there is no clear day
+setup (the normal answer on most checks).
 Reply with ONLY one JSON object:
 {"actie": "BUY|SELL|NIETS|SLUIT", "voorkeur": "BUY|SELL", "koop_score": 0.0-1.0, "koop_reden": "short, Dutch",
  "verkoop_score": 0.0-1.0, "verkoop_reden": "short, Dutch", "stop": "klein|middel|groot", "doel_x": 1.5|2|3|4,
- "vertrouwen": 0.0-1.0, "reden": "max 200 characters in Dutch"}"""
+ "vertrouwen": 0.0-1.0, "reden": "max 200 characters in Dutch", "daghandel": "BUY|SELL|NIETS"}"""
 
 
 # Ollama "structured output": het lokale model MOET alle velden invullen (anders gaf qwen3 alleen {"actie":"NIETS"}
@@ -102,9 +111,10 @@ DECISION_SCHEMA = {"type": "object", "properties": {
     "doel_x": {"type": "number", "enum": [1.5, 2, 3, 4]},
     "koop_score": {"type": "number"}, "koop_reden": {"type": "string"},
     "verkoop_score": {"type": "number"}, "verkoop_reden": {"type": "string"},
-    "vertrouwen": {"type": "number"}, "reden": {"type": "string"}},
+    "vertrouwen": {"type": "number"}, "reden": {"type": "string"},
+    "daghandel": {"type": "string", "enum": ["BUY", "SELL", "NIETS"]}},
     "required": ["actie", "voorkeur", "koop_score", "koop_reden", "verkoop_score", "verkoop_reden", "stop", "doel_x",
-                 "vertrouwen", "reden"]}
+                 "vertrouwen", "reden", "daghandel"]}
 STOP_PCT = {"klein": 0.003, "middel": 0.005, "groot": 0.007}
 
 
@@ -147,6 +157,21 @@ def balance(d: dict | None) -> dict | None:
         out["actie"] = side
         out["reden"] = f"[scores kozen {side}: koop {kb:.2f} / verkoop {vb:.2f}] " + str(d.get("reden", ""))
     return out
+
+
+def day_choice(d: dict | None) -> str:
+    """Veld "daghandel" (eigen AI-daghandelpositie): BUY/SELL, al het andere (ontbrekend, onzin) = NIETS."""
+    v = str((d or {}).get("daghandel") or "NIETS").strip().upper()
+    return v if v in ("BUY", "SELL") else "NIETS"
+
+
+def scores_of(d: dict | None) -> dict | None:
+    """{'BUY': koop_score, 'SELL': verkoop_score} (0-1) of None als het antwoord geen bruikbare scores heeft."""
+    try:
+        kb, vb = float((d or {}).get("koop_score")), float((d or {}).get("verkoop_score"))
+    except (TypeError, ValueError):
+        return None
+    return {"BUY": min(1.0, max(0.0, kb)), "SELL": min(1.0, max(0.0, vb))}
 
 
 def parse_decision(text: str) -> dict | None:
@@ -203,6 +228,7 @@ class AITrader:
         self._asked_hour = None
         self._trigger = None            # positie net gesloten → direct opnieuw kijken (besluit eigenaar 15-12-2026)
         self._last_forced = None
+        self.day_pick: dict | None = None   # laatste besluit met daghandel BUY/SELL → poot AIDAG (strategy/ai_daghandel.py)
         db.conn.execute(SCHEMA)
         db.conn.commit()
         from strategy.ai_learning import AILearner
@@ -374,15 +400,9 @@ class AITrader:
         if r.get("aan") is False:            # alleen voor tests van andere onderdelen; op de pc staat het aan
             return None
         side = p["actie"]
-        kb, vb = p.get("koop_score"), p.get("verkoop_score")
-        if kb is not None and vb is not None:
-            hi, lo = (kb, vb) if side == "BUY" else (vb, kb)
-            if hi < r["min_score"] or hi - lo < r["min_verschil"]:
-                return f"R1 (score {hi:.2f} vs {lo:.2f})"
-        else:
-            return "R1 (geen koop/verkoopscore)"
-        if (p.get("kansen_n") or {}).get(side, 0) < r["min_kansen"]:
-            return "R2 (geen concrete kans)"
+        broken = self.score_rules(p, side, p.get("koop_score"), p.get("verkoop_score"), r)
+        if broken:
+            return broken
         if sum(1 for x in positions if getattr(x, "side", None) == side) >= r["max_per_richting"]:
             return f"R3 (al {r['max_per_richting']} {side})"
         if r.get("geen_tegenpositie", True) and any(getattr(x, "side", side) != side for x in positions):
@@ -408,6 +428,31 @@ class AITrader:
             g = info.get("gem_r")
             return f"R8 (historisch {info.get('situatie', '?')}: n {info.get('n', 0)}, gem {g if g is not None else '—'} R)"
         return None
+
+    def score_rules(self, p: dict, side: str, kb, vb, r: dict | None = None) -> str | None:
+        """R1 (sterkste score ≥ min_score én ≥ min_verschil boven de andere kant) en R2 (≥ min_kansen concrete kansen in
+        die richting). Gedeeld door het regelboek en de eigen AI-daghandelpositie (AIDAG)."""
+        r = r or {**RULES_DEFAULT, **(self.cfg.get("regels") or {})}
+        if kb is not None and vb is not None:
+            hi, lo = (kb, vb) if side == "BUY" else (vb, kb)
+            if hi < r["min_score"] or hi - lo < r["min_verschil"]:
+                return f"R1 (score {hi:.2f} vs {lo:.2f})"
+        else:
+            return "R1 (geen koop/verkoopscore)"
+        if (p.get("kansen_n") or {}).get(side, 0) < r["min_kansen"]:
+            return "R2 (geen concrete kans)"
+        return None
+
+    def take_day_pick(self) -> dict | None:
+        """Poot AIDAG: het laatste besluit met daghandel BUY/SELL ophalen (één keer; daarna weg)."""
+        p, self.day_pick = self.day_pick, None
+        return p
+
+    def set_day_status(self, p: dict, status: str) -> None:
+        """Wat de code met de daghandelkeuze deed vastleggen in ai_decisions.daghandel_status (meetbaar)."""
+        row = p.get("_row")
+        if row:
+            self.db._x("UPDATE ai_decisions SET daghandel_status=? WHERE id=?", (status[:120], row))
 
     def ai_r_today(self, now) -> float:
         """Gerealiseerd resultaat (in R) van gesloten AI-posities op deze UTC-dag."""
@@ -496,7 +541,8 @@ class AITrader:
                     "actie", "voorkeur", "sl_afstand_usd", "tp_afstand_usd", "vertrouwen")}))
             with self._lock:
                 kn = snapshot.get("kansen") or {}
-                self.pending = {**d, "ts": now, "prijs": price, "kansen": kn, "kansen_n": {"BUY": len(kn.get("koop") or []),
+                self.pending = {**d, "ts": now, "prijs": price, "kansen": kn, "daghandel": day_choice(dec),
+                                "scores": scores_of(raw), "kansen_n": {"BUY": len(kn.get("koop") or []),
                                 "SELL": len(kn.get("verkoop") or [])}, "spread": snapshot.get("spread"), "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),
                                 "voorstel": proposal(raw, price), "werkboek": self.learner.active()[0],
                                 "aanleiding": getattr(self, "_pending_reason", "uur"),
@@ -505,18 +551,20 @@ class AITrader:
             log.info("AI-aanroep mislukt: %s", e)
             with self._lock:
                 self.pending = {"actie": "NIETS", "reden": f"API-fout {type(e).__name__}", "ts": now, "prijs": price,
-                                "tokens": (0, 0)}
+                                "tokens": (0, 0), "daghandel": "NIETS"}
         finally:
             self._busy = False
 
     def _record(self, p: dict, status: str) -> None:
         v = p.get("voorstel") or {}
-        self.db._x("INSERT INTO ai_decisions(ts_utc, model, actie, prijs, sl_afstand, tp_afstand, vertrouwen, reden, "
-                   "status, tokens_in, tokens_out, voorstel, sl_v, tp_v, werkboek, beeld, aanleiding) "
-                   "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                   (iso(p["ts"]), self.model, p["actie"], p.get("prijs"), p.get("sl"), p.get("tp"), p.get("vertrouwen"),
-                    p.get("reden", ""), status, *p.get("tokens", (0, 0)), v.get("voorstel"), v.get("sl_v"), v.get("tp_v"),
-                    p.get("werkboek"), p.get("beeld"), p.get("aanleiding", "uur")))
+        cur = self.db._x("INSERT INTO ai_decisions(ts_utc, model, actie, prijs, sl_afstand, tp_afstand, vertrouwen, "
+                         "reden, status, tokens_in, tokens_out, voorstel, sl_v, tp_v, werkboek, beeld, aanleiding, daghandel) "
+                         "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                         (iso(p["ts"]), self.model, p["actie"], p.get("prijs"), p.get("sl"), p.get("tp"),
+                          p.get("vertrouwen"), p.get("reden", ""), status, *p.get("tokens", (0, 0)), v.get("voorstel"),
+                          v.get("sl_v"), v.get("tp_v"), p.get("werkboek"), p.get("beeld"), p.get("aanleiding", "uur"),
+                          p.get("daghandel") or "NIETS"))
+        p["_row"] = getattr(cur, "lastrowid", None)
 
     def mark_blocked(self) -> None:
         """Instap door de risicocontrole tegengehouden (marge, daglimiet, nieuws …): geen echte instap."""
@@ -537,7 +585,12 @@ class AITrader:
             return Signal(HOLD, "AI: geen nieuwe beslissing", bar.open_utc, meta={"leg": "AI"})
         if bar.open_utc + timedelta(minutes=1) - p["ts"] > timedelta(minutes=10):
             self._record(p, "verlopen")
+            if p.get("daghandel") in ("BUY", "SELL"):
+                self.set_day_status(p, "verlopen")
             return Signal(HOLD, "AI: beslissing te oud", bar.open_utc, meta={"leg": "AI"})
+        # eigen daghandelpositie (AIDAG): los van alles hieronder (max_posities, afkoelen, R3/R4/R7 …); de poot AIDAG
+        # haalt hem in dezelfde minuut op. _record hieronder zet p["_row"] voor de meting.
+        self.day_pick = p if p.get("daghandel") in ("BUY", "SELL") else None
         if p["actie"] == "SLUIT":
             self._record(p, "sluiten" if position is not None else "niets te sluiten")
             if position is not None:
