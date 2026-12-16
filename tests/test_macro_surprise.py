@@ -140,3 +140,14 @@ class EngineMacroTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FredTest(unittest.TestCase):
+    """Uitbreiding 16-12-2026: detailhandel en PPI via FRED (CSV)."""
+
+    def test_fred_value(self):
+        from news.macro_surprise import fred_value
+        csv = "observation_date,RSAFS\n2026-09-01,700000\n2026-10-01,707000\n2026-11-01,.\n"
+        self.assertEqual(fred_value(csv, "pct", 2026, 10), 1.0)
+        self.assertIsNone(fred_value(csv, "pct", 2026, 11))          # nog niet gepubliceerd
+        self.assertIsNone(fred_value("", "pct", 2026, 10))

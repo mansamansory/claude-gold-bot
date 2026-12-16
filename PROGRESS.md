@@ -1579,3 +1579,4 @@ Tests 223 OK.
   TP 0/1–300, verzoek ≤ 20 s, markt open, margecheck; magic 0 (handmatig → bot past niet aan). POST alleen met sessie + kopregel X-CGB.
 - Chart: candles met randen, fijner rustig raster, gestippelde kruisdraad, donkerder achtergrond.
 - 16-12 18:55: push naar Apple faalde op Windows (CERTIFICATE_VERIFY_FAILED) → webpush gebruikt truststore (Windows-certificaatcontrole), anders certifi; controle blijft aan. push_setup installeert truststore+certifi.
+- 16-12 19:10: ontbrekende info: (1) EURUSD 2003–2024 via HistData.com (tools/export_histdata.py, waakhondvlag EXPORT_HISTDATA; ronde 20 kiest per jaar HistData > Dukascopy; prereg-aanvulling databron). (2) Retail Sales/Core Retail/PPI/Core PPI echte uitkomst via FRED (RSAFS/RSFSXMV/PPIFIS/PPIFES), apart als MV2; eerdere 'klaar'-events zonder uitkomst heropend.

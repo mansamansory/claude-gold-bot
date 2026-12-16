@@ -13,3 +13,9 @@ Tester goud/zilver. Alles in UTC. EURUSD omhoog = dollar zwakker. Script researc
 Splitsing en criterium: PROTOCOL (ontw 2003–14, val 2015–19, test 2020–24; route A of B) + kruistoets: dezelfde regel
 op zilver (bruto) gem > 0. Ontbreekt EURUSD voor een deel van de jaren, dan alleen de jaren met data; minder dan 8
 jaar ontwikkeling → uitstel, geen oordeel.
+
+## Aanvulling databron (16-12-2026, vóór de toets; regels en criterium ONGEWIJZIGD)
+Dukascopy leverde in ruim een dag alleen 2026. Tweede gratis bron: HistData.com EURUSD M1 (Generic ASCII, EST zonder
+zomertijd → +5 u = UTC), tools/export_histdata.py → data/histdata_EURUSD_M1_<jaar>.csv. Per jaar één bron (HistData
+als aanwezig, anders Dukascopy). Gevolg voor H20A: HistData-minuten zijn biedkoersen van een andere aanbieder dan
+het goud (Forex Tester); de 5-minutenvakken blijven gelijk. Kanttekening in de uitslag vermelden.

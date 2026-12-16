@@ -284,6 +284,31 @@ def install_ollama() -> str:
     return "gestart"
 
 
+def export_histdata() -> str:
+    """Eenmalig (bestand data/EXPORT_HISTDATA, eigenaar 16-12-2026 'vind andere wegen'): EURUSD-minuutdata 2003-2024
+    via HistData.com (tweede gratis bron; Dukascopy ging te traag). Achtergrond; resultaat data/HISTDATA_KLAAR."""
+    flag, done = ROOT / "data" / "EXPORT_HISTDATA", ROOT / "data" / "HISTDATA_KLAAR"
+    if done.exists():
+        res = done.read_text(encoding="utf-8", errors="replace").strip()
+        done.unlink()
+        msg = ("💵 EURUSD-minuutdata (HistData) " + ("compleet binnen" if res.startswith("OK") else "deels binnen")
+               + f": {res[:600]}")
+        log(msg)
+        telegram(msg)
+        return msg
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
+               if p.exists()), None)
+    if sys.platform == "win32" and py:
+        subprocess.Popen([str(py), str(ROOT / "tools" / "export_histdata.py")], cwd=str(ROOT),
+                         creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("EURUSD via HistData downloaden gestart (achtergrond)")
+    return "gestart"
+
+
 def export_dollar() -> str:
     """Eenmalig (bestand data/EXPORT_DOLLAR, besluit eigenaar 15-12-2026 'dollar-data koppelen'): downloadt gratis
     EURUSD-minuutdata 2003-nu (Dukascopy, geen account) op de ACHTERGROND. Raakt de bot niet aan; kan uren duren en
@@ -454,6 +479,7 @@ def main() -> int:
         install_tailscale()
         push_setup()
         export_dollar()
+        export_histdata()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
     now_s = time.time()

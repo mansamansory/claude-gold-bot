@@ -29,8 +29,48 @@ SERIES = {
     "core cpi m/m": ("CUSR0000SA0L1E", "pct"),
     "unemployment rate": ("LNS14000000", "niveau"),
 }
+# Uitbreiding 16-12-2026 (eigenaar: 'vind andere wegen om aan de missende informatie te komen'): ook de echte uitkomst
+# van detailhandel en producentenprijzen, via FRED (St. Louis Fed; gratis CSV, geen sleutel; bron Census/BLS). Deze
+# reeksen tellen NIET mee in toets MV1 (die is vooraf vastgelegd op de 4 BLS-cijfers); apart beschreven als MV2.
+FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
+FRED_SERIES = {
+    "retail sales m/m": ("RSAFS", "pct"),
+    "core retail sales m/m": ("RSFSXMV", "pct"),       # detailhandel zonder auto's
+    "ppi m/m": ("PPIFIS", "pct"),                      # producentenprijzen, finale vraag
+    "core ppi m/m": ("PPIFES", "pct"),                 # idem zonder voeding en energie
+}
 # richting voor goud: positieve verrassing in deze cijfers = sterkere dollar/hogere rente = verwacht goud omlaag
-USD_POSITIEF = {"non-farm employment change": 1, "cpi m/m": 1, "core cpi m/m": 1, "unemployment rate": -1}
+USD_POSITIEF = {"non-farm employment change": 1, "cpi m/m": 1, "core cpi m/m": 1, "unemployment rate": -1,
+                "retail sales m/m": 1, "core retail sales m/m": 1, "ppi m/m": 1, "core ppi m/m": 1}
+
+
+def fred_value(text: str, kind: str, ref_year: int, ref_month: int) -> float | None:
+    """Waarde voor de referentiemaand uit een FRED-CSV (datum,waarde; '.' = ontbreekt)."""
+    pts = {}
+    for line in (text or "").splitlines()[1:]:
+        parts = line.strip().split(",")
+        if len(parts) < 2 or parts[1] in ("", "."):
+            continue
+        try:
+            y, m = int(parts[0][:4]), int(parts[0][5:7])
+            pts[(y, m)] = float(parts[1])
+        except ValueError:
+            continue
+    cur = pts.get((ref_year, ref_month))
+    if cur is None:
+        return None
+    if kind == "niveau":
+        return cur
+    py, pm = (ref_year, ref_month - 1) if ref_month > 1 else (ref_year - 1, 12)
+    prev = pts.get((py, pm))
+    if prev is None:
+        return None
+    return round(cur - prev, 0) if kind == "verschil" else round((cur / prev - 1) * 100, 1)
+
+
+def needs_actual(title: str) -> bool:
+    t = (title or "").lower()
+    return t in SERIES or t in FRED_SERIES
 
 
 def parse_number(s: str | None) -> float | None:
@@ -61,19 +101,34 @@ def bls_value(raw: dict, kind: str, ref_year: int, ref_month: int) -> float | No
 
 
 class MacroLogger:
-    def __init__(self, db, cfg: dict | None = None, fetch=None):
+    def __init__(self, db, cfg: dict | None = None, fetch=None, fetch_text=None):
         self.db, self.cfg = db, cfg or {}
         self.fetch = fetch or self._http
+        self.fetch_text = fetch_text or self._http_text
         self.max_pogingen = int(self.cfg.get("max_pogingen_uitkomst", 12))
         self._last_minute = None
         db.conn.execute(SCHEMA)
         db.conn.commit()
+        # eenmalig: eerder afgesloten FRED-cijfers zonder uitkomst opnieuw openen (uitbreiding 16-12-2026)
+        qs = ",".join("?" * len(FRED_SERIES))
+        db.conn.execute(f"UPDATE macro_events SET status='wacht', pogingen=0 WHERE status='klaar' AND actual IS NULL "
+                        f"AND lower(title) IN ({qs}) AND COALESCE(bron,'') = ''", tuple(FRED_SERIES))
+        db.conn.commit()
 
     @staticmethod
-    def _http(url: str) -> dict:
+    def _http_text(url: str) -> str:
+        try:
+            from core.webpush import ssl_context   # Windows: certificaatcontrole via truststore/certifi
+            ctx = ssl_context()
+        except Exception:
+            ctx = None
         req = urllib.request.Request(url, headers={"User-Agent": "ClaudeGoldBot/1.0"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return json.loads(r.read().decode("utf-8"))
+        with urllib.request.urlopen(req, timeout=20, context=ctx) as r:
+            return r.read().decode("utf-8")
+
+    @classmethod
+    def _http(cls, url: str) -> dict:
+        return json.loads(cls._http_text(url))
 
     # ------------------------------------------------------------------ vastleggen
     def record(self, events) -> int:
@@ -107,7 +162,7 @@ class MacroLogger:
                                     "WHERE status != 'klaar' AND ts_utc <= ?", (iso(now),)).fetchall()
         for key, ts, title, exp, actual, p_voor, tries in rows:
             t = parse_iso(ts)
-            if actual is None and title.lower() in SERIES and now >= t + timedelta(minutes=3) \
+            if actual is None and needs_actual(title) and now >= t + timedelta(minutes=3) \
                     and (tries or 0) < self.max_pogingen and (tries == 0 or mk.minute % 10 == 0):
                 self._actual(key, t, title, exp, tries or 0)
             if p_voor is None and now >= t + timedelta(minutes=61):
@@ -115,18 +170,24 @@ class MacroLogger:
             self._finish(key, t, now)
 
     def _actual(self, key, t, title, exp, tries) -> None:
-        series, kind = SERIES[title.lower()]
+        tl = title.lower()
+        fred = tl in FRED_SERIES
+        series, kind = FRED_SERIES[tl] if fred else SERIES[tl]
         ref_y, ref_m = (t.year, t.month - 1) if t.month > 1 else (t.year - 1, 12)
         self.db._x("UPDATE macro_events SET pogingen=? WHERE key=?", (tries + 1, key))
         try:
-            val = bls_value(self.fetch(BLS_URL.format(series)), kind, ref_y, ref_m)
+            if fred:
+                val = fred_value(self.fetch_text(FRED_URL.format(series)), kind, ref_y, ref_m)
+            else:
+                val = bls_value(self.fetch(BLS_URL.format(series)), kind, ref_y, ref_m)
         except Exception as e:
-            log.info("Macro: BLS niet bereikbaar (%s)", type(e).__name__)
+            log.info("Macro: %s niet bereikbaar (%s)", "FRED" if fred else "BLS", type(e).__name__)
             return
         if val is None:
             return
         sur = None if exp is None else round(val - exp, 3)
-        self.db._x("UPDATE macro_events SET actual=?, verrassing=?, bron=? WHERE key=?", (val, sur, f"BLS {series}", key))
+        self.db._x("UPDATE macro_events SET actual=?, verrassing=?, bron=? WHERE key=?",
+                   (val, sur, f"{'FRED' if fred else 'BLS'} {series}", key))
         log.info("Macro: %s uitkomst %s (verwachting %s, verrassing %s)", title, val, exp, sur)
 
     def _reaction(self, key, t, broker, now) -> None:
@@ -153,8 +214,7 @@ class MacroLogger:
         title, actual, p_voor, tries, status = row
         if status in ("klaar", "geen koersen"):
             return
-        needs_actual = title.lower() in SERIES
-        done_actual = actual is not None or not needs_actual or (tries or 0) >= self.max_pogingen
+        done_actual = actual is not None or not needs_actual(title) or (tries or 0) >= self.max_pogingen
         if p_voor is not None and done_actual:
             self.db._x("UPDATE macro_events SET status='klaar' WHERE key=?", (key,))
 
@@ -169,7 +229,7 @@ def macro_lines(conn) -> list[str]:
         return []
     if not n:
         return ["", "Nieuws-verrassingen: nog geen gemeten publicaties (wordt vanzelf bijgehouden)."]
-    L = ["", f"Nieuws-verrassingen: {n} publicaties met goudreactie, {n_act} met echte uitkomst (BLS)."]
+    L = ["", f"Nieuws-verrassingen: {n} publicaties met goudreactie, {n_act} met echte uitkomst (BLS/FRED)."]
     if rows:
         L.append(f"  Met verrassing: {len(rows)} (toets vooraf vastgelegd; oordeel pas bij ≥ 40, "
                  f"research/prereg_macro_verrassing.md)")

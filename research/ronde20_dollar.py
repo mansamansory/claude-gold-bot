@@ -24,8 +24,18 @@ def load_utc(path, end="2024-12-01"):
     return d[d.open_utc < pd.Timestamp(end)].set_index("open_utc")
 
 
+def eur_files(folder):
+    """Per jaar één bron: HistData (aanvulling 16-12-2026) als die er is, anders Dukascopy."""
+    by_year = {}
+    for f in sorted(Path(folder).glob("dukascopy_EURUSD_M1_*.csv")):
+        by_year[f.stem[-4:]] = f
+    for f in sorted(Path(folder).glob("histdata_EURUSD_M1_*.csv")):
+        by_year[f.stem[-4:]] = f
+    return [by_year[y] for y in sorted(by_year)]
+
+
 def load_eur(folder):
-    parts = [load_utc(f) for f in sorted(Path(folder).glob("dukascopy_EURUSD_M1_*.csv"))]
+    parts = [load_utc(f) for f in eur_files(folder)]
     return pd.concat(parts).sort_index() if parts else pd.DataFrame(columns=["open", "close"])
 
 
