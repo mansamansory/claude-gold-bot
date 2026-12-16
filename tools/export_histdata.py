@@ -1,7 +1,9 @@
 """EURUSD-minuutdata via HistData.com (gratis, geen account) — tweede bron naast Dukascopy (eigenaar 16-12-2026:
 "vind andere wegen om aan de missende informatie te komen"). Dukascopy leverde in een dag maar één jaar.
 
-HistData levert per afgelopen jaar één zip (Generic ASCII M1, ';'-gescheiden, tijd in EST ZONDER zomertijd = UTC−5).
+HistData levert per afgelopen jaar één zip (Generic ASCII M1, ';'-gescheiden, tijd in New Yorkse tijd). Let op: de
+site noemt het 'EST zonder zomertijd', maar de controle tegen goud (16-12-2026: winter lag 0, zomer +60 min) laat zien
+dat de tijden WEL zomertijd volgen → omzetten via de tijdzone America/New_York.
 Dit script zet dat om naar data/histdata_EURUSD_M1_<jaar>.csv met kolommen open_utc,open,high,low,close,tick_volume
 (zelfde vorm als de Dukascopy-bestanden). Gaat verder waar het was (bestaande jaren worden overgeslagen).
 Gebruik (pc, via waakhondvlag data/EXPORT_HISTDATA): python tools/export_histdata.py [--van 2003] [--tot 2024]
@@ -17,7 +19,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,7 +27,8 @@ sys.path.insert(0, str(ROOT))
 PAGE = "https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/{pair}/{year}"
 GET = "https://www.histdata.com/get.php"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) claude-gold-bot research"
-EST = timedelta(hours=5)          # HistData: EST zonder zomertijd → UTC = tijd + 5 uur
+from zoneinfo import ZoneInfo
+NY = ZoneInfo("America/New_York")  # HistData-tijden volgen New York incl. zomertijd (gecontroleerd tegen goud)
 
 
 def opener():
@@ -47,14 +50,14 @@ def token(html: str) -> str | None:
 
 
 def convert(raw_csv: str) -> list[str]:
-    """'20150101 170000;1.21;1.22;1.20;1.21;0' → 'YYYY-mm-dd HH:MM:00+00:00,o,h,l,c,v' (UTC)."""
+    """'20150101 170000;1.21;1.22;1.20;1.21;0' (New York) → 'YYYY-mm-dd HH:MM:00+00:00,o,h,l,c,v' (UTC)."""
     out = []
     for line in raw_csv.splitlines():
         p = line.strip().split(";")
         if len(p) < 5:
             continue
         try:
-            t = datetime.strptime(p[0], "%Y%m%d %H%M%S").replace(tzinfo=timezone.utc) + EST
+            t = datetime.strptime(p[0], "%Y%m%d %H%M%S").replace(tzinfo=NY).astimezone(timezone.utc)
             o, h, l, c = (float(x) for x in p[1:5])
         except ValueError:
             continue

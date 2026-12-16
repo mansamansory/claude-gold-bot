@@ -15,10 +15,10 @@ class HistDataTest(unittest.TestCase):
         self.assertEqual(eh.token('<input value="zz" id="tk" />'), "zz")
         self.assertIsNone(eh.token("<html></html>"))
 
-    def test_convert_est_to_utc(self):
-        rows = eh.convert("20150101 170000;1.2101;1.2110;1.2100;1.2105;0\nkapot\n20150102 235900;1.2;1.3;1.1;1.25;3")
-        self.assertEqual(rows[0], "2015-01-01 22:00:00+00:00,1.2101,1.211,1.21,1.2105,0")
-        self.assertEqual(rows[1], "2015-01-03 04:59:00+00:00,1.2,1.3,1.1,1.25,3")
+    def test_convert_new_york_to_utc(self):
+        rows = eh.convert("20150101 170000;1.2101;1.2110;1.2100;1.2105;0\nkapot\n20150702 235900;1.2;1.3;1.1;1.25;3")
+        self.assertEqual(rows[0], "2015-01-01 22:00:00+00:00,1.2101,1.211,1.21,1.2105,0")      # winter: +5 u
+        self.assertEqual(rows[1], "2015-07-03 03:59:00+00:00,1.2,1.3,1.1,1.25,3")             # zomer: +4 u
 
     def test_save_year(self):
         buf = io.BytesIO()

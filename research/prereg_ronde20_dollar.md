@@ -19,3 +19,6 @@ Dukascopy leverde in ruim een dag alleen 2026. Tweede gratis bron: HistData.com 
 zomertijd → +5 u = UTC), tools/export_histdata.py → data/histdata_EURUSD_M1_<jaar>.csv. Per jaar één bron (HistData
 als aanwezig, anders Dukascopy). Gevolg voor H20A: HistData-minuten zijn biedkoersen van een andere aanbieder dan
 het goud (Forex Tester); de 5-minutenvakken blijven gelijk. Kanttekening in de uitslag vermelden.
+Tijdcontrole vóór de toets (16-12-2026): kruiscorrelatie 1-min-rendementen EURUSD×goud 2015 → winter piek lag 0, zomer
+piek +60 min. HistData volgt dus New Yorkse tijd MÉT zomertijd; omzetting aangepast (America/New_York). Na correctie
+piek op lag 0 in 2008, 2015 zomer en winter. Regels en criterium ongewijzigd.
