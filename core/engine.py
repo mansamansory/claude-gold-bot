@@ -1386,6 +1386,18 @@ class Engine:
                                       "UITGEVOERD", self.symbol, self.is_demo, p.volume, risk_pct,
                                       p.price_open, p.ticket))
             self._send_chart_quiet(f"Grafiek bij uitgevoerde {sig.action} ticket {p.ticket} (M15)")
+            if self.cfg.get("pushmeldingen", {}).get("enabled", True):
+                try:   # instapmelding op de telefoon (ook vergrendeld scherm); mag de bot nooit hinderen
+                    from datetime import timedelta
+                    from core import webpush
+                    now = utc_now()
+                    lt = getattr(self, "_live_prev", None) or {}
+                    webpush.send_async(webpush.order_payload(
+                        sig.action, cid.split("-")[1] if cid.count("-") >= 2 else "bot", p.price_open, p.sl, p.tp,
+                        to_nl(now).strftime("%H:%M"), to_nl(now + timedelta(minutes=15)).strftime("%H:%M"),
+                        lt.get("kort") or "—", lt.get("middellang") or "—"))
+                except Exception:
+                    log.warning("Pushmelding niet verstuurd", exc_info=True)
             return True
         elif r.status == "REJECTED":
             cat = r.category or "REJECT"

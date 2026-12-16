@@ -61,12 +61,43 @@
     try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
     system(m);
   }
+  let pushState = "";
+  async function push() {
+    // Vergrendeld scherm: Web Push via de service worker. Vereist https + (iPhone) de app vanaf het beginscherm.
+    if (!window.isSecureContext || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      pushState = window.isSecureContext ? "push: open de app vanaf het beginscherm (iPhone)" : "push: alleen via het https-adres";
+      return;
+    }
+    try {
+      const info = await fetch("/api/push/sleutel").then(r => r.json());
+      if (!info.beschikbaar) { pushState = "push: pc nog niet klaar"; return; }
+      const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        const k = info.public.replace(/-/g, "+").replace(/_/g, "/"), raw = atob(k + "=".repeat((4 - k.length % 4) % 4));
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true,
+          applicationServerKey: Uint8Array.from(raw, ch => ch.charCodeAt(0)) });
+      }
+      const r = await fetch("/api/push/abonneer", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sub) }).then(r => r.json());
+      pushState = r.ok ? "vergrendeld scherm AAN" : "push: aanmelden mislukt";
+    } catch (e) { pushState = "push mislukt: " + (e && e.message ? e.message : e); }
+  }
   async function enable() {
     try { localStorage.setItem(AAN, "1"); } catch (e) {}
     beep();                                                   // geluid ontgrendelen met deze klik
     if ("Notification" in window && window.isSecureContext) {
       try { await Notification.requestPermission(); } catch (e) {}
     }
+    if ("Notification" in window && Notification.permission === "granted") await push();
+    renderKnop();
+  }
+  async function test() {
+    try {
+      const r = await fetch("/api/push/test", { method: "POST" }).then(r => r.json());
+      pushState = r.ok ? "testmelding verstuurd — vergrendel je scherm" : `test mislukt (${(r.antwoorden || []).join(",") || r.fout || "geen abonnement"})`;
+    } catch (e) { pushState = "test mislukt"; }
     renderKnop();
   }
   function renderKnop() {
@@ -75,7 +106,7 @@
     const sys = ("Notification" in window) && window.isSecureContext
       ? (Notification.permission === "granted" ? "systeemmelding aan" : "systeemmelding: tik om toe te staan")
       : "systeemmelding niet mogelijk via dit adres (geen https)";
-    k.textContent = `🔔 Meldingen: geluid + banner aan · ${sys}`;
+    k.textContent = `🔔 Meldingen: geluid + banner aan · ${sys}` + (pushState ? ` · ${pushState}` : "");
   }
   function list(ms) {
     const el = document.getElementById("cgb-meldlijst");
@@ -86,8 +117,10 @@
       ` · trend ${esc(m.trend_kort)}/${esc(m.trend_middellang)}${m.tegen_trend ? " ⚠️" : ""}</div>`).join("")
       : `<div class="note">Nog geen instapmeldingen (laatste 6 uur).</div>`;
   }
+  if ("Notification" in window && window.isSecureContext && Notification.permission === "granted")
+    push().then(renderKnop);                                  // abonnement bij elke start verversen
   window.Meldingen = {
-    enable,
+    enable, test,
     update(s) {
       const ms = (s && s.meldingen) || [];
       list(ms); renderKnop();

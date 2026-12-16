@@ -72,3 +72,5 @@ class MeldingenTest(unittest.TestCase):
     def test_js_syntax(self):
         r = subprocess.run(["node", "--check", str(ROOT / "tools" / "meldingen.js")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+        r = subprocess.run(["node", "--check", str(ROOT / "tools" / "sw.js")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)

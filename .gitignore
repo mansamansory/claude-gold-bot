@@ -27,3 +27,8 @@ data/hub_release.json
 data/releases/
 data/update/
 data/hub_release.json
+
+# Pushmeldingen: eigen sleutels en telefoon-abonnementen (geheim, nooit committen)
+data/push_vapid.json
+data/push_abonnementen.json
+data/PUSH_SETUP*

@@ -780,6 +780,18 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                 pass
             return None
 
+        def _ip(self) -> str:
+            """Echt adres van de bezoeker. Via Tailscale Serve (https) komt elk verzoek binnen vanaf 127.0.0.1 met
+            X-Forwarded-For = het Tailscale-adres van het apparaat → dat adres telt (inloggen + alleen eigen apparaten)."""
+            ip = self.client_address[0]
+            if ip in ("127.0.0.1", "::1"):
+                fwd = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+                if fwd:
+                    return fwd
+                if self.headers.get("Tailscale-User-Login"):
+                    return "0.0.0.0"                  # via de proxy maar zonder adres: nooit als 'deze pc' behandelen
+            return ip
+
         def _cookie(self):
             for part in (self.headers.get("Cookie") or "").split(";"):
                 k, _, v = part.strip().partition("=")
@@ -792,7 +804,7 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
             info = maintenance(db_path.parent)
             if info is None:
                 return False
-            if self.client_address[0] in ("127.0.0.1", "::1") and (q.get("beheer") == "1"
+            if self._ip() in ("127.0.0.1", "::1") and (q.get("beheer") == "1"
                                                                    or "beheer=1" in (self.headers.get("Referer") or "")):
                 return False
             if path.startswith("/api/") or path == "/login":
@@ -804,12 +816,12 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
 
         def _gate(self, path) -> bool:
             """True = doorgaan. Anders is er al een antwoord gestuurd."""
-            ip = self.client_address[0]
+            ip = self._ip()
             if not allowed_client(ip, owner_check):
                 self._send(403, "geen toegang", "text/plain")
                 return False
             if auth is None or not auth.needs_login(ip) or auth.session_ok(self._cookie()) \
-                    or path in ("/manifest.json", "/icon.svg"):
+                    or path in ("/manifest.json", "/icon.svg", "/sw.js"):
                 return True
             if path in ("/", "/m"):
                 self._send(200, LOGIN_HTML.replace("{msg}", ""), "text/html; charset=utf-8")
@@ -819,9 +831,30 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
 
         def do_POST(self):
             u = urlparse(self.path)
-            ip = self.client_address[0]
+            ip = self._ip()
             if self._maintenance(u.path, {}):
                 return None
+            if u.path in ("/api/push/abonneer", "/api/push/test"):
+                # Enige 'schrijf'-actie: een telefoon meldt zich aan voor meldingen (geen handelsrechten).
+                if not allowed_client(ip, owner_check) or not (auth is None or not auth.needs_login(ip)
+                                                               or auth.session_ok(self._cookie())):
+                    return self._send(401, "inloggen vereist", "text/plain")
+                from core import webpush
+                if not webpush.available():
+                    return self._send(503, json.dumps({"ok": False, "fout": "pakket cryptography ontbreekt op de pc"}),
+                                      "application/json")
+                if u.path == "/api/push/test":
+                    codes = webpush.send_all({"title": "🔔 Testmelding Claude Gold Bot",
+                                              "body": "Meldingen op je vergrendelde scherm werken.", "url": "/m"})
+                    return self._send(200, json.dumps({"ok": bool(codes) and all(200 <= c < 300 for c in codes),
+                                                       "antwoorden": codes}), "application/json")
+                n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                try:
+                    sub = json.loads(self.rfile.read(n).decode("utf-8", "ignore") or "{}")
+                except ValueError:
+                    sub = {}
+                ok = webpush.add_sub(sub)
+                return self._send(200 if ok else 400, json.dumps({"ok": ok}), "application/json")
             if u.path != "/login" or auth is None or not allowed_client(ip, owner_check):
                 return self._send(405, "alleen lezen", "text/plain")       # er bestaat GEEN schrijf-endpoint
             n = min(int(self.headers.get("Content-Length") or 0), 4096)
@@ -852,6 +885,14 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                     return self._send(303, "", "text/plain", {"Location": "/", "Set-Cookie": "cgb_sessie=; Max-Age=0; Path=/"})
                 if u.path == "/manifest.json":
                     return self._send(200, manifest, "application/manifest+json")
+                if u.path == "/sw.js":
+                    return self._send(200, (Path(__file__).resolve().parent / "sw.js").read_text(encoding="utf-8"),
+                                      "application/javascript", {"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"})
+                if u.path == "/api/push/sleutel":
+                    from core import webpush
+                    ok = webpush.available()
+                    return self._send(200, json.dumps({"beschikbaar": ok, "public": webpush.keys()["public"] if ok else None,
+                                                       "abonnementen": len(webpush.load_subs())}), "application/json")
                 if u.path == "/icon.svg":
                     return self._send(200, icon, "image/svg+xml")
                 if u.path == "/m":

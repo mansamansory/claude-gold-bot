@@ -62,6 +62,37 @@ class AuthHttpTests(unittest.TestCase):
         finally:
             srv.shutdown()
 
+    def test_tailscale_serve_proxy_needs_login(self):
+        """Via Tailscale Serve (https) komt alles binnen vanaf 127.0.0.1 → X-Forwarded-For telt: inloggen verplicht,
+        alleen eigen apparaten, en push-aanmelden alleen met sessie."""
+        src = dash.StaticSource({"M15": candles()})
+        auth = Auth(make_hash("juist-wachtwoord"))                    # pc zelf zonder inloggen
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), dash.make_handler(src, make_db(), auth,
+                                                                      owner_check=lambda ip: ip == "100.70.0.9"))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+
+        def get(path, hdr):
+            return urllib.request.urlopen(urllib.request.Request(base + path, headers=hdr))
+        try:
+            self.assertIn("marktstatus", json.loads(get("/api/status", {}).read()))       # pc zelf: direct
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                get("/api/status", {"X-Forwarded-For": "100.70.0.9"})
+            self.assertEqual(e.exception.code, 401)                                        # eigen iPhone: eerst inloggen
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                get("/api/status", {"X-Forwarded-For": "100.80.1.1"})
+            self.assertEqual(e.exception.code, 403)                                        # ander tailnet-apparaat
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                get("/api/status", {"Tailscale-User-Login": "x@y"})
+            self.assertEqual(e.exception.code, 403)                                        # proxy zonder adres
+            self.assertEqual(get("/sw.js", {"X-Forwarded-For": "100.70.0.9"}).status, 200)
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(urllib.request.Request(base + "/api/push/abonneer", data=b"{}",
+                                                              headers={"X-Forwarded-For": "100.70.0.9"}))
+            self.assertEqual(e.exception.code, 401)
+        finally:
+            srv.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

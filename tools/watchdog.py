@@ -335,6 +335,38 @@ def install_tailscale() -> str:
     return "gestart"
 
 
+def push_setup() -> str:
+    """Eenmalig (bestand data/PUSH_SETUP, opdracht eigenaar 16-12-2026 18:19): meldingen op het vergrendelde scherm van
+    de iPhone voorbereiden (cryptography + Tailscale Serve https). Op de achtergrond via tools/push_setup.py."""
+    flag, done = ROOT / "data" / "PUSH_SETUP", ROOT / "data" / "PUSH_SETUP_KLAAR"
+    if done.exists():
+        try:
+            r = json.loads(done.read_text(encoding="utf-8"))
+        except Exception as e:
+            r = {"ok": False, "serve": f"resultaat onleesbaar {e!r}"}
+        done.unlink()
+        if r.get("ok"):
+            msg = (f"✅ Meldingen op je vergrendelde scherm: de pc is klaar.\nOpen op je iPhone in Safari: {r['url']}\n"
+                   "Log in → Deel-knop → 'Zet op beginscherm'. Open de app vanaf dát nieuwe icoon → 🔔 Meldingen aanzetten → Sta toe → Test.")
+        else:
+            msg = (f"⚠️ Meldingen vergrendeld scherm: nog niet klaar.\ncryptography: {r.get('cryptography')}\n"
+                   f"Tailscale: {str(r.get('serve'))[:400]}")
+        log(msg.replace("\n", " | "))
+        telegram(msg)
+        return msg
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
+               if p.exists()), None)
+    if sys.platform == "win32" and py:
+        subprocess.Popen([str(py), str(ROOT / "tools" / "push_setup.py")], cwd=str(ROOT),
+                         creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("push-voorbereiding gestart (achtergrond)")
+    return "gestart"
+
+
 def app_open() -> bool:
     if sys.platform != "win32":
         return False
@@ -420,6 +452,7 @@ def main() -> int:
         build_package()       # wacht vanzelf tot een eventuele .exe-bouw klaar is
         install_ollama()
         install_tailscale()
+        push_setup()
         export_dollar()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}

@@ -1564,3 +1564,10 @@ Tests 223 OK.
   SL, TP, venster 15 min, trend kort/middellang, waarschuwing 'tegen trend', label ONBEWEZEN · demo. In /api/status.
 - tools/meldingen.js (beide pagina's): banner + geluid + trilling + systeemmelding (alleen op https/localhost).
 - Vergrendeld scherm via de app vraagt Web Push: https (Tailscale Serve) + geïnstalleerde web-app + extra pakketten → voorgesteld als stap 2.
+
+### 16-12-2026 18:19 — Meldingen op het vergrendelde scherm (iPhone, web-app op beginscherm)
+- core/webpush.py: VAPID + aes128gcm (RFC 8291 testvector klopt), abonnementen/sleutels in data/ (gitignore), verlopen abonnementen opgeruimd.
+- Engine: bij elke ECHT geopende positie pushmelding (richting, poot, instapzone, SL, TP, venster 15 min, trend, ONBEWEZEN) — op de achtergrond.
+- Dashboard: /sw.js, /api/push/sleutel, POST /api/push/abonneer en /api/push/test (alleen met sessie); X-Forwarded-For via Tailscale Serve
+  → telefoon via https moet inloggen en alleen eigen apparaten (test). meldingen.js: abonneren + Test-knop.
+- Waakhond-vlag data/PUSH_SETUP → tools/push_setup.py: cryptography in .venv + `tailscale serve --bg 8765` (alleen tailnet, geen funnel) + https-adres via Telegram.
