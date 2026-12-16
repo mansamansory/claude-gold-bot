@@ -1,0 +1,5635 @@
+{
+ "bron": "goud 2003-2019, stop 0,5% doel 2x, kosten 0,32/3650",
+ "situaties": {
+  "BUY|geen": {
+   "n": 3596,
+   "gem_r": 0.0178,
+   "t": 0.75
+  },
+  "BUY|structuur_h1": {
+   "n": 2324,
+   "gem_r": 0.0386,
+   "t": 1.3
+  },
+  "BUY|structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 1130,
+   "gem_r": 0.0047,
+   "t": 0.11
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 489,
+   "gem_r": -0.0124,
+   "t": -0.19
+  },
+  "BUY|verzwakking_m15": {
+   "n": 2964,
+   "gem_r": 0.0423,
+   "t": 1.61
+  },
+  "BUY|niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 982,
+   "gem_r": -0.0144,
+   "t": -0.32
+  },
+  "BUY|sweep_m15+verzwakking_m15": {
+   "n": 1697,
+   "gem_r": 0.0237,
+   "t": 0.68
+  },
+  "BUY|niveau_vandaag+verzwakking_m15": {
+   "n": 1680,
+   "gem_r": 0.0381,
+   "t": 1.09
+  },
+  "BUY|niveau_vandaag": {
+   "n": 1980,
+   "gem_r": 0.0032,
+   "t": 0.1
+  },
+  "BUY|niveau_vandaag+verzwakking_h1+verzwakking_m15": {
+   "n": 1055,
+   "gem_r": 0.0487,
+   "t": 1.1
+  },
+  "BUY|verzwakking_h1+verzwakking_m15": {
+   "n": 1506,
+   "gem_r": 0.0279,
+   "t": 0.76
+  },
+  "BUY|niveau_vandaag+verzwakking_h1": {
+   "n": 1352,
+   "gem_r": 0.091,
+   "t": 2.32
+  },
+  "BUY|verzwakking_h1": {
+   "n": 2571,
+   "gem_r": 0.004,
+   "t": 0.14
+  },
+  "BUY|breuk_m15+verzwakking_h1": {
+   "n": 1391,
+   "gem_r": 0.021,
+   "t": 0.55
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag": {
+   "n": 675,
+   "gem_r": -0.0888,
+   "t": -1.67
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+verzwakking_m15": {
+   "n": 553,
+   "gem_r": -0.0711,
+   "t": -1.2
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 317,
+   "gem_r": 0.0109,
+   "t": 0.14
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+verzwakking_h1": {
+   "n": 994,
+   "gem_r": -0.1356,
+   "t": -3.13
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 604,
+   "gem_r": -0.0712,
+   "t": -1.26
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+verzwakking_m15": {
+   "n": 1323,
+   "gem_r": -0.0557,
+   "t": -1.45
+  },
+  "BUY|niveau_vorige_dag+verzwakking_m15": {
+   "n": 772,
+   "gem_r": 0.0245,
+   "t": 0.48
+  },
+  "BUY|niveau_vorige_dag": {
+   "n": 898,
+   "gem_r": 0.0305,
+   "t": 0.64
+  },
+  "BUY|niveau_vorige_dag+verzwakking_h1": {
+   "n": 836,
+   "gem_r": 0.0339,
+   "t": 0.69
+  },
+  "BUY|niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 306,
+   "gem_r": -0.0774,
+   "t": -0.98
+  },
+  "BUY|niveau_vorige_dag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 130,
+   "gem_r": 0.0902,
+   "t": 0.71
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 218,
+   "gem_r": 0.0509,
+   "t": 0.52
+  },
+  "BUY|niveau_vorige_dag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 143,
+   "gem_r": -0.0965,
+   "t": -0.84
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 66,
+   "gem_r": 0.0589,
+   "t": 0.33
+  },
+  "BUY|niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 276,
+   "gem_r": 0.1346,
+   "t": 1.53
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+verzwakking_h1": {
+   "n": 490,
+   "gem_r": 0.0424,
+   "t": 0.66
+  },
+  "BUY|niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 447,
+   "gem_r": 0.1179,
+   "t": 1.72
+  },
+  "BUY|breuk_h1": {
+   "n": 1765,
+   "gem_r": 0.066,
+   "t": 1.93
+  },
+  "BUY|beweging_mee+breuk_h1+breuk_m15": {
+   "n": 274,
+   "gem_r": 0.1774,
+   "t": 2.0
+  },
+  "BUY|beweging_mee+breuk_h1": {
+   "n": 1085,
+   "gem_r": -0.0013,
+   "t": -0.03
+  },
+  "BUY|beweging_mee": {
+   "n": 2336,
+   "gem_r": 0.0246,
+   "t": 0.83
+  },
+  "BUY|beweging_mee+breuk_m15": {
+   "n": 1264,
+   "gem_r": 0.0043,
+   "t": 0.11
+  },
+  "BUY|beweging_mee+verzwakking_m15": {
+   "n": 1460,
+   "gem_r": 0.0277,
+   "t": 0.74
+  },
+  "BUY|beweging_mee+structuur_h1": {
+   "n": 2156,
+   "gem_r": 0.0024,
+   "t": 0.08
+  },
+  "BUY|beweging_mee+structuur_h1+verzwakking_m15": {
+   "n": 1565,
+   "gem_r": -0.0108,
+   "t": -0.3
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 398,
+   "gem_r": 0.1734,
+   "t": 2.35
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1": {
+   "n": 560,
+   "gem_r": 0.1503,
+   "t": 2.43
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 245,
+   "gem_r": 0.0719,
+   "t": 0.78
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 64,
+   "gem_r": 0.1075,
+   "t": 0.59
+  },
+  "BUY|beweging_mee+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 290,
+   "gem_r": -0.1008,
+   "t": -1.24
+  },
+  "BUY|beweging_mee+structuur_h1+verzwakking_h1": {
+   "n": 676,
+   "gem_r": 0.0617,
+   "t": 1.12
+  },
+  "BUY|structuur_h1+verzwakking_h1": {
+   "n": 1486,
+   "gem_r": 0.0187,
+   "t": 0.51
+  },
+  "BUY|niveau_vandaag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 521,
+   "gem_r": -0.0388,
+   "t": -0.63
+  },
+  "BUY|niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 1029,
+   "gem_r": 0.02,
+   "t": 0.45
+  },
+  "BUY|niveau_vandaag+structuur_h1": {
+   "n": 1258,
+   "gem_r": 0.0843,
+   "t": 2.07
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 80,
+   "gem_r": -0.1175,
+   "t": -0.76
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 25,
+   "gem_r": -0.0575,
+   "t": -0.2
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 29,
+   "gem_r": 0.2238,
+   "t": 0.8
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 145,
+   "gem_r": 0.079,
+   "t": 0.66
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 25,
+   "gem_r": -0.1775,
+   "t": -0.65
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 137,
+   "gem_r": 0.0555,
+   "t": 0.45
+  },
+  "BUY|beweging_overstrekt+sweep_h1+verzwakking_h1": {
+   "n": 315,
+   "gem_r": 0.0682,
+   "t": 0.84
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|breuk_m15": {
+   "n": 2111,
+   "gem_r": 0.0265,
+   "t": 0.85
+  },
+  "BUY|sweep_m15": {
+   "n": 1404,
+   "gem_r": 0.003,
+   "t": 0.08
+  },
+  "BUY|beweging_mee+verzwakking_h1": {
+   "n": 559,
+   "gem_r": 0.071,
+   "t": 1.16
+  },
+  "BUY|sweep_m15+verzwakking_h1": {
+   "n": 517,
+   "gem_r": 0.0911,
+   "t": 1.43
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+verzwakking_h1": {
+   "n": 879,
+   "gem_r": -0.0372,
+   "t": -0.78
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 197,
+   "gem_r": 0.018,
+   "t": 0.18
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 35,
+   "gem_r": 0.3539,
+   "t": 1.38
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 75,
+   "gem_r": 0.1025,
+   "t": 0.61
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 236,
+   "gem_r": -0.0006,
+   "t": -0.01
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 200,
+   "gem_r": 0.0373,
+   "t": 0.37
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag": {
+   "n": 1242,
+   "gem_r": 0.0378,
+   "t": 0.93
+  },
+  "BUY|beweging_overstrekt+sweep_h1": {
+   "n": 191,
+   "gem_r": -0.0437,
+   "t": -0.43
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_h1": {
+   "n": 119,
+   "gem_r": 0.1925,
+   "t": 1.42
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 112,
+   "gem_r": -0.0384,
+   "t": -0.29
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+verzwakking_m15": {
+   "n": 917,
+   "gem_r": 0.0099,
+   "t": 0.21
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag": {
+   "n": 1730,
+   "gem_r": -0.0214,
+   "t": -0.63
+  },
+  "BUY|beweging_overstrekt+verzwakking_m15": {
+   "n": 1035,
+   "gem_r": 0.024,
+   "t": 0.54
+  },
+  "BUY|beweging_overstrekt": {
+   "n": 1412,
+   "gem_r": 0.0106,
+   "t": 0.28
+  },
+  "BUY|breuk_h1+niveau_vandaag+verzwakking_m15": {
+   "n": 29,
+   "gem_r": -0.0865,
+   "t": -0.33
+  },
+  "BUY|beweging_mee+niveau_vandaag": {
+   "n": 530,
+   "gem_r": 0.1595,
+   "t": 2.51
+  },
+  "BUY|beweging_mee+breuk_h1+verzwakking_m15": {
+   "n": 50,
+   "gem_r": -0.1541,
+   "t": -0.8
+  },
+  "BUY|beweging_mee+sweep_m15": {
+   "n": 432,
+   "gem_r": -0.0331,
+   "t": -0.49
+  },
+  "BUY|beweging_mee+sweep_m15+verzwakking_m15": {
+   "n": 551,
+   "gem_r": -0.0064,
+   "t": -0.11
+  },
+  "BUY|beweging_mee+breuk_h1+structuur_h1": {
+   "n": 933,
+   "gem_r": 0.0709,
+   "t": 1.5
+  },
+  "BUY|beweging_mee+breuk_h1+breuk_m15+structuur_h1": {
+   "n": 270,
+   "gem_r": 0.138,
+   "t": 1.55
+  },
+  "BUY|beweging_mee+breuk_m15+structuur_h1": {
+   "n": 1146,
+   "gem_r": 0.0138,
+   "t": 0.33
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 152,
+   "gem_r": 0.3095,
+   "t": 2.57
+  },
+  "BUY|beweging_mee+breuk_m15+structuur_h1+verzwakking_h1": {
+   "n": 274,
+   "gem_r": -0.0538,
+   "t": -0.64
+  },
+  "BUY|beweging_mee+breuk_h1+structuur_h1+verzwakking_m15": {
+   "n": 78,
+   "gem_r": -0.0175,
+   "t": -0.11
+  },
+  "BUY|structuur_h1+verzwakking_m15": {
+   "n": 2023,
+   "gem_r": 0.0285,
+   "t": 0.9
+  },
+  "BUY|breuk_m15+structuur_h1": {
+   "n": 898,
+   "gem_r": 0.1098,
+   "t": 2.27
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 708,
+   "gem_r": -0.0743,
+   "t": -1.42
+  },
+  "BUY|sweep_h1+verzwakking_h1": {
+   "n": 1205,
+   "gem_r": -0.0261,
+   "t": -0.64
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+verzwakking_m15": {
+   "n": 1487,
+   "gem_r": -0.0144,
+   "t": -0.39
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_m15": {
+   "n": 165,
+   "gem_r": 0.2819,
+   "t": 2.44
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 204,
+   "gem_r": 0.2389,
+   "t": 2.31
+  },
+  "BUY|beweging_mee+niveau_vandaag+verzwakking_m15": {
+   "n": 388,
+   "gem_r": 0.1762,
+   "t": 2.37
+  },
+  "BUY|niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 795,
+   "gem_r": -0.0247,
+   "t": -0.5
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 66,
+   "gem_r": -0.063,
+   "t": -0.36
+  },
+  "BUY|niveau_vandaag+sweep_h1": {
+   "n": 397,
+   "gem_r": -0.0703,
+   "t": -1.01
+  },
+  "BUY|sweep_h1+verzwakking_m15": {
+   "n": 440,
+   "gem_r": 0.048,
+   "t": 0.7
+  },
+  "BUY|sweep_h1": {
+   "n": 921,
+   "gem_r": -0.0001,
+   "t": -0.0
+  },
+  "BUY|niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 140,
+   "gem_r": 0.0753,
+   "t": 0.62
+  },
+  "BUY|sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 151,
+   "gem_r": -0.0743,
+   "t": -0.66
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 287,
+   "gem_r": -0.0398,
+   "t": -0.48
+  },
+  "BUY|niveau_vandaag+sweep_m15": {
+   "n": 794,
+   "gem_r": 0.1512,
+   "t": 2.92
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+verzwakking_h1+verzwakking_m15": {
+   "n": 523,
+   "gem_r": -0.0254,
+   "t": -0.41
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 204,
+   "gem_r": 0.1364,
+   "t": 1.34
+  },
+  "BUY|beweging_overstrekt+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 194,
+   "gem_r": -0.0742,
+   "t": -0.74
+  },
+  "BUY|beweging_overstrekt+sweep_m15+verzwakking_h1": {
+   "n": 179,
+   "gem_r": 0.0216,
+   "t": 0.2
+  },
+  "BUY|beweging_overstrekt+verzwakking_h1": {
+   "n": 1207,
+   "gem_r": -0.0606,
+   "t": -1.51
+  },
+  "BUY|beweging_overstrekt+breuk_m15+verzwakking_h1": {
+   "n": 397,
+   "gem_r": -0.141,
+   "t": -2.06
+  },
+  "BUY|breuk_m15+sweep_h1+verzwakking_h1": {
+   "n": 486,
+   "gem_r": -0.0277,
+   "t": -0.43
+  },
+  "BUY|breuk_h1+breuk_m15": {
+   "n": 559,
+   "gem_r": 0.0684,
+   "t": 1.12
+  },
+  "BUY|sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 564,
+   "gem_r": 0.1017,
+   "t": 1.67
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag": {
+   "n": 1320,
+   "gem_r": -0.0226,
+   "t": -0.58
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 342,
+   "gem_r": 0.042,
+   "t": 0.54
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 394,
+   "gem_r": 0.098,
+   "t": 1.34
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 1129,
+   "gem_r": -0.0192,
+   "t": -0.46
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+verzwakking_h1": {
+   "n": 1538,
+   "gem_r": -0.0085,
+   "t": -0.23
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_m15": {
+   "n": 170,
+   "gem_r": 0.1295,
+   "t": 1.15
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+verzwakking_h1": {
+   "n": 304,
+   "gem_r": 0.04,
+   "t": 0.49
+  },
+  "BUY|beweging_mee+niveau_vorige_dag": {
+   "n": 29,
+   "gem_r": 0.0169,
+   "t": 0.06
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+verzwakking_m15": {
+   "n": 16,
+   "gem_r": -0.2675,
+   "t": -0.8
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 5,
+   "gem_r": 0.7825,
+   "t": 1.06
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 5,
+   "gem_r": 0.7825,
+   "t": 1.06
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+verzwakking_h1": {
+   "n": 11,
+   "gem_r": 0.0734,
+   "t": 0.16
+  },
+  "BUY|breuk_m15+structuur_h1+verzwakking_h1": {
+   "n": 528,
+   "gem_r": 0.0336,
+   "t": 0.54
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 352,
+   "gem_r": 0.0665,
+   "t": 0.87
+  },
+  "BUY|breuk_h1+breuk_m15+structuur_h1": {
+   "n": 142,
+   "gem_r": -0.088,
+   "t": -0.75
+  },
+  "BUY|breuk_h1+structuur_h1": {
+   "n": 539,
+   "gem_r": 0.0635,
+   "t": 1.03
+  },
+  "BUY|structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 299,
+   "gem_r": -0.0398,
+   "t": -0.49
+  },
+  "BUY|structuur_h1+sweep_h1": {
+   "n": 447,
+   "gem_r": -0.0137,
+   "t": -0.21
+  },
+  "BUY|breuk_m15+structuur_h1+sweep_h1": {
+   "n": 104,
+   "gem_r": -0.0368,
+   "t": -0.27
+  },
+  "BUY|sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 489,
+   "gem_r": 0.0254,
+   "t": 0.39
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 196,
+   "gem_r": 0.0631,
+   "t": 0.61
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag+verzwakking_h1": {
+   "n": 418,
+   "gem_r": -0.1408,
+   "t": -2.11
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag": {
+   "n": 145,
+   "gem_r": -0.0929,
+   "t": -0.81
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 56,
+   "gem_r": 0.0394,
+   "t": 0.21
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 119,
+   "gem_r": 0.0546,
+   "t": 0.41
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 310,
+   "gem_r": -0.0432,
+   "t": -0.54
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 243,
+   "gem_r": 0.0318,
+   "t": 0.35
+  },
+  "BUY|breuk_m15+niveau_vorige_dag": {
+   "n": 227,
+   "gem_r": 0.1018,
+   "t": 1.06
+  },
+  "BUY|beweging_overstrekt+verzwakking_h1+verzwakking_m15": {
+   "n": 691,
+   "gem_r": -0.019,
+   "t": -0.35
+  },
+  "BUY|beweging_overstrekt+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 34,
+   "gem_r": -0.2234,
+   "t": -0.97
+  },
+  "BUY|beweging_mee+verzwakking_h1+verzwakking_m15": {
+   "n": 192,
+   "gem_r": -0.0175,
+   "t": -0.17
+  },
+  "BUY|beweging_mee+breuk_m15+sweep_m15+verzwakking_h1": {
+   "n": 7,
+   "gem_r": -0.1604,
+   "t": -0.29
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 179,
+   "gem_r": -0.0368,
+   "t": -0.35
+  },
+  "BUY|beweging_mee+breuk_h1+niveau_vorige_dag": {
+   "n": 4,
+   "gem_r": -1.0175,
+   "t": -183302674148536.38
+  },
+  "BUY|beweging_mee+niveau_vandaag+verzwakking_h1+verzwakking_m15": {
+   "n": 124,
+   "gem_r": 0.0712,
+   "t": 0.55
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 57,
+   "gem_r": -0.0702,
+   "t": -0.38
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 149,
+   "gem_r": -0.0511,
+   "t": -0.44
+  },
+  "BUY|structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 295,
+   "gem_r": -0.0108,
+   "t": -0.13
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 230,
+   "gem_r": 0.0077,
+   "t": 0.08
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 45,
+   "gem_r": -0.0833,
+   "t": -0.41
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 117,
+   "gem_r": 0.1363,
+   "t": 1.01
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 84,
+   "gem_r": 0.1709,
+   "t": 1.07
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 237,
+   "gem_r": 0.0918,
+   "t": 0.98
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 164,
+   "gem_r": 0.0077,
+   "t": 0.07
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 41,
+   "gem_r": -0.0536,
+   "t": -0.25
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 24,
+   "gem_r": -0.2039,
+   "t": -0.75
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 20,
+   "gem_r": 0.0325,
+   "t": 0.1
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 39,
+   "gem_r": -0.0175,
+   "t": -0.08
+  },
+  "BUY|breuk_h1+niveau_vorige_dag": {
+   "n": 96,
+   "gem_r": 0.1283,
+   "t": 0.86
+  },
+  "BUY|breuk_h1+verzwakking_m15": {
+   "n": 262,
+   "gem_r": 0.136,
+   "t": 1.51
+  },
+  "BUY|niveau_vorige_dag+sweep_m15": {
+   "n": 215,
+   "gem_r": 0.0854,
+   "t": 0.87
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 153,
+   "gem_r": 0.0755,
+   "t": 0.65
+  },
+  "BUY|sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 148,
+   "gem_r": 0.1581,
+   "t": 1.31
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 147,
+   "gem_r": 0.1886,
+   "t": 1.56
+  },
+  "BUY|niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 110,
+   "gem_r": 0.3188,
+   "t": 2.23
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 146,
+   "gem_r": -0.0518,
+   "t": -0.44
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 51,
+   "gem_r": -0.3117,
+   "t": -1.73
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 160,
+   "gem_r": 0.1527,
+   "t": 1.32
+  },
+  "BUY|sweep_h1+sweep_m15": {
+   "n": 129,
+   "gem_r": 0.122,
+   "t": 0.95
+  },
+  "BUY|breuk_m15+sweep_h1": {
+   "n": 358,
+   "gem_r": 0.0497,
+   "t": 0.65
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 59,
+   "gem_r": -0.0006,
+   "t": -0.0
+  },
+  "BUY|niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 469,
+   "gem_r": 0.0561,
+   "t": 0.85
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 29,
+   "gem_r": -0.3968,
+   "t": -1.73
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 32,
+   "gem_r": 0.1075,
+   "t": 0.41
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_h1": {
+   "n": 107,
+   "gem_r": 0.2722,
+   "t": 1.89
+  },
+  "BUY|niveau_vorige_dag+sweep_h1": {
+   "n": 206,
+   "gem_r": 0.2424,
+   "t": 2.35
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 125,
+   "gem_r": -0.0004,
+   "t": -0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15": {
+   "n": 363,
+   "gem_r": -0.1498,
+   "t": -2.09
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_m15": {
+   "n": 570,
+   "gem_r": -0.0702,
+   "t": -1.2
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 89,
+   "gem_r": -0.0737,
+   "t": -0.5
+  },
+  "BUY|structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 866,
+   "gem_r": -0.0101,
+   "t": -0.21
+  },
+  "BUY|niveau_vandaag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 318,
+   "gem_r": -0.0171,
+   "t": -0.22
+  },
+  "BUY|niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 476,
+   "gem_r": 0.0392,
+   "t": 0.6
+  },
+  "BUY|niveau_vandaag+sweep_h1+sweep_m15": {
+   "n": 104,
+   "gem_r": -0.032,
+   "t": -0.23
+  },
+  "BUY|niveau_vandaag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 151,
+   "gem_r": 0.0094,
+   "t": 0.08
+  },
+  "BUY|structuur_h1+sweep_m15": {
+   "n": 862,
+   "gem_r": 0.0494,
+   "t": 1.01
+  },
+  "BUY|breuk_h1+structuur_h1+verzwakking_m15": {
+   "n": 92,
+   "gem_r": 0.0586,
+   "t": 0.39
+  },
+  "BUY|structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 607,
+   "gem_r": 0.0372,
+   "t": 0.64
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 92,
+   "gem_r": -0.0067,
+   "t": -0.04
+  },
+  "BUY|structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 361,
+   "gem_r": 0.0169,
+   "t": 0.23
+  },
+  "BUY|breuk_m15+niveau_vandaag": {
+   "n": 228,
+   "gem_r": 0.0391,
+   "t": 0.41
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 252,
+   "gem_r": -0.0727,
+   "t": -0.83
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 79,
+   "gem_r": -0.258,
+   "t": -1.75
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1": {
+   "n": 309,
+   "gem_r": -0.0661,
+   "t": -0.83
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 226,
+   "gem_r": 0.0444,
+   "t": 0.46
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 23,
+   "gem_r": -0.1045,
+   "t": -0.36
+  },
+  "BUY|beweging_overstrekt+structuur_h1+verzwakking_h1": {
+   "n": 237,
+   "gem_r": -0.0049,
+   "t": -0.05
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 33,
+   "gem_r": 0.5279,
+   "t": 1.99
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 353,
+   "gem_r": -0.0827,
+   "t": -1.12
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 250,
+   "gem_r": 0.0865,
+   "t": 0.94
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 271,
+   "gem_r": -0.0212,
+   "t": -0.25
+  },
+  "BUY|beweging_overstrekt+structuur_h1+verzwakking_m15": {
+   "n": 225,
+   "gem_r": -0.0442,
+   "t": -0.47
+  },
+  "BUY|beweging_overstrekt+structuur_h1": {
+   "n": 246,
+   "gem_r": 0.0069,
+   "t": 0.08
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 87,
+   "gem_r": 0.2928,
+   "t": 1.82
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 312,
+   "gem_r": 0.041,
+   "t": 0.51
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 37,
+   "gem_r": 0.1176,
+   "t": 0.48
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 9,
+   "gem_r": -0.0175,
+   "t": -0.04
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 232,
+   "gem_r": -0.1248,
+   "t": -1.39
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 149,
+   "gem_r": -0.0519,
+   "t": -0.45
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 63,
+   "gem_r": 0.1487,
+   "t": 0.81
+  },
+  "BUY|niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 33,
+   "gem_r": -0.563,
+   "t": -2.96
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+sweep_h1": {
+   "n": 26,
+   "gem_r": 0.5979,
+   "t": 2.0
+  },
+  "BUY|structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 93,
+   "gem_r": -0.0821,
+   "t": -0.57
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 239,
+   "gem_r": 0.1165,
+   "t": 1.24
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 54,
+   "gem_r": 0.2602,
+   "t": 1.28
+  },
+  "BUY|beweging_overstrekt+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 133,
+   "gem_r": -0.0025,
+   "t": -0.02
+  },
+  "BUY|beweging_overstrekt+sweep_m15+verzwakking_m15": {
+   "n": 342,
+   "gem_r": 0.0263,
+   "t": 0.34
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_m15": {
+   "n": 221,
+   "gem_r": -0.1058,
+   "t": -1.14
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 182,
+   "gem_r": 0.2847,
+   "t": 2.58
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 98,
+   "gem_r": 0.2376,
+   "t": 1.58
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 13,
+   "gem_r": -0.0945,
+   "t": -0.24
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -91651337074267.69
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 6,
+   "gem_r": -0.0175,
+   "t": -0.03
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 142,
+   "gem_r": -0.0668,
+   "t": -0.57
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 75,
+   "gem_r": -0.0175,
+   "t": -0.11
+  },
+  "BUY|beweging_overstrekt+sweep_m15": {
+   "n": 215,
+   "gem_r": 0.0605,
+   "t": 0.62
+  },
+  "BUY|structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 285,
+   "gem_r": 0.0456,
+   "t": 0.54
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 210,
+   "gem_r": -0.0747,
+   "t": -0.78
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 185,
+   "gem_r": -0.026,
+   "t": -0.25
+  },
+  "BUY|niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 112,
+   "gem_r": -0.0396,
+   "t": -0.3
+  },
+  "BUY|niveau_vandaag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 546,
+   "gem_r": 0.0409,
+   "t": 0.67
+  },
+  "BUY|niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 154,
+   "gem_r": 0.0344,
+   "t": 0.3
+  },
+  "BUY|beweging_mee+sweep_m15+verzwakking_h1": {
+   "n": 59,
+   "gem_r": 0.152,
+   "t": 0.79
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 29,
+   "gem_r": 0.0169,
+   "t": 0.06
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 24,
+   "gem_r": 0.7325,
+   "t": 2.38
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 232,
+   "gem_r": -0.0736,
+   "t": -0.8
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 24,
+   "gem_r": -0.3925,
+   "t": -1.55
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 25,
+   "gem_r": -0.4175,
+   "t": -1.7
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 6,
+   "gem_r": -0.0175,
+   "t": -0.03
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 30,
+   "gem_r": -0.2175,
+   "t": -0.88
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 35,
+   "gem_r": 0.2121,
+   "t": 0.85
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 51,
+   "gem_r": 0.1589,
+   "t": 0.77
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 38,
+   "gem_r": 0.3876,
+   "t": 1.59
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 235,
+   "gem_r": -0.0763,
+   "t": -0.84
+  },
+  "BUY|beweging_overstrekt+sweep_h1+verzwakking_m15": {
+   "n": 110,
+   "gem_r": -0.1721,
+   "t": -1.33
+  },
+  "BUY|structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 147,
+   "gem_r": 0.0641,
+   "t": 0.54
+  },
+  "BUY|breuk_h1+niveau_vandaag+niveau_vorige_dag": {
+   "n": 13,
+   "gem_r": 0.1363,
+   "t": 0.32
+  },
+  "BUY|breuk_h1+niveau_vandaag": {
+   "n": 129,
+   "gem_r": -0.0873,
+   "t": -0.71
+  },
+  "BUY|breuk_h1+niveau_vandaag+sweep_m15": {
+   "n": 24,
+   "gem_r": 0.2325,
+   "t": 0.75
+  },
+  "BUY|breuk_h1+niveau_vandaag+structuur_h1": {
+   "n": 28,
+   "gem_r": 0.0539,
+   "t": 0.19
+  },
+  "BUY|sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 200,
+   "gem_r": 0.042,
+   "t": 0.41
+  },
+  "BUY|structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 122,
+   "gem_r": -0.1323,
+   "t": -1.06
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 53,
+   "gem_r": -0.1119,
+   "t": -0.59
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 86,
+   "gem_r": 0.029,
+   "t": 0.19
+  },
+  "BUY|beweging_mee+breuk_h1+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 11,
+   "gem_r": -0.1994,
+   "t": -0.47
+  },
+  "BUY|breuk_m15+structuur_h1+sweep_m15": {
+   "n": 70,
+   "gem_r": 0.311,
+   "t": 1.73
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 18,
+   "gem_r": -0.5175,
+   "t": -1.91
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 36,
+   "gem_r": -0.4342,
+   "t": -2.16
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 13,
+   "gem_r": -0.3252,
+   "t": -0.89
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 179,
+   "gem_r": 0.0783,
+   "t": 0.73
+  },
+  "BUY|structuur_h1+sweep_h1+sweep_m15": {
+   "n": 77,
+   "gem_r": 0.0667,
+   "t": 0.41
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 36,
+   "gem_r": -0.0175,
+   "t": -0.07
+  },
+  "BUY|breuk_m15+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 174,
+   "gem_r": 0.0342,
+   "t": 0.31
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag": {
+   "n": 47,
+   "gem_r": -0.1239,
+   "t": -0.61
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+verzwakking_h1": {
+   "n": 47,
+   "gem_r": -0.4431,
+   "t": -2.55
+  },
+  "BUY|niveau_vandaag+sweep_h1+verzwakking_m15": {
+   "n": 329,
+   "gem_r": -0.0564,
+   "t": -0.73
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 176,
+   "gem_r": -0.0872,
+   "t": -0.83
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 6,
+   "gem_r": 0.4825,
+   "t": 0.72
+  },
+  "BUY|beweging_mee+breuk_m15+structuur_h1+sweep_h1": {
+   "n": 36,
+   "gem_r": -0.3167,
+   "t": -1.5
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_h1": {
+   "n": 93,
+   "gem_r": -0.1992,
+   "t": -1.44
+  },
+  "BUY|beweging_mee+niveau_vandaag+verzwakking_h1": {
+   "n": 188,
+   "gem_r": -0.021,
+   "t": -0.2
+  },
+  "BUY|beweging_mee+breuk_m15+structuur_h1+sweep_m15": {
+   "n": 85,
+   "gem_r": -0.2411,
+   "t": -1.68
+  },
+  "BUY|beweging_overstrekt+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 35,
+   "gem_r": -0.5032,
+   "t": -2.6
+  },
+  "BUY|breuk_h1+sweep_h1": {
+   "n": 158,
+   "gem_r": -0.0469,
+   "t": -0.42
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 15,
+   "gem_r": -0.2175,
+   "t": -0.61
+  },
+  "BUY|beweging_mee+breuk_m15+sweep_m15": {
+   "n": 62,
+   "gem_r": 0.1438,
+   "t": 0.77
+  },
+  "BUY|breuk_m15+sweep_m15": {
+   "n": 124,
+   "gem_r": 0.1178,
+   "t": 0.91
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 26,
+   "gem_r": -0.0945,
+   "t": -0.34
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_h1+verzwakking_m15": {
+   "n": 75,
+   "gem_r": 0.2225,
+   "t": 1.3
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 42,
+   "gem_r": -0.3269,
+   "t": -1.68
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 18,
+   "gem_r": 0.6491,
+   "t": 1.8
+  },
+  "BUY|beweging_overstrekt+breuk_m15+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1": {
+   "n": 165,
+   "gem_r": 0.0916,
+   "t": 0.81
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 57,
+   "gem_r": -0.0175,
+   "t": -0.09
+  },
+  "BUY|beweging_overstrekt+breuk_m15+sweep_m15+verzwakking_h1": {
+   "n": 11,
+   "gem_r": -0.1994,
+   "t": -0.47
+  },
+  "BUY|niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 46,
+   "gem_r": 0.352,
+   "t": 1.58
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 69,
+   "gem_r": 0.1876,
+   "t": 1.06
+  },
+  "BUY|breuk_h1+breuk_m15+sweep_h1": {
+   "n": 41,
+   "gem_r": 0.3132,
+   "t": 1.36
+  },
+  "BUY|beweging_mee+breuk_h1+sweep_h1": {
+   "n": 74,
+   "gem_r": 0.0365,
+   "t": 0.22
+  },
+  "BUY|beweging_overstrekt+breuk_m15+structuur_h1+verzwakking_h1": {
+   "n": 39,
+   "gem_r": -0.1714,
+   "t": -0.78
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 14,
+   "gem_r": 0.2682,
+   "t": 0.65
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 29,
+   "gem_r": 0.4307,
+   "t": 1.52
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 185,
+   "gem_r": 0.2878,
+   "t": 2.63
+  },
+  "BUY|niveau_vorige_dag+structuur_h1": {
+   "n": 155,
+   "gem_r": 0.1244,
+   "t": 1.06
+  },
+  "BUY|breuk_m15+niveau_vandaag+structuur_h1": {
+   "n": 77,
+   "gem_r": -0.0106,
+   "t": -0.07
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 149,
+   "gem_r": 0.1905,
+   "t": 1.58
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_h1+sweep_m15": {
+   "n": 17,
+   "gem_r": 0.0413,
+   "t": 0.12
+  },
+  "BUY|beweging_mee+breuk_m15+verzwakking_h1": {
+   "n": 213,
+   "gem_r": 0.0247,
+   "t": 0.25
+  },
+  "BUY|breuk_h1+sweep_m15+verzwakking_m15": {
+   "n": 37,
+   "gem_r": -0.2067,
+   "t": -0.93
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": -137473568815141.06
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 16,
+   "gem_r": -0.08,
+   "t": -0.22
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 150,
+   "gem_r": 0.0425,
+   "t": 0.36
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 4,
+   "gem_r": 1.2325,
+   "t": 1.64
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 2,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 15,
+   "gem_r": 0.7825,
+   "t": 1.99
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_h1+verzwakking_m15": {
+   "n": 13,
+   "gem_r": -0.0945,
+   "t": -0.24
+  },
+  "BUY|beweging_mee+sweep_h1": {
+   "n": 90,
+   "gem_r": 0.1825,
+   "t": 1.17
+  },
+  "BUY|beweging_mee+breuk_m15+sweep_h1": {
+   "n": 34,
+   "gem_r": 0.0413,
+   "t": 0.17
+  },
+  "BUY|breuk_h1+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 28,
+   "gem_r": -0.2675,
+   "t": -1.07
+  },
+  "BUY|breuk_h1+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 29,
+   "gem_r": -0.4345,
+   "t": -1.99
+  },
+  "BUY|beweging_overstrekt+breuk_m15+sweep_h1+verzwakking_h1": {
+   "n": 62,
+   "gem_r": -0.195,
+   "t": -1.14
+  },
+  "BUY|breuk_m15+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 9,
+   "gem_r": 0.3158,
+   "t": 0.6
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 15,
+   "gem_r": 0.1825,
+   "t": 0.46
+  },
+  "BUY|beweging_overstrekt+breuk_m15+structuur_h1": {
+   "n": 30,
+   "gem_r": -0.1175,
+   "t": -0.46
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_m15": {
+   "n": 21,
+   "gem_r": 0.1253,
+   "t": 0.38
+  },
+  "BUY|beweging_overstrekt+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 48,
+   "gem_r": 0.1075,
+   "t": 0.51
+  },
+  "BUY|beweging_mee+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 54,
+   "gem_r": 0.1491,
+   "t": 0.74
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 11,
+   "gem_r": 0.0734,
+   "t": 0.16
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 30,
+   "gem_r": -0.2175,
+   "t": -0.88
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 85,
+   "gem_r": 0.1825,
+   "t": 1.14
+  },
+  "BUY|niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 86,
+   "gem_r": -0.2152,
+   "t": -1.49
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 15,
+   "gem_r": -0.2175,
+   "t": -0.61
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 6,
+   "gem_r": -0.0175,
+   "t": -0.03
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+structuur_h1": {
+   "n": 12,
+   "gem_r": -0.2675,
+   "t": -0.68
+  },
+  "BUY|beweging_overstrekt+sweep_h1+sweep_m15": {
+   "n": 21,
+   "gem_r": 0.1253,
+   "t": 0.38
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 9,
+   "gem_r": -0.6842,
+   "t": -2.05
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 23,
+   "gem_r": -0.2349,
+   "t": -0.84
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 27,
+   "gem_r": -0.2398,
+   "t": -0.93
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -91651337074267.69
+  },
+  "BUY|beweging_overstrekt+breuk_h1": {
+   "n": 88,
+   "gem_r": -0.2148,
+   "t": -1.52
+  },
+  "BUY|beweging_overstrekt+breuk_h1+verzwakking_m15": {
+   "n": 14,
+   "gem_r": 0.0539,
+   "t": 0.14
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 13,
+   "gem_r": 0.1363,
+   "t": 0.32
+  },
+  "BUY|beweging_mee+sweep_h1+verzwakking_h1": {
+   "n": 72,
+   "gem_r": -0.1009,
+   "t": -0.62
+  },
+  "BUY|beweging_mee+breuk_h1+breuk_m15+sweep_h1": {
+   "n": 8,
+   "gem_r": 0.1075,
+   "t": 0.2
+  },
+  "BUY|beweging_mee+sweep_h1+verzwakking_m15": {
+   "n": 17,
+   "gem_r": 0.3942,
+   "t": 1.05
+  },
+  "BUY|breuk_m15+sweep_m15+verzwakking_h1": {
+   "n": 84,
+   "gem_r": 0.0376,
+   "t": 0.24
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 11,
+   "gem_r": 0.6188,
+   "t": 1.31
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "BUY|breuk_m15+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 26,
+   "gem_r": -0.0342,
+   "t": -0.12
+  },
+  "BUY|beweging_mee+sweep_h1+sweep_m15": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "BUY|niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 17,
+   "gem_r": 0.3942,
+   "t": 1.05
+  },
+  "BUY|breuk_m15+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 5,
+   "gem_r": -1.0175,
+   "t": -144913487877260.9
+  },
+  "BUY|niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 40,
+   "gem_r": -0.023,
+   "t": -0.1
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_h1": {
+   "n": 17,
+   "gem_r": 0.0413,
+   "t": 0.12
+  },
+  "BUY|beweging_mee+breuk_m15+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "BUY|beweging_mee+breuk_m15+sweep_h1+verzwakking_h1": {
+   "n": 29,
+   "gem_r": 0.1204,
+   "t": 0.44
+  },
+  "BUY|breuk_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|breuk_h1+structuur_h1+sweep_h1": {
+   "n": 41,
+   "gem_r": 0.3727,
+   "t": 1.58
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 22,
+   "gem_r": 0.5577,
+   "t": 1.75
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 9,
+   "gem_r": 0.1896,
+   "t": 0.39
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 37,
+   "gem_r": 0.4419,
+   "t": 1.77
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 16,
+   "gem_r": 0.0482,
+   "t": 0.13
+  },
+  "BUY|beweging_mee+breuk_m15+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 38,
+   "gem_r": 0.2456,
+   "t": 1.01
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 21,
+   "gem_r": 0.411,
+   "t": 1.23
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vandaag+verzwakking_h1": {
+   "n": 18,
+   "gem_r": 0.2278,
+   "t": 0.65
+  },
+  "BUY|beweging_overstrekt+breuk_m15+sweep_h1": {
+   "n": 18,
+   "gem_r": -0.3509,
+   "t": -1.16
+  },
+  "BUY|breuk_h1+sweep_m15": {
+   "n": 74,
+   "gem_r": -0.1662,
+   "t": -1.05
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 15,
+   "gem_r": -0.0175,
+   "t": -0.05
+  },
+  "BUY|beweging_overstrekt+breuk_h1+sweep_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 45,
+   "gem_r": 0.1825,
+   "t": 0.82
+  },
+  "BUY|beweging_overstrekt+breuk_h1+breuk_m15": {
+   "n": 17,
+   "gem_r": -0.4881,
+   "t": -1.71
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 30,
+   "gem_r": -0.0175,
+   "t": -0.07
+  },
+  "BUY|beweging_overstrekt+breuk_m15+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 28,
+   "gem_r": -0.4818,
+   "t": -2.18
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 28,
+   "gem_r": -0.1604,
+   "t": -0.61
+  },
+  "BUY|breuk_m15+niveau_vandaag+verzwakking_h1": {
+   "n": 181,
+   "gem_r": -0.0301,
+   "t": -0.29
+  },
+  "BUY|beweging_mee+breuk_h1+sweep_m15": {
+   "n": 10,
+   "gem_r": 0.1825,
+   "t": 0.37
+  },
+  "BUY|beweging_mee+breuk_h1+niveau_vandaag": {
+   "n": 26,
+   "gem_r": -0.0945,
+   "t": -0.34
+  },
+  "BUY|beweging_mee+breuk_h1+sweep_m15+verzwakking_m15": {
+   "n": 8,
+   "gem_r": 0.1075,
+   "t": 0.2
+  },
+  "BUY|beweging_mee+breuk_h1+structuur_h1+sweep_h1": {
+   "n": 48,
+   "gem_r": 0.1443,
+   "t": 0.68
+  },
+  "BUY|beweging_overstrekt+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 108,
+   "gem_r": -0.2675,
+   "t": -2.13
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag": {
+   "n": 9,
+   "gem_r": -0.3509,
+   "t": -0.8
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1": {
+   "n": 34,
+   "gem_r": -0.2234,
+   "t": -0.97
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 17,
+   "gem_r": -0.2257,
+   "t": -0.71
+  },
+  "BUY|beweging_overstrekt+breuk_m15+sweep_m15": {
+   "n": 16,
+   "gem_r": -0.08,
+   "t": -0.22
+  },
+  "BUY|breuk_h1+breuk_m15+structuur_h1+sweep_h1": {
+   "n": 7,
+   "gem_r": -0.1604,
+   "t": -0.29
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 14,
+   "gem_r": 0.0539,
+   "t": 0.14
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 6,
+   "gem_r": -1.0175,
+   "t": -1.0246930996340572e+16
+  },
+  "BUY|beweging_overstrekt+breuk_m15+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vorige_dag+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vandaag": {
+   "n": 39,
+   "gem_r": -0.0175,
+   "t": -0.08
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 9,
+   "gem_r": -0.0175,
+   "t": -0.04
+  },
+  "BUY|breuk_h1+breuk_m15+niveau_vorige_dag": {
+   "n": 18,
+   "gem_r": 0.1491,
+   "t": 0.42
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 6,
+   "gem_r": -0.0175,
+   "t": -0.03
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 8,
+   "gem_r": 0.1075,
+   "t": 0.2
+  },
+  "BUY|beweging_mee+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 8,
+   "gem_r": -0.2675,
+   "t": -0.54
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vandaag+sweep_m15": {
+   "n": 3,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 79,
+   "gem_r": 0.0163,
+   "t": 0.1
+  },
+  "BUY|breuk_m15+niveau_vandaag+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+breuk_m15+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 6,
+   "gem_r": 0.4825,
+   "t": 0.72
+  },
+  "BUY|beweging_overstrekt+breuk_h1+sweep_h1": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_h1+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag+structuur_h1": {
+   "n": 8,
+   "gem_r": -0.2675,
+   "t": -0.54
+  },
+  "BUY|beweging_mee+breuk_h1+structuur_h1+sweep_m15": {
+   "n": 8,
+   "gem_r": 0.1075,
+   "t": 0.2
+  },
+  "BUY|beweging_mee+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 7,
+   "gem_r": 0.2682,
+   "t": 0.44
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 46,
+   "gem_r": -0.1045,
+   "t": -0.51
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 4,
+   "gem_r": 1.5077,
+   "t": 3.18
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 11,
+   "gem_r": -0.4721,
+   "t": -1.29
+  },
+  "BUY|beweging_mee+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 9,
+   "gem_r": 0.8091,
+   "t": 1.66
+  },
+  "BUY|beweging_mee+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 9,
+   "gem_r": 0.1752,
+   "t": 0.36
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 21,
+   "gem_r": 0.5539,
+   "t": 1.65
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 8,
+   "gem_r": 0.4825,
+   "t": 0.85
+  },
+  "BUY|beweging_mee+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 7,
+   "gem_r": 0.6968,
+   "t": 1.15
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 7,
+   "gem_r": 0.6968,
+   "t": 1.15
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 17,
+   "gem_r": 0.0413,
+   "t": 0.12
+  },
+  "BUY|breuk_h1+structuur_h1+sweep_m15": {
+   "n": 19,
+   "gem_r": 0.4035,
+   "t": 1.14
+  },
+  "BUY|breuk_m15+niveau_vandaag+sweep_m15": {
+   "n": 20,
+   "gem_r": -0.1175,
+   "t": -0.37
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 10,
+   "gem_r": -0.1175,
+   "t": -0.26
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vandaag+sweep_h1": {
+   "n": 12,
+   "gem_r": -0.0175,
+   "t": -0.04
+  },
+  "BUY|breuk_m15+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 9,
+   "gem_r": 0.3158,
+   "t": 0.6
+  },
+  "BUY|breuk_h1+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 11,
+   "gem_r": -0.1994,
+   "t": -0.47
+  },
+  "BUY|breuk_m15+sweep_h1+sweep_m15": {
+   "n": 17,
+   "gem_r": -0.4881,
+   "t": -1.71
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 13,
+   "gem_r": -0.556,
+   "t": -1.78
+  },
+  "BUY|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 9,
+   "gem_r": 0.3158,
+   "t": 0.6
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|breuk_m15+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+breuk_m15+sweep_m15": {
+   "n": 6,
+   "gem_r": -0.0175,
+   "t": -0.03
+  },
+  "BUY|breuk_h1+sweep_h1+verzwakking_m15": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "BUY|breuk_h1+breuk_m15+sweep_h1+sweep_m15": {
+   "n": 4,
+   "gem_r": -1.0175,
+   "t": -183302674148536.38
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+sweep_h1": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "BUY|breuk_h1+niveau_vandaag+sweep_h1": {
+   "n": 3,
+   "gem_r": 0.9825,
+   "t": 0.98
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+sweep_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 19,
+   "gem_r": -0.0702,
+   "t": -0.21
+  },
+  "BUY|breuk_h1+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": -137473568815141.06
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "BUY|breuk_h1+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 3,
+   "gem_r": 0.9825,
+   "t": 0.98
+  },
+  "BUY|breuk_m15+structuur_h1+verzwakking_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 6,
+   "gem_r": 0.4825,
+   "t": 0.72
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 5,
+   "gem_r": 0.1825,
+   "t": 0.25
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_h1": {
+   "n": 8,
+   "gem_r": -0.6425,
+   "t": -1.71
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vorige_dag+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vorige_dag": {
+   "n": 21,
+   "gem_r": 0.2682,
+   "t": 0.81
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vorige_dag+sweep_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vorige_dag+verzwakking_m15": {
+   "n": 10,
+   "gem_r": -0.4175,
+   "t": -1.04
+  },
+  "BUY|breuk_h1+breuk_m15+niveau_vandaag": {
+   "n": 6,
+   "gem_r": 0.4825,
+   "t": 0.72
+  },
+  "BUY|beweging_overstrekt+breuk_m15+sweep_h1+sweep_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "BUY|breuk_h1+breuk_m15+structuur_h1+sweep_m15": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "BUY|beweging_mee+breuk_h1+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 5,
+   "gem_r": 0.1825,
+   "t": 0.25
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+structuur_h1": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_mee+breuk_m15+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 8,
+   "gem_r": 0.1075,
+   "t": 0.2
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 6,
+   "gem_r": 0.4825,
+   "t": 0.72
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+sweep_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag": {
+   "n": 17,
+   "gem_r": 0.3942,
+   "t": 1.05
+  },
+  "BUY|beweging_mee+breuk_h1+niveau_vandaag+verzwakking_m15": {
+   "n": 7,
+   "gem_r": -0.1604,
+   "t": -0.29
+  },
+  "BUY|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 7,
+   "gem_r": 0.2682,
+   "t": 0.44
+  },
+  "BUY|beweging_mee+breuk_h1+breuk_m15+sweep_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "BUY|breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+breuk_h1+breuk_m15+structuur_h1+sweep_h1": {
+   "n": 11,
+   "gem_r": -0.0364,
+   "t": -0.09
+  },
+  "BUY|breuk_h1+niveau_vorige_dag+sweep_h1": {
+   "n": 12,
+   "gem_r": 0.3374,
+   "t": 0.78
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": 0.9825,
+   "t": 0.98
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+structuur_h1": {
+   "n": 4,
+   "gem_r": 1.2325,
+   "t": 1.64
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 23,
+   "gem_r": -0.1045,
+   "t": -0.36
+  },
+  "BUY|beweging_mee+breuk_h1+niveau_vandaag+structuur_h1": {
+   "n": 13,
+   "gem_r": 0.3671,
+   "t": 0.85
+  },
+  "BUY|beweging_mee+breuk_h1+breuk_m15+niveau_vandaag+structuur_h1": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": -137473568815143.05
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag": {
+   "n": 11,
+   "gem_r": 0.0734,
+   "t": 0.16
+  },
+  "BUY|breuk_m15+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 10,
+   "gem_r": 0.1825,
+   "t": 0.37
+  },
+  "BUY|beweging_overstrekt+structuur_h1+sweep_h1": {
+   "n": 15,
+   "gem_r": 0.1825,
+   "t": 0.46
+  },
+  "BUY|breuk_m15+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": -79372386197127.22
+  },
+  "BUY|breuk_m15+niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 10,
+   "gem_r": -0.5592,
+   "t": -1.73
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vorige_dag+verzwakking_m15": {
+   "n": 5,
+   "gem_r": 0.1825,
+   "t": 0.25
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 3,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 21,
+   "gem_r": 0.2682,
+   "t": 0.81
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": -137473568815140.05
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+sweep_m15": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_mee+niveau_vandaag+sweep_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vorige_dag": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+structuur_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|breuk_h1+breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 4,
+   "gem_r": 0.1393,
+   "t": 0.19
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+verzwakking_m15": {
+   "n": 3,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+structuur_h1+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 10,
+   "gem_r": 0.1825,
+   "t": 0.37
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -91651337074269.69
+  },
+  "BUY|breuk_m15+niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 26,
+   "gem_r": -0.2098,
+   "t": -0.79
+  },
+  "BUY|breuk_m15+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 5,
+   "gem_r": 0.1825,
+   "t": 0.25
+  },
+  "BUY|breuk_m15+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+niveau_vorige_dag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 2,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vorige_dag+verzwakking_h1": {
+   "n": 2,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+verzwakking_h1": {
+   "n": 8,
+   "gem_r": -1.0175,
+   "t": -202240808642508.6
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_h1+breuk_m15+niveau_vorige_dag": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vorige_dag+sweep_m15": {
+   "n": 5,
+   "gem_r": -0.0822,
+   "t": -0.13
+  },
+  "BUY|breuk_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vorige_dag+sweep_m15": {
+   "n": 3,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+breuk_m15+niveau_vorige_dag+structuur_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_mee+breuk_h1+breuk_m15+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": -137473568815140.05
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_m15": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag+verzwakking_h1": {
+   "n": 24,
+   "gem_r": -0.0243,
+   "t": -0.09
+  },
+  "BUY|beweging_mee+breuk_h1+breuk_m15+niveau_vandaag": {
+   "n": 2,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "BUY|beweging_overstrekt+breuk_h1+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 4,
+   "gem_r": -1.0175,
+   "t": -112249505037892.36
+  },
+  "BUY|beweging_mee+breuk_h1+niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "BUY|beweging_mee+breuk_h1+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vorige_dag+structuur_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -91651337074269.69
+  },
+  "BUY|breuk_h1+breuk_m15+niveau_vorige_dag+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vandaag+niveau_vorige_dag+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+breuk_m15+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+breuk_m15+niveau_vandaag+structuur_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -91651337074269.69
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -91651337074269.69
+  },
+  "BUY|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|beweging_overstrekt+breuk_h1+breuk_m15+niveau_vandaag": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "BUY|breuk_h1+niveau_vandaag+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|geen": {
+   "n": 3577,
+   "gem_r": -0.0812,
+   "t": -3.5
+  },
+  "SELL|breuk_h1+breuk_m15": {
+   "n": 493,
+   "gem_r": -0.0424,
+   "t": -0.67
+  },
+  "SELL|breuk_h1": {
+   "n": 1667,
+   "gem_r": -0.0595,
+   "t": -1.74
+  },
+  "SELL|breuk_m15": {
+   "n": 1978,
+   "gem_r": -0.0651,
+   "t": -2.07
+  },
+  "SELL|verzwakking_m15": {
+   "n": 2848,
+   "gem_r": -0.0375,
+   "t": -1.42
+  },
+  "SELL|niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 990,
+   "gem_r": -0.0669,
+   "t": -1.51
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 466,
+   "gem_r": 0.023,
+   "t": 0.35
+  },
+  "SELL|niveau_vandaag+structuur_h1": {
+   "n": 1254,
+   "gem_r": 0.018,
+   "t": 0.45
+  },
+  "SELL|niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 1031,
+   "gem_r": 0.0048,
+   "t": 0.11
+  },
+  "SELL|structuur_h1+verzwakking_m15": {
+   "n": 1792,
+   "gem_r": -0.0534,
+   "t": -1.61
+  },
+  "SELL|structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 772,
+   "gem_r": -0.1054,
+   "t": -2.13
+  },
+  "SELL|structuur_h1+verzwakking_h1": {
+   "n": 1295,
+   "gem_r": -0.1261,
+   "t": -3.31
+  },
+  "SELL|structuur_h1": {
+   "n": 2082,
+   "gem_r": -0.0645,
+   "t": -2.11
+  },
+  "SELL|beweging_mee+breuk_m15+structuur_h1": {
+   "n": 1025,
+   "gem_r": -0.0441,
+   "t": -1.01
+  },
+  "SELL|beweging_mee+structuur_h1": {
+   "n": 2030,
+   "gem_r": -0.0171,
+   "t": -0.55
+  },
+  "SELL|beweging_mee+breuk_h1+structuur_h1": {
+   "n": 789,
+   "gem_r": -0.0383,
+   "t": -0.76
+  },
+  "SELL|breuk_h1+structuur_h1": {
+   "n": 448,
+   "gem_r": 0.0106,
+   "t": 0.16
+  },
+  "SELL|breuk_m15+structuur_h1": {
+   "n": 726,
+   "gem_r": -0.012,
+   "t": -0.23
+  },
+  "SELL|structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 903,
+   "gem_r": -0.0674,
+   "t": -1.45
+  },
+  "SELL|structuur_h1+sweep_m15": {
+   "n": 779,
+   "gem_r": -0.0284,
+   "t": -0.56
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag": {
+   "n": 2011,
+   "gem_r": -0.0928,
+   "t": -3.01
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 545,
+   "gem_r": -0.096,
+   "t": -1.62
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+verzwakking_m15": {
+   "n": 1673,
+   "gem_r": -0.0628,
+   "t": -1.84
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+verzwakking_m15": {
+   "n": 1508,
+   "gem_r": -0.069,
+   "t": -1.92
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 1187,
+   "gem_r": -0.0271,
+   "t": -0.66
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+verzwakking_h1": {
+   "n": 1698,
+   "gem_r": -0.0458,
+   "t": -1.34
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+verzwakking_h1": {
+   "n": 1312,
+   "gem_r": -0.0872,
+   "t": -2.28
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 919,
+   "gem_r": -0.085,
+   "t": -1.86
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 56,
+   "gem_r": 0.023,
+   "t": 0.12
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 37,
+   "gem_r": -0.0446,
+   "t": -0.19
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 354,
+   "gem_r": 0.037,
+   "t": 0.49
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 63,
+   "gem_r": 0.0301,
+   "t": 0.17
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag": {
+   "n": 1261,
+   "gem_r": -0.0469,
+   "t": -1.19
+  },
+  "SELL|beweging_overstrekt": {
+   "n": 1266,
+   "gem_r": -0.1424,
+   "t": -3.72
+  },
+  "SELL|beweging_overstrekt+breuk_m15": {
+   "n": 325,
+   "gem_r": -0.3077,
+   "t": -4.35
+  },
+  "SELL|beweging_mee+breuk_h1": {
+   "n": 1108,
+   "gem_r": -0.0942,
+   "t": -2.26
+  },
+  "SELL|beweging_mee+breuk_h1+verzwakking_m15": {
+   "n": 64,
+   "gem_r": 0.0606,
+   "t": 0.33
+  },
+  "SELL|beweging_mee": {
+   "n": 2446,
+   "gem_r": -0.0552,
+   "t": -1.95
+  },
+  "SELL|beweging_mee+sweep_m15": {
+   "n": 418,
+   "gem_r": -0.0748,
+   "t": -1.1
+  },
+  "SELL|beweging_mee+verzwakking_m15": {
+   "n": 1432,
+   "gem_r": -0.0569,
+   "t": -1.54
+  },
+  "SELL|beweging_mee+sweep_m15+verzwakking_m15": {
+   "n": 472,
+   "gem_r": -0.0913,
+   "t": -1.43
+  },
+  "SELL|niveau_vandaag": {
+   "n": 1982,
+   "gem_r": -0.0447,
+   "t": -1.42
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag": {
+   "n": 972,
+   "gem_r": -0.0726,
+   "t": -1.63
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+verzwakking_m15": {
+   "n": 817,
+   "gem_r": -0.0325,
+   "t": -0.66
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 179,
+   "gem_r": -0.0212,
+   "t": -0.2
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 306,
+   "gem_r": -0.072,
+   "t": -0.9
+  },
+  "SELL|beweging_overstrekt+verzwakking_h1": {
+   "n": 1133,
+   "gem_r": -0.0762,
+   "t": -1.84
+  },
+  "SELL|beweging_overstrekt+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 113,
+   "gem_r": -0.0883,
+   "t": -0.67
+  },
+  "SELL|verzwakking_h1": {
+   "n": 2371,
+   "gem_r": -0.0875,
+   "t": -3.08
+  },
+  "SELL|breuk_m15+verzwakking_h1": {
+   "n": 1210,
+   "gem_r": -0.009,
+   "t": -0.22
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag": {
+   "n": 1342,
+   "gem_r": -0.0004,
+   "t": -0.01
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1": {
+   "n": 517,
+   "gem_r": -0.0462,
+   "t": -0.75
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag": {
+   "n": 25,
+   "gem_r": -0.0575,
+   "t": -0.2
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_m15": {
+   "n": 167,
+   "gem_r": 0.1043,
+   "t": 0.93
+  },
+  "SELL|beweging_mee+structuur_h1+verzwakking_m15": {
+   "n": 1365,
+   "gem_r": -0.0373,
+   "t": -0.98
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 133,
+   "gem_r": -0.0848,
+   "t": -0.7
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 81,
+   "gem_r": 0.0195,
+   "t": 0.12
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 227,
+   "gem_r": 0.119,
+   "t": 1.23
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 141,
+   "gem_r": 0.1952,
+   "t": 1.57
+  },
+  "SELL|sweep_m15+verzwakking_h1": {
+   "n": 490,
+   "gem_r": -0.149,
+   "t": -2.42
+  },
+  "SELL|sweep_h1+verzwakking_h1": {
+   "n": 1148,
+   "gem_r": -0.0339,
+   "t": -0.82
+  },
+  "SELL|niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 517,
+   "gem_r": 0.0532,
+   "t": 0.84
+  },
+  "SELL|sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 143,
+   "gem_r": -0.1994,
+   "t": -1.78
+  },
+  "SELL|niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 144,
+   "gem_r": 0.0263,
+   "t": 0.22
+  },
+  "SELL|sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 418,
+   "gem_r": -0.1168,
+   "t": -1.74
+  },
+  "SELL|niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 170,
+   "gem_r": -0.0752,
+   "t": -0.7
+  },
+  "SELL|niveau_vandaag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 559,
+   "gem_r": -0.049,
+   "t": -0.83
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 242,
+   "gem_r": -0.1002,
+   "t": -1.13
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 34,
+   "gem_r": -0.4881,
+   "t": -2.45
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 155,
+   "gem_r": -0.0498,
+   "t": -0.44
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 91,
+   "gem_r": -0.1934,
+   "t": -1.37
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 203,
+   "gem_r": -0.1902,
+   "t": -2.03
+  },
+  "SELL|beweging_overstrekt+structuur_h1+verzwakking_h1": {
+   "n": 210,
+   "gem_r": -0.2168,
+   "t": -2.38
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 37,
+   "gem_r": -0.2067,
+   "t": -0.93
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 117,
+   "gem_r": -0.2739,
+   "t": -2.28
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 32,
+   "gem_r": 0.0137,
+   "t": 0.05
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 107,
+   "gem_r": 0.1489,
+   "t": 1.05
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 237,
+   "gem_r": 0.0331,
+   "t": 0.36
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 63,
+   "gem_r": -0.1128,
+   "t": -0.64
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 172,
+   "gem_r": -0.128,
+   "t": -1.22
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag": {
+   "n": 173,
+   "gem_r": -0.1102,
+   "t": -1.06
+  },
+  "SELL|niveau_vorige_dag": {
+   "n": 1306,
+   "gem_r": 0.0009,
+   "t": 0.02
+  },
+  "SELL|niveau_vorige_dag+verzwakking_h1": {
+   "n": 1153,
+   "gem_r": -0.0123,
+   "t": -0.3
+  },
+  "SELL|niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 593,
+   "gem_r": -0.0339,
+   "t": -0.59
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 404,
+   "gem_r": -0.1592,
+   "t": -2.37
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 277,
+   "gem_r": -0.097,
+   "t": -1.16
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 384,
+   "gem_r": -0.0644,
+   "t": -0.9
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_m15": {
+   "n": 235,
+   "gem_r": -0.0346,
+   "t": -0.38
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_h1": {
+   "n": 159,
+   "gem_r": 0.1145,
+   "t": 0.99
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 173,
+   "gem_r": 0.1096,
+   "t": 0.99
+  },
+  "SELL|breuk_m15+niveau_vorige_dag": {
+   "n": 356,
+   "gem_r": -0.0275,
+   "t": -0.37
+  },
+  "SELL|niveau_vorige_dag+verzwakking_m15": {
+   "n": 1037,
+   "gem_r": -0.0298,
+   "t": -0.68
+  },
+  "SELL|niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 414,
+   "gem_r": -0.0849,
+   "t": -1.25
+  },
+  "SELL|verzwakking_h1+verzwakking_m15": {
+   "n": 1317,
+   "gem_r": -0.0494,
+   "t": -1.28
+  },
+  "SELL|breuk_m15+sweep_h1+verzwakking_h1": {
+   "n": 477,
+   "gem_r": -0.0381,
+   "t": -0.59
+  },
+  "SELL|beweging_overstrekt+verzwakking_m15": {
+   "n": 955,
+   "gem_r": -0.1064,
+   "t": -2.38
+  },
+  "SELL|sweep_m15+verzwakking_m15": {
+   "n": 1494,
+   "gem_r": -0.0725,
+   "t": -2.01
+  },
+  "SELL|beweging_mee+breuk_m15": {
+   "n": 1187,
+   "gem_r": -0.0356,
+   "t": -0.87
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 355,
+   "gem_r": -0.0879,
+   "t": -1.19
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+verzwakking_h1": {
+   "n": 482,
+   "gem_r": -0.0777,
+   "t": -1.22
+  },
+  "SELL|beweging_overstrekt+breuk_m15+verzwakking_h1": {
+   "n": 404,
+   "gem_r": -0.1538,
+   "t": -2.28
+  },
+  "SELL|beweging_overstrekt+sweep_m15": {
+   "n": 191,
+   "gem_r": -0.1473,
+   "t": -1.5
+  },
+  "SELL|beweging_mee+breuk_h1+breuk_m15": {
+   "n": 242,
+   "gem_r": -0.1126,
+   "t": -1.27
+  },
+  "SELL|sweep_m15": {
+   "n": 1296,
+   "gem_r": -0.057,
+   "t": -1.47
+  },
+  "SELL|structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 303,
+   "gem_r": -0.0967,
+   "t": -1.22
+  },
+  "SELL|structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 531,
+   "gem_r": 0.0039,
+   "t": 0.06
+  },
+  "SELL|niveau_vandaag+sweep_m15": {
+   "n": 805,
+   "gem_r": -0.0164,
+   "t": -0.33
+  },
+  "SELL|niveau_vandaag+verzwakking_m15": {
+   "n": 1700,
+   "gem_r": -0.0653,
+   "t": -1.93
+  },
+  "SELL|niveau_vandaag+verzwakking_h1+verzwakking_m15": {
+   "n": 1079,
+   "gem_r": 0.0167,
+   "t": 0.39
+  },
+  "SELL|niveau_vandaag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 523,
+   "gem_r": -0.0427,
+   "t": -0.7
+  },
+  "SELL|niveau_vandaag+verzwakking_h1": {
+   "n": 1477,
+   "gem_r": 0.0195,
+   "t": 0.53
+  },
+  "SELL|sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 460,
+   "gem_r": 0.0233,
+   "t": 0.35
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 26,
+   "gem_r": -0.0597,
+   "t": -0.22
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 37,
+   "gem_r": -0.1256,
+   "t": -0.55
+  },
+  "SELL|breuk_m15+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 159,
+   "gem_r": -0.0166,
+   "t": -0.15
+  },
+  "SELL|beweging_overstrekt+structuur_h1": {
+   "n": 223,
+   "gem_r": -0.1027,
+   "t": -1.11
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+verzwakking_m15": {
+   "n": 948,
+   "gem_r": -0.0761,
+   "t": -1.69
+  },
+  "SELL|niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 547,
+   "gem_r": -0.0808,
+   "t": -1.36
+  },
+  "SELL|beweging_overstrekt+verzwakking_h1+verzwakking_m15": {
+   "n": 613,
+   "gem_r": -0.0387,
+   "t": -0.68
+  },
+  "SELL|niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 40,
+   "gem_r": -0.1175,
+   "t": -0.53
+  },
+  "SELL|niveau_vorige_dag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 167,
+   "gem_r": 0.1194,
+   "t": 1.06
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+verzwakking_h1": {
+   "n": 681,
+   "gem_r": -0.0887,
+   "t": -1.67
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+verzwakking_h1": {
+   "n": 407,
+   "gem_r": 0.0289,
+   "t": 0.41
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 381,
+   "gem_r": -0.068,
+   "t": -0.95
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 242,
+   "gem_r": -0.102,
+   "t": -1.15
+  },
+  "SELL|niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 469,
+   "gem_r": 0.0273,
+   "t": 0.41
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 96,
+   "gem_r": -0.08,
+   "t": -0.56
+  },
+  "SELL|sweep_h1": {
+   "n": 983,
+   "gem_r": -0.0434,
+   "t": -0.97
+  },
+  "SELL|niveau_vorige_dag+sweep_h1": {
+   "n": 287,
+   "gem_r": 0.0173,
+   "t": 0.21
+  },
+  "SELL|niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 159,
+   "gem_r": -0.0175,
+   "t": -0.16
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 271,
+   "gem_r": -0.1389,
+   "t": -1.68
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 171,
+   "gem_r": 0.1404,
+   "t": 1.25
+  },
+  "SELL|beweging_mee+verzwakking_h1": {
+   "n": 503,
+   "gem_r": 0.0177,
+   "t": 0.28
+  },
+  "SELL|beweging_mee+niveau_vandaag+verzwakking_h1": {
+   "n": 244,
+   "gem_r": 0.2296,
+   "t": 2.43
+  },
+  "SELL|beweging_mee+sweep_m15+verzwakking_h1": {
+   "n": 50,
+   "gem_r": 0.0962,
+   "t": 0.47
+  },
+  "SELL|beweging_mee+breuk_m15+verzwakking_h1": {
+   "n": 179,
+   "gem_r": 0.0551,
+   "t": 0.51
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 534,
+   "gem_r": -0.0735,
+   "t": -1.22
+  },
+  "SELL|niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 819,
+   "gem_r": 0.0032,
+   "t": 0.06
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 78,
+   "gem_r": 0.0958,
+   "t": 0.59
+  },
+  "SELL|breuk_m15+structuur_h1+verzwakking_h1": {
+   "n": 459,
+   "gem_r": -0.1493,
+   "t": -2.35
+  },
+  "SELL|structuur_h1+sweep_h1": {
+   "n": 435,
+   "gem_r": -0.0161,
+   "t": -0.24
+  },
+  "SELL|structuur_h1+sweep_h1+sweep_m15": {
+   "n": 95,
+   "gem_r": -0.3228,
+   "t": -2.47
+  },
+  "SELL|structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 238,
+   "gem_r": -0.0848,
+   "t": -0.94
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "SELL|beweging_overstrekt+structuur_h1+verzwakking_m15": {
+   "n": 230,
+   "gem_r": -0.1742,
+   "t": -1.96
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1": {
+   "n": 284,
+   "gem_r": -0.0155,
+   "t": -0.19
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 294,
+   "gem_r": -0.1567,
+   "t": -1.98
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 390,
+   "gem_r": -0.093,
+   "t": -1.33
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 126,
+   "gem_r": 0.0063,
+   "t": 0.05
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 230,
+   "gem_r": -0.1045,
+   "t": -1.15
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 35,
+   "gem_r": -0.0747,
+   "t": -0.31
+  },
+  "SELL|niveau_vorige_dag+structuur_h1": {
+   "n": 244,
+   "gem_r": 0.0697,
+   "t": 0.76
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 50,
+   "gem_r": -0.1775,
+   "t": -0.92
+  },
+  "SELL|beweging_mee+niveau_vorige_dag": {
+   "n": 55,
+   "gem_r": -0.0357,
+   "t": -0.19
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+sweep_m15": {
+   "n": 6,
+   "gem_r": -0.5175,
+   "t": -1.04
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vandaag+structuur_h1": {
+   "n": 18,
+   "gem_r": -0.0175,
+   "t": -0.05
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_m15": {
+   "n": 473,
+   "gem_r": 0.0178,
+   "t": 0.27
+  },
+  "SELL|beweging_mee+breuk_h1+breuk_m15+structuur_h1": {
+   "n": 210,
+   "gem_r": 0.0649,
+   "t": 0.65
+  },
+  "SELL|breuk_h1+structuur_h1+sweep_m15": {
+   "n": 21,
+   "gem_r": -0.0175,
+   "t": -0.06
+  },
+  "SELL|breuk_h1+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 8,
+   "gem_r": -1.0175,
+   "t": -121243322612534.55
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 249,
+   "gem_r": -0.1285,
+   "t": -1.49
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 199,
+   "gem_r": -0.0909,
+   "t": -0.93
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 21,
+   "gem_r": 0.2682,
+   "t": 0.81
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+verzwakking_h1": {
+   "n": 935,
+   "gem_r": -0.1191,
+   "t": -2.65
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+verzwakking_h1": {
+   "n": 50,
+   "gem_r": -0.3575,
+   "t": -2.01
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_m15+structuur_h1+verzwakking_h1": {
+   "n": 33,
+   "gem_r": -0.3812,
+   "t": -1.76
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 51,
+   "gem_r": -0.0392,
+   "t": -0.2
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 46,
+   "gem_r": -0.1045,
+   "t": -0.51
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 3,
+   "gem_r": 0.9825,
+   "t": 0.98
+  },
+  "SELL|niveau_vandaag+sweep_h1": {
+   "n": 412,
+   "gem_r": -0.0305,
+   "t": -0.44
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 95,
+   "gem_r": -0.1649,
+   "t": -1.18
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 56,
+   "gem_r": 0.0003,
+   "t": 0.0
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 224,
+   "gem_r": -0.0399,
+   "t": -0.42
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 335,
+   "gem_r": -0.0366,
+   "t": -0.48
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 200,
+   "gem_r": -0.1475,
+   "t": -1.53
+  },
+  "SELL|breuk_m15+sweep_h1": {
+   "n": 333,
+   "gem_r": -0.1045,
+   "t": -1.38
+  },
+  "SELL|breuk_h1+sweep_m15": {
+   "n": 76,
+   "gem_r": 0.0088,
+   "t": 0.05
+  },
+  "SELL|breuk_m15+niveau_vandaag+verzwakking_h1": {
+   "n": 184,
+   "gem_r": -0.0331,
+   "t": -0.32
+  },
+  "SELL|breuk_h1+verzwakking_m15": {
+   "n": 254,
+   "gem_r": 0.0039,
+   "t": 0.04
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 85,
+   "gem_r": 0.0766,
+   "t": 0.49
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 240,
+   "gem_r": -0.1079,
+   "t": -1.22
+  },
+  "SELL|breuk_h1+structuur_h1+verzwakking_m15": {
+   "n": 65,
+   "gem_r": -0.0021,
+   "t": -0.01
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 400,
+   "gem_r": 0.0574,
+   "t": 0.8
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 366,
+   "gem_r": -0.0861,
+   "t": -1.19
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 13,
+   "gem_r": -0.3252,
+   "t": -0.89
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 22,
+   "gem_r": -0.4721,
+   "t": -1.87
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 186,
+   "gem_r": -0.0175,
+   "t": -0.17
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 244,
+   "gem_r": -0.2675,
+   "t": -3.21
+  },
+  "SELL|niveau_vorige_dag+sweep_m15": {
+   "n": 342,
+   "gem_r": 0.0743,
+   "t": 0.95
+  },
+  "SELL|niveau_vorige_dag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 155,
+   "gem_r": -0.1079,
+   "t": -0.97
+  },
+  "SELL|breuk_h1+niveau_vandaag": {
+   "n": 150,
+   "gem_r": -0.1575,
+   "t": -1.42
+  },
+  "SELL|structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 242,
+   "gem_r": -0.0293,
+   "t": -0.32
+  },
+  "SELL|structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 262,
+   "gem_r": -0.113,
+   "t": -1.33
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 79,
+   "gem_r": -0.0302,
+   "t": -0.19
+  },
+  "SELL|beweging_mee+structuur_h1+verzwakking_h1": {
+   "n": 611,
+   "gem_r": -0.0969,
+   "t": -1.73
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 63,
+   "gem_r": -0.144,
+   "t": -0.84
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 254,
+   "gem_r": -0.0655,
+   "t": -0.75
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 160,
+   "gem_r": 0.0467,
+   "t": 0.41
+  },
+  "SELL|beweging_mee+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 297,
+   "gem_r": -0.1027,
+   "t": -1.28
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 72,
+   "gem_r": -0.1842,
+   "t": -1.16
+  },
+  "SELL|beweging_overstrekt+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 111,
+   "gem_r": -0.2225,
+   "t": -1.77
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 19,
+   "gem_r": -0.0702,
+   "t": -0.21
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 25,
+   "gem_r": -0.1775,
+   "t": -0.65
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+verzwakking_h1+verzwakking_m15": {
+   "n": 562,
+   "gem_r": -0.1142,
+   "t": -1.97
+  },
+  "SELL|sweep_h1+verzwakking_m15": {
+   "n": 420,
+   "gem_r": -0.0356,
+   "t": -0.52
+  },
+  "SELL|niveau_vandaag+sweep_h1+verzwakking_m15": {
+   "n": 335,
+   "gem_r": 0.0236,
+   "t": 0.3
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_h1": {
+   "n": 118,
+   "gem_r": 0.0757,
+   "t": 0.57
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 148,
+   "gem_r": -0.1009,
+   "t": -0.89
+  },
+  "SELL|structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 90,
+   "gem_r": -0.2509,
+   "t": -1.81
+  },
+  "SELL|structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 85,
+   "gem_r": 0.0766,
+   "t": 0.49
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 35,
+   "gem_r": -0.3318,
+   "t": -1.54
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_h1+verzwakking_m15": {
+   "n": 77,
+   "gem_r": -0.0203,
+   "t": -0.13
+  },
+  "SELL|beweging_overstrekt+sweep_h1+verzwakking_m15": {
+   "n": 113,
+   "gem_r": -0.0826,
+   "t": -0.63
+  },
+  "SELL|beweging_overstrekt+sweep_h1": {
+   "n": 185,
+   "gem_r": -0.2067,
+   "t": -2.1
+  },
+  "SELL|sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 145,
+   "gem_r": -0.1373,
+   "t": -1.21
+  },
+  "SELL|niveau_vandaag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 174,
+   "gem_r": 0.0024,
+   "t": 0.02
+  },
+  "SELL|breuk_h1+niveau_vorige_dag": {
+   "n": 141,
+   "gem_r": 0.0941,
+   "t": 0.77
+  },
+  "SELL|beweging_overstrekt+breuk_h1+breuk_m15+niveau_vorige_dag": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vorige_dag": {
+   "n": 19,
+   "gem_r": -0.386,
+   "t": -1.34
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 119,
+   "gem_r": 0.0917,
+   "t": 0.69
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 217,
+   "gem_r": -0.0429,
+   "t": -0.45
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 45,
+   "gem_r": 0.2491,
+   "t": 1.12
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+structuur_h1": {
+   "n": 34,
+   "gem_r": 0.1295,
+   "t": 0.51
+  },
+  "SELL|breuk_m15+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 91,
+   "gem_r": 0.1033,
+   "t": 0.68
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 342,
+   "gem_r": -0.036,
+   "t": -0.47
+  },
+  "SELL|niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 186,
+   "gem_r": -0.0821,
+   "t": -0.8
+  },
+  "SELL|beweging_overstrekt+sweep_m15+verzwakking_m15": {
+   "n": 275,
+   "gem_r": -0.1121,
+   "t": -1.35
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 349,
+   "gem_r": -0.0892,
+   "t": -1.2
+  },
+  "SELL|beweging_mee+niveau_vandaag": {
+   "n": 526,
+   "gem_r": 0.1142,
+   "t": 1.8
+  },
+  "SELL|beweging_mee+niveau_vandaag+verzwakking_m15": {
+   "n": 413,
+   "gem_r": 0.0319,
+   "t": 0.45
+  },
+  "SELL|breuk_h1+breuk_m15+structuur_h1": {
+   "n": 100,
+   "gem_r": 0.0912,
+   "t": 0.63
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 16,
+   "gem_r": -0.2675,
+   "t": -0.8
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 300,
+   "gem_r": -0.1675,
+   "t": -2.14
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_h1": {
+   "n": 21,
+   "gem_r": -0.3032,
+   "t": -1.06
+  },
+  "SELL|beweging_mee+breuk_m15+sweep_h1": {
+   "n": 29,
+   "gem_r": 0.0169,
+   "t": 0.06
+  },
+  "SELL|beweging_mee+sweep_h1": {
+   "n": 88,
+   "gem_r": 0.1756,
+   "t": 1.12
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 173,
+   "gem_r": -0.0413,
+   "t": -0.39
+  },
+  "SELL|beweging_mee+breuk_m15+structuur_h1+verzwakking_h1": {
+   "n": 242,
+   "gem_r": -0.0958,
+   "t": -1.08
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 73,
+   "gem_r": -0.0723,
+   "t": -0.44
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_m15": {
+   "n": 275,
+   "gem_r": -0.2337,
+   "t": -2.94
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 363,
+   "gem_r": -0.1131,
+   "t": -1.57
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 210,
+   "gem_r": -0.0604,
+   "t": -0.62
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 211,
+   "gem_r": -0.0649,
+   "t": -0.67
+  },
+  "SELL|sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 185,
+   "gem_r": 0.0041,
+   "t": 0.04
+  },
+  "SELL|niveau_vandaag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 54,
+   "gem_r": -0.1286,
+   "t": -0.68
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag": {
+   "n": 19,
+   "gem_r": 0.2456,
+   "t": 0.7
+  },
+  "SELL|breuk_m15+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 8,
+   "gem_r": -0.6425,
+   "t": -1.71
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 69,
+   "gem_r": -0.3436,
+   "t": -2.29
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 55,
+   "gem_r": -0.1994,
+   "t": -1.1
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 60,
+   "gem_r": -0.1175,
+   "t": -0.66
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 30,
+   "gem_r": -0.0804,
+   "t": -0.32
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 52,
+   "gem_r": 0.0481,
+   "t": 0.24
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 12,
+   "gem_r": -0.2675,
+   "t": -0.68
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 43,
+   "gem_r": -0.1803,
+   "t": -0.87
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 41,
+   "gem_r": 0.1532,
+   "t": 0.66
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 268,
+   "gem_r": -0.0772,
+   "t": -0.91
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 242,
+   "gem_r": -0.0877,
+   "t": -0.99
+  },
+  "SELL|niveau_vandaag+sweep_h1+sweep_m15": {
+   "n": 130,
+   "gem_r": -0.1406,
+   "t": -1.17
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 264,
+   "gem_r": -0.08,
+   "t": -0.94
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 105,
+   "gem_r": 0.0396,
+   "t": 0.28
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 73,
+   "gem_r": 0.1107,
+   "t": 0.65
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 126,
+   "gem_r": -0.0652,
+   "t": -0.52
+  },
+  "SELL|beweging_mee+breuk_h1+structuur_h1+verzwakking_m15": {
+   "n": 64,
+   "gem_r": -0.2207,
+   "t": -1.32
+  },
+  "SELL|beweging_mee+breuk_m15+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 7,
+   "gem_r": -0.589,
+   "t": -1.37
+  },
+  "SELL|niveau_vandaag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 301,
+   "gem_r": 0.0134,
+   "t": 0.16
+  },
+  "SELL|breuk_h1+breuk_m15+structuur_h1+sweep_h1": {
+   "n": 10,
+   "gem_r": -0.4175,
+   "t": -1.04
+  },
+  "SELL|breuk_h1+structuur_h1+sweep_h1": {
+   "n": 30,
+   "gem_r": -0.4175,
+   "t": -1.87
+  },
+  "SELL|structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 115,
+   "gem_r": -0.0784,
+   "t": -0.6
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 63,
+   "gem_r": 0.2791,
+   "t": 1.49
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 492,
+   "gem_r": -0.137,
+   "t": -2.22
+  },
+  "SELL|beweging_overstrekt+breuk_m15+sweep_h1": {
+   "n": 31,
+   "gem_r": 0.3373,
+   "t": 1.24
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 52,
+   "gem_r": 0.0209,
+   "t": 0.1
+  },
+  "SELL|niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 37,
+   "gem_r": 0.0365,
+   "t": 0.15
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 37,
+   "gem_r": -0.2067,
+   "t": -0.93
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 255,
+   "gem_r": -0.0646,
+   "t": -0.74
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 177,
+   "gem_r": -0.0006,
+   "t": -0.01
+  },
+  "SELL|sweep_h1+sweep_m15": {
+   "n": 117,
+   "gem_r": -0.3113,
+   "t": -2.65
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 74,
+   "gem_r": 0.2798,
+   "t": 1.61
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 63,
+   "gem_r": 0.0777,
+   "t": 0.42
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1": {
+   "n": 37,
+   "gem_r": -0.0446,
+   "t": -0.19
+  },
+  "SELL|breuk_h1+sweep_m15+verzwakking_m15": {
+   "n": 33,
+   "gem_r": 0.437,
+   "t": 1.65
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 20,
+   "gem_r": 0.0325,
+   "t": 0.1
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 61,
+   "gem_r": -0.1815,
+   "t": -1.05
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 15,
+   "gem_r": -0.6175,
+   "t": -2.27
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 30,
+   "gem_r": 0.2825,
+   "t": 1.02
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 29,
+   "gem_r": -0.5003,
+   "t": -2.34
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 64,
+   "gem_r": 0.0318,
+   "t": 0.18
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 31,
+   "gem_r": 0.3584,
+   "t": 1.33
+  },
+  "SELL|beweging_overstrekt+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 166,
+   "gem_r": -0.0416,
+   "t": -0.38
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 123,
+   "gem_r": -0.0175,
+   "t": -0.14
+  },
+  "SELL|beweging_overstrekt+sweep_m15+verzwakking_h1": {
+   "n": 148,
+   "gem_r": -0.0648,
+   "t": -0.56
+  },
+  "SELL|beweging_mee+breuk_h1+structuur_h1+sweep_h1": {
+   "n": 40,
+   "gem_r": -0.2675,
+   "t": -1.29
+  },
+  "SELL|beweging_overstrekt+breuk_m15+sweep_m15": {
+   "n": 16,
+   "gem_r": -0.5919,
+   "t": -2.31
+  },
+  "SELL|beweging_overstrekt+breuk_h1": {
+   "n": 86,
+   "gem_r": -0.3026,
+   "t": -2.2
+  },
+  "SELL|beweging_overstrekt+breuk_h1+breuk_m15": {
+   "n": 15,
+   "gem_r": 0.1825,
+   "t": 0.46
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 77,
+   "gem_r": 0.1214,
+   "t": 0.73
+  },
+  "SELL|breuk_m15+niveau_vandaag": {
+   "n": 218,
+   "gem_r": 0.0085,
+   "t": 0.09
+  },
+  "SELL|beweging_mee+niveau_vandaag+verzwakking_h1+verzwakking_m15": {
+   "n": 151,
+   "gem_r": 0.1635,
+   "t": 1.37
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 11,
+   "gem_r": 0.0734,
+   "t": 0.16
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 6,
+   "gem_r": -0.5175,
+   "t": -1.04
+  },
+  "SELL|beweging_overstrekt+sweep_h1+verzwakking_h1": {
+   "n": 303,
+   "gem_r": -0.1165,
+   "t": -1.47
+  },
+  "SELL|niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 33,
+   "gem_r": 0.2552,
+   "t": 0.97
+  },
+  "SELL|beweging_overstrekt+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 25,
+   "gem_r": 0.5425,
+   "t": 1.77
+  },
+  "SELL|beweging_overstrekt+breuk_m15+sweep_m15+verzwakking_h1": {
+   "n": 11,
+   "gem_r": -0.1994,
+   "t": -0.47
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1": {
+   "n": 159,
+   "gem_r": -0.0741,
+   "t": -0.67
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag": {
+   "n": 40,
+   "gem_r": 0.5236,
+   "t": 2.21
+  },
+  "SELL|beweging_mee+breuk_m15+sweep_m15": {
+   "n": 37,
+   "gem_r": 0.1176,
+   "t": 0.48
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_h1": {
+   "n": 81,
+   "gem_r": -0.1657,
+   "t": -1.1
+  },
+  "SELL|beweging_mee+breuk_m15+structuur_h1+sweep_m15": {
+   "n": 55,
+   "gem_r": -0.0572,
+   "t": -0.3
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 42,
+   "gem_r": -0.3747,
+   "t": -1.95
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 36,
+   "gem_r": 0.0658,
+   "t": 0.27
+  },
+  "SELL|breuk_m15+sweep_m15+verzwakking_h1": {
+   "n": 56,
+   "gem_r": -0.1604,
+   "t": -0.88
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 27,
+   "gem_r": -0.0175,
+   "t": -0.06
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 25,
+   "gem_r": -0.0575,
+   "t": -0.2
+  },
+  "SELL|beweging_overstrekt+breuk_m15+structuur_h1": {
+   "n": 20,
+   "gem_r": 0.0325,
+   "t": 0.1
+  },
+  "SELL|beweging_mee+breuk_h1+sweep_m15": {
+   "n": 8,
+   "gem_r": 0.4825,
+   "t": 0.85
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_m15": {
+   "n": 26,
+   "gem_r": -0.3252,
+   "t": -1.29
+  },
+  "SELL|beweging_mee+sweep_h1+verzwakking_h1": {
+   "n": 81,
+   "gem_r": -0.0916,
+   "t": -0.59
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+sweep_m15": {
+   "n": 16,
+   "gem_r": -0.455,
+   "t": -1.51
+  },
+  "SELL|beweging_mee+verzwakking_h1+verzwakking_m15": {
+   "n": 188,
+   "gem_r": 0.0676,
+   "t": 0.64
+  },
+  "SELL|beweging_mee+breuk_m15+sweep_h1+verzwakking_h1": {
+   "n": 29,
+   "gem_r": -0.0865,
+   "t": -0.33
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 7,
+   "gem_r": -0.1604,
+   "t": -0.29
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 15,
+   "gem_r": 0.5825,
+   "t": 1.46
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 69,
+   "gem_r": -0.148,
+   "t": -0.9
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 7,
+   "gem_r": 1.1253,
+   "t": 2.03
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 9,
+   "gem_r": -0.3509,
+   "t": -0.8
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 16,
+   "gem_r": -0.08,
+   "t": -0.22
+  },
+  "SELL|breuk_h1+sweep_h1": {
+   "n": 159,
+   "gem_r": -0.0433,
+   "t": -0.39
+  },
+  "SELL|breuk_h1+niveau_vorige_dag+sweep_h1": {
+   "n": 30,
+   "gem_r": 0.0825,
+   "t": 0.31
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vorige_dag": {
+   "n": 10,
+   "gem_r": 0.1825,
+   "t": 0.37
+  },
+  "SELL|breuk_h1+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 6,
+   "gem_r": -0.5175,
+   "t": -1.04
+  },
+  "SELL|breuk_h1+niveau_vorige_dag+verzwakking_m15": {
+   "n": 16,
+   "gem_r": -0.2675,
+   "t": -0.8
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_h1+sweep_m15": {
+   "n": 22,
+   "gem_r": 0.0734,
+   "t": 0.23
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+sweep_h1": {
+   "n": 56,
+   "gem_r": -0.1604,
+   "t": -0.88
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 8,
+   "gem_r": -0.6425,
+   "t": -1.71
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 30,
+   "gem_r": -0.2175,
+   "t": -0.88
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 21,
+   "gem_r": 0.1253,
+   "t": 0.38
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_h1+verzwakking_m15": {
+   "n": 13,
+   "gem_r": -0.3252,
+   "t": -0.89
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_mee+sweep_h1+sweep_m15": {
+   "n": 7,
+   "gem_r": 0.2682,
+   "t": 0.44
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 5,
+   "gem_r": 0.1825,
+   "t": 0.25
+  },
+  "SELL|beweging_mee+breuk_h1+sweep_h1": {
+   "n": 59,
+   "gem_r": -0.1023,
+   "t": -0.56
+  },
+  "SELL|breuk_m15+sweep_m15": {
+   "n": 159,
+   "gem_r": -0.0111,
+   "t": -0.1
+  },
+  "SELL|beweging_mee+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 51,
+   "gem_r": 0.0712,
+   "t": 0.35
+  },
+  "SELL|beweging_overstrekt+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 28,
+   "gem_r": -0.4818,
+   "t": -2.18
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 26,
+   "gem_r": 0.0209,
+   "t": 0.07
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 3,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 33,
+   "gem_r": 0.0734,
+   "t": 0.29
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_h1": {
+   "n": 14,
+   "gem_r": -0.589,
+   "t": -2.02
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 67,
+   "gem_r": -0.1514,
+   "t": -0.91
+  },
+  "SELL|breuk_m15+structuur_h1+sweep_h1": {
+   "n": 85,
+   "gem_r": -0.0425,
+   "t": -0.28
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 19,
+   "gem_r": -0.0702,
+   "t": -0.21
+  },
+  "SELL|beweging_overstrekt+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 31,
+   "gem_r": -0.5337,
+   "t": -2.65
+  },
+  "SELL|beweging_mee+sweep_h1+verzwakking_m15": {
+   "n": 21,
+   "gem_r": -0.1604,
+   "t": -0.53
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 19,
+   "gem_r": -0.2281,
+   "t": -0.73
+  },
+  "SELL|beweging_mee+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 16,
+   "gem_r": -0.08,
+   "t": -0.22
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag+verzwakking_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+niveau_vandaag+verzwakking_m15": {
+   "n": 31,
+   "gem_r": 0.2405,
+   "t": 0.89
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 24,
+   "gem_r": 0.1075,
+   "t": 0.35
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 7,
+   "gem_r": -0.1604,
+   "t": -0.29
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 43,
+   "gem_r": -0.2501,
+   "t": -1.24
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 18,
+   "gem_r": -0.7802,
+   "t": -4.4
+  },
+  "SELL|beweging_mee+breuk_m15+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 23,
+   "gem_r": 0.2868,
+   "t": 0.9
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+structuur_h1+sweep_m15": {
+   "n": 45,
+   "gem_r": -0.0842,
+   "t": -0.4
+  },
+  "SELL|breuk_m15+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -45825668537134.34
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 52,
+   "gem_r": 0.194,
+   "t": 0.94
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 6,
+   "gem_r": -0.3173,
+   "t": -0.63
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 20,
+   "gem_r": -0.5675,
+   "t": -2.31
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 23,
+   "gem_r": 0.186,
+   "t": 0.6
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_mee+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 15,
+   "gem_r": -0.4175,
+   "t": -1.3
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 15,
+   "gem_r": 0.3825,
+   "t": 0.96
+  },
+  "SELL|beweging_mee+breuk_h1+structuur_h1+sweep_m15": {
+   "n": 6,
+   "gem_r": -0.5175,
+   "t": -1.04
+  },
+  "SELL|beweging_overstrekt+breuk_h1+sweep_m15": {
+   "n": 4,
+   "gem_r": -1.0175,
+   "t": -79372386197127.23
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -45825668537134.34
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 7,
+   "gem_r": -0.589,
+   "t": -1.37
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 48,
+   "gem_r": 0.045,
+   "t": 0.21
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 19,
+   "gem_r": -0.2281,
+   "t": -0.73
+  },
+  "SELL|niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 27,
+   "gem_r": -0.2398,
+   "t": -0.93
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 31,
+   "gem_r": -0.0498,
+   "t": -0.19
+  },
+  "SELL|beweging_mee+breuk_m15+sweep_m15+verzwakking_h1": {
+   "n": 11,
+   "gem_r": 0.0734,
+   "t": 0.16
+  },
+  "SELL|breuk_h1+niveau_vorige_dag+sweep_m15": {
+   "n": 10,
+   "gem_r": -0.7175,
+   "t": -2.39
+  },
+  "SELL|breuk_m15+niveau_vandaag+structuur_h1": {
+   "n": 67,
+   "gem_r": -0.2067,
+   "t": -1.27
+  },
+  "SELL|beweging_overstrekt+breuk_m15+sweep_h1+verzwakking_h1": {
+   "n": 52,
+   "gem_r": -0.0368,
+   "t": -0.19
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 11,
+   "gem_r": 1.437,
+   "t": 3.93
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 9,
+   "gem_r": -0.3509,
+   "t": -0.8
+  },
+  "SELL|breuk_h1+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 4,
+   "gem_r": -1.0175,
+   "t": -91651337074267.69
+  },
+  "SELL|beweging_mee+breuk_m15+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vorige_dag": {
+   "n": 13,
+   "gem_r": -0.0945,
+   "t": -0.24
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 9,
+   "gem_r": -0.0175,
+   "t": -0.04
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 19,
+   "gem_r": -0.386,
+   "t": -1.34
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_h1": {
+   "n": 17,
+   "gem_r": -0.3117,
+   "t": -0.98
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 16,
+   "gem_r": -0.2675,
+   "t": -0.8
+  },
+  "SELL|breuk_m15+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 15,
+   "gem_r": 0.5825,
+   "t": 1.46
+  },
+  "SELL|breuk_h1+niveau_vandaag+structuur_h1+verzwakking_m15": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "SELL|breuk_h1+niveau_vandaag+structuur_h1": {
+   "n": 35,
+   "gem_r": 0.1825,
+   "t": 0.72
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 33,
+   "gem_r": -0.0175,
+   "t": -0.07
+  },
+  "SELL|beweging_mee+breuk_m15+structuur_h1+sweep_h1": {
+   "n": 24,
+   "gem_r": 0.2325,
+   "t": 0.75
+  },
+  "SELL|breuk_h1+sweep_h1+verzwakking_m15": {
+   "n": 7,
+   "gem_r": -0.1604,
+   "t": -0.29
+  },
+  "SELL|breuk_h1+breuk_m15+sweep_m15": {
+   "n": 7,
+   "gem_r": 1.9825,
+   "t": 441923097447697.75
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+structuur_h1": {
+   "n": 5,
+   "gem_r": 0.1825,
+   "t": 0.25
+  },
+  "SELL|breuk_h1+niveau_vandaag+niveau_vorige_dag": {
+   "n": 20,
+   "gem_r": -0.4175,
+   "t": -1.52
+  },
+  "SELL|breuk_m15+niveau_vandaag+sweep_m15": {
+   "n": 20,
+   "gem_r": 0.0325,
+   "t": 0.1
+  },
+  "SELL|breuk_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|breuk_h1+breuk_m15+sweep_h1": {
+   "n": 38,
+   "gem_r": 0.128,
+   "t": 0.54
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag": {
+   "n": 14,
+   "gem_r": -0.589,
+   "t": -2.02
+  },
+  "SELL|breuk_m15+niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 40,
+   "gem_r": 0.3075,
+   "t": 1.32
+  },
+  "SELL|beweging_mee+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 5,
+   "gem_r": 0.7825,
+   "t": 1.06
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+sweep_m15": {
+   "n": 6,
+   "gem_r": -1.0175,
+   "t": -102464186882135.47
+  },
+  "SELL|niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 14,
+   "gem_r": -0.1604,
+   "t": -0.43
+  },
+  "SELL|beweging_mee+breuk_h1+breuk_m15+structuur_h1+sweep_h1": {
+   "n": 6,
+   "gem_r": -0.0175,
+   "t": -0.03
+  },
+  "SELL|breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -45825668537134.34
+  },
+  "SELL|breuk_h1+niveau_vandaag+niveau_vorige_dag+verzwakking_m15": {
+   "n": 5,
+   "gem_r": 0.1825,
+   "t": 0.25
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_mee+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "SELL|breuk_h1+breuk_m15+structuur_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 7,
+   "gem_r": 0.2682,
+   "t": 0.44
+  },
+  "SELL|beweging_mee+breuk_h1+breuk_m15+sweep_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+verzwakking_h1": {
+   "n": 40,
+   "gem_r": -0.6895,
+   "t": -4.74
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag": {
+   "n": 4,
+   "gem_r": -0.7429,
+   "t": -2.71
+  },
+  "SELL|beweging_overstrekt+sweep_h1+sweep_m15": {
+   "n": 13,
+   "gem_r": -0.0945,
+   "t": -0.24
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 12,
+   "gem_r": 0.7325,
+   "t": 1.64
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 3,
+   "gem_r": 0.9825,
+   "t": 0.98
+  },
+  "SELL|beweging_mee+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 5,
+   "gem_r": 0.7825,
+   "t": 1.06
+  },
+  "SELL|beweging_mee+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+breuk_m15+sweep_h1": {
+   "n": 14,
+   "gem_r": 0.0539,
+   "t": 0.14
+  },
+  "SELL|beweging_overstrekt+breuk_m15+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+verzwakking_m15": {
+   "n": 28,
+   "gem_r": 0.2682,
+   "t": 0.94
+  },
+  "SELL|beweging_mee+breuk_h1+sweep_m15+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_overstrekt+breuk_h1+breuk_m15+sweep_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -45825668537134.34
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+structuur_h1": {
+   "n": 28,
+   "gem_r": 0.3753,
+   "t": 1.3
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag": {
+   "n": 11,
+   "gem_r": -0.4721,
+   "t": -1.29
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|beweging_overstrekt+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vorige_dag+sweep_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|beweging_overstrekt+breuk_h1+breuk_m15+niveau_vorige_dag+sweep_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vorige_dag+verzwakking_m15": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "SELL|beweging_overstrekt+breuk_h1+verzwakking_m15": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "SELL|beweging_overstrekt+breuk_m15+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+verzwakking_h1+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|breuk_h1+niveau_vandaag+sweep_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|breuk_h1+niveau_vandaag+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 5,
+   "gem_r": -1.0175,
+   "t": -93541254198244.05
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "SELL|beweging_overstrekt+niveau_vorige_dag+structuur_h1+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+verzwakking_h1": {
+   "n": 57,
+   "gem_r": -0.1007,
+   "t": -0.55
+  },
+  "SELL|breuk_h1+breuk_m15+niveau_vorige_dag": {
+   "n": 25,
+   "gem_r": -0.0575,
+   "t": -0.2
+  },
+  "SELL|beweging_mee+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 6,
+   "gem_r": -0.5175,
+   "t": -1.04
+  },
+  "SELL|breuk_h1+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": -68738073194086.09
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+sweep_m15": {
+   "n": 4,
+   "gem_r": 0.4825,
+   "t": 0.56
+  },
+  "SELL|breuk_h1+breuk_m15+niveau_vorige_dag+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+breuk_m15+niveau_vandaag+structuur_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -45825668537134.34
+  },
+  "SELL|breuk_h1+breuk_m15+structuur_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vandaag": {
+   "n": 24,
+   "gem_r": 0.664,
+   "t": 2.19
+  },
+  "SELL|breuk_h1+breuk_m15+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 15,
+   "gem_r": -0.0175,
+   "t": -0.05
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+structuur_h1+sweep_m15": {
+   "n": 6,
+   "gem_r": 0.4825,
+   "t": 0.72
+  },
+  "SELL|beweging_overstrekt+breuk_m15+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "SELL|beweging_overstrekt+breuk_m15+structuur_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+verzwakking_h1": {
+   "n": 8,
+   "gem_r": -0.2675,
+   "t": -0.54
+  },
+  "SELL|breuk_h1+niveau_vandaag+sweep_m15": {
+   "n": 14,
+   "gem_r": -0.589,
+   "t": -2.02
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+verzwakking_h1": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 6,
+   "gem_r": -0.5175,
+   "t": -1.04
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vorige_dag+structuur_h1": {
+   "n": 5,
+   "gem_r": -1.0175,
+   "t": -114564171342834.34
+  },
+  "SELL|breuk_m15+niveau_vandaag+sweep_m15+verzwakking_h1": {
+   "n": 11,
+   "gem_r": 0.6188,
+   "t": 1.31
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+sweep_h1+sweep_m15": {
+   "n": 11,
+   "gem_r": 0.6188,
+   "t": 1.31
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+structuur_h1": {
+   "n": 5,
+   "gem_r": 0.1825,
+   "t": 0.25
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+sweep_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+breuk_m15+sweep_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": -68738073194087.08
+  },
+  "SELL|beweging_mee+breuk_h1+breuk_m15+niveau_vorige_dag": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|breuk_m15+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 6,
+   "gem_r": 0.3389,
+   "t": 0.55
+  },
+  "SELL|beweging_mee+breuk_m15+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 3,
+   "gem_r": 0.9825,
+   "t": 0.98
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|breuk_h1+niveau_vorige_dag+structuur_h1": {
+   "n": 7,
+   "gem_r": -0.1604,
+   "t": -0.29
+  },
+  "SELL|breuk_h1+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -45825668537134.34
+  },
+  "SELL|breuk_m15+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 8,
+   "gem_r": 0.1075,
+   "t": 0.2
+  },
+  "SELL|breuk_m15+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 3,
+   "gem_r": 0.2473,
+   "t": 0.28
+  },
+  "SELL|breuk_h1+breuk_m15+niveau_vorige_dag+sweep_h1": {
+   "n": 3,
+   "gem_r": 0.9825,
+   "t": 0.98
+  },
+  "SELL|beweging_mee+breuk_h1+breuk_m15+niveau_vandaag": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 3,
+   "gem_r": -1.0175,
+   "t": -68738073194087.08
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vorige_dag+sweep_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vandaag+verzwakking_m15": {
+   "n": 7,
+   "gem_r": 0.4713,
+   "t": 0.83
+  },
+  "SELL|beweging_overstrekt+breuk_m15+structuur_h1+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vandaag+sweep_h1": {
+   "n": 14,
+   "gem_r": 0.2682,
+   "t": 0.65
+  },
+  "SELL|breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_h1": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vorige_dag+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+structuur_h1+sweep_h1+sweep_m15+verzwakking_m15": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_overstrekt+breuk_h1+sweep_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_m15": {
+   "n": 6,
+   "gem_r": -0.5175,
+   "t": -1.04
+  },
+  "SELL|breuk_m15+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "SELL|breuk_m15+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+breuk_m15+niveau_vandaag": {
+   "n": 18,
+   "gem_r": -0.1842,
+   "t": -0.57
+  },
+  "SELL|breuk_h1+niveau_vandaag+sweep_m15+verzwakking_m15": {
+   "n": 10,
+   "gem_r": -0.4175,
+   "t": -1.04
+  },
+  "SELL|beweging_overstrekt+breuk_h1+breuk_m15+sweep_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_h1": {
+   "n": 5,
+   "gem_r": -0.4175,
+   "t": -0.7
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+structuur_h1+verzwakking_h1": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 8,
+   "gem_r": 0.4825,
+   "t": 0.85
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vorige_dag+structuur_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": -45825668537134.34
+  },
+  "SELL|beweging_mee+breuk_h1+structuur_h1+sweep_m15+verzwakking_m15": {
+   "n": 4,
+   "gem_r": -0.2675,
+   "t": -0.36
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+sweep_m15": {
+   "n": 3,
+   "gem_r": -0.0175,
+   "t": -0.02
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+sweep_h1+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+breuk_m15+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vandaag+structuur_h1+verzwakking_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1+verzwakking_h1": {
+   "n": 11,
+   "gem_r": -0.7448,
+   "t": -2.73
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+structuur_h1+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 4,
+   "gem_r": 0.0053,
+   "t": 0.01
+  },
+  "SELL|beweging_mee+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+niveau_vandaag+niveau_vorige_dag+structuur_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+structuur_h1+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+breuk_m15+niveau_vorige_dag+structuur_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+sweep_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vorige_dag+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+niveau_vandaag+structuur_h1+sweep_h1+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+structuur_h1+sweep_h1+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vandaag+niveau_vorige_dag+structuur_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vandaag+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_h1+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_h1+breuk_m15+niveau_vandaag+sweep_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 3,
+   "gem_r": 0.9825,
+   "t": 0.98
+  },
+  "SELL|breuk_h1+niveau_vorige_dag+sweep_h1+verzwakking_m15": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_h1+niveau_vandaag+structuur_h1+sweep_m15": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vandaag+structuur_h1+sweep_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|breuk_m15+niveau_vandaag+niveau_vorige_dag+sweep_m15+verzwakking_h1": {
+   "n": 2,
+   "gem_r": 0.4825,
+   "t": 0.32
+  },
+  "SELL|breuk_m15+niveau_vandaag+sweep_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_mee+breuk_m15+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": -1.0175,
+   "t": 0.0
+  },
+  "SELL|beweging_overstrekt+breuk_m15+niveau_vorige_dag+structuur_h1+sweep_m15+verzwakking_h1": {
+   "n": 1,
+   "gem_r": 1.9825,
+   "t": 0.0
+  }
+ }
+}

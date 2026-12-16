@@ -65,6 +65,9 @@ R4 at least 30 minutes between two AI entries;
 R5 spread at most 0.50 USD;
 R6 after -3 R of realised AI result today (UTC day): no new entries until tomorrow;
 R7 no position AGAINST your own open AI positions (first close them with SLUIT if you changed your mind);
+R8 historical check: "historie_situatie" shows how EXACTLY this situation (direction + types of kansen) did in
+2003-2019 (n trades, gem_r = average R after costs, t). Prefer the side that history supports; the code may block an
+entry whose situation has no historical support (depending on the tested filter mode);
 plus the existing ones: 60 min cooldown after a stop, a direction closes 4 h after 3 stops in a row, no entries
 around high-impact news, risk per position and in total capped by the code. Work WITHIN these rules: propose an
 entry only when they are met, otherwise NIETS (still fill voorkeur + scores, every hour is measured).
@@ -390,6 +393,18 @@ class AITrader:
             return f"R5 (spread {sp})"
         if self.ai_r_today(now) <= -abs(r["dagstop_r"]):
             return f"R6 (dagstop {-abs(r['dagstop_r'])} R)"
+        # R8 historische situatietoets (eigenaar 16-12; research/prereg_ronde24_situatiefilter.md). Modus volgt de
+        # ongeziene toets 2020-2024: F1/F2 = filter, 'informatief' = alleen tonen.
+        mode = str(r.get("historisch_filter", "informatief"))
+        try:
+            from strategy.situatiefilter import verdict
+            ok, info = verdict(side, p.get("kansen") or {}, mode)
+        except Exception:
+            ok, info = True, {}
+        p["historisch"] = info
+        if not ok:
+            g = info.get("gem_r")
+            return f"R8 (historisch {info.get('situatie', '?')}: n {info.get('n', 0)}, gem {g if g is not None else '—'} R)"
         return None
 
     def ai_r_today(self, now) -> float:
@@ -479,7 +494,7 @@ class AITrader:
                     "actie", "voorkeur", "sl_afstand_usd", "tp_afstand_usd", "vertrouwen")}))
             with self._lock:
                 kn = snapshot.get("kansen") or {}
-                self.pending = {**d, "ts": now, "prijs": price, "kansen_n": {"BUY": len(kn.get("koop") or []),
+                self.pending = {**d, "ts": now, "prijs": price, "kansen": kn, "kansen_n": {"BUY": len(kn.get("koop") or []),
                                 "SELL": len(kn.get("verkoop") or [])}, "spread": snapshot.get("spread"), "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),
                                 "voorstel": proposal(raw, price), "werkboek": self.learner.active()[0],
                                 "aanleiding": getattr(self, "_pending_reason", "uur"),
@@ -555,6 +570,9 @@ class AITrader:
         if abs(e - p["prijs"]) > 0.25 * p["sl"]:
             self._record(p, "koers weggelopen")
             return Signal(HOLD, "AI: koers te ver weggelopen", bar.open_utc, meta={"leg": "AI"})
+        h = p.get("historisch") or {}
+        if h.get("n"):
+            p["reden"] = f"{p.get('reden', '')} [historisch: n {h['n']}, gem {h.get('gem_r')} R]"
         self._record(p, "instap")
         reason = f"AI (ONBEWEZEN, vertrouwen {p['vertrouwen']:.2f}): {p.get('reden', '')}"
         if p["actie"] == BUY:
@@ -725,6 +743,11 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
         except Exception:
             log.warning("AI-marktbeeld: live-trend niet beschikbaar", exc_info=True)
     snap["kansen"] = opportunities(snap.get("marktstructuur") or {}, snap.get("niveaus") or {}, snap.get("beweging") or {})
+    try:   # eigenaar 16-12: hoe deed precies deze situatie het historisch (2003-2019, stop 0,5% doel 2x, na kosten)?
+        from strategy.situatiefilter import lookup
+        snap["historie_situatie"] = {sd: lookup(sd, snap["kansen"]) for sd in ("BUY", "SELL")}
+    except Exception:
+        log.warning("AI-marktbeeld: situatietabel niet beschikbaar", exc_info=True)
     rows = db.conn.execute("SELECT ts_utc, actie, reden, status FROM ai_decisions WHERE actie IN ('BUY','SELL') "
                            "ORDER BY id DESC LIMIT 5").fetchall()
     snap["jouw_laatste_instappen"] = [{"tijd": r[0][:16], "actie": r[1], "status": r[3]} for r in rows]

@@ -1,0 +1,47 @@
+{
+ "vereiste_t_teller": 3.71,
+ "situaties_in_tabel": 1126,
+ "met_n200": 295,
+ "zonder_filter_test": {
+  "n": 2112,
+  "gem_r": -0.0561,
+  "t": -1.84
+ },
+ "F1": {
+  "ontwikkeling_2003_2019": {
+   "n": 5246,
+   "gem_r": 0.0651,
+   "t": 3.27
+  },
+  "test_2020_2024": {
+   "n": 1353,
+   "gem_r": 0.0399,
+   "t": 1.02
+  },
+  "zilver_2020_2024_bruto": {
+   "n": 3365,
+   "gem_r": -0.0243,
+   "t": -1.0
+  },
+  "geslaagd": false
+ },
+ "F2": {
+  "ontwikkeling_2003_2019": {
+   "n": 8519,
+   "gem_r": -0.0218,
+   "t": -1.43
+  },
+  "test_2020_2024": {
+   "n": 2057,
+   "gem_r": -0.0768,
+   "t": -2.5
+  },
+  "zilver_2020_2024_bruto": {
+   "n": 7647,
+   "gem_r": -0.0104,
+   "t": -0.65
+  },
+  "geslaagd": false
+ },
+ "actief": "informatief"
+}

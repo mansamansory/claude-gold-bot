@@ -1,5 +1,5 @@
 {
- "totaal": 240,
+ "totaal": 242,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -188,6 +188,13 @@
    "aantal": 2,
    "datum": "2026-12-16",
    "totaal_na": 240,
+   "vereiste_t": 3.71
+  },
+  {
+   "ronde": "ronde24_situatiefilter",
+   "aantal": 2,
+   "datum": "2026-12-16",
+   "totaal_na": 242,
    "vereiste_t": 3.71
   }
  ]

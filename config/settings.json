@@ -233,7 +233,8 @@
       "min_minuten_tussen": 30,
       "max_spread_usd": 0.5,
       "dagstop_r": 3.0,
-      "geen_tegenpositie": true
+      "geen_tegenpositie": true,
+      "historisch_filter": "informatief"
     },
     "_min_stop": "Besluit eigenaar 15-12-2026: AI minder en langer handelen (ronde 19: kort handelen betaalt vooral kosten). klein→middel, 60 min pauze na een AI-verlies.",
     "risico_per_positie_pct": 0.6,
