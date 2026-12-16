@@ -400,7 +400,12 @@ class AITrader:
         if r.get("aan") is False:            # alleen voor tests van andere onderdelen; op de pc staat het aan
             return None
         side = p["actie"]
-        broken = self.score_rules(p, side, p.get("koop_score"), p.get("verkoop_score"), r)
+        # 16-12 fout gevonden: validate() liet koop_score/verkoop_score weg → R1 blokkeerde ELKE gewone AI-instap.
+        # De scores staan (onveranderd uit het antwoord) in p["scores"]; val terug op losse velden (tests/oud formaat).
+        sc = p.get("scores") or {}
+        kb = sc.get("BUY", p.get("koop_score"))
+        vb = sc.get("SELL", p.get("verkoop_score"))
+        broken = self.score_rules(p, side, kb, vb, r)
         if broken:
             return broken
         if sum(1 for x in positions if getattr(x, "side", None) == side) >= r["max_per_richting"]:

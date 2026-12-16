@@ -177,3 +177,26 @@ class RulebookTest(unittest.TestCase):
         self.db._x("INSERT INTO trades(ticket, side, price_open, price_close, close_utc) VALUES(?,?,?,?,?)",
                    (7, "BUY", 4000.0, 3990.0, iso(T0)))
         self.assertAlmostEqual(self.ai.ai_r_today(T0 + timedelta(hours=1)), -1.0)
+
+
+class ScoresSurviveValidateTest(unittest.TestCase):
+    """16-12: hele keten antwoord → validate → pending → regelboek; de scores mogen onderweg niet verdwijnen."""
+
+    def test_full_chain_entry_possible(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        db = Database(Path(tmp.name) / "t.sqlite")
+        reply = {"actie": "SELL", "voorkeur": "SELL", "koop_score": 0.2, "koop_reden": "-", "verkoop_score": 0.8,
+                 "verkoop_reden": "breuk", "stop": "middel", "doel_x": 2, "vertrouwen": 0.8, "reden": "x",
+                 "daghandel": "NIETS"}
+        ai = AITrader({"enabled": True, "provider": "anthropic", "max_posities": 10, "max_per_dag": 0,
+                       "afkoelen_minuten": 0}, db, FakeTG(), "sk", post=lambda b: resp(reply))
+        ensure_schema(db.conn)
+        ai.ask_async(T0, {"prijs": {"mid": 4000.0}, "kansen": {"koop": [], "verkoop": ["h1: choch neer (breuk omlaag)"]},
+                          "spread": 0.2})
+        for _ in range(200):
+            if not ai._busy:
+                break
+            time.sleep(0.01)
+        sig = ai.evaluate([Bar(T0, 4000.0)], None)
+        self.assertEqual(sig.action, "SELL", sig.reason)
