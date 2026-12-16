@@ -387,10 +387,14 @@ def api_equity(src, days: int = 30) -> list[dict]:
         deals = src.deal_history(days)
     except Exception:
         return []
-    cum, out = 0.0, []
-    for t, pnl in deals:
+    cum, out, last = 0.0, [], None
+    for t, pnl in sorted(deals, key=lambda d: d[0]):
         cum += pnl
-        out.append({"time": nl_ts(t), "value": round(cum, 2)})
+        ts = nl_ts(t)
+        if last is not None and ts <= last:            # grafiek eist oplopende, unieke tijden (anders 'Value is null')
+            ts = last + 1
+        last = ts
+        out.append({"time": ts, "value": round(cum, 2)})
     return out
 
 

@@ -1555,3 +1555,4 @@ Tests 223 OK.
 - Schaduwmeting sinds reset: afkoelen na stop +8,7R (16 voorstellen tegengehouden) → `afkoelen_minuten` 0; 'richting dicht' SELL +20,8R (14) → `rem_richting_uren` 4 → 1.
 - Ongewijzigd: max 10 AI-posities (−13,2R tegengehouden = nuttig), R1–R8, dagstop 3R, risico. R1-blokkades waren de scores-fout (al hersteld 16:21).
 - 16-12 17:15: VERSION 1.5.0 (AI-aantekeningen dashboard + MT5, minder blokkades); deelpakket gebouwd via BUILD_PAKKET op de pc.
+- 16-12 17:30: HERSTEL 'app werkt niet meer': JS-syntaxfout in mobile.html (ontbrekende ')' bij .join in AIDAG-regel van de agent, mee uitgerold 16:21) → telefoonpagina laadde niet. Plus equity-minigrafiek: ongesorteerde/dubbele tijden → 'Value is null'. Test tests/test_html_syntax.py (node --check op alle pagina-scripts).

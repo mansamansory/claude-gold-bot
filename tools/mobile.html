@@ -365,7 +365,7 @@ function renderBot(bi) {
   const rg = bi.regime || {}, pr = r => r ? `<span class="pill ${r.stand === "BULLISH" ? "ok" : r.stand === "BEARISH" ? "bad" : ""}">${esc(r.stand)}</span> <span class="note">sinds ${esc(r.sinds)}</span>` : "—";
   el("b-h1").innerHTML = pr(rg.H1); el("b-d1").innerHTML = pr(rg.D1);
   const rem = bi.rem || {};
-  el("b-legs").innerHTML = ["G1", "W3", "R", "AI"].map(k => `<div class="leg"><b>${k}</b><small class="${rem[k] ? "sell" : "buy"}">${rem[k] ? "REM" : "actief"}</small></div>`).join(""
+  el("b-legs").innerHTML = ["G1", "W3", "R", "AI"].map(k => `<div class="leg"><b>${k}</b><small class="${rem[k] ? "sell" : "buy"}">${rem[k] ? "REM" : "actief"}</small></div>`).join("")
     + (bi.dag && bi.dag.aan ? `<div class="leg"><b>DAG</b><small class="${bi.dag.geblokkeerd ? "sell" : "buy"}">${bi.dag.geblokkeerd ? "GEBLOKKEERD" : "actief"} · ${bi.dag.sinds_vrijgave_eur >= 0 ? "+" : ""}€${Number(bi.dag.sinds_vrijgave_eur).toFixed(0)}</small></div>` : "")
     + (bi.aidag && bi.aidag.aan ? `<div class="leg"><b>AIDAG</b><small class="${bi.aidag.geblokkeerd ? "sell" : "buy"}">${bi.aidag.geblokkeerd ? "GEBLOKKEERD" : "actief"} · ${bi.aidag.sinds_vrijgave_eur >= 0 ? "+" : ""}€${Number(bi.aidag.sinds_vrijgave_eur).toFixed(0)}</small></div>` : "");
   const ai = bi.ai || {}, l = ai.laatste, m = ai.metingen || {};
