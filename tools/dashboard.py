@@ -583,6 +583,37 @@ def ai_notes(c, n: int = 8):
     return notes, plan
 
 
+def api_meldingen(c, now: datetime | None = None, hours: int = 6, venster_min: int = 15, n: int = 8) -> list[dict]:
+    """Instapmeldingen voor de telefoon/dashboard (eigenaar 16-12 18:06): elke ECHT geopende bot-positie (alle tactieken)
+    met richting, instapzone, SL, TP, geldigheidsvenster en de actuele trend. Alles demo en ONBEWEZEN."""
+    now = now or datetime.now(timezone.utc)
+    try:
+        rows = c.execute("SELECT client_id, ts_utc, side, sl, tp, COALESCE(filled_price, price) FROM orders "
+                         "WHERE status='FILLED' AND ts_utc>=? ORDER BY ts_utc DESC LIMIT ?",
+                         ((now - timedelta(hours=hours)).isoformat(), n)).fetchall()
+    except sqlite3.Error:
+        return []
+    tr = live_trend(c) or {}
+    kort, mid = tr.get("kort") or "—", tr.get("middellang") or "—"
+    out = []
+    for cid, ts, side, sl, tp, px in rows:
+        t = parse_utc(ts)
+        if not t or not px or not sl:
+            continue
+        poot = (cid or "").split("-")[1] if (cid or "").count("-") >= 2 else "bot"
+        stop = abs(px - sl)
+        band = round(0.25 * stop, 2)
+        lo, hi = (px - band, px) if side == "BUY" else (px, px + band)
+        tot = t + timedelta(minutes=venster_min)
+        tegen = (side == "BUY" and mid == "NEER") or (side == "SELL" and mid == "OP")
+        out.append({"id": cid, "tijd": to_nl(t).strftime("%H:%M"), "geldig_tot": to_nl(tot).strftime("%H:%M"),
+                    "geldig": now < tot, "richting": side, "poot": poot, "instap": round(px, 2),
+                    "zone": [round(lo, 2), round(hi, 2)], "sl": round(sl, 2), "tp": round(tp, 2) if tp else None,
+                    "rr": round(abs(tp - px) / stop, 1) if tp and stop else None, "trend_kort": kort,
+                    "trend_middellang": mid, "tegen_trend": tegen, "label": "ONBEWEZEN · demo"})
+    return out
+
+
 def live_trend(c) -> dict | None:
     """Actuele trend uit de engine (elke tick, ms), met NL-tijd voor de laatste tick."""
     try:
@@ -627,6 +658,7 @@ def api_status(db_path: Path, src) -> dict:
             st["bot"] = bot_info(db_path, c)
             st["live_trend"] = live_trend(c)
             st["ai_notities"], st["ai_plan"] = ai_notes(c)
+            st["meldingen"] = api_meldingen(c)
             try:
                 row = c.execute("SELECT value FROM state WHERE key='arena_status'").fetchone()
                 st["arena"] = json.loads(row[0]) if row else None
@@ -840,6 +872,9 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                 if u.path == "/api/markers":
                     return self._send(200, json.dumps(api_markers(db_path, tf, None) + api_journal(db_path, tf)),
                                       "application/json")
+                if u.path == "/static/meldingen.js":
+                    return self._send(200, (Path(__file__).resolve().parent / "meldingen.js").read_text(encoding="utf-8"),
+                                      "application/javascript")
                 if u.path == "/static/lwc.js" and LWC_LOCAL.exists():
                     b = LWC_LOCAL.read_bytes()
                     self.send_response(200)

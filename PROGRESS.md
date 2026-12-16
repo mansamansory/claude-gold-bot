@@ -1558,3 +1558,9 @@ Tests 223 OK.
 - 16-12 17:30: HERSTEL 'app werkt niet meer': JS-syntaxfout in mobile.html (ontbrekende ')' bij .join in AIDAG-regel van de agent, mee uitgerold 16:21) → telefoonpagina laadde niet. Plus equity-minigrafiek: ongesorteerde/dubbele tijden → 'Value is null'. Test tests/test_html_syntax.py (node --check op alle pagina-scripts).
 - 16-12 17:40: Ronde 26 arena-kandidaat speler 51 (k1<−0,1 → SELL, stop 0,3 %, 1×, 30 min): historisch NIET geslaagd
   (−0,03 R/trade, t ≈ −18 à −22 in dev/val/test; gelijk aan 'altijd SELL'). Arena-winst = de daling van 15/16-12. Niet in gebruik.
+
+### 16-12-2026 18:06 — Instapmeldingen in app en dashboard (eigenaar)
+- api_meldingen: elke ECHT geopende bot-positie (alle poten) → richting, instapzone (instap ± 0,25×stop in ongunstige richting),
+  SL, TP, venster 15 min, trend kort/middellang, waarschuwing 'tegen trend', label ONBEWEZEN · demo. In /api/status.
+- tools/meldingen.js (beide pagina's): banner + geluid + trilling + systeemmelding (alleen op https/localhost).
+- Vergrendeld scherm via de app vraagt Web Push: https (Tailscale Serve) + geïnstalleerde web-app + extra pakketten → voorgesteld als stap 2.

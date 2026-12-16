@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CODE_DIRS = ("core", "mt5", "mql5", "risk", "strategy", "telegram", "news", "crypto", "ai", "models")
 DATA_FILES = ("data/__init__.py", "data/db.py")
 TOOLS = ("__init__.py", "app.py", "launcher.py", "setup_core.py", "setup_wizard.py", "check_mt5_login.py", "updater.py",
-         "dashboard.py", "dashboard_auth.py", "dashboard.html", "mobile.html", "hub.py", "watchdog.py", "cgb.ico",
+         "dashboard.py", "dashboard_auth.py", "dashboard.html", "mobile.html", "meldingen.js", "hub.py", "watchdog.py", "cgb.ico",
          "telegram_setup.py", "check_connection.py", "reset_safety.py")
 ROOT_FILES = ("main.py", "requirements.txt", "VERSION", "DEELNEMEN.md", "HANDLEIDING.md",
               "INSTALL_OLLAMA.bat")   # AI optioneel: de installatiehulp/waakhond start dit alleen als de deelnemer kiest

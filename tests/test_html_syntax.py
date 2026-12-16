@@ -37,3 +37,38 @@ class EquityCurveOrderTest(unittest.TestCase):
         times = [p["time"] for p in out]
         self.assertEqual(times, sorted(set(times)))
         self.assertEqual(out[-1]["value"], 8.0)
+
+
+class MeldingenTest(unittest.TestCase):
+    """Eigenaar 16-12 18:06: instapmeldingen met richting, zone, SL, TP, venster en trend."""
+
+    def test_api_meldingen(self):
+        import json
+        import sqlite3
+        from datetime import datetime, timedelta, timezone
+        from tools.dashboard import api_meldingen
+        c = sqlite3.connect(":memory:")
+        c.execute("CREATE TABLE orders(client_id TEXT, ts_utc TEXT, side TEXT, volume REAL, sl REAL, tp REAL, status TEXT,"
+                  " ticket INT, price REAL, filled_price REAL)")
+        c.execute("CREATE TABLE state(key TEXT, value TEXT)")
+        c.execute("INSERT INTO state VALUES('live_trend', ?)", (json.dumps({"kort": "NEER", "middellang": "OP", "laatste_tick_utc": "2026-12-16T17:00:00+00:00"}),))
+        now = datetime(2026, 12, 16, 17, 0, tzinfo=timezone.utc)
+        c.execute("INSERT INTO orders VALUES('CGB-AI-ab12', ?, 'SELL', 0.02, 3620, 3580, 'FILLED', 1, 3600, 3600)",
+                  ((now - timedelta(minutes=5)).isoformat(),))
+        c.execute("INSERT INTO orders VALUES('CGB-G1-cd34', ?, 'BUY', 0.02, 3580, 3640, 'FILLED', 2, 3600, 3600)",
+                  ((now - timedelta(minutes=40)).isoformat(),))
+        c.execute("INSERT INTO orders VALUES('CGB-AI-xx', ?, 'BUY', 0.02, 3580, 3640, 'REJECTED', 0, 0, NULL)",
+                  (now.isoformat(),))
+        ms = api_meldingen(c, now)
+        self.assertEqual([m["id"] for m in ms], ["CGB-AI-ab12", "CGB-G1-cd34"])
+        a, g = ms
+        self.assertEqual((a["poot"], a["richting"], a["zone"], a["sl"], a["tp"], a["rr"]), ("AI", "SELL", [3600, 3605], 3620, 3580, 1.0))
+        self.assertEqual((a["tijd"], a["geldig_tot"], a["geldig"], a["tegen_trend"]), ("17:55", "18:10", True, True))
+        self.assertFalse(g["geldig"])
+        self.assertEqual(g["zone"], [3595.0, 3600.0])
+        self.assertIn("ONBEWEZEN", a["label"])
+
+    @unittest.skipUnless(shutil.which("node"), "node niet beschikbaar")
+    def test_js_syntax(self):
+        r = subprocess.run(["node", "--check", str(ROOT / "tools" / "meldingen.js")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)

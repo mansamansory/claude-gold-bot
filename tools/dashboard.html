@@ -195,6 +195,7 @@
     <div class="row"><span>Lotgrootte</span><span><b class="num" id="lot">—</b></span></div>
     <div class="empty" id="lotnote">1 lot goud = 100 oz.</div>
   </div></div>
+  <div class="card"><div class="hd"><h2>Instapmeldingen</h2><div class="sp"><button id="cgb-meldknop" onclick="Meldingen.enable()">🔔 Meldingen aanzetten</button></div></div><div class="bd" id="cgb-meldlijst"><div class="empty">Laden…</div></div></div>
   <div class="card"><div class="hd"><h2>AI-aantekeningen</h2><div class="sp"><span class="tag">paars in de grafiek</span></div></div><div class="bd" id="ainotes"><div class="empty">Nog geen aantekeningen.</div></div></div>
   <div class="card"><div class="hd"><h2>Winst &amp; verlies sinds start</h2></div><div class="bd">
     <div class="row"><span><select id="res-f" style="background:#1b2028;color:inherit;border:1px solid #2a313b;border-radius:6px;padding:3px 6px"><option value="alles">Alle trades</option><option value="bot">Alleen de bot</option></select></span><span id="res-tot">—</span></div>
@@ -212,6 +213,7 @@
 </section>
 <div class="foot">Alleen lezen — dit dashboard plaatst geen orders en wijzigt geen instellingen. Tijden in NL-tijd. <span class="err" id="err"></span></div>
 
+<script src="/static/meldingen.js"></script>
 <script src="/static/lwc.js"></script>
 <script>if (!window.LightweightCharts) document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>');</script>
 <script>
@@ -369,6 +371,7 @@ async function load() {
     G = s;
     try { renderLive(s.live_trend); } catch (e) {}
     try { renderArena(s.arena); } catch (e) {}
+    try { window.Meldingen && Meldingen.update(s); } catch (e) {}
     const sessData = (c && c.sessies) || []; c = (c && c.candles) || [];
     series.setData(c); mergeLast(c); sess.setData(on("sessies") ? sessData : []);
     if (Array.isArray(m) && c.length) { allMarkers = m.filter(x => x.time >= c[0].time && on(x.kind)).map(({kind, ...x}) => x); applyMarkers(); }
