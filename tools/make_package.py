@@ -26,16 +26,22 @@ DATA_FILES = ("data/__init__.py", "data/db.py")
 TOOLS = ("__init__.py", "app.py", "launcher.py", "setup_core.py", "setup_wizard.py", "check_mt5_login.py", "updater.py",
          "dashboard.py", "dashboard_auth.py", "dashboard.html", "mobile.html", "hub.py", "watchdog.py", "cgb.ico",
          "telegram_setup.py", "check_connection.py", "reset_safety.py")
-ROOT_FILES = ("main.py", "requirements.txt", "VERSION", "DEELNEMEN.md", "HANDLEIDING.md")
+ROOT_FILES = ("main.py", "requirements.txt", "VERSION", "DEELNEMEN.md", "HANDLEIDING.md",
+              "INSTALL_OLLAMA.bat")   # AI optioneel: de installatiehulp/waakhond start dit alleen als de deelnemer kiest
 SECRET_PATTERNS = (re.compile(rb"\d{6,12}:[A-Za-z0-9_-]{30,}"), re.compile(rb"MT5_PASSWORD=[^\s#]{3,}"),
                    re.compile(rb"TELEGRAM_TOKEN=[^\s#]{10,}"))
 LEESMIJ = """CLAUDE GOLD BOT {versie} — gedeeld door de beheerder, NIET COMMERCIEEL
 
-Installeren
-1. Pak deze zip uit naar C:\\Claude-Gold-Bot (precies deze map).
-2. Installeer MetaTrader 5 van je broker en open een DEMO-account (nepgeld).
-3. Dubbelklik 'Claude Gold Bot.exe'. De installatiehulp leidt je door MT5, Telegram en deelnemen.
+Installeren (3 klikken)
+1. Pak deze zip uit naar C:\\Claude-Gold-Bot (precies deze map) en dubbelklik 'Claude Gold Bot.exe'.
    Windows kan waarschuwen ('Windows heeft uw pc beschermd'): klik Meer info -> Toch uitvoeren.
+2. MetaTrader 5: klik 'MetaTrader 5 downloaden' (officiele pagina), installeer en open het een keer. De hulp vindt
+   MetaTrader zelf. Vul loginnummer, wachtwoord en server van je DEMO-account in en klik 'Test verbinding'.
+   Alleen een demo-account (nepgeld) wordt geaccepteerd.
+3. Telegram is OPTIONEEL: koppel je eigen bot, of klik 'Later instellen'. Zonder Telegram bedien je de bot met de
+   knoppen in de app.
+4. AI-trader is OPTIONEEL: 'Installeren (+-5 GB, eenmalig)' of 'Overslaan'.
+5. 'Opslaan en starten': de bot start en het dashboard opent vanzelf. Desgewenst start de app automatisch met Windows.
 
 Belangrijk
 - De bot handelt automatisch, maar alleen op een DEMO-account. Live handelen is technisch geblokkeerd.
@@ -46,7 +52,7 @@ Belangrijk
 - Updates: de beheerder biedt ze aan; jij kiest zelf of je installeert (knop 'Update' in de app).
 
 Meer uitleg
-- HANDLEIDING.md: starten/stoppen, Telegram-commando's, dashboard, oefenarena, veiligheid, wat te doen als...
+- HANDLEIDING.md: installeren (§0), starten/stoppen, Telegram-commando's, dashboard, oefenarena, veiligheid, wat te doen als...
 - DEELNEMEN.md: resultaten (anoniem) delen met de hoofd-engine - alleen als jij dat wilt.
 """
 
@@ -63,6 +69,9 @@ def template_settings(cfg: dict) -> dict:
     t["risk"].pop("_daglimiet_uit_op_demo", None)
     if "btc_signals" in t:
         t["btc_signals"]["enabled"] = False
+    # AI-trader standaard UIT: de deelnemer kiest zelf in de installatiehulp (Ollama ±5 GB). Zo geeft een verse
+    # installatie zonder Ollama nooit een stroom 'Ollama niet bereikbaar'-meldingen.
+    t["ai_trader"] = {**t.get("ai_trader", {}), "enabled": False}
     t.setdefault("dashboard", {})["remote"] = False
     return t
 

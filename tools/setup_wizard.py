@@ -1,7 +1,12 @@
-"""Installatiehulp (M2): eerste start of 'Instellingen' in de app. tkinter (stdlib), 5 stappen.
+"""Installatiehulp (M2): eerste start of 'Instellingen' in de app. tkinter (stdlib), 5 stappen ('in 3 klikken',
+opdracht eigenaar 16-12-2026):
 
-1 Welkom + voorwaarden (demo, geen advies)  2 MetaTrader 5 (alleen DEMO wordt geaccepteerd)  3 Telegram (eigen bot)
-4 Deelnemen aan de hoofd-engine (standaard UIT)  5 Afronden (waakhond, automatisch starten, bot herstarten)
+1 Welkom + voorwaarden (demo, geen advies)
+2 MetaTrader 5: downloaden, automatisch vinden, inloggen + 'Test verbinding' (alleen DEMO wordt geaccepteerd)
+3 Telegram (OPTIONEEL: 'Later instellen'; bediening kan ook met de knoppen in de app)
+4 AI-trader (OPTIONEEL: Ollama installeren ±5 GB, of overslaan → ai_trader.enabled = false)
+5 Afronden: deelnemen (standaard UIT), waakhond, automatisch starten met Windows; daarna opent het dashboard.
+De controles per stap staan in setup_core.step_error (zonder GUI, getest).
 """
 from __future__ import annotations
 
@@ -27,14 +32,17 @@ class Wizard:
         self.cfg = L.settings()
         self.page = 0
         self.mt5_ok = False
-        self.tg_ok = bool(self.cur.get("TELEGRAM_CHAT_ID"))
+        self.tg_ok = bool(self.cur.get("TELEGRAM_TOKEN") and self.cur.get("TELEGRAM_CHAT_ID"))
+        self.tg_later = False
         root.title("Claude Gold Bot — installatiehulp")
         root.configure(bg=BG)
-        root.geometry("640x560")
-        root.minsize(600, 520)
+        root.geometry("660x600")
+        root.minsize(620, 560)
         self.v = {k: tk.StringVar(value="" if k == "MT5_PASSWORD" else self.cur.get(k, "")) for k in S.SECRET_KEYS}
         if not self.v["MT5_PATH"].get():
             self.v["MT5_PATH"].set(self.cfg.get("broker", {}).get("terminal_path", "") or (S.detect_terminals() or [""])[0])
+        ai_on = bool(self.cfg.get("ai_trader", {}).get("enabled"))
+        self.ai_choice = tk.StringVar(value="installeren" if ai_on else "overslaan")
         d = self.cfg.get("deelnemen", {})
         self.share = tk.BooleanVar(value=bool(d.get("enabled")) and bool(self.cur))
         self.hub = tk.StringVar(value=d.get("hub_url", ""))
@@ -84,23 +92,38 @@ class Wizard:
         for w in self.body.winfo_children():
             w.destroy()
         self.status.set("")
-        titles = ["Welkom", "MetaTrader 5 (demo)", "Telegram", "Deelnemen", "AI-trader (optioneel)", "Afronden"]
+        titles = S.STEPS
         self.step_lbl.config(text=f"Stap {self.page + 1} van {len(titles)} · {titles[self.page]}")
         self.back.config(state="normal" if self.page else "disabled")
-        self.next.config(text="Opslaan en starten" if self.page == 5 else "Volgende →")
+        self.next.config(text="Opslaan en starten" if self.page == S.STEP_AFRONDEN else "Volgende →")
         getattr(self, f"p{self.page}")()
 
     def p0(self):
-        self._text("Welkom! Deze hulp stelt de bot in op jouw pc. Dat duurt ±5 minuten.", bold=True)
+        self._text("Welkom! Deze hulp stelt de bot in op jouw pc in 3 stappen: MetaTrader 5 (verplicht), Telegram "
+                   "(optioneel) en de AI-trader (optioneel).", bold=True)
         self._text("• De bot handelt AUTOMATISCH, maar alleen op een DEMO-account (nepgeld). Live is geblokkeerd.\n"
                    "• Dit is geen beleggingsadvies. Alle strategieën zijn ONBEWEZEN.\n"
                    "• Je wachtwoorden blijven op deze pc (config\\secrets.env) en worden nooit gedeeld.\n"
-                   "• Je hebt nodig: MetaTrader 5 met een demo-account, en de Telegram-app.")
+                   "• Je hebt nodig: een demo-account bij een broker met MetaTrader 5. Telegram is niet verplicht: de bot\n"
+                   "  aan- en uitzetten kan ook met de knoppen in de app.")
         tk.Checkbutton(self.body, text="Ik begrijp dit en gebruik alleen een demo-account", variable=self.agree,
                        bg=PANEL, fg=TXT, selectcolor=BG, activebackground=PANEL, font=FONT).pack(anchor="w", padx=12, pady=14)
 
     def p1(self):
-        self._text("Vul je MetaTrader 5 demo-gegevens in (staan in de welkomstmail van je broker).")
+        found = S.detect_terminals()
+        f0 = tk.Frame(self.body, bg=PANEL)
+        f0.pack(fill="x", padx=16, pady=(10, 0))
+        self._btn(f0, "MetaTrader 5 downloaden", self.download_mt5).pack(side="left")
+        self._btn(f0, "Opnieuw zoeken", self.rescan_mt5).pack(side="left", padx=(6, 0))
+        if found and not self.v["MT5_PATH"].get():
+            self.v["MT5_PATH"].set(found[0])
+        if found:
+            self._text(f"MetaTrader 5 gevonden ✅ ({len(found)}×). Log in met je DEMO-gegevens (staan in de welkomstmail "
+                       "van je broker).", fg=UP)
+        elif self.v["MT5_PATH"].get():
+            self._text("Vul je MetaTrader 5 demo-gegevens in (staan in de welkomstmail van je broker).")
+        else:
+            self._text(S.MT5_HINT, fg=ACC)
         self._field("terminal64.exe", "MT5_PATH", browse=True)
         self._field("Loginnummer", "MT5_LOGIN")
         self._field("Wachtwoord", "MT5_PASSWORD", show="•")
@@ -113,6 +136,19 @@ class Wizard:
         self.mt5_lbl = tk.Label(f, text="✅ getest" if self.mt5_ok else "", bg=PANEL, fg=UP, font=FONT)
         self.mt5_lbl.pack(side="left", padx=10)
 
+    def download_mt5(self):
+        ok = S.open_url(S.MT5_DOWNLOAD_URL)
+        self.status.set("Downloadpagina geopend in je browser. Installeer MetaTrader 5, open het één keer en klik dan "
+                        "'Opnieuw zoeken'." if ok else f"Browser openen mislukt. Ga zelf naar {S.MT5_DOWNLOAD_URL}")
+
+    def rescan_mt5(self):
+        found = S.detect_terminals()
+        if found:
+            self.v["MT5_PATH"].set(found[0])
+            self.status.set(f"Gevonden: {found[0]}")
+        else:
+            self.status.set(S.MT5_HINT)
+
     def p2(self):
         self._text("1. Open Telegram, zoek @BotFather, stuur /newbot en kies een naam. Je krijgt een token.\n"
                    "2. Plak het token hieronder.\n3. Open je nieuwe bot in Telegram en stuur /start.\n"
@@ -121,27 +157,30 @@ class Wizard:
         f = tk.Frame(self.body, bg=PANEL)
         f.pack(fill="x", padx=16, pady=12)
         self._btn(f, "Zoek mijn chat", self.find_tg, primary=True).pack(side="left")
+        self._btn(f, "Later instellen", self.tg_skip).pack(side="right")
         self.tg_lbl = tk.Label(f, text=f"✅ gekoppeld (chat {self.v['TELEGRAM_CHAT_ID'].get()})" if self.tg_ok else "",
                                bg=PANEL, fg=UP, font=FONT)
         self.tg_lbl.pack(side="left", padx=10)
-        self._text("Alleen jouw Telegram-account kan de bot bedienen.", fg=MUT)
+        self._text("Optioneel. Zonder Telegram werkt de bot gewoon; bedienen doe je dan met de knoppen in de app. "
+                   "Alleen jouw Telegram-account kan de bot bedienen. Later koppelen kan via 'Instellingen'.", fg=MUT)
+
+    def tg_skip(self):
+        """'Later instellen': Telegram blijft uit; een half ingevuld token wordt niet bewaard."""
+        if not self.tg_ok:
+            self.v["TELEGRAM_TOKEN"].set("")
+        self.tg_later = not self.tg_ok
+        self.page = S.STEP_AI
+        self.show()
 
     def p3(self):
-        self._text("Wil je je resultaten delen met de hoofd-engine van de beheerder?", bold=True)
-        self._text("Gedeeld worden: trades in R en % (geen bedragen), signalen, leerlus-metingen, trendomslagen, je "
-                   "handmatige trades met notitie en waarschuwingen, onder een anonieme code. NOOIT: wachtwoorden, "
-                   "tokens, accountnummer of saldo. Later aan/uit met /deelnemen in Telegram. Zie DEELNEMEN.md.")
-        tk.Checkbutton(self.body, text="Ja, ik doe mee (kan altijd weer uit)", variable=self.share, bg=PANEL, fg=TXT,
-                       selectcolor=BG, activebackground=PANEL, font=FONT).pack(anchor="w", padx=12, pady=10)
-        self._field("Hub-adres", var=self.hub)
-        self._text("Het hub-adres krijg je van de beheerder (bijv. http://naam-van-zijn-pc:8790). Je moet daarvoor in "
-                   "zijn Tailscale-netwerk zitten.", fg=MUT)
-
-    def p4(self):
-        self._text("AI-trader: een AI beslist elk uur zelf (kopen/verkopen/niets), altijd met stop en binnen de vaste "
-                   "limieten. ONBEWEZEN; resultaten in /bewijs.", bold=True)
-        self._text("GRATIS: installeer het programma Ollama van ollama.com. De bot downloadt het model daarna zelf. "
-                   "Niets invullen nodig.", fg=TXT)
+        self._text("AI-trader (optioneel): een AI beslist elk kwartier zelf (kopen/verkopen/niets), altijd met stop en "
+                   "binnen de vaste limieten. ONBEWEZEN; resultaten in /bewijs.", bold=True)
+        if S.ollama_installed():
+            self._text("Ollama (gratis lokale AI) staat al op deze pc ✅", fg=UP)
+        for val, txt in (("installeren", "Installeren (±5 GB, eenmalig) — gratis, gebeurt op de achtergrond"),
+                         ("overslaan", "Overslaan — de bot handelt dan zonder AI (later aan te zetten)")):
+            tk.Radiobutton(self.body, text=txt, value=val, variable=self.ai_choice, bg=PANEL, fg=TXT, selectcolor=BG,
+                           activebackground=PANEL, font=FONT, anchor="w").pack(anchor="w", padx=12, pady=(8, 0))
         self._text("Optioneel (betaald, slimmer): een Claude API-sleutel van platform.claude.com. Zet daarna in "
                    "settings.json bij ai_trader de provider op \"anthropic\"." + (" Huidige sleutel blijft." if self.cur.get("ANTHROPIC_API_KEY") else ""), fg=MUT)
         self._field("API-sleutel", "ANTHROPIC_API_KEY", show="•")
@@ -164,14 +203,22 @@ class Wizard:
                                         self.status.set("Sleutel werkt." if r.get("ok") else "❌ " + r.get("fout", ""))))
         threading.Thread(target=run, daemon=True).start()
 
-    def p5(self):
+    def p4(self):
         self._text("Bijna klaar.", bold=True)
         for var, txt in ((self.watch, "Waakhond installeren (herstart de bot na een crash, /botaan in Telegram)"),
-                         (self.auto, "De app automatisch starten als ik inlog")):
+                         (self.auto, "De app automatisch starten met Windows (bij inloggen)")):
             tk.Checkbutton(self.body, text=txt, variable=var, bg=PANEL, fg=TXT, selectcolor=BG, activebackground=PANEL,
-                           font=FONT, wraplength=540, justify="left").pack(anchor="w", padx=12, pady=6)
-        self._text(f"MT5: {'getest ✅' if self.mt5_ok else 'ongewijzigd'} · Telegram: {'gekoppeld ✅' if self.tg_ok else '—'} · "
-                   f"Deelnemen: {'AAN' if self.share.get() else 'UIT'}", fg=MUT)
+                           font=FONT, wraplength=560, justify="left").pack(anchor="w", padx=12, pady=4)
+        tk.Checkbutton(self.body, text="Resultaten anoniem delen met de hoofd-engine van de beheerder (standaard UIT; "
+                       "nooit wachtwoorden, tokens, accountnummer of saldo — zie DEELNEMEN.md)", variable=self.share,
+                       bg=PANEL, fg=TXT, selectcolor=BG, activebackground=PANEL, font=FONT, wraplength=560,
+                       justify="left").pack(anchor="w", padx=12, pady=4)
+        self._field("Hub-adres", var=self.hub)
+        self._text("Alleen nodig als je deelt: het hub-adres krijg je van de beheerder (Tailscale).", fg=MUT)
+        tg = "gekoppeld ✅" if self.tg_ok else "uit (later in te stellen)"
+        ai = "installeren" if self.ai_choice.get() == "installeren" else "overgeslagen"
+        self._text(f"MT5: {'getest ✅' if self.mt5_ok else 'ongewijzigd'} · Telegram: {tg} · AI: {ai}\n"
+                   "Na 'Opslaan en starten' start de bot en opent het dashboard vanzelf.", fg=MUT)
 
     # ------------------------------------------------------------------ acties
     def _creds_changed(self) -> bool:
@@ -233,16 +280,16 @@ class Wizard:
         self.page = max(0, self.page - 1)
         self.show()
 
+    def step_state(self) -> dict:
+        return {"agree": self.agree.get(), "creds_changed": self._creds_changed(), "mt5_ok": self.mt5_ok,
+                "tg_ok": self.tg_ok, "tg_token": bool(self.v["TELEGRAM_TOKEN"].get().strip()),
+                "ai_choice": self.ai_choice.get(), "share": self.share.get(), "hub": self.hub.get()}
+
     def forward(self):
-        if self.page == 0 and not self.agree.get():
-            return self.status.set("Vink eerst aan dat je alleen een demo-account gebruikt.")
-        if self.page == 1 and self._creds_changed() and not self.mt5_ok:
-            return self.status.set("Test eerst de verbinding: alleen een werkend DEMO-account wordt opgeslagen.")
-        if self.page == 2 and not self.tg_ok:
-            return self.status.set("Koppel eerst Telegram (Zoek mijn chat).")
-        if self.page == 3 and self.share.get() and not self.hub.get().strip().startswith("http"):
-            return self.status.set("Vul het hub-adres van de beheerder in, of zet deelnemen uit.")
-        if self.page < 5:
+        err = S.step_error(self.page, self.step_state())
+        if err:
+            return self.status.set(err)
+        if self.page < S.STEP_AFRONDEN:
             self.page += 1
             return self.show()
         self.save()
@@ -254,10 +301,17 @@ class Wizard:
             return self.status.set(" ".join(errs))
         was_running = L.bot_running()
         S.write_secrets(vals, S.ROOT)
-        S.update_settings(S.ROOT, vals.get("MT5_PATH"), self.share.get(), self.hub.get())
+        ai_on = self.ai_choice.get() == "installeren"
+        S.update_settings(S.ROOT, vals.get("MT5_PATH"), self.share.get(), self.hub.get(), ai_enabled=ai_on)
         notes = ["Instellingen opgeslagen."]
+        if not self.tg_ok:
+            notes.append("Telegram staat uit (later in te stellen via Instellingen). Bediening via de app.")
+        watch_ok = False
         if self.watch.get():
-            notes.append("Waakhond " + ("geïnstalleerd." if S.install_watchdog() else "installeren mislukt."))
+            watch_ok = S.install_watchdog()
+            notes.append("Waakhond " + ("geïnstalleerd." if watch_ok else "installeren mislukt."))
+        if ai_on and not S.ollama_installed():          # zonder werkende waakhond start de hulp het zelf
+            notes.append(S.start_ollama_install(S.ROOT, via_watchdog=watch_ok))
         if self.auto.get():
             target = L.ROOT / "Claude Gold Bot.exe"
             if target.exists():

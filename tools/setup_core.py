@@ -19,8 +19,11 @@ ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) el
 SECRET_KEYS = ("MT5_LOGIN", "MT5_PASSWORD", "MT5_SERVER", "MT5_PATH", "TELEGRAM_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_USER_ID",
                "ANTHROPIC_API_KEY")
 TOKEN_RE = re.compile(r"^\d{5,12}:[A-Za-z0-9_-]{30,}$")
-TERMINAL_GLOBS = (r"C:\Program Files\*MetaTrader*\terminal64.exe", r"C:\Program Files\*MT5*\terminal64.exe",
-                  r"C:\Program Files (x86)\*MetaTrader*\terminal64.exe")
+# Algemene downloadpagina van MetaQuotes (geen broker-specifieke link bekend in de config; geen links verzinnen).
+MT5_DOWNLOAD_URL = "https://www.metatrader5.com/en/download"
+MT5_HINT = ("MetaTrader 5 is niet gevonden op deze pc. Klik op 'MetaTrader 5 downloaden', installeer het, open het "
+            "één keer en log in op je demo-account. Kom dan terug en klik op 'Opnieuw zoeken' (of kies het bestand "
+            "terminal64.exe zelf met 'Kies…').")
 
 
 def secrets_path(root: Path = ROOT) -> Path:
@@ -28,8 +31,8 @@ def secrets_path(root: Path = ROOT) -> Path:
 
 
 def needs_setup(root: Path = ROOT) -> bool:
-    s = read_secrets(root)
-    return not (s.get("MT5_LOGIN") and s.get("TELEGRAM_TOKEN") and s.get("TELEGRAM_CHAT_ID"))
+    """Alleen MetaTrader 5 is verplicht. Telegram en AI zijn optioneel (opdracht eigenaar 16-12: 'in 3 klikken')."""
+    return not read_secrets(root).get("MT5_LOGIN")
 
 
 def read_secrets(root: Path = ROOT) -> dict:
@@ -62,9 +65,13 @@ def write_secrets(values: dict, root: Path = ROOT) -> Path:
     return p
 
 
-def update_settings(root: Path, terminal_path: str | None, share: bool | None, hub_url: str | None) -> None:
+def update_settings(root: Path, terminal_path: str | None, share: bool | None, hub_url: str | None,
+                    ai_enabled: bool | None = None) -> None:
+    """ai_enabled: True = AI-trader aan (Ollama installeren), False = overslaan, None = ongewijzigd laten."""
     p = root / "config" / "settings.json"
     cfg = json.loads(p.read_text(encoding="utf-8"))
+    if ai_enabled is not None:
+        cfg.setdefault("ai_trader", {})["enabled"] = bool(ai_enabled)
     if terminal_path:
         cfg.setdefault("broker", {})["terminal_path"] = terminal_path
     if share is not None:
@@ -77,11 +84,108 @@ def update_settings(root: Path, terminal_path: str | None, share: bool | None, h
     os.replace(tmp, p)
 
 
-def detect_terminals() -> list[str]:
-    found = []
-    for g in TERMINAL_GLOBS:
-        found += glob.glob(g)
-    return sorted(set(found))
+def _origin_dir(data_dir: str) -> str:
+    """MetaQuotes schrijft in elke datamap (%APPDATA%\\MetaQuotes\\Terminal\\<code>) een origin.txt met de
+    installatiemap van de terminal (meestal UTF-16)."""
+    p = Path(data_dir) / "origin.txt"
+    try:
+        raw = p.read_bytes()
+    except OSError:
+        return ""
+    encs = ("utf-16",) if raw[:2] in (b"\xff\xfe", b"\xfe\xff") or b"\x00" in raw else ("utf-8-sig", "cp1252")
+    for enc in encs:
+        try:
+            txt = raw.decode(enc).strip().strip("\x00").strip()
+        except UnicodeDecodeError:
+            continue
+        if txt:
+            return txt
+    return ""
+
+
+def detect_terminals(env: dict | None = None) -> list[str]:
+    """Zoekt geïnstalleerde MetaTrader 5-terminals op de gebruikelijke plekken:
+    Program Files\\*\\terminal64.exe (ook x86) en %APPDATA%\\MetaQuotes\\Terminal\\* (portable installatie of via
+    origin.txt de installatiemap). env is te vervangen in tests (nep-bestandssysteem)."""
+    env = os.environ if env is None else env
+    found: list[str] = []
+    bases = [env.get(k) for k in ("ProgramFiles", "ProgramW6432", "ProgramFiles(x86)")]
+    if env is os.environ and os.name == "nt":
+        bases += [r"C:\Program Files", r"C:\Program Files (x86)"]
+    for base in dict.fromkeys(b for b in bases if b):
+        found += glob.glob(os.path.join(base, "*", "terminal64.exe"))
+    appdata = env.get("APPDATA")
+    if appdata:
+        for d in glob.glob(os.path.join(appdata, "MetaQuotes", "Terminal", "*")):
+            exe = os.path.join(d, "terminal64.exe")
+            if os.path.isfile(exe):
+                found.append(exe)
+            origin = _origin_dir(d)
+            if origin and os.path.isfile(os.path.join(origin, "terminal64.exe")):
+                found.append(os.path.join(origin, "terminal64.exe"))
+    uniek: dict[str, str] = {}
+    for f in found:
+        if os.path.isfile(f):
+            uniek.setdefault(os.path.normcase(os.path.normpath(f)), os.path.normpath(f))
+    return sorted(uniek.values())
+
+
+def open_url(url: str = MT5_DOWNLOAD_URL, opener=None) -> bool:
+    """Opent de officiële downloadpagina in de standaardbrowser."""
+    if opener is None:
+        import webbrowser
+        opener = webbrowser.open
+    try:
+        return bool(opener(url))
+    except Exception:
+        return False
+
+
+# ---------------------------------------------------------------------- stappen van de installatiehulp (zonder GUI)
+STEPS = ("Welkom", "MetaTrader 5 (demo)", "Telegram (optioneel)", "AI-trader (optioneel)", "Afronden")
+STEP_WELKOM, STEP_MT5, STEP_TELEGRAM, STEP_AI, STEP_AFRONDEN = range(len(STEPS))
+
+
+def step_error(page: int, st: dict) -> str:
+    """Controle bij 'Volgende'. Lege tekst = door naar de volgende stap. Pure functie, zodat ze zonder Tk te testen is.
+    st: agree, creds_changed, mt5_ok, tg_ok, tg_token (ingevuld, nog niet gekoppeld), ai_choice, share, hub."""
+    if page == STEP_WELKOM and not st.get("agree"):
+        return "Vink eerst aan dat je alleen een demo-account gebruikt."
+    if page == STEP_MT5 and st.get("creds_changed") and not st.get("mt5_ok"):
+        return "Test eerst de verbinding: alleen een werkend DEMO-account wordt opgeslagen."
+    if page == STEP_TELEGRAM and not st.get("tg_ok") and st.get("tg_token"):
+        return "Je hebt een token ingevuld maar nog niet gekoppeld. Klik 'Zoek mijn chat', of 'Later instellen'."
+    if page == STEP_AI and st.get("ai_choice") not in ("installeren", "overslaan"):
+        return "Kies 'Installeren' of 'Overslaan'."
+    if page == STEP_AFRONDEN and st.get("share") and not str(st.get("hub") or "").strip().startswith("http"):
+        return "Vul het hub-adres van de beheerder in, of zet deelnemen uit."
+    return ""
+
+
+def ollama_installed(env: dict | None = None) -> bool:
+    env = os.environ if env is None else env
+    base = env.get("LOCALAPPDATA")
+    return bool(base) and os.path.isfile(os.path.join(base, "Programs", "Ollama", "ollama.exe"))
+
+
+def start_ollama_install(root: Path = ROOT, via_watchdog: bool = True, popen=subprocess.Popen,
+                         platform: str = sys.platform) -> str:
+    """Bestaande route: vlag data/OLLAMA_INSTALL → de waakhond start INSTALL_OLLAMA.bat (winget, op de achtergrond).
+    Zonder waakhond start de installatiehulp het .bat-bestand zelf (anders pakt niemand de vlag op)."""
+    if via_watchdog:
+        flag = root / "data" / "OLLAMA_INSTALL"
+        flag.parent.mkdir(parents=True, exist_ok=True)
+        flag.write_text("installatiehulp\n", encoding="utf-8")
+        return "AI (Ollama) wordt binnen ±1 minuut op de achtergrond geïnstalleerd (±5 GB, eenmalig)."
+    bat = root / "INSTALL_OLLAMA.bat"
+    if platform != "win32" or not bat.exists():
+        return "AI-installatie niet gestart (INSTALL_OLLAMA.bat ontbreekt). Dubbelklik dat bestand later zelf."
+    try:
+        popen(["cmd", "/c", str(bat)], cwd=str(root), creationflags=0x08000000, stdin=subprocess.DEVNULL,
+              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return "AI (Ollama) wordt op de achtergrond geïnstalleerd (±5 GB, eenmalig)."
+    except Exception as e:
+        return f"AI-installatie niet gestart ({type(e).__name__}). Dubbelklik INSTALL_OLLAMA.bat later zelf."
 
 
 def validate(v: dict) -> list[str]:
