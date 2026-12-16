@@ -1,5 +1,5 @@
 {
- "totaal": 242,
+ "totaal": 245,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -195,6 +195,13 @@
    "aantal": 2,
    "datum": "2026-12-16",
    "totaal_na": 242,
+   "vereiste_t": 3.71
+  },
+  {
+   "ronde": "ronde25_uursweep",
+   "aantal": 3,
+   "datum": "2026-12-16",
+   "totaal_na": 245,
    "vereiste_t": 3.71
   }
  ]

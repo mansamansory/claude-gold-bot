@@ -1,0 +1,105 @@
+{
+ "vereiste_t": 3.71,
+ "hypothesen": {
+  "H25A_basis": {
+   "ontwikkeling": {
+    "n": 26662,
+    "gem_pct": -0.1468,
+    "t": -22.84,
+    "PF": 0.718,
+    "winst_pct": 44.7
+   },
+   "validatie": {
+    "n": 7428,
+    "gem_pct": -0.0649,
+    "t": -4.82,
+    "PF": 0.878,
+    "winst_pct": 46.4
+   },
+   "test": {
+    "n": 8607,
+    "gem_pct": -0.0931,
+    "t": -7.54,
+    "PF": 0.83,
+    "winst_pct": 44.7
+   },
+   "zilver_bruto": {
+    "n": 47925,
+    "gem_pct": -0.092,
+    "t": -18.1,
+    "PF": 0.825,
+    "winst_pct": 44.6
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H25B_staartje": {
+   "ontwikkeling": {
+    "n": 14844,
+    "gem_pct": -0.1736,
+    "t": -20.27,
+    "PF": 0.675,
+    "winst_pct": 43.0
+   },
+   "validatie": {
+    "n": 4560,
+    "gem_pct": -0.0515,
+    "t": -2.95,
+    "PF": 0.904,
+    "winst_pct": 46.8
+   },
+   "test": {
+    "n": 4894,
+    "gem_pct": -0.0858,
+    "t": -5.24,
+    "PF": 0.842,
+    "winst_pct": 45.5
+   },
+   "zilver_bruto": {
+    "n": 27962,
+    "gem_pct": -0.0954,
+    "t": -14.43,
+    "PF": 0.817,
+    "winst_pct": 44.9
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  },
+  "H25C_uitputting": {
+   "ontwikkeling": {
+    "n": 5925,
+    "gem_pct": -0.1122,
+    "t": -8.06,
+    "PF": 0.781,
+    "winst_pct": 46.1
+   },
+   "validatie": {
+    "n": 2149,
+    "gem_pct": -0.0679,
+    "t": -2.74,
+    "PF": 0.872,
+    "winst_pct": 47.0
+   },
+   "test": {
+    "n": 2503,
+    "gem_pct": -0.1312,
+    "t": -5.75,
+    "PF": 0.77,
+    "winst_pct": 42.9
+   },
+   "zilver_bruto": {
+    "n": 9378,
+    "gem_pct": -0.0598,
+    "t": -5.17,
+    "PF": 0.883,
+    "winst_pct": 46.2
+   },
+   "route_A": false,
+   "route_B": false,
+   "geslaagd": false
+  }
+ },
+ "geslaagd": []
+}
