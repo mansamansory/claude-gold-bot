@@ -224,6 +224,16 @@
     "afkoelen_minuten": 60,
     "rem_richting_stops": 3,
     "rem_richting_uren": 4,
+    "regels": {
+      "_uitleg": "Regelboek eigenaar 16-12-2026: AI handelt autonoom maar puur binnen deze regels (code dwingt af). R1 sterkste score >= min_score en >= min_verschil boven de andere kant; R2 >= min_kansen concrete kans in die richting; R3 max_per_richting open AI-posities per richting; R4 min_minuten_tussen instappen; R5 spread <= max_spread_usd; R6 na dagstop_r R verlies (UTC-dag) geen nieuwe instappen. Alleen strenger maken zonder akkoord eigenaar.",
+      "min_score": 0.65,
+      "min_verschil": 0.2,
+      "min_kansen": 1,
+      "max_per_richting": 3,
+      "min_minuten_tussen": 30,
+      "max_spread_usd": 0.5,
+      "dagstop_r": 3.0
+    },
     "_min_stop": "Besluit eigenaar 15-12-2026: AI minder en langer handelen (ronde 19: kort handelen betaalt vooral kosten). klein→middel, 60 min pauze na een AI-verlies.",
     "risico_per_positie_pct": 0.6,
     "marge_reserve_pct": 20

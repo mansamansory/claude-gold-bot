@@ -55,7 +55,7 @@ class LearnerTest(unittest.TestCase):
         self.db = Database(Path(self.tmp.name) / "t.sqlite")
         self.tg = FakeTG()
         self.replies = []
-        self.ai = AITrader({"enabled": True, "provider": "anthropic", "min_vertrouwen": 0.6}, self.db, self.tg,
+        self.ai = AITrader({"regels": {"aan": False}, "enabled": True, "provider": "anthropic", "min_vertrouwen": 0.6}, self.db, self.tg,
                            "sk-test", post=lambda body: resp(self.replies.pop(0)))
         self.L = self.ai.learner
 
@@ -213,12 +213,14 @@ class LearnerTest(unittest.TestCase):
         self.assertIn("beweging_x_gemiddeld", snap["tijdsprofiel"])
         json.dumps(snap, ensure_ascii=False)                              # moet naar het model kunnen
 
-    def test_snapshot_has_other_leg_signals(self):
+    def test_snapshot_has_no_other_leg_signals(self):
+        """Eigenaar 16-12-2026: de AI handelt puur op marktdata + regelboek, niet op signalen van andere poten."""
         from strategy.ai_trader import build_snapshot
         self.db._x("INSERT INTO signals(ts_utc, action, reason, meta) VALUES(?, 'HOLD', 'wacht op omslag', ?)",
                    ((T0 - timedelta(minutes=5)).isoformat(), json.dumps({"leg": "R"})))
         snap = build_snapshot(T0, None, [], [], [], {}, self.db)
-        self.assertEqual(snap["signalen_strategie"][0]["poot"], "R")
+        self.assertNotIn("signalen_strategie", snap)
+        self.assertNotIn("open_posities", snap)
 
     def test_model_does_not_calculate_prices(self):
         from strategy.ai_trader import normalize

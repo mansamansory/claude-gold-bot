@@ -23,7 +23,7 @@ class MinderHandelenTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.db = Database(Path(self.tmp.name) / "t.sqlite")
         self.replies = []
-        cfg = {"enabled": True, "provider": "anthropic", "min_vertrouwen": 0.6, "max_posities": 5,
+        cfg = {"regels": {"aan": False}, "enabled": True, "provider": "anthropic", "min_vertrouwen": 0.6, "max_posities": 5,
                "min_stop": "middel", "afkoelen_minuten": 60, "max_per_dag": 0}
         self.ai = AITrader(cfg, self.db, FakeTG(), "sk-test", post=lambda body: resp(self.replies.pop(0)))
 

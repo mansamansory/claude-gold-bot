@@ -50,8 +50,9 @@ EQUITY = 10000.0
 RM = RiskManager({"risk_per_trade_pct": 2.0, "max_volume_lots": 0.12, "min_volume_lots": 0.01})
 
 SRC = Path("/home/claude/data_in/ft_XAUUSD_M1.csv")
-REQUIRED = {"prijs", "beweging", "kansen", "niveaus", "tijdsprofiel", "marktstructuur", "h1_laatste_48", "signalen_strategie",
+REQUIRED = {"prijs", "beweging", "kansen", "niveaus", "tijdsprofiel", "marktstructuur", "h1_laatste_48",
             "jouw_gemeten_resultaten", "lessen"}
+FORBIDDEN = {"signalen_strategie", "nieuws_koppen", "open_posities"}   # eigenaar 16-12: puur marktdata + regelboek
 
 
 class SyncThread:
@@ -115,7 +116,7 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
 
     tmp = Path(tempfile.mkdtemp())
     db, tg = Database(tmp / "replay.sqlite"), TG()
-    cfg = {"enabled": True, "provider": "anthropic", "interval_minuten": 15, "max_per_dag": 0, "min_vertrouwen": 0.6,
+    cfg = {"regels": {"aan": False}, "enabled": True, "provider": "anthropic", "interval_minuten": 15, "max_per_dag": 0, "min_vertrouwen": 0.6,
            "max_posities": 10, "max_risico_totaal_pct": 6.0, "risico_per_positie_pct": 0.6, "min_stop": "middel", "afkoelen_minuten": 60,
            "max_calls_per_dag": 110, "leren": {"max_lessen_per_dag": 8, "min_nieuwe_metingen": 15}}
     ai = AITrader(cfg, db, tg, "nep", post=fake_model(rnd))
@@ -187,6 +188,8 @@ def main(start="2025-01-06", end="2025-02-28", seed=15) -> int:
                     json.dumps(snap, ensure_ascii=False)
                     if not REQUIRED <= set(snap):
                         viol.append(f"I7 marktbeeld mist {REQUIRED - set(snap)}")
+                    if FORBIDDEN & set(snap):
+                        viol.append(f"I7 marktbeeld bevat signalen {FORBIDDEN & set(snap)}")
                     ai.ask_async(now, snap)
                     stats["vragen"] += 1
                 # besluit verwerken op de volgende candle (zelfde regels als de engine: max 5, samen max 6%)

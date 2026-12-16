@@ -33,7 +33,7 @@ class EngineAITest(unittest.TestCase):
     def test_ai_decision_becomes_protected_demo_order(self):
         e, b = EngineMultiLegTest.make(None)
         decision = {"actie": "BUY", "sl_afstand_usd": 10, "tp_afstand_usd": 20, "vertrouwen": 0.8, "reden": "test"}
-        e.ai = AITrader({"enabled": True, "minuut": 0, "provider": "anthropic"}, e.db, e.tg, "sk-ant-test", post=lambda body: resp(decision))
+        e.ai = AITrader({"regels": {"aan": False}, "enabled": True, "minuut": 0, "provider": "anthropic"}, e.db, e.tg, "sk-ant-test", post=lambda body: resp(decision))
         e.strategy.ai = e.ai
         e.strategy.r.evaluate = lambda *a, **k: e.strategy.g1w3.evaluate()
         now = datetime.now(UTC)

@@ -31,7 +31,7 @@ class RiskSizeTest(unittest.TestCase):
 class AIEvaluateTest(unittest.TestCase):
     def setUp(self):
         self.db = Database(Path(tempfile.mkdtemp()) / "t.sqlite")
-        self.ai = AITrader({"enabled": True, "provider": "anthropic", "max_posities": 5, "max_per_dag": 0}, self.db,
+        self.ai = AITrader({"regels": {"aan": False}, "enabled": True, "provider": "anthropic", "max_posities": 5, "max_per_dag": 0}, self.db,
                            FakeTG(), "x", post=lambda b: {})
 
     def pend(self, actie="SELL"):

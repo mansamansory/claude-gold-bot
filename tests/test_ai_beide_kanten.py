@@ -52,7 +52,7 @@ class DirectionBrakeTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.db = Database(Path(self.tmp.name) / "t.sqlite")
         self.replies, self.sent = [], []
-        cfg = {"enabled": True, "provider": "anthropic", "min_vertrouwen": 0.6, "max_posities": 5,
+        cfg = {"regels": {"aan": False}, "enabled": True, "provider": "anthropic", "min_vertrouwen": 0.6, "max_posities": 5,
                "min_stop": "middel", "afkoelen_minuten": 0, "max_per_dag": 0}
 
         def post(body):
@@ -100,20 +100,6 @@ class DirectionBrakeTest(unittest.TestCase):
         self.assertIn("richting_dicht", json.loads(content))
 
 
-class LegSignalTest(unittest.TestCase):
-    def test_regime_reason_neutralised(self):
-        from types import SimpleNamespace
-        from strategy.ai_trader import build_snapshot
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        db = Database(Path(tmp.name) / "t.sqlite")
-        AITrader({"enabled": False}, db, FakeTG(), None, post=lambda b: {})
-        db._x("INSERT INTO signals(ts_utc, action, reason, meta) VALUES(?,?,?,?)",
-              (iso(T0), "SELL", "R: regime BEARISH, geen omslag", json.dumps({"leg": "R"})))
-        snap = build_snapshot(T0 + timedelta(minutes=5), SimpleNamespace(bid=4000, ask=4000.2), [], [], [], {}, db)
-        self.assertNotIn("BEARISH", json.dumps(snap["signalen_strategie"]))
-
-
 class LessonFilterTest(unittest.TestCase):
     def test_label_lessons_dropped(self):
         tmp = tempfile.TemporaryDirectory()
@@ -132,3 +118,57 @@ class LessonFilterTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RulebookTest(unittest.TestCase):
+    """Eigenaar 16-12-2026: AI handelt autonoom, maar puur binnen harde regels (R1-R6), afgedwongen door de code."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.db = Database(Path(self.tmp.name) / "t.sqlite")
+        self.ai = AITrader({"enabled": True, "provider": "anthropic", "max_posities": 10, "max_per_dag": 0,
+                            "afkoelen_minuten": 0}, self.db, FakeTG(), "sk-test", post=lambda b: {})
+        ensure_schema(self.db.conn)
+
+    def p(self, **kw):
+        base = {"actie": "BUY", "koop_score": 0.75, "verkoop_score": 0.3, "kansen_n": {"BUY": 2, "SELL": 0},
+                "spread": 0.2}
+        return {**base, **kw}
+
+    def test_all_rules_met(self):
+        self.assertIsNone(self.ai.rulebook(self.p(), [], T0))
+
+    def test_r1_score_and_gap(self):
+        self.assertTrue(self.ai.rulebook(self.p(koop_score=0.6), [], T0).startswith("R1"))
+        self.assertTrue(self.ai.rulebook(self.p(koop_score=0.66, verkoop_score=0.5), [], T0).startswith("R1"))
+        self.assertTrue(self.ai.rulebook({"actie": "BUY", "kansen_n": {"BUY": 1}}, [], T0).startswith("R1"))
+
+    def test_r2_needs_concrete_reason(self):
+        self.assertTrue(self.ai.rulebook(self.p(kansen_n={"BUY": 0, "SELL": 3}), [], T0).startswith("R2"))
+
+    def test_r3_max_three_same_direction(self):
+        from types import SimpleNamespace
+        pos = [SimpleNamespace(side="BUY")] * 3
+        self.assertTrue(self.ai.rulebook(self.p(), pos, T0).startswith("R3"))
+        self.assertIsNone(self.ai.rulebook(self.p(actie="SELL", koop_score=0.2, verkoop_score=0.8,
+                                                  kansen_n={"SELL": 1}), pos, T0))
+
+    def test_r4_thirty_minutes_between_entries(self):
+        self.db._x("INSERT INTO ai_decisions(ts_utc, actie, status) VALUES(?,?,?)",
+                   (iso(T0 - timedelta(minutes=10)), "SELL", "instap"))
+        self.assertTrue(self.ai.rulebook(self.p(), [], T0).startswith("R4"))
+        self.assertIsNone(self.ai.rulebook(self.p(), [], T0 + timedelta(minutes=25)))
+
+    def test_r5_spread(self):
+        self.assertTrue(self.ai.rulebook(self.p(spread=0.9), [], T0).startswith("R5"))
+
+    def test_r6_daily_stop(self):
+        self.ai.ai_r_today = lambda now: -3.2
+        self.assertTrue(self.ai.rulebook(self.p(), [], T0).startswith("R6"))
+
+    def test_ai_r_today_from_trades(self):
+        self.db._x("INSERT INTO orders(client_id, ticket, sl) VALUES(?,?,?)", ("CGB-AI-abc", 7, 3990.0))
+        self.db._x("INSERT INTO trades(ticket, side, price_open, price_close, close_utc) VALUES(?,?,?,?,?)",
+                   (7, "BUY", 4000.0, 3990.0, iso(T0)))
+        self.assertAlmostEqual(self.ai.ai_r_today(T0 + timedelta(hours=1)), -1.0)

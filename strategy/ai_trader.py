@@ -47,7 +47,8 @@ a strong swing/turn that you can explain; you may also add to win back open loss
 closes ALL your positions.
 If the snapshot contains "aanleiding", either a position has JUST CLOSED (see "net_gesloten") or the live short-term
 trend has JUST TURNED (aanleiding says so): actively look for a new entry
-right now, based on "signalen_strategie" (what the other strategy legs say) and your own pattern recognition.
+right now, based ONLY on the market data in this snapshot and the RULES below (you no longer get the signals of the
+other strategy legs or news headlines: they made you jump to conclusions).
 NIETS is still the right answer when nothing concrete is there; do not trade just to be in the market.
 ALWAYS fill "voorkeur" (the direction you lean to), stop and doel_x, also when actie is NIETS: every hour is
 measured afterwards so you can learn which situations and confidence levels really work.
@@ -56,6 +57,16 @@ trend, CHOCH = first break AGAINST it; sweep = wick through a swing that closed 
 unfilled gaps; candlekracht.verzwakking = the move is running out of steam). "tijdsprofiel" says how active this
 hour usually is and whether day highs/lows often form now. These are context, not guarantees: our own backtests
 found no stand-alone edge in SMC rules or candle patterns, so combine them with trend, levels, news and timing.
+RULEBOOK (owner 16-12-2026, enforced by the CODE — an entry that breaks a rule is simply not executed):
+R1 the stronger score must be >= 0.65 and at least 0.20 above the other side (no coin flips);
+R2 at least ONE concrete reason in "kansen" for that direction;
+R3 at most 3 open AI positions in the same direction;
+R4 at least 30 minutes between two AI entries;
+R5 spread at most 0.50 USD;
+R6 after -3 R of realised AI result today (UTC day): no new entries until tomorrow;
+plus the existing ones: 60 min cooldown after a stop, a direction closes 4 h after 3 stops in a row, no entries
+around high-impact news, risk per position and in total capped by the code. Work WITHIN these rules: propose an
+entry only when they are met, otherwise NIETS (still fill voorkeur + scores, every hour is measured).
 BOTH DIRECTIONS (owner's rule): every time, judge the BUY case AND the SELL case separately. Gold goes up as
 often as down; you must recognise when it is time to BUY and when it is time to SELL. "kansen" lists the concrete,
 code-computed reasons for each side right now (sweeps, structure breaks, reactions at day/previous-day highs and
@@ -109,6 +120,10 @@ def normalize(d: dict | None, price: float) -> dict | None:
     # doel uit de AFGERONDE stop en naar boven afronden: anders viel 1,5× net onder de grens (16,60 < 1,5 × 11,07)
     # en werd een geldig voorstel stil NIETS en niet gemeten (gezien op de pc 15-12: 23× 'niet meetbaar')
     return {**d, "sl_afstand_usd": sl, "tp_afstand_usd": math.ceil(round(sl * x * 100, 6)) / 100}
+
+
+RULES_DEFAULT = {"min_score": 0.65, "min_verschil": 0.20, "min_kansen": 1, "max_per_richting": 3,
+                 "min_minuten_tussen": 30, "max_spread_usd": 0.50, "dagstop_r": 3.0}
 
 
 def balance(d: dict | None) -> dict | None:
@@ -346,6 +361,48 @@ class AITrader:
         except (TypeError, ValueError):
             return False
 
+    def rulebook(self, p: dict, positions, now) -> str | None:
+        """Regelboek (eigenaar 16-12-2026: 'scherpere grenzen en regels, puur op de regels'). Geeft de naam van de
+        eerste gebroken regel terug, of None. Alleen strenger dan voorheen; instellingen onder ai_trader.regels."""
+        r = {**RULES_DEFAULT, **(self.cfg.get("regels") or {})}
+        if r.get("aan") is False:            # alleen voor tests van andere onderdelen; op de pc staat het aan
+            return None
+        side = p["actie"]
+        kb, vb = p.get("koop_score"), p.get("verkoop_score")
+        if kb is not None and vb is not None:
+            hi, lo = (kb, vb) if side == "BUY" else (vb, kb)
+            if hi < r["min_score"] or hi - lo < r["min_verschil"]:
+                return f"R1 (score {hi:.2f} vs {lo:.2f})"
+        else:
+            return "R1 (geen koop/verkoopscore)"
+        if (p.get("kansen_n") or {}).get(side, 0) < r["min_kansen"]:
+            return "R2 (geen concrete kans)"
+        if sum(1 for x in positions if getattr(x, "side", None) == side) >= r["max_per_richting"]:
+            return f"R3 (al {r['max_per_richting']} {side})"
+        last = self.db.conn.execute("SELECT MAX(ts_utc) FROM ai_decisions WHERE status='instap'").fetchone()[0]
+        if last and now - parse_iso(last) < timedelta(minutes=r["min_minuten_tussen"]):
+            return f"R4 (< {r['min_minuten_tussen']} min na vorige instap)"
+        sp = p.get("spread")
+        if sp is not None and sp > r["max_spread_usd"]:
+            return f"R5 (spread {sp})"
+        if self.ai_r_today(now) <= -abs(r["dagstop_r"]):
+            return f"R6 (dagstop {-abs(r['dagstop_r'])} R)"
+        return None
+
+    def ai_r_today(self, now) -> float:
+        """Gerealiseerd resultaat (in R) van gesloten AI-posities op deze UTC-dag."""
+        try:
+            rows = self.db.conn.execute(
+                "SELECT t.side, t.price_open, t.price_close, o.sl FROM trades t JOIN orders o ON o.ticket = t.ticket "
+                "WHERE o.client_id LIKE '%-AI-%' AND t.close_utc >= ?", (now.date().isoformat(),)).fetchall()
+        except Exception:
+            return 0.0
+        tot = 0.0
+        for side, po, pc, sl in rows:
+            if sl and po and pc is not None and sl != po:
+                tot += (1 if side == "BUY" else -1) * (pc - po) / abs(po - sl)
+        return tot
+
     def direction_closed(self, side: str, now) -> bool:
         """Na N stops op rij in één richting (echt of op papier gemeten) gaat ALLEEN die richting X uur dicht."""
         n = int(self.cfg.get("rem_richting_stops", 3) or 0)
@@ -418,7 +475,9 @@ class AITrader:
                 log.info("AI-voorstel niet meetbaar: %s", json.dumps({k: raw.get(k) for k in (
                     "actie", "voorkeur", "sl_afstand_usd", "tp_afstand_usd", "vertrouwen")}))
             with self._lock:
-                self.pending = {**d, "ts": now, "prijs": price, "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),
+                kn = snapshot.get("kansen") or {}
+                self.pending = {**d, "ts": now, "prijs": price, "kansen_n": {"BUY": len(kn.get("koop") or []),
+                                "SELL": len(kn.get("verkoop") or [])}, "spread": snapshot.get("spread"), "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),
                                 "voorstel": proposal(raw, price), "werkboek": self.learner.active()[0],
                                 "aanleiding": getattr(self, "_pending_reason", "uur"),
                                 "beeld": _compact(snapshot)}
@@ -477,6 +536,10 @@ class AITrader:
         if self.direction_closed(p["actie"], bar.open_utc + timedelta(minutes=1)):
             self._record(p, f"richting {p['actie']} dicht na stops")
             return Signal(HOLD, f"AI: {p['actie']} 4 uur dicht na 3 stops op rij", bar.open_utc, meta={"leg": "AI"})
+        broken = self.rulebook(p, positions, bar.open_utc + timedelta(minutes=1))
+        if broken:
+            self._record(p, f"regel {broken}")
+            return Signal(HOLD, f"AI: regel {broken}", bar.open_utc, meta={"leg": "AI"})
         day = bar.open_utc.date().isoformat()
         # telt ECHTE AI-orders van vandaag (verzonden, niet afgewezen); geblokkeerde voorstellen tellen nooit mee
         n = self.db.conn.execute("SELECT COUNT(*) FROM orders WHERE client_id LIKE 'CGB-AI-%' AND ts_utc >= ? AND "
@@ -638,15 +701,12 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
                                round(c.close, 2)] for c in h1[-48:]],
             "d1_slot_laatste_30": [round(c.close, 2) for c in d1[-30:]],
             "m15_laatste_16": [[round(c.open, 2), round(c.high, 2), round(c.low, 2), round(c.close, 2)] for c in m15[-16:]],
-            "open_posities": [{"poot": k, "richting": p.side, "instap": p.price_open, "sl": p.sl, "tp": p.tp}
-                              for k, p in positions_by_leg.items() if k != "AI"],
             "jouw_open_posities": [{"richting": p.side, "instap": p.price_open, "sl": p.sl, "tp": p.tp,
                                     "open_resultaat_usd": round(p.profit, 2)} for p in (ai_open or [])]}
     if news is not None:
         try:
             s = news.snapshot()
-            snap["nieuws_koppen"] = [{"tijd": iso(h.time_utc)[11:16], "titel": h.title[:120], "score": h.score}
-                                     for h in s.headlines[:15]]
+            # eigenaar 16-12: geen nieuwskoppen meer (leidden tot onnodige conclusies); alleen de vaste agenda
             evs = [ev for ev in s.events if now - timedelta(hours=1) <= ev.time_utc <= now + timedelta(hours=24)
                    and ev.impact in ("High", "Medium")]
             evs.sort(key=lambda ev: (ev.impact != "High", ev.time_utc))
@@ -665,23 +725,7 @@ def build_snapshot(now, tick, h1, d1, m15, positions_by_leg, db, news=None, spre
     rows = db.conn.execute("SELECT ts_utc, actie, reden, status FROM ai_decisions WHERE actie IN ('BUY','SELL') "
                            "ORDER BY id DESC LIMIT 5").fetchall()
     snap["jouw_laatste_instappen"] = [{"tijd": r[0][:16], "actie": r[1], "status": r[3]} for r in rows]
-    try:   # wat zeggen de andere poten nu? (laatste signaal per poot, afgelopen 2 uur)
-        since = iso(now - timedelta(hours=2))
-        seen, sig = set(), []
-        for ts, act, reason, meta in db.conn.execute(
-                "SELECT ts_utc, action, reason, meta FROM signals WHERE ts_utc >= ? ORDER BY id DESC LIMIT 60", (since,)):
-            leg = (json.loads(meta or "{}") or {}).get("leg", "?")
-            if leg in seen or leg == "AI":
-                continue
-            seen.add(leg)
-            from strategy.ai_learning import LABEL_RE
-            r = (reason or "")[:160]
-            if LABEL_RE.search(r):          # eigenaar 15-12: regimelabel stuurde de AI eenzijdig naar SELL
-                r = "trendlabel-poot (traag regimelabel, geen bewezen voorsprong)"
-            sig.append({"poot": leg, "tijd": ts[11:16], "actie": act, "reden": r})
-        snap["signalen_strategie"] = sig
-    except Exception:
-        log.warning("AI-marktbeeld: strategiesignalen niet beschikbaar", exc_info=True)
+    # eigenaar 16-12-2026: de AI krijgt GEEN signalen van de andere poten meer — puur marktdata + regelboek.
     try:
         from strategy.ai_learning import ensure_schema, stats
         ensure_schema(db.conn)

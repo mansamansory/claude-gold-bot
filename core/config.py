@@ -64,6 +64,14 @@ def validate(cfg: dict) -> None:
         raise SystemExit("ai_trader.min_stop moet klein, middel of groot zijn.")
     if not 0 <= int(ai.get("afkoelen_minuten", 0) or 0) <= 1440:
         raise SystemExit("ai_trader.afkoelen_minuten moet 0 t/m 1440 zijn.")
+    rg = ai.get("regels") or {}
+    if rg.get("aan", True) is not False:
+        if not 0.5 <= float(rg.get("min_score", 0.65)) <= 1 or not 0 <= float(rg.get("min_verschil", 0.2)) <= 1:
+            raise SystemExit("ai_trader.regels: min_score 0,5-1 en min_verschil 0-1.")
+        if not 1 <= int(rg.get("max_per_richting", 3)) <= 10 or int(rg.get("min_kansen", 1)) < 0:
+            raise SystemExit("ai_trader.regels: max_per_richting 1-10, min_kansen >= 0.")
+        if not 0 < float(rg.get("max_spread_usd", 0.5)) <= 2 or not 0 < float(rg.get("dagstop_r", 3)) <= 10:
+            raise SystemExit("ai_trader.regels: max_spread_usd 0-2 en dagstop_r 0-10.")
     if not 0 <= int(ai.get("rem_richting_stops", 3) or 0) <= 10:
         raise SystemExit("ai_trader.rem_richting_stops moet 0 t/m 10 zijn.")
     if not 0 <= float(ai.get("rem_richting_uren", 4) or 0) <= 48:
