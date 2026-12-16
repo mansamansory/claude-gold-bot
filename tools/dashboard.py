@@ -119,11 +119,14 @@ class MT5Source:
         with self.lock:
             deals = self.mt5.history_deals_get(now - timedelta(days=days), now + timedelta(hours=3)) or []
         out = []
+        # MT5 geeft bij het SLUITEN vaak geen botcommentaar mee: tactiek opzoeken via de instapdeal van dezelfde positie
+        entry_comment = {getattr(d, "position_id", None): getattr(d, "comment", "") for d in deals if d.entry == 0}
         for d in deals:
             if d.entry in (1, 2, 3) and getattr(d, "symbol", self.symbol) == self.symbol:
                 bot = getattr(d, "magic", 0) == self.magic
+                cmt = entry_comment.get(getattr(d, "position_id", None)) or getattr(d, "comment", "")
                 out.append((datetime.fromtimestamp(d.time, tz=timezone.utc), d.profit + d.commission + d.swap,
-                            leg_of(getattr(d, "comment", ""), bot)))
+                            leg_of(cmt, bot)))
         return sorted(out, key=lambda x: x[0])
 
     def today_result(self):
@@ -607,6 +610,35 @@ def api_status(db_path: Path, src) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------- webserver
+ONDERHOUD_MAX_UUR = 3          # vergeten vlag vervalt vanzelf
+ONDERHOUD_HTML = """<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="30">
+<title>Claude Gold Bot — onderhoud</title><style>body{background:#0f1216;color:#e6e8eb;font-family:system-ui,sans-serif;
+display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}div{max-width:420px;padding:28px;
+text-align:center}h1{color:#d6a836;font-size:22px}p{color:#8b929c;line-height:1.5}</style></head><body><div>
+<h1>🔧 Onderhoud</h1><p>De app wordt op dit moment bijgewerkt. Inloggen is tijdelijk niet mogelijk.</p>
+<p>{reden}</p><p>Deze pagina ververst zichzelf; probeer het over een paar minuten opnieuw.</p></div></body></html>"""
+
+
+def maintenance(data_dir: Path) -> dict | None:
+    """Onderhoudsmodus (eigenaar 16-12-2026): bestand data/ONDERHOUD bestaat → app en inloggen geblokkeerd.
+    Een vlag ouder dan ONDERHOUD_MAX_UUR telt niet meer (zodat een vergeten vlag de app niet blijvend blokkeert)."""
+    f = data_dir / "ONDERHOUD"
+    try:
+        st = f.stat()
+    except OSError:
+        return None
+    if datetime.now(timezone.utc).timestamp() - st.st_mtime > ONDERHOUD_MAX_UUR * 3600:
+        return None
+    try:
+        info = json.loads(f.read_text(encoding="utf-8") or "{}")
+    except (OSError, ValueError):
+        info = {}
+    if not isinstance(info, dict) or info.get("aan") is False:     # {"aan": false} = onderhoud voorbij
+        return None
+    return info
+
+
 def make_handler(src, db_path: Path, auth=None, owner_check=None):
     from tools.dashboard_auth import LOGIN_HTML, allowed_client
     html = (Path(__file__).with_name("dashboard.html")).read_text(encoding="utf-8")
@@ -674,6 +706,21 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                     return v
             return None
 
+        def _maintenance(self, path, q) -> bool:
+            """True = onderhoud: antwoord is al gestuurd. Alleen de pc zelf (127.0.0.1) mag met ?beheer=1 door."""
+            info = maintenance(db_path.parent)
+            if info is None:
+                return False
+            if self.client_address[0] in ("127.0.0.1", "::1") and (q.get("beheer") == "1"
+                                                                   or "beheer=1" in (self.headers.get("Referer") or "")):
+                return False
+            if path.startswith("/api/") or path == "/login":
+                self._send(503, json.dumps({"onderhoud": True, "reden": info.get("reden", "")}), "application/json")
+            else:
+                reden = str(info.get("reden", "")).replace("<", "&lt;")[:200]
+                self._send(503, ONDERHOUD_HTML.replace("{reden}", reden), "text/html; charset=utf-8")
+            return True
+
         def _gate(self, path) -> bool:
             """True = doorgaan. Anders is er al een antwoord gestuurd."""
             ip = self.client_address[0]
@@ -692,6 +739,8 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
         def do_POST(self):
             u = urlparse(self.path)
             ip = self.client_address[0]
+            if self._maintenance(u.path, {}):
+                return None
             if u.path != "/login" or auth is None or not allowed_client(ip, owner_check):
                 return self._send(405, "alleen lezen", "text/plain")       # er bestaat GEEN schrijf-endpoint
             n = min(int(self.headers.get("Content-Length") or 0), 4096)
@@ -711,6 +760,8 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
             u = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             tf = q.get("tf", "M15") if q.get("tf") in TFS else "M15"
+            if self._maintenance(u.path, q):
+                return None
             if not self._gate(u.path):
                 return None
             try:

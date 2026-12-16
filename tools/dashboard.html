@@ -362,7 +362,7 @@ async function load() {
     let [c, m, s] = await Promise.all([
       fetch(`/api/candles?tf=${tf}&n=500`).then(r => { if (r.status === 401) location.href = "/"; return r.json(); }),
       fetch(`/api/markers?tf=${tf}`).then(r => r.json()),
-      fetch(`/api/status`).then(r => r.json()),
+      fetch(`/api/status`).then(r => { if (r.status === 503) { location.reload(); throw new Error('onderhoud'); } return r.json(); }),
     ]);
     G = s;
     try { renderLive(s.live_trend); } catch (e) {}

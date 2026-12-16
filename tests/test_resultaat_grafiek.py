@@ -53,3 +53,49 @@ class SequentialTest(unittest.TestCase):
         from core.evidence import sequential
         self.assertEqual(sequential([2.0, 2.0, -1.0])["status"], "LOOPT")
         self.assertEqual(sequential([])["status"], "LOOPT")
+
+
+class OnderhoudTest(unittest.TestCase):
+    """Eigenaar 16-12-2026: tijdens onderhoud is de app (en inloggen) geblokkeerd."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.d = Path(self.tmp.name)
+
+    def test_flag_states(self):
+        import json, os, time
+        from tools.dashboard import maintenance
+        self.assertIsNone(maintenance(self.d))
+        f = self.d / "ONDERHOUD"
+        f.write_text(json.dumps({"aan": True, "reden": "update"}), encoding="utf-8")
+        self.assertEqual(maintenance(self.d)["reden"], "update")
+        f.write_text(json.dumps({"aan": False}), encoding="utf-8")
+        self.assertIsNone(maintenance(self.d))
+        f.write_text("{}", encoding="utf-8")
+        old = time.time() - 4 * 3600
+        os.utime(f, (old, old))
+        self.assertIsNone(maintenance(self.d))                 # vergeten vlag vervalt
+
+    def test_handler_blocks_pages_api_and_login(self):
+        import io, json
+        from tools.dashboard import make_handler
+        (self.d / "ONDERHOUD").write_text(json.dumps({"aan": True, "reden": "nieuwe versie"}), encoding="utf-8")
+        H = make_handler(None, self.d / "bot.sqlite")
+        sent = []
+
+        def run(method, path, ip="100.64.1.2"):
+            h = H.__new__(H)
+            h.path, h.client_address, h.headers = path, (ip, 1), {}
+            h.rfile, h.wfile = io.BytesIO(b""), io.BytesIO()
+            h._send = lambda code, body, ctype, extra=None: sent.append((code, body))
+            getattr(h, "do_" + method)()
+            return sent[-1]
+
+        code, body = run("GET", "/")
+        self.assertEqual(code, 503)
+        self.assertIn("Onderhoud", body)
+        self.assertEqual(run("GET", "/api/status")[0], 503)
+        self.assertEqual(run("POST", "/login")[0], 503)

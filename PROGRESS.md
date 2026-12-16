@@ -1492,3 +1492,13 @@ Tests 223 OK.
 - Config: blok `daghandel` + validatie (volume 0,01–0,10; €25/€50 als plafond). Evidence/dashboard/telefoon kennen DAG.
 - Oefenarena: familie DAG met 5 vaste papieren spelers (stop 0,7%, meeloop vanaf +1 R, uit 16:50 NY), geen evolutie.
 - Regels: docs/DAGHANDEL_REGELS.md, HANDLEIDING §10. Tests: tests/test_daghandel.py (24); volledige suite 443 GESLAAGD.
+
+## 16-12 15:10 NL — Onderhoudsmodus app (opdracht eigenaar) + grafiek winst/verlies + AI vooruit-meting
+- data/ONDERHOUD met {"aan": true, "reden": "..."} → dashboard/app en inloggen geven 503 'Onderhoud' (pagina ververst
+  zichzelf; open pagina's herladen bij 503). {"aan": false} = voorbij; vlag ouder dan 3 u vervalt vanzelf.
+  Alleen de pc zelf (127.0.0.1) mag met ?beheer=1 door. UITROLPROCEDURE voortaan: eerst ONDERHOUD aan, dan bestanden +
+  herstart + controle, dan ONDERHOUD uit.
+- Grafiek 'Winst & verlies sinds start' (app + dashboard): staafje per gesloten trade + opgeteld; filter alle/bot/per
+  tactiek (tactiek via de instapdeal van dezelfde positie). Live 15:1x: 57 trades, −$1.249 totaal (bot −$45,75).
+- AI vooruit-meting (research/prereg_ai_vooruit.md): sequentiële toets (mSPRT) op AI-trades sinds 16-12 13:29 UTC,
+  regel in /bewijs.
