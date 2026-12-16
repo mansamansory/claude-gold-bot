@@ -261,6 +261,23 @@ def api_markers(db_path: Path, tf: str, start_utc: datetime | None) -> list[dict
                 add(ent, "g1", f"G1 in {ask:.2f}", "belowBar", "circle", "#6a4ce2")
                 if ext and res is not None:
                     add(ext, "g1", f"G1 uit {res:+.2f}%", "aboveBar", "square", "#6a4ce2")
+        if _has(c, "ai_decisions"):     # eigenaar 16-12 16:46: de AI zet zijn eigen aantekeningen in de grafiek
+            cols = {r[1] for r in c.execute("PRAGMA table_info(ai_decisions)")}
+            nsel = "notitie" if "notitie" in cols else "''"
+            last_hour = {}
+            for ts, act, st, conf, note, why in c.execute(
+                    f"SELECT ts_utc, actie, status, vertrouwen, {nsel}, reden FROM ai_decisions WHERE ts_utc>=? "
+                    "ORDER BY ts_utc", (since,)):
+                txt = (note or "").strip()
+                if act in ("BUY", "SELL"):
+                    done = st == "instap"
+                    lab = f"AI {act} {conf or 0:.1f}" + ("" if done else f" ✗ {(st or '')[:18]}")
+                    add(ts, "ai", lab + (f" · {txt}" if txt else ""), "belowBar" if act == "BUY" else "aboveBar",
+                        "arrowUp" if act == "BUY" else "arrowDown", "#a855f7" if done else "#7c6a99")
+                else:
+                    last_hour[(ts or "")[:13]] = (ts, txt or f"AI: niets ({(why or '')[:30]})")
+            for ts, txt in last_hour.values():          # 'niets' hooguit één notitie per uur (overzicht)
+                add(ts, "ai", txt, "aboveBar", "circle", "#8b7fa8")
         if _has(c, "orders"):
             for ts, side, price, status in c.execute(
                     "SELECT ts_utc, side, price, status FROM orders WHERE ts_utc>=?", (since,)):
@@ -540,6 +557,28 @@ def api_fabriek(root: Path) -> dict:
     return out
 
 
+def ai_notes(c, n: int = 8):
+    """Laatste AI-aantekeningen (NL-tijd) + het plan van het laatste BUY/SELL-voorstel van het afgelopen uur."""
+    try:
+        cols = {r[1] for r in c.execute("PRAGMA table_info(ai_decisions)")}
+        nsel = "notitie" if "notitie" in cols else "''"
+        rows = c.execute(f"SELECT ts_utc, actie, status, vertrouwen, {nsel}, reden, prijs, voorstel, sl_v, tp_v "
+                         "FROM ai_decisions ORDER BY id DESC LIMIT ?", (n,)).fetchall()
+    except Exception:
+        return [], None
+    notes, plan = [], None
+    for ts, act, st, conf, note, why, px, vs, slv, tpv in rows:
+        t = parse_utc(ts)
+        notes.append({"tijd": to_nl(t).strftime("%H:%M") if t else "", "actie": act, "status": st,
+                      "vertrouwen": conf, "notitie": note or "", "reden": (why or "")[:160]})
+        if plan is None and vs in ("BUY", "SELL") and px and slv and tpv and t \
+                and (datetime.now(timezone.utc) - t).total_seconds() <= 3600:
+            sg = 1 if vs == "BUY" else -1
+            plan = {"richting": vs, "instap": round(px, 2), "sl": round(px - sg * slv, 2), "tp": round(px + sg * tpv, 2),
+                    "tijd": to_nl(t).strftime("%H:%M"), "status": st}
+    return notes, plan
+
+
 def live_trend(c) -> dict | None:
     """Actuele trend uit de engine (elke tick, ms), met NL-tijd voor de laatste tick."""
     try:
@@ -583,6 +622,7 @@ def api_status(db_path: Path, src) -> dict:
                             if rs else "nog geen metingen")
             st["bot"] = bot_info(db_path, c)
             st["live_trend"] = live_trend(c)
+            st["ai_notities"], st["ai_plan"] = ai_notes(c)
             try:
                 row = c.execute("SELECT value FROM state WHERE key='arena_status'").fetchone()
                 st["arena"] = json.loads(row[0]) if row else None

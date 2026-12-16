@@ -65,6 +65,9 @@ R4 at least 30 minutes between two AI entries;
 R5 spread at most 0.50 USD;
 R6 after -3 R of realised AI result today (UTC day): no new entries until tomorrow;
 R7 no position AGAINST your own open AI positions (first close them with SLUIT if you changed your mind);
+CHART NOTE (owner 16-12): always fill "notitie" (max 80 characters, Dutch): your own short note for the owner's chart —
+what you see now and what you are waiting for (e.g. "daling verliest kracht bij laag gisteren; wacht op breuk"). It is
+drawn on the chart next to your decision; no price numbers needed, the code draws your plan's levels itself.
 R8 historical check: "historie_situatie" shows how EXACTLY this situation (direction + types of kansen) did in
 2003-2019 (n trades, gem_r = average R after costs, t). Prefer the side that history supports; the code may block an
 entry whose situation has no historical support (depending on the tested filter mode);
@@ -99,7 +102,7 @@ setup (the normal answer on most checks).
 Reply with ONLY one JSON object:
 {"actie": "BUY|SELL|NIETS|SLUIT", "voorkeur": "BUY|SELL", "koop_score": 0.0-1.0, "koop_reden": "short, Dutch",
  "verkoop_score": 0.0-1.0, "verkoop_reden": "short, Dutch", "stop": "klein|middel|groot", "doel_x": 1.5|2|3|4,
- "vertrouwen": 0.0-1.0, "reden": "max 200 characters in Dutch", "daghandel": "BUY|SELL|NIETS"}"""
+ "vertrouwen": 0.0-1.0, "reden": "max 200 characters in Dutch", "notitie": "max 80 characters in Dutch", "daghandel": "BUY|SELL|NIETS"}"""
 
 
 # Ollama "structured output": het lokale model MOET alle velden invullen (anders gaf qwen3 alleen {"actie":"NIETS"}
@@ -112,9 +115,9 @@ DECISION_SCHEMA = {"type": "object", "properties": {
     "koop_score": {"type": "number"}, "koop_reden": {"type": "string"},
     "verkoop_score": {"type": "number"}, "verkoop_reden": {"type": "string"},
     "vertrouwen": {"type": "number"}, "reden": {"type": "string"},
-    "daghandel": {"type": "string", "enum": ["BUY", "SELL", "NIETS"]}},
+    "daghandel": {"type": "string", "enum": ["BUY", "SELL", "NIETS"]}, "notitie": {"type": "string"}},
     "required": ["actie", "voorkeur", "koop_score", "koop_reden", "verkoop_score", "verkoop_reden", "stop", "doel_x",
-                 "vertrouwen", "reden", "daghandel"]}
+                 "vertrouwen", "reden", "daghandel", "notitie"]}
 STOP_PCT = {"klein": 0.003, "middel": 0.005, "groot": 0.007}
 
 
@@ -547,6 +550,7 @@ class AITrader:
             with self._lock:
                 kn = snapshot.get("kansen") or {}
                 self.pending = {**d, "ts": now, "prijs": price, "kansen": kn, "daghandel": day_choice(dec),
+                                "notitie": str((dec or {}).get("notitie", "") or "")[:80],
                                 "scores": scores_of(raw), "kansen_n": {"BUY": len(kn.get("koop") or []),
                                 "SELL": len(kn.get("verkoop") or [])}, "spread": snapshot.get("spread"), "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),
                                 "voorstel": proposal(raw, price), "werkboek": self.learner.active()[0],
@@ -563,12 +567,12 @@ class AITrader:
     def _record(self, p: dict, status: str) -> None:
         v = p.get("voorstel") or {}
         cur = self.db._x("INSERT INTO ai_decisions(ts_utc, model, actie, prijs, sl_afstand, tp_afstand, vertrouwen, "
-                         "reden, status, tokens_in, tokens_out, voorstel, sl_v, tp_v, werkboek, beeld, aanleiding, daghandel) "
-                         "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                         "reden, status, tokens_in, tokens_out, voorstel, sl_v, tp_v, werkboek, beeld, aanleiding, daghandel, "
+                         "notitie) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                          (iso(p["ts"]), self.model, p["actie"], p.get("prijs"), p.get("sl"), p.get("tp"),
                           p.get("vertrouwen"), p.get("reden", ""), status, *p.get("tokens", (0, 0)), v.get("voorstel"),
                           v.get("sl_v"), v.get("tp_v"), p.get("werkboek"), p.get("beeld"), p.get("aanleiding", "uur"),
-                          p.get("daghandel") or "NIETS"))
+                          p.get("daghandel") or "NIETS", p.get("notitie") or ""))
         p["_row"] = getattr(cur, "lastrowid", None)
 
     def mark_blocked(self) -> None:

@@ -131,6 +131,7 @@
             <div class="menu" id="chk">
               <label><input type="checkbox" data-k="signaal" checked><i style="background:#16b34a"></i>Signalen</label>
               <label><input type="checkbox" data-k="order" checked><i style="background:#f2a600"></i>Orders</label>
+              <label><input type="checkbox" data-k="ai" checked><i style="background:#a855f7"></i>AI-aantekeningen</label>
               <label><input type="checkbox" data-k="g1" checked><i style="background:#6a4ce2"></i>G1-weekend</label>
               <label><input type="checkbox" data-k="s1" checked><i style="background:#3b82f6"></i>S1-observatie</label>
               <label><input type="checkbox" data-k="dagboek" checked><i style="background:#ee7fac"></i>Dagboek</label>
@@ -194,6 +195,7 @@
     <div class="row"><span>Lotgrootte</span><span><b class="num" id="lot">—</b></span></div>
     <div class="empty" id="lotnote">1 lot goud = 100 oz.</div>
   </div></div>
+  <div class="card"><div class="hd"><h2>AI-aantekeningen</h2><div class="sp"><span class="tag">paars in de grafiek</span></div></div><div class="bd" id="ainotes"><div class="empty">Nog geen aantekeningen.</div></div></div>
   <div class="card"><div class="hd"><h2>Winst &amp; verlies sinds start</h2></div><div class="bd">
     <div class="row"><span><select id="res-f" style="background:#1b2028;color:inherit;border:1px solid #2a313b;border-radius:6px;padding:3px 6px"><option value="alles">Alle trades</option><option value="bot">Alleen de bot</option></select></span><span id="res-tot">—</span></div>
     <div id="res-chart" style="height:220px;margin-top:6px"></div>
@@ -375,6 +377,13 @@ async function load() {
     const lv = s.niveaus || {}, lvl = (v, t, col) => v && lines.push(series.createPriceLine({ price:v, color:col, lineStyle:3, lineWidth:1, title:t }));
     if (on("h1range")) { lvl(lv.h1_hoog, "H1-hoog 24u", "#d4a72c"); lvl(lv.h1_laag, "H1-laag 24u", "#d4a72c"); }
     if (on("dagrange")) { lvl(lv.vorige_dag_hoog, "gisteren hoog", "#8b929c"); lvl(lv.vorige_dag_laag, "gisteren laag", "#8b929c"); }
+    const ap = s.ai_plan;
+    if (ap && on("ai")) {                       // plan van de AI (laatste voorstel, afgelopen uur)
+      lines.push(series.createPriceLine({ price:ap.instap, color:"#a855f7", lineStyle:1, lineWidth:1, title:`AI-plan ${ap.richting} ${ap.tijd}` }));
+      lines.push(series.createPriceLine({ price:ap.sl, color:"#a855f7", lineStyle:2, lineWidth:1, title:"AI SL" }));
+      lines.push(series.createPriceLine({ price:ap.tp, color:"#a855f7", lineStyle:2, lineWidth:1, title:"AI TP" }));
+    }
+    try { renderAiNotes(s.ai_notities); } catch (e) {}
     const pos = s.posities || [];
     pos.forEach(p => {
       lines.push(series.createPriceLine({ price:p.open, color: p.side === "BUY" ? "#16b34a" : "#e0484a", lineWidth:2, title:`${p.side} ${p.volume}` }));
@@ -555,6 +564,12 @@ async function resLoad() {
 }
 setTimeout(resLoad, 1500);
 setInterval(resLoad, 60000);
+
+function renderAiNotes(n) {
+  if (!n || !n.length) return;
+  document.getElementById("ainotes").innerHTML = n.map(x => `<div class="row"><span>${esc(x.tijd)} · <b>${esc(x.actie)}</b>${x.vertrouwen != null ? " " + Number(x.vertrouwen).toFixed(1) : ""} <span class="empty" style="display:inline">${esc(x.status || "")}</span></span></div>
+    <div class="empty" style="text-align:left;margin:-2px 0 6px">${esc(x.notitie || x.reden || "")}</div>`).join("");
+}
 </script>
 </body>
 </html>

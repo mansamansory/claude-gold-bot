@@ -1538,3 +1538,9 @@ Tests 223 OK.
   validate() de scores uit het besluit haalt vóór rulebook() ze leest → sinds het regelboek (16-12 ~14:40) kan de gewone
   AI niet meer instappen. AIDAG gebruikt de scores apart en heeft hier geen last van. Herstel = koop_score/verkoop_score
   in pending zetten; vraagt akkoord eigenaar (verandert het handelsgedrag van de AI).
+
+### 16-12-2026 — AI-aantekeningen in de grafiek (eigenaar 16:46)
+- AI vult nu ook `notitie` (≤80 tekens, NL): wat hij ziet en waar hij op wacht; opgeslagen in ai_decisions.notitie.
+- Grafiek: paarse AI-markeringen (BUY/SELL-voorstel met status + notitie; 'niets' hooguit 1 per uur), checkbox "AI-aantekeningen".
+- AI-plan als stippellijnen (instap/SL/TP van laatste voorstel, max 60 min). Paneel "AI-aantekeningen" op dashboard + mobiel.
+- Status: GETEST (unit). Live: zie deploy-verificatie.

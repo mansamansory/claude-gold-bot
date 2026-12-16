@@ -102,6 +102,7 @@
 </section>
 
 <section class="panel" id="p-pos">
+  <div class="card"><h2>AI-aantekeningen (paars in de grafiek)</h2><div id="ainotes"><div class="note">Nog geen aantekeningen.</div></div></div>
   <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
   <div class="card"><h2>Oefenarena (papier, 24/7)</h2><div id="ar"><div class="note">Wacht op de eerste oefentrades…</div></div></div>
   <div class="card"><h2>Open posities</h2><div id="pos"><div class="note">Geen.</div></div></div>
@@ -294,6 +295,16 @@ async function load() {
       if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#dc3c3d", lineStyle:2, title:"SL" }));
       if (p.tp) lines.push(series.createPriceLine({ price:p.tp, color:"#0aac23", lineStyle:2, title:"TP" }));
     });
+    const ap = s.ai_plan;
+    if (ap) {
+      lines.push(series.createPriceLine({ price:ap.instap, color:"#a855f7", lineStyle:1, lineWidth:1, title:`AI ${ap.richting}` }));
+      lines.push(series.createPriceLine({ price:ap.sl, color:"#a855f7", lineStyle:2, lineWidth:1, title:"AI SL" }));
+      lines.push(series.createPriceLine({ price:ap.tp, color:"#a855f7", lineStyle:2, lineWidth:1, title:"AI TP" }));
+    }
+    try {
+      const n = s.ai_notities || [];
+      if (n.length) el("ainotes").innerHTML = n.map(x => `<div class="row"><span>${x.tijd} · <b>${x.actie}</b> ${x.status || ""}</span></div><div class="note">${(x.notitie || x.reden || "").replace(/</g, "&lt;")}</div>`).join("");
+    } catch (e) {}
     const lv = s.niveaus || {};
     [[lv.h1_hoog, "H1 hoog"], [lv.h1_laag, "H1 laag"]].forEach(([v, t]) => v && lines.push(series.createPriceLine({ price:v, color:"#d4a72c", lineStyle:3, lineWidth:1, title:t })));
 

@@ -99,3 +99,42 @@ class OnderhoudTest(unittest.TestCase):
         self.assertIn("Onderhoud", body)
         self.assertEqual(run("GET", "/api/status")[0], 503)
         self.assertEqual(run("POST", "/login")[0], 503)
+
+
+class AiNotesTest(unittest.TestCase):
+    """Eigenaar 16-12 16:46: de AI zet zijn eigen aantekeningen in de grafiek."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from data.db import Database
+        from strategy.ai_learning import ensure_schema
+        from strategy.ai_trader import AITrader
+        from tests.test_core import FakeTG
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name) / "bot.sqlite"
+        self.db = Database(self.path)
+        AITrader({"enabled": False}, self.db, FakeTG(), None, post=lambda b: {})
+        ensure_schema(self.db.conn)
+        now = datetime.now(timezone.utc)
+        ins = ("INSERT INTO ai_decisions(ts_utc, actie, status, vertrouwen, notitie, reden, prijs, voorstel, sl_v, tp_v) "
+               "VALUES(?,?,?,?,?,?,?,?,?,?)")
+        self.db._x(ins, ((now - timedelta(minutes=30)).isoformat(), "SELL", "instap", 0.8, "breuk omlaag; wacht op doel",
+                         "x", 4000.0, "SELL", 20.0, 30.0))
+        self.db._x(ins, ((now - timedelta(minutes=10)).isoformat(), "NIETS", "niets", 0.4, "geen structuur", "y", 3995.0,
+                         "BUY", 20.0, 30.0))
+
+    def test_markers_and_plan(self):
+        import sqlite3
+        from tools.dashboard import ai_notes, api_markers
+        m = [x for x in api_markers(self.path, "M15", None) if x["kind"] == "ai"]
+        self.assertTrue(any(x["text"].startswith("AI SELL 0.8 · breuk") and x["shape"] == "arrowDown" for x in m))
+        self.assertTrue(any(x["text"] == "geen structuur" for x in m))
+        notes, plan = ai_notes(sqlite3.connect(self.path))
+        self.assertEqual(notes[0]["notitie"], "geen structuur")
+        self.assertEqual((plan["richting"], plan["sl"], plan["tp"]), ("BUY", 3975.0, 4025.0))
+
+    def test_ai_stores_note(self):
+        from strategy.ai_trader import DECISION_SCHEMA
+        self.assertIn("notitie", DECISION_SCHEMA["required"])

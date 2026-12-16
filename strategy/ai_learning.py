@@ -47,7 +47,9 @@ NEW_COLS = {"voorstel": "TEXT", "sl_v": "REAL", "tp_v": "REAL", "werkboek": "INT
             "aanleiding": "TEXT", "spiegel_r": "REAL",
             # eigen AI-daghandelpositie (poot AIDAG, besluit eigenaar 16-12-2026 16:22): keuze BUY/SELL/NIETS + wat de
             # code ermee deed (instap / regel … / na 12:00 NY / al gehandeld / geblokkeerd …) — apart meetbaar
-            "daghandel": "TEXT", "daghandel_status": "TEXT"}
+            "daghandel": "TEXT", "daghandel_status": "TEXT",
+            # eigen grafieknotitie van de AI (eigenaar 16-12-2026 16:46: 'eigen aantekeningen in de chart')
+            "notitie": "TEXT"}
 SCHEMA = [
     """CREATE TABLE IF NOT EXISTS ai_lessen (id INTEGER PRIMARY KEY, ts_utc TEXT, besluit_id INTEGER, r REAL,
        soort TEXT, les TEXT)""",
