@@ -119,6 +119,19 @@ Rond belangrijke Amerikaanse cijfers, zoals CPI, NFP en FOMC, geeft de bot 30 mi
 | INSTALL.bat | (her)installatie |
 
 
+## 9. Nieuw in versie 1.3.0 (16-12-2026)
+- **Actuele trend, elke tick:** de bot haalt álle koersticks binnen (tijdstempel tot op de milliseconde) en toont per
+  1 min / 5 min / 15 min / 1 uur / 4 uur of de markt OP, NEER of VLAK gaat. Paneel 'Actuele trend' op het dashboard.
+- **AI kijkt naar kopen én verkopen:** bij elk besluit een koopscore en een verkoopscore; de sterkste kant wint.
+  Na 3 stops op rij in één richting gaat alleen die richting 4 uur dicht.
+- **Oefenarena:** de bot oefent 24/7 met papieren trades op de live koers (geen echte orders): vrije spelers plus
+  varianten van S1, G1, W3 en R. Elke 4 uur vallen de zwakste af. Een speler die goed scoort wordt 'kandidaat' en pas
+  beoordeeld op de 30 trades daarna. Niets gaat automatisch echt handelen. Paneel 'Oefenarena' + dagrapport 22:00.
+- **Extra veiligheid:** vóór elke order controleert de bot of het écht het demo-account is; botposities zonder
+  stop-loss krijgen automatisch hun stop terug (handmatige trades worden nooit aangeraakt); na een herstart worden
+  posities die intussen sloten alsnog geboekt; slippage en gedeeltelijke uitvoeringen worden gemeten (/bewijs).
+- **Grafiek:** uitgezoomd alleen de pijltjes/tekens, tekst verschijnt bij inzoomen.
+
 ## Dashboard op je telefoon (veilig, via Tailscale)
 
 Het dashboard is standaard alleen op de pc zelf te openen. Voor de telefoon gebruiken we **Tailscale**: een gratis

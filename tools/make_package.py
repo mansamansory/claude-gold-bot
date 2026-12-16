@@ -26,7 +26,7 @@ DATA_FILES = ("data/__init__.py", "data/db.py")
 TOOLS = ("__init__.py", "app.py", "launcher.py", "setup_core.py", "setup_wizard.py", "check_mt5_login.py", "updater.py",
          "dashboard.py", "dashboard_auth.py", "dashboard.html", "mobile.html", "hub.py", "watchdog.py", "cgb.ico",
          "telegram_setup.py", "check_connection.py", "reset_safety.py")
-ROOT_FILES = ("main.py", "requirements.txt", "VERSION", "DEELNEMEN.md")
+ROOT_FILES = ("main.py", "requirements.txt", "VERSION", "DEELNEMEN.md", "HANDLEIDING.md")
 SECRET_PATTERNS = (re.compile(rb"\d{6,12}:[A-Za-z0-9_-]{30,}"), re.compile(rb"MT5_PASSWORD=[^\s#]{3,}"),
                    re.compile(rb"TELEGRAM_TOKEN=[^\s#]{10,}"))
 LEESMIJ = """CLAUDE GOLD BOT {versie} — gedeeld door de beheerder, NIET COMMERCIEEL
@@ -44,6 +44,10 @@ Belangrijk
 - Je wachtwoorden blijven op je eigen pc (config\\secrets.env). Deel die map nooit.
 - Delen met de hoofd-engine staat UIT tot jij het aanzet. Zie DEELNEMEN.md.
 - Updates: de beheerder biedt ze aan; jij kiest zelf of je installeert (knop 'Update' in de app).
+
+Meer uitleg
+- HANDLEIDING.md: starten/stoppen, Telegram-commando's, dashboard, oefenarena, veiligheid, wat te doen als...
+- DEELNEMEN.md: resultaten (anoniem) delen met de hoofd-engine - alleen als jij dat wilt.
 """
 
 
