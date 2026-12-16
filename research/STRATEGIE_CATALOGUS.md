@@ -145,3 +145,6 @@ k1<−0,1 → SELL, stop 0,3 %, doel 1×, max 30 min. Historisch dev/val/test �
 
 ### Ronde 20 — goud en de dollar (16-12-2026) — NIET GESLAAGD
 H20A (EURUSD beweegt fors, goud nog niet → goud volgt, 15 min): ontwikkeling t 3,03 maar validatie t −1,87 en test t −2,03 na kosten; bruto (zilver) wel positief → het effect is te klein voor de kosten. H20B (dagdivergentie herstelt): te weinig gevallen, geen effect. Data: HistData EURUSD 2003–2024 (NY-tijd gecorrigeerd).
+
+### Ronde 27 — EURUSD-patronen voor meerdere markten (16-12-2026) — NIET GESLAAGD
+H27A sweep van het dagextreem (omslag), H27B doorbraak Aziatische range (instapmoment), H27C uitputting RSI H1 (omslag): op EURUSD na kosten in alle drie perioden ≤ 0, op goud ook ≤ 0. Zie research/prereg_ronde27_eurusd_patronen.md.

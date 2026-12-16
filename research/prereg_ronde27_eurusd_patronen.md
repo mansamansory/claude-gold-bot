@@ -25,3 +25,12 @@ Swap verwaarloosd (≤ 6 u, intraday).
 2. goud, hele periode 2003–2024 na kosten: gem > 0 en t ≥ 1,65 ("ook op een andere markt");
 3. zilver bruto gem > 0.
 Geslaagd → voorstel aan eigenaar (nooit automatisch activeren). Niet geslaagd → alleen in de catalogus.
+
+## Uitslag (16-12-2026 22:45) — ALLE DRIE NIET GESLAAGD (vereiste t 3,72)
+| | EURUSD ontw / val / test (gem %, t) na kosten | goud 2003–24 na kosten |
+|---|---|---|
+| H27A sweep dagextreem | −0,004 (−1,7) / −0,013 (−3,2) / −0,012 (−3,6) | −0,010 %, t −3,2 |
+| H27B Azië-doorbraak | −0,005 (−1,0) / −0,012 (−2,0) / −0,003 (−0,5) | −0,012 %, t −1,7 |
+| H27C uitputting H1 | −0,016 (−1,2) / −0,003 (−0,1) / −0,007 (−0,4) | −0,002 %, t −0,1 |
+Conclusie: geen van de drie geeft na kosten een voorsprong, op EURUSD noch op goud. Zilver (bruto) ook negatief, met
+de kanttekening dat het zilverbestand zonder de gebruikelijke schoonmaak is gebruikt (veranderde het oordeel niet).

@@ -1,0 +1,198 @@
+{
+ "vereiste_t": 3.72,
+ "H27A_sweep_dagextreem": {
+  "eurusd": {
+   "ontwikkeling": {
+    "n": 2198,
+    "gem_pct": -0.0041,
+    "t": -1.69,
+    "PF": 0.915,
+    "winst_pct": 40.8
+   },
+   "validatie": {
+    "n": 877,
+    "gem_pct": -0.0125,
+    "t": -3.15,
+    "PF": 0.745,
+    "winst_pct": 38.4
+   },
+   "test": {
+    "n": 831,
+    "gem_pct": -0.0119,
+    "t": -3.64,
+    "PF": 0.729,
+    "winst_pct": 38.9
+   }
+  },
+  "eur_route_A": false,
+  "eur_route_B": false,
+  "goud_netto_alles": {
+   "n": 3870,
+   "gem_pct": -0.01,
+   "t": -3.15,
+   "PF": 0.877,
+   "winst_pct": 39.9
+  },
+  "goud_split": {
+   "ontwikkeling": {
+    "n": 2083,
+    "gem_pct": -0.02,
+    "t": -4.29,
+    "PF": 0.785,
+    "winst_pct": 38.2
+   },
+   "validatie": {
+    "n": 859,
+    "gem_pct": 0.0034,
+    "t": 0.59,
+    "PF": 1.055,
+    "winst_pct": 42.1
+   },
+   "test": {
+    "n": 928,
+    "gem_pct": -0.0001,
+    "t": -0.01,
+    "PF": 0.999,
+    "winst_pct": 41.8
+   }
+  },
+  "zilver_bruto_alles": {
+   "n": 4337,
+   "gem_pct": -0.1622,
+   "t": -12.35,
+   "PF": 0.571,
+   "winst_pct": 36.8
+  },
+  "geslaagd": false
+ },
+ "H27B_azie_doorbraak": {
+  "eurusd": {
+   "ontwikkeling": {
+    "n": 2450,
+    "gem_pct": -0.0051,
+    "t": -1.0,
+    "PF": 0.954,
+    "winst_pct": 40.2
+   },
+   "validatie": {
+    "n": 1114,
+    "gem_pct": -0.012,
+    "t": -1.98,
+    "PF": 0.871,
+    "winst_pct": 36.9
+   },
+   "test": {
+    "n": 1102,
+    "gem_pct": -0.0027,
+    "t": -0.46,
+    "PF": 0.968,
+    "winst_pct": 39.8
+   }
+  },
+  "eur_route_A": false,
+  "eur_route_B": false,
+  "goud_netto_alles": {
+   "n": 3767,
+   "gem_pct": -0.0119,
+   "t": -1.68,
+   "PF": 0.936,
+   "winst_pct": 37.7
+  },
+  "goud_split": {
+   "ontwikkeling": {
+    "n": 2029,
+    "gem_pct": -0.0031,
+    "t": -0.29,
+    "PF": 0.984,
+    "winst_pct": 37.7
+   },
+   "validatie": {
+    "n": 857,
+    "gem_pct": -0.0211,
+    "t": -1.92,
+    "PF": 0.862,
+    "winst_pct": 38.6
+   },
+   "test": {
+    "n": 881,
+    "gem_pct": -0.023,
+    "t": -1.62,
+    "PF": 0.879,
+    "winst_pct": 36.9
+   }
+  },
+  "zilver_bruto_alles": {
+   "n": 2996,
+   "gem_pct": -0.1447,
+   "t": -9.02,
+   "PF": 0.661,
+   "winst_pct": 30.9
+  },
+  "geslaagd": false
+ },
+ "H27C_uitputting_omslag_H1": {
+  "eurusd": {
+   "ontwikkeling": {
+    "n": 332,
+    "gem_pct": -0.0162,
+    "t": -1.22,
+    "PF": 0.824,
+    "winst_pct": 40.4
+   },
+   "validatie": {
+    "n": 114,
+    "gem_pct": -0.0033,
+    "t": -0.1,
+    "PF": 0.965,
+    "winst_pct": 39.5
+   },
+   "test": {
+    "n": 114,
+    "gem_pct": -0.0066,
+    "t": -0.38,
+    "PF": 0.907,
+    "winst_pct": 41.2
+   }
+  },
+  "eur_route_A": false,
+  "eur_route_B": false,
+  "goud_netto_alles": {
+   "n": 618,
+   "gem_pct": -0.0019,
+   "t": -0.09,
+   "PF": 0.988,
+   "winst_pct": 44.2
+  },
+  "goud_split": {
+   "ontwikkeling": {
+    "n": 330,
+    "gem_pct": -0.0054,
+    "t": -0.17,
+    "PF": 0.971,
+    "winst_pct": 44.2
+   },
+   "validatie": {
+    "n": 145,
+    "gem_pct": 0.0017,
+    "t": 0.06,
+    "PF": 1.014,
+    "winst_pct": 43.4
+   },
+   "test": {
+    "n": 143,
+    "gem_pct": 0.0024,
+    "t": 0.06,
+    "PF": 1.014,
+    "winst_pct": 44.8
+   }
+  },
+  "zilver_bruto_alles": {
+   "n": 399,
+   "gem_pct": 0.0131,
+   "t": 0.23,
+   "PF": 1.038,
+   "winst_pct": 42.9
+  },
+  "geslaagd": false
+ }
+}

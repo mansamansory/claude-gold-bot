@@ -1583,3 +1583,4 @@ Tests 223 OK.
 - 16-12 19:25: Ronde 20 (dollar) NIET GESLAAGD: H20A ontw t 3,03 → val −1,87, test −2,03 na kosten; H20B geen effect. HistData-tijden bleken NY-tijd mét zomertijd (kruiscorrelatie) → exporter gecorrigeerd en haalt oude bestanden opnieuw op (marker histdata_tijdzone.txt).
   FRED: PPI/Core PPI (15-12) en Retail/Core Retail (16-12) echte uitkomst binnen; Core PPI +0,4 vs 0,2 verwacht.
 - 16-12 22:30: 'geen signalen sinds vanochtend': (1) AI-daglimiet 200 aanroepen bereikt 20:17 NL → AI stil tot middernacht UTC; limiet → 500 (lokaal, gratis). (2) AI koos sinds 16:21 NL steeds NIETS (geen concrete kans); zijn 19 overgeslagen SELL-ideeën zouden alle 19 verloren hebben (−19,3R schaduw). Laatste echte instap 13:18 NL. Overige tactieken: geen signaal vandaag (zeldzaam by design).
+- 16-12 22:45: Ronde 27 (EURUSD-patronen voor meerdere markten: sweep dagextreem, Azië-doorbraak, RSI-uitputting H1): alle drie NIET geslaagd op EURUSD en goud na kosten.

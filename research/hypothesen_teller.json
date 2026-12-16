@@ -1,5 +1,5 @@
 {
- "totaal": 247,
+ "totaal": 250,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -209,6 +209,13 @@
    "aantal": 2,
    "datum": "2026-12-15",
    "totaal_na": 247,
+   "vereiste_t": 3.72
+  },
+  {
+   "ronde": "ronde27_eurusd_patronen",
+   "aantal": 3,
+   "datum": "2026-12-16",
+   "totaal_na": 250,
    "vereiste_t": 3.72
   }
  ]
