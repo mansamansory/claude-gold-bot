@@ -17,6 +17,10 @@ from strategy.regime_r import BEAR, BULL, RegimeR, regimes
 from tests.test_core import FakeTG, market
 
 CFG = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8"))
+# Deze tests toetsen de MECHANIEK met de plafondwaarden van 14-12 (2% per trade, R aan). De actuele instellingen op de pc
+# (16-12: 0,5% en R uit, besluit eigenaar) staan los daarvan.
+CFG["risk"]["risk_per_trade_pct"] = 2.0
+CFG["strategy"]["r_enabled"] = True
 UTC = timezone.utc
 
 

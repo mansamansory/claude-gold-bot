@@ -6,7 +6,7 @@ Elke poot beslist alleen over zijn eigen positie (herkend aan het ordercommentaa
 """
 from __future__ import annotations
 
-from core.models import CLOSE, Signal
+from core.models import CLOSE, HOLD, Signal
 from strategy.regime_r import RegimeR
 from strategy.weekend_g1_w3 import WeekendG1W3Strategy
 
@@ -18,6 +18,9 @@ class MultiLegStrategy:
     def __init__(self, cfg: dict):
         self.g1w3 = WeekendG1W3Strategy(cfg)
         self.r = RegimeR(cfg)
+        # eigenaar 16-12-2026 (backtestrapport: R verliest consequent, PF 0,75): R opent geen nieuwe demo-posities meer;
+        # een open R-positie wordt nog wel netjes beheerd en gesloten. R blijft op papier oefenen in de oefenarena.
+        self.r_enabled = bool(cfg.get("r_enabled", True))
         self.ai = None                 # AITrader, gekoppeld door de engine (heeft db/telegram/sleutel nodig)
         self.dag = None                # DagLeg (daghandel), gekoppeld door de engine (heeft db/telegram nodig)
         self.d1 = None                 # afgeronde D1-candles, door de engine gezet vóór evaluate_all (alleen DAG)
@@ -41,7 +44,12 @@ class MultiLegStrategy:
         if s.action == CLOSE:
             s.meta["leg"] = gleg
         out.append(s)
-        out.append(self.r.evaluate(m1, h1, legs.get("R")))
+        rpos = legs.get("R")
+        if self.r_enabled or rpos is not None:
+            rs = self.r.evaluate(m1, h1, rpos)
+            if not self.r_enabled and rs.action not in (CLOSE, HOLD):
+                rs = Signal(HOLD, "R staat uit (besluit eigenaar 16-12-2026)", rs.candle_utc, meta={"leg": "R"})
+            out.append(rs)
         if self.ai is not None:
             ai_open = getattr(self, "ai_open", None)
             out.append(self.ai.evaluate(m1, ai_open if ai_open is not None else legs.get("AI")))

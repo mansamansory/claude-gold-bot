@@ -476,3 +476,23 @@ class ArenaDagTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class REnabledTest(unittest.TestCase):
+    """Eigenaar 16-12-2026: R opent geen nieuwe posities meer, een open R-positie wordt nog beheerd."""
+
+    def test_r_off_blocks_entries_but_manages_open(self):
+        from types import SimpleNamespace
+        from core.models import BUY, CLOSE, HOLD, Signal
+        from strategy.multi_leg import MultiLegStrategy
+        s = MultiLegStrategy({"r_enabled": False})
+        s.g1w3 = SimpleNamespace(evaluate=lambda *a: Signal(HOLD, "x", None, meta={}))
+        s.r = SimpleNamespace(evaluate=lambda m1, h1, pos: Signal(BUY, "omslag", None, meta={"leg": "R"}))
+        out = s.evaluate_all([], [], [], [], {})
+        self.assertFalse(any(x.meta.get("leg") == "R" and x.action == BUY for x in out))
+        s.r = SimpleNamespace(evaluate=lambda m1, h1, pos: Signal(CLOSE, "omslag", None, meta={"leg": "R"}))
+        out = s.evaluate_all([], [], [], [], {"R": SimpleNamespace(side="BUY")})
+        self.assertTrue(any(x.meta.get("leg") == "R" and x.action == CLOSE for x in out))
+        s.r = SimpleNamespace(evaluate=lambda m1, h1, pos: Signal(BUY, "omslag", None, meta={"leg": "R"}))
+        out = s.evaluate_all([], [], [], [], {"R": SimpleNamespace(side="BUY")})
+        self.assertTrue(all(not (x.meta.get("leg") == "R" and x.action == BUY) for x in out))

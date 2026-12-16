@@ -59,6 +59,8 @@
   },
   "strategy": {
     "name": "G1W3_PLUS_R_V1",
+    "r_enabled": false,
+    "_r_enabled": "Besluit eigenaar 16-12-2026 na backtestrapport (R: PF 0,75, grootste verlies): R opent geen nieuwe demo-posities; open R-positie wordt nog beheerd. R oefent door in de oefenarena (familie R).",
     "r_sl_atr_mult": 1.5,
     "r_sl_cap_pct": 0.6,
     "r_reward_risk": 2.0,
@@ -97,8 +99,8 @@
     "window_m5": 120
   },
   "risk": {
-    "_akkoord_eigenaar": "14-12-2026: 2% per trade, max 3 posities, lot 0,01-0,12, dag 6%, drawdown 15% (alleen demo)",
-    "risk_per_trade_pct": 2.0,
+    "_akkoord_eigenaar": "14-12-2026: 2% per trade, max 3 posities, lot 0,01-0,12, dag 6%, drawdown 15% (alleen demo). 16-12-2026 na backtestrapport: risico per trade G1/W3/R verlaagd naar 0,5% (besluit eigenaar).",
+    "risk_per_trade_pct": 0.5,
     "max_open_positions": 3,
     "min_volume_lots": 0.01,
     "max_volume_lots": 0.12,
