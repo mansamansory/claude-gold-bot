@@ -119,6 +119,7 @@ def report(conn, hub_path: Path | None = None) -> str:
         L += macro_lines(conn)
         from news.kanaal_signalen import kanaal_lines
         L += kanaal_lines(conn)
+        L.append(ai_vooruit_line(conn))
     except Exception:
         pass
     total = sum(len(v) for v in bt.values())
@@ -227,3 +228,48 @@ def summary_line(conn) -> str:
     if man:
         parts.append(f"handmatig {len(man)}× {sum(man):+.1f}R")
     return "Bewijs live: " + (", ".join(parts) if parts else "nog geen gesloten trades") + " (/bewijs)"
+
+
+# ------------------------------------------------------------------ sequentiële toets AI (research/prereg_ai_vooruit.md)
+AI_VOORUIT_START = "2026-12-16T13:29"
+
+
+def sequential(rs: list[float], tau: float = 0.2, alpha: float = 0.05, min_sigma: float = 1.0) -> dict:
+    """Mixture-SPRT op het gemiddelde (H0 = 0), altijd geldig: mag na elke trade worden afgelezen."""
+    import math
+    n = len(rs)
+    if n < 2:
+        return {"n": n, "status": "LOOPT", "gem_r": round(rs[0], 3) if rs else None}
+    m = sum(rs) / n
+    sd = max(min_sigma, math.sqrt(sum((x - m) ** 2 for x in rs) / (n - 1)))
+    v, t2 = sd * sd, tau * tau
+    lam = math.sqrt(v / (v + n * t2)) * math.exp(n * n * t2 * m * m / (2 * v * (v + n * t2)))
+    half = math.sqrt((v + n * t2) / (n * n * t2) * v * (2 * math.log(1 / alpha) + math.log((v + n * t2) / v)))
+    lo, hi = m - half, m + half
+    if lam >= 1 / alpha and m > 0:
+        status = "BEWEZEN POSITIEF"
+    elif n >= 30 and hi < 0.10:
+        status = "GEEN BRUIKBARE VOORSPRONG"
+    else:
+        status = "LOOPT"
+    return {"n": n, "gem_r": round(m, 3), "sd": round(sd, 2), "lambda": round(lam, 2), "interval": [round(lo, 3), round(hi, 3)],
+            "status": status}
+
+
+def ai_vooruit(conn) -> dict:
+    rows = conn.execute("SELECT t.side, t.price_open, t.price_close, o.sl FROM trades t JOIN orders o ON o.ticket = t.ticket "
+                        "WHERE o.client_id LIKE '%-AI-%' AND o.ts_utc >= ? ORDER BY t.close_utc", (AI_VOORUIT_START,)).fetchall()
+    rs = [(1 if s == "BUY" else -1) * (pc - po) / abs(po - sl) for s, po, pc, sl in rows if sl and po and pc is not None and sl != po]
+    return sequential(rs)
+
+
+def ai_vooruit_line(conn) -> str:
+    try:
+        d = ai_vooruit(conn)
+    except Exception:
+        return "AI vooruit-meting: niet beschikbaar"
+    if d["n"] < 2:
+        return f"AI vooruit-meting (regelboek sinds 16-12): {d['n']} trade(s), status LOOPT"
+    lo, hi = d["interval"]
+    return (f"AI vooruit-meting (regelboek sinds 16-12): {d['n']} trades, gem {d['gem_r']:+.2f} R, "
+            f"altijd-geldig 95%-interval [{lo:+.2f}; {hi:+.2f}] R → {d['status']}")

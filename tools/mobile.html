@@ -105,6 +105,10 @@
   <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
   <div class="card"><h2>Oefenarena (papier, 24/7)</h2><div id="ar"><div class="note">Wacht op de eerste oefentrades…</div></div></div>
   <div class="card"><h2>Open posities</h2><div id="pos"><div class="note">Geen.</div></div></div>
+  <div class="card"><h2>Winst &amp; verlies sinds start</h2>
+    <div class="row"><span><select id="res-f" style="background:#1b2028;color:inherit;border:1px solid #2a313b;border-radius:6px;padding:3px 6px"><option value="alles">Alle trades</option><option value="bot">Alleen de bot</option></select></span><span id="res-tot">—</span></div>
+    <div id="res-chart" style="height:220px;margin-top:6px"></div>
+    <div class="note" id="res-note">Groen/rood staafje = winst/verlies per gesloten trade · lijn = opgeteld resultaat.</div></div>
   <div class="card"><h2>Resultaat 30 dagen (gesloten)</h2><div class="row"><span>Totaal</span><span id="r30">—</span></div>
     <div class="row"><span>Vandaag gesloten</span><span id="today">—</span></div></div>
 </section>
@@ -379,6 +383,47 @@ function countdown() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 tfButtons(); load(); startTicks(); setInterval(load, 5000); setInterval(countdown, 1000); countdown();
+
+// Eigenaar 16-12-2026: grafiek met winst en verlies vanaf het begin (per trade + opgeteld)
+let resChart = null, resBars = null, resLine = null, resPoten = "";
+function resInit() {
+  const box = document.getElementById("res-chart");
+  if (!box || !window.LightweightCharts) return;
+  resChart = LightweightCharts.createChart(box, { height: 220, layout: { background: { color: "transparent" }, textColor: "#8b929c" },
+    grid: { vertLines: { color: "#1f252d" }, horzLines: { color: "#1f252d" } }, rightPriceScale: { borderColor: "#2a313b" },
+    timeScale: { borderColor: "#2a313b", timeVisible: true }, handleScroll: true, handleScale: true });
+  resBars = resChart.addHistogramSeries({ priceScaleId: "left", priceFormat: { type: "price", precision: 2, minMove: 0.01 } });
+  resChart.priceScale("left").applyOptions({ visible: true, borderColor: "#2a313b" });
+  resLine = resChart.addLineSeries({ color: "#d6a836", lineWidth: 2, priceFormat: { type: "price", precision: 2, minMove: 0.01 } });
+  new ResizeObserver(() => resChart.applyOptions({ width: box.clientWidth })).observe(box);
+  document.getElementById("res-f").addEventListener("change", resLoad);
+}
+async function resLoad() {
+  if (!resChart) resInit();
+  if (!resChart) return;
+  const f = document.getElementById("res-f").value;
+  let d;
+  try { d = await fetch("/api/resultaat?f=" + encodeURIComponent(f)).then(r => r.json()); } catch (e) { return; }
+  const pts = d.punten || [];
+  resBars.setData(pts.map(p => ({ time: p.time, value: p.pnl, color: p.pnl >= 0 ? "#16b34a" : "#e0484a" })));
+  resLine.setData(pts.map(p => ({ time: p.time, value: p.cum })));
+  resChart.timeScale().fitContent();
+  const fmt = x => (x >= 0 ? "+" : "") + Number(x).toFixed(2);
+  document.getElementById("res-tot").innerHTML = pts.length ? `<b style="color:${d.totaal >= 0 ? "#16b34a" : "#e0484a"}">${fmt(d.totaal)}</b>` : "—";
+  document.getElementById("res-note").textContent = pts.length
+    ? `${d.n_winst} winst (${fmt(d.winst)}) · ${d.n_verlies} verlies (${fmt(d.verlies)}) · groen/rood = per trade, gele lijn = opgeteld`
+    : "Nog geen gesloten trades.";
+  const key = (d.poten || []).join(",");
+  if (key !== resPoten) {                  // keuzelijst aanvullen met de tactieken (G1, W3, R, AI, DAG, handmatig)
+    resPoten = key;
+    const sel = document.getElementById("res-f"), cur = sel.value;
+    sel.innerHTML = '<option value="alles">Alle trades</option><option value="bot">Alleen de bot</option>' +
+      (d.poten || []).map(p => `<option value="${p}">${p}</option>`).join("");
+    sel.value = [...sel.options].some(o => o.value === cur) ? cur : "alles";
+  }
+}
+setTimeout(resLoad, 1500);
+setInterval(resLoad, 60000);
 </script>
 </body>
 </html>

@@ -113,6 +113,19 @@ class MT5Source:
                 out.append((datetime.fromtimestamp(d.time, tz=timezone.utc), d.profit + d.commission + d.swap))
         return sorted(out)
 
+    def deal_history_full(self, days: int = 3650):
+        """Alle gesloten deals sinds het begin (eigenaar 16-12: grafiek winst/verlies vanaf het begin)."""
+        now = datetime.now(timezone.utc)
+        with self.lock:
+            deals = self.mt5.history_deals_get(now - timedelta(days=days), now + timedelta(hours=3)) or []
+        out = []
+        for d in deals:
+            if d.entry in (1, 2, 3) and getattr(d, "symbol", self.symbol) == self.symbol:
+                bot = getattr(d, "magic", 0) == self.magic
+                out.append((datetime.fromtimestamp(d.time, tz=timezone.utc), d.profit + d.commission + d.swap,
+                            leg_of(getattr(d, "comment", ""), bot)))
+        return sorted(out, key=lambda x: x[0])
+
     def today_result(self):
         start = to_nl(datetime.now(timezone.utc)).replace(hour=0, minute=0, second=0, microsecond=0)
         with self.lock:
@@ -192,6 +205,9 @@ class StaticSource:
 
     def deal_history(self, days=30):
         return getattr(self, "deals", [])
+
+    def deal_history_full(self, days=3650):
+        return getattr(self, "deals_full", [])
 
 
 # ---------------------------------------------------------------------------------------------- API
@@ -356,6 +372,31 @@ def api_equity(src, days: int = 30) -> list[dict]:
         cum += pnl
         out.append({"time": nl_ts(t), "value": round(cum, 2)})
     return out
+
+
+def api_resultaat(src, filt: str = "alles") -> dict:
+    """Winst en verlies per gesloten trade + opgeteld resultaat sinds het begin. filt: alles | bot | handmatig | <poot>."""
+    try:
+        deals = src.deal_history_full()
+    except Exception:
+        return {"punten": [], "poten": [], "totaal": 0.0}
+    poten = sorted({leg for _, _, leg in deals})
+    cum, pts, win, loss, nw, nl, last = 0.0, [], 0.0, 0.0, 0, 0, None
+    for t, pnl, leg in deals:
+        if filt == "bot" and leg == "handmatig" or filt not in ("alles", "bot") and leg != filt:
+            continue
+        cum += pnl
+        ts = nl_ts(t)
+        if last is not None and ts <= last:            # grafiek eist oplopende, unieke tijden
+            ts = last + 1
+        last = ts
+        pts.append({"time": ts, "pnl": round(pnl, 2), "cum": round(cum, 2), "poot": leg})
+        if pnl >= 0:
+            win, nw = win + pnl, nw + 1
+        else:
+            loss, nl = loss + pnl, nl + 1
+    return {"punten": pts, "poten": poten, "totaal": round(cum, 2), "winst": round(win, 2), "verlies": round(loss, 2),
+            "n_winst": nw, "n_verlies": nl, "filter": filt}
 
 
 def next_g1w3(now: datetime) -> dict:
@@ -708,6 +749,8 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                     self.end_headers()
                     self.wfile.write(b)
                     return None
+                if u.path == "/api/resultaat":
+                    return self._send(200, json.dumps(api_resultaat(src, q.get("f", "alles"))), "application/json")
                 if u.path == "/api/fabriek":
                     return self._send(200, json.dumps(api_fabriek(Path(__file__).resolve().parents[1])),
                                       "application/json")
