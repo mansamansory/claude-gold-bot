@@ -15,6 +15,7 @@ Werking (per positie, elke minuut):
 from __future__ import annotations
 
 COMMISSION_PER_LOT = 7.0
+NOOIT_POTEN = ("DAG",)   # DAG heeft een eigen meeloopstop (regel eigenaar 16-12-2026): winststop raakt hem nooit aan
 
 
 class ProfitLock:
@@ -60,7 +61,7 @@ class ProfitLock:
         for pos in positions:
             parts = (pos.comment or "").split("-")
             leg = parts[1] if len(parts) >= 3 and parts[0] == "CGB" else "bot"
-            if legs and leg not in legs:
+            if leg in NOOIT_POTEN or (legs and leg not in legs):
                 continue
             net_eur = self.net_usd(pos) / (eurusd if eurusd and eurusd > 0 else 1.0)
             peak = self._peak(pos.ticket, net_eur)

@@ -7,7 +7,7 @@ from core.timeutil import fmt_nl, to_nl, utc_now
 
 HEADER = "CLAUDE GOLD BOT"
 LEG_NAMES = {"G1": "G1 · weekend-long", "W3": "W3 · maandag-short", "R": "R · trendomslag",
-             "AI": "AI-handelaar (ONBEWEZEN)", "handmatig": "handmatig"}
+             "AI": "AI-handelaar (ONBEWEZEN)", "DAG": "DAG · daghandel (ONBEWEZEN)", "handmatig": "handmatig"}
 
 
 def leg_line(meta: dict) -> str:
@@ -29,7 +29,7 @@ def signal_msg(sig, status: str, symbol: str, is_demo: bool, volume=None, risk_p
     """status: VOORGESTELD (signaal) / INGEDIEND (order verstuurd) / UITGEVOERD (bevestigd)."""
     lines = [HEADER, "", f"Instrument: {symbol}", f"Richting: {sig.action}", f"Status: {status}",
              f"Entry: {price if price is not None else f'~{sig.entry_ref:.2f} (referentie)'}",
-             f"Stop-loss: {sig.sl:.2f}", f"Take-profit: {sig.tp:.2f}"]
+             f"Stop-loss: {sig.sl:.2f}", f"Take-profit: {sig.tp:.2f}" if sig.tp else "Take-profit: geen (meeloopstop)"]
     if volume is not None:
         lines.append(f"Lotgrootte: {volume}")
     if risk_pct is not None:
@@ -121,6 +121,8 @@ INFORMATIE
 /week — weekrapport (ook elke zondag 18:00)
 /s1 — stand S1-observatie (Aziatisch blok, geen orders)
 /g1 — stand G1-weekendobservatie (geen orders)
+/dag — daghandel (DAG): instapvariant, vandaag, opgeteld sinds vrijgave, geblokkeerd ja/nee
+/dag_vrijgeven — DAG weer vrijgeven na de blokkade (−€50 opgeteld); teller begint opnieuw
 /health — gezondheid van bot, data, back-ups, schijf en waakhond
 /btc — BTC-EUR analyse (informatief, alleen lezen)
 /testknop — testbericht met knoppen (plaatst geen order)

@@ -5,7 +5,7 @@ consistentie. De code dwingt elke regel af; een voorstel dat een regel breekt wo
 `ai_decisions.status` vastgelegd als `regel R…`. Instellingen: `config/settings.json` → `ai_trader.regels`
 (alleen strenger maken zonder akkoord eigenaar).
 
-**Wat de AI NIET meer krijgt:** signalen en open posities van de andere poten (G1/W3/R/S1) en nieuwskoppen.
+**Wat de AI NIET meer krijgt:** signalen en open posities van de andere poten (G1/W3/R/S1/DAG) en nieuwskoppen.
 Wel: koersen/candles, actuele trend (elke tick), niveaus, marktstructuur, kansenlijst, tijdsprofiel, de vaste
 economische agenda, eigen posities en eigen gemeten resultaten.
 
@@ -22,3 +22,5 @@ economische agenda, eigen posities en eigen gemeten resultaten.
 Bestaande regels blijven: 60 min afkoelen na een stop; richting 4 uur dicht na 3 stops op rij; nieuws-blackout en
 risicocontrole van de engine; 0,6% risico per positie, max 6% samen, max 10 posities; stop minimaal 'middel';
 koers niet weggelopen (> 0,25 × stop); live-blokkade en demo-accountcontrole vóór elke order.
+
+Daghandel (poot DAG, 16-12-2026) heeft een eigen regelboek: docs/DAGHANDEL_REGELS.md (staat los van de AI).

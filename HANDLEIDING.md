@@ -39,6 +39,8 @@ Je ziet er alleen statuswissels in, plus een "heartbeat" één keer per uur.
 | /report | dagrapport |
 | /week | weekrapport (komt ook vanzelf elke zondag 18:00) |
 | /s1 | stand van de S1-observatie |
+| /dag | daghandel (DAG): instapvariant, vandaag, opgeteld sinds vrijgave, geblokkeerd ja/nee |
+| /dag_vrijgeven | DAG weer vrijgeven na de blokkade (−€50 opgeteld) |
 | /testknop | testbericht met knoppen — een tik plaatst GEEN order |
 | /btc | BTC-EUR-analyse nu: advies (BUY/SELL/HOLD), stop-loss, take-profit, steun/weerstand (informatief) |
 | /news | nieuwsbriefing goud en USD |
@@ -131,6 +133,16 @@ Rond belangrijke Amerikaanse cijfers, zoals CPI, NFP en FOMC, geeft de bot 30 mi
   stop-loss krijgen automatisch hun stop terug (handmatige trades worden nooit aangeraakt); na een herstart worden
   posities die intussen sloten alsnog geboekt; slippage en gedeeltelijke uitvoeringen worden gemeten (/bewijs).
 - **Grafiek:** uitgezoomd alleen de pijltjes/tekens, tekst verschijnt bij inzoomen.
+
+## 10. Daghandel (poot DAG, 16-12-2026) — ONBEWEZEN
+- Eén positie per handelsdag in de richting van de dagtrend (D1: slot > EMA20 > EMA50 = kopen, spiegelbeeld =
+  verkopen, anders niets). Instapmoment: `daghandel.instap` (nu `londen_azie`: 03:00 NY, alleen als de nacht sinds
+  18:00 NY dezelfde kant op ging). Uit uiterlijk 16:50 NY.
+- Vast 0,01 lot; stop = €25 verlies inclusief kosten; geen vast doel. Vanaf +€25 winst loopt de stop mee (eerst
+  break-even), daaronder blijft hij staan.
+- Opgeteld −€50 sinds de laatste vrijgave → DAG stopt (melding) tot jij **/dag_vrijgeven** stuurt. Stand: **/dag**.
+- Draait op de demo én in de oefenarena (alle 5 instapmomenten op papier). Backtest: 0 van 5 varianten geslaagd —
+  dit is een experiment, geen bewezen tactiek. Alle regels: docs/DAGHANDEL_REGELS.md.
 
 ## Dashboard op je telefoon (veilig, via Tailscale)
 

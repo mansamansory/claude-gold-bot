@@ -24,6 +24,11 @@ diepe en laat hem zelf naar boven zwemmen; praktijk beoefenen, 24/7 leren').
   hooguit 1× per week per variant → hun oordeel duurt maanden; dat is zo bedoeld. R stapt in binnen 5 min na een
   H1-slot met regime-omslag (afgeronde H1-candles van de engine) en gaat uit bij de volgende omslag/stop/doel/max duur.
   Na een herstart zijn open papieren posities 'afgebroken (herstart)' en tellen niet mee.
+- FAMILIE DAG (eigenaar 16-12-2026: daghandel op demo ÉN in de oefenarena): precies 5 vaste spelers, één per
+  instapvariant (open/londen/newyork/londen_azie/newyork_nacht, research/prereg_ronde22_daghandel.md). Zelfde regels
+  als de echte poot (strategy/daghandel.py): richting = D1-trend uit gesloten D1-candles, max 1× per handelsdag,
+  stop 0,7% van de prijs, meeloopstop vanaf +1 R op 1 R afstand (eerst break-even, nooit terug), uit 16:50 NY.
+  Basis = de variant uit daghandel.instap. Geen evolutie/mutatie: alle 5 worden naast elkaar gemeten.
 Papier, geen orders, geen invloed op het account.
 """
 from __future__ import annotations
@@ -147,7 +152,10 @@ def describe(rule: dict) -> str:
 
 
 # ====================================================================== families (bestaande tactieken)
-FAMILIES = ("S1", "G1", "W3", "R")
+FAMILIES = ("S1", "G1", "W3", "R", "DAG")
+VASTE_FAMILIES = ("DAG",)                 # geen spiegel/mutatie/evolutie: elke variant blijft staan
+DAG_STOP_PCT = 0.007                      # prereg ronde 22: stop 0,7% van de instapprijs
+DAG_MEELOOP_R = 1.0                       # meeloopstop vanaf +1 R, op 1 R afstand
 DAGNAAM = ("ma", "di", "wo", "do", "vr", "za", "zo")
 STOP_F = (0.5, 0.75, 1.25, 1.5)          # factoren voor stop-mutaties
 DOEL_X = (0.0, 1.0, 1.5, 2.0, 3.0)       # 0 = geen doel (alleen tijd/stop)
@@ -178,6 +186,13 @@ def family_seeds(strategy_cfg: dict | None = None) -> dict:
         "R": {"familie": "R", "soort": "omslag", "richting": "mee", "ema_snel": 50, "ema_traag": 200,
               "stop_atr": r.mult, "cap_pct": r.cap, "doel_x": r.rr, "max_uur": r.max_hours, "venster_min": 5},
     }
+
+
+def dag_seeds() -> list[dict]:
+    """De 5 DAG-varianten (één speler per instapmoment)."""
+    from strategy.daghandel import VARIANTEN
+    return [{"familie": "DAG", "soort": "dag", "instap": v, "richting": "trend", "stop_pct": DAG_STOP_PCT,
+             "meeloop_r": DAG_MEELOOP_R, "doel_x": 0.0} for v in VARIANTEN]
 
 
 def mutate_family(rule: dict, rng: random.Random) -> dict:
@@ -213,6 +228,10 @@ def mutate_family(rule: dict, rng: random.Random) -> dict:
 
 def describe_family(r: dict) -> str:
     doel = f"doel {r['doel_x']}x" if r.get("doel_x") else "geen doel"
+    if r["soort"] == "dag":
+        from strategy.daghandel import UITLEG
+        return (f"DAG {UITLEG.get(r['instap'], r['instap'])} · mee met D1-trend · stop {r['stop_pct'] * 100:.1f}% · "
+                f"meeloop vanaf +{r['meeloop_r']:g} R · uit 16:50 NY")
     if r["soort"] == "omslag":
         return (f"R {'MEE met' if r['richting'] == 'mee' else 'TEGEN'} de H1-omslag EMA{r['ema_snel']}/{r['ema_traag']}"
                 f" · stop min({r['stop_atr']}×ATR, {r['cap_pct'] * 100:.2f}%) · {doel} · max {r['max_uur']} u")
@@ -263,8 +282,10 @@ def regime_series(h1, fast: int, slow: int) -> list:
 
 
 class Arena:
-    def __init__(self, db, tg, cfg: dict | None = None, seed: int | None = None, strategy_cfg: dict | None = None):
+    def __init__(self, db, tg, cfg: dict | None = None, seed: int | None = None, strategy_cfg: dict | None = None,
+                 dag_cfg: dict | None = None):
         self.db, self.tg, self.cfg = db, tg, cfg or {}
+        self.dag_basis = (dag_cfg or {}).get("instap", "newyork")
         self.rng = random.Random(seed)
         for s in SCHEMA:
             db.conn.execute(s)
@@ -313,7 +334,10 @@ class Arena:
 
     def _seed_families(self, now=None) -> None:
         """Per tactiek: basis (huidige regels) + spiegel + gemuteerde buren, tot familie_spelers. Basis altijd aanwezig."""
+        self._seed_dag(now)
         for fam in FAMILIES:
+            if fam in VASTE_FAMILIES:
+                continue
             base = self.seeds[fam]
             if not any(p["basis"] for p in self._fam_players(fam, None)):
                 self._born(base, None, now, fam, True)
@@ -325,14 +349,27 @@ class Arena:
             while len(self._fam_players(fam)) < self.fam_size:
                 self._born(mutate_family(base, self.rng), bid, now, fam)
 
+    def _seed_dag(self, now=None) -> None:
+        """Familie DAG: precies één speler per instapvariant; basis = daghandel.instap (wordt bij elke start bijgewerkt)."""
+        have = {p["regel"].get("instap"): p for p in self._fam_players("DAG", None)}
+        for rule in dag_seeds():
+            if rule["instap"] not in have:
+                self._born(rule, None, now, "DAG", rule["instap"] == self.dag_basis)
+        for p in self._fam_players("DAG", None):
+            want = p["regel"].get("instap") == self.dag_basis
+            if p["basis"] != want:
+                p["basis"] = want
+                self.db._x("UPDATE arena_spelers SET basis=? WHERE id=?", (1 if want else 0, p["id"]))
+
     # ------------------------------------------------------------------ elke seconde
-    def step(self, now, live, atr: float | None, h1=None) -> None:
-        """Elke seconde. h1 = afgeronde H1-candles (voor S1-stop en R-regime); zonder h1 slaan S1/R gewoon over."""
+    def step(self, now, live, atr: float | None, h1=None, d1=None) -> None:
+        """Elke seconde. h1 = afgeronde H1-candles (voor S1-stop en R-regime); zonder h1 slaan S1/R gewoon over.
+        d1 = afgeronde D1-candles (NY-dagen) voor de DAG-trend; zonder d1 slaat DAG over."""
         if not live._t:
             return
         self._settle(live, now)
         try:                                       # families mogen de vrije arena nooit hinderen
-            self._step_families(now, live, h1)
+            self._step_families(now, live, h1, d1)
         except Exception:
             log.exception("Oefenarena families fout")
         f = features(live, atr)
@@ -371,7 +408,7 @@ class Arena:
             self.open[pid].update(extra)
 
     # ------------------------------------------------------------------ families: gebeurtenissen op de tickstroom
-    def _step_families(self, now, live, h1) -> None:
+    def _step_families(self, now, live, h1, d1=None) -> None:
         t_ms, bid, ask = live._t[-1], live._b[-1], live._a[-1]
         fresh = abs(int(now.timestamp() * 1000) - t_ms) <= 120_000    # geen instap op een oude koers (markt dicht)
         for pid, p in list(self.players.items()):
@@ -381,6 +418,9 @@ class Arena:
             try:
                 if r["soort"] == "omslag":
                     self._step_r(pid, p, now, t_ms, bid, ask, h1, fresh)
+                elif r["soort"] == "dag":
+                    if fresh and pid not in self.open:
+                        self._step_dag(pid, p, now, t_ms, bid, ask, h1, d1)
                 elif fresh and pid not in self.open:
                     self._step_time(pid, p, now, t_ms, bid, ask, h1)
             except Exception:
@@ -411,6 +451,31 @@ class Arena:
         if tmax <= t_ms:
             return
         self._enter(pid, p, now, t_ms, bid, ask, side=side, stop=stop, tmax=tmax)
+
+    def _step_dag(self, pid, p, now, t_ms, bid, ask, h1, d1) -> None:
+        """DAG-variant: op het instapmoment (≤ 15 min, eerste verse tick) mee met de D1-trend, max 1× per handelsdag."""
+        from strategy import daghandel as D
+        r = p["regel"]
+        day = D.trading_day(now)
+        if day is None:
+            return
+        ent = D.entry_utc(day, r["instap"])
+        if not ent <= now < ent + timedelta(minutes=D.ENTRY_WINDOW_MIN) or now >= D.exit_utc(day):
+            return
+        key = day.isoformat()
+        if self.fam_done.get(pid) == key:
+            return
+        self.fam_done[pid] = key
+        direction = D.trend(d1, now)
+        if direction == 0:
+            return
+        if D.VARIANTEN[r["instap"]][2] and not D.confirm(h1, day, (bid + ask) / 2, direction, now):
+            return
+        side = "BUY" if direction > 0 else "SELL"
+        px = ask if side == "BUY" else bid
+        self._enter(pid, p, now, t_ms, bid, ask, side=side, stop=px * r["stop_pct"],
+                    tmax=int(D.exit_utc(day).timestamp() * 1000),
+                    extra={"meeloop": r.get("meeloop_r", 1.0), "best": px})
 
     def _regime(self, h1, fast, slow):
         key = (h1[-1].open_utc, len(h1), fast, slow)
@@ -474,11 +539,32 @@ class Arena:
                     hit = "stop" if bid <= o["sl"] else "doel" if o["tp"] is not None and bid >= o["tp"] else None
                 else:
                     hit = "stop" if ask >= o["sl"] else "doel" if o["tp"] is not None and ask <= o["tp"] else None
+                if hit == "stop" and o.get("meeloop") and o.get("verplaatst"):
+                    hit = "meeloopstop"
                 if hit is None and tm >= o["tmax"]:
                     hit = "tijd"
                 if hit:
                     self._close(pid, o, tm, px, hit)
+                elif o.get("meeloop"):
+                    self._trail(o, bid, ask)
         self.cursor = t[-1]
+
+    @staticmethod
+    def _trail(o, bid, ask) -> None:
+        """DAG-meeloopstop: vanaf +meeloop × stop volgt de stop de beste koers op 1 × stopafstand; alleen strakker."""
+        st = o["stop"]
+        if o["side"] == "BUY":
+            o["best"] = max(o.get("best", o["px"]), bid)
+            if o["best"] - o["px"] >= o["meeloop"] * st - 1e-9:
+                new = max(o["best"] - st, o["px"])
+                if new > o["sl"]:
+                    o["sl"], o["verplaatst"] = new, True
+        else:
+            o["best"] = min(o.get("best", o["px"]), ask)
+            if o["px"] - o["best"] >= o["meeloop"] * st - 1e-9:
+                new = min(o["best"] + st, o["px"])
+                if new < o["sl"]:
+                    o["sl"], o["verplaatst"] = new, True
 
     def _close(self, pid, o, tm, px, why):
         from datetime import datetime, timezone
@@ -566,6 +652,8 @@ class Arena:
         """Binnen elke familie: zwakste negatieve variant (≥ fam_min trades) eruit, mutatie van de beste erbij.
         De basis wordt nooit vervangen; kandidaten blijven bevroren (een kind is een nieuwe speler)."""
         for fam in FAMILIES:
+            if fam in VASTE_FAMILIES:
+                continue
             rows = self.db.conn.execute("SELECT id, n, som_r, basis FROM arena_spelers WHERE familie=? AND "
                                         "status='actief'", (fam,)).fetchall()
             scored = sorted((s / n, i) for i, n, s, b in rows if n >= self.fam_min and not b)

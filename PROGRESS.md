@@ -1478,3 +1478,17 @@ Tests 223 OK.
   status 'regel R…' in ai_decisions.
 - Stand AI sinds reset 15-12 21:21 → 16-12 14:30: 26 orders, 17 gesloten, +$110,06 (9 SELL doel +$55, 8 BUY stop −$37
   tegelijk open → aanleiding R7). Oefenarena: 372 oefentrades, gem +0,019 R.
+
+## 16-12 — Daghandel: poot DAG live op de demo + familie DAG in de oefenarena (opdracht eigenaar 14:44) — GETEST (simulator), nog niet op de pc
+- strategy/daghandel.py: één trendpositie per handelsdag (18:00→17:00 NY, ma-vr), richting = D1-trend (gesloten
+  D1-candles, slot/EMA20/EMA50), instapvariant `daghandel.instap` = `londen_azie` (keuze prereg: beste op ontwikkeling;
+  ONBEWEZEN — ontw t 2,79, val −0,66, test 0,49, 0/5 geslaagd). Max 1 per handelsdag (ook na herstart via orders),
+  uit uiterlijk 16:50 NY.
+- Engine: vast 0,01 lot, stop = €25 incl. spread + commissie (EURUSD broker, anders 1,05), ≤ 1,5% van de prijs, TP 0;
+  gewone risicocontroles blijven (nieuws, spread, max posities, drawdown, pauze, marge, demo-check, live-blokkade).
+  Meeloopstop: < +€25 netto stop vast; daarna beste koers − originele afstand (eerst break-even), alleen strakker.
+  Winststop en winstbescherming sluiten DAG expliciet uit. Boekhouding in state (dag_resultaten); blokkade bij
+  −€50 opgeteld sinds vrijgave + Telegram; /dag en /dag_vrijgeven (alleen eigenaar-account).
+- Config: blok `daghandel` + validatie (volume 0,01–0,10; €25/€50 als plafond). Evidence/dashboard/telefoon kennen DAG.
+- Oefenarena: familie DAG met 5 vaste papieren spelers (stop 0,7%, meeloop vanaf +1 R, uit 16:50 NY), geen evolutie.
+- Regels: docs/DAGHANDEL_REGELS.md, HANDLEIDING §10. Tests: tests/test_daghandel.py (24); volledige suite 443 GESLAAGD.

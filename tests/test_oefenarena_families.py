@@ -97,6 +97,8 @@ class SeedTest(Base):
 
     def test_families_seeded_with_basis_and_mirror(self):
         for fam in oa.FAMILIES:
+            if fam in oa.VASTE_FAMILIES:                              # DAG: 5 vaste varianten (test_daghandel)
+                continue
             ps = self.a._fam_players(fam)
             self.assertEqual(len(ps), 8)
             basis = [p for p in ps if p["basis"]]

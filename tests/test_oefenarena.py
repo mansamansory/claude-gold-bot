@@ -127,7 +127,7 @@ class ArenaTest(unittest.TestCase):
 
     def test_status_for_dashboard(self):
         st = self.a.status(T0)
-        self.assertEqual(st["spelers"], 6 + 4 * 8)                   # 6 vrij + 4 tactiek-families × 8
+        self.assertEqual(st["spelers"], 6 + 4 * 8 + 5)               # 6 vrij + 4 tactiek-families × 8 + DAG (5 vast)
         json.dumps(st)
 
 

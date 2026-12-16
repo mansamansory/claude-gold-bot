@@ -1,6 +1,7 @@
 """G1W3_PLUS_R_V1 — meerdere poten tegelijk (eigenaar 14-12-2026: max 3 posities).
 
-Poten: G1 (weekend long), W3 (maandag short) en R (trendomslag). Eén positie per poot; G1 en W3 overlappen nooit.
+Poten: G1 (weekend long), W3 (maandag short), R (trendomslag), AI en DAG (daghandel, eigenaar 16-12-2026; alleen als
+daghandel.enabled — gekoppeld door de engine). Eén positie per poot (AI: eigen plafond); G1 en W3 overlappen nooit.
 Elke poot beslist alleen over zijn eigen positie (herkend aan het ordercommentaar CGB-<poot>-…).
 """
 from __future__ import annotations
@@ -12,12 +13,14 @@ from strategy.weekend_g1_w3 import WeekendG1W3Strategy
 
 class MultiLegStrategy:
     name = "G1W3_PLUS_R_V1"
-    legs = ("G1", "W3", "R", "AI")
+    legs = ("G1", "W3", "R", "AI", "DAG")
 
     def __init__(self, cfg: dict):
         self.g1w3 = WeekendG1W3Strategy(cfg)
         self.r = RegimeR(cfg)
         self.ai = None                 # AITrader, gekoppeld door de engine (heeft db/telegram/sleutel nodig)
+        self.dag = None                # DagLeg (daghandel), gekoppeld door de engine (heeft db/telegram nodig)
+        self.d1 = None                 # afgeronde D1-candles, door de engine gezet vóór evaluate_all (alleen DAG)
         self._brake = lambda leg: False
 
     @property
@@ -42,6 +45,8 @@ class MultiLegStrategy:
         if self.ai is not None:
             ai_open = getattr(self, "ai_open", None)
             out.append(self.ai.evaluate(m1, ai_open if ai_open is not None else legs.get("AI")))
+        if self.dag is not None:
+            out.append(self.dag.evaluate(m1, h1, self.d1, legs.get("DAG")))
         return out
 
     def release(self, sig) -> None:
@@ -50,6 +55,10 @@ class MultiLegStrategy:
             ai = getattr(self, "ai", None)
             if ai is not None:
                 ai.mark_blocked()      # telt dan niet mee voor de AI-daglimiet (gezien 14-12: 2 blokkades = 'limiet')
+            return
+        if leg == "DAG":
+            if self.dag is not None:
+                self.dag.release(sig)
             return
         (self.r if leg == "R" else self.g1w3).release(sig)
 

@@ -14,6 +14,7 @@ import sqlite3
 from pathlib import Path
 
 TARGET_R, DEFAULT_SD = 0.10, 1.2
+LEGS = ("G1", "W3", "R", "AI", "DAG")
 
 
 def stats(rs: list[float]) -> dict:
@@ -35,7 +36,7 @@ def bot_trades(conn) -> dict:
         parts = (cid or "").split("-")
         if len(parts) >= 2 and parts[1].startswith("T"):
             continue                                    # handmatige testtrade (fase 5), geen strategie
-        leg = parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI") else ("G1" if side == "BUY" else "W3")
+        leg = parts[1] if len(parts) >= 3 and parts[1] in LEGS else ("G1" if side == "BUY" else "W3")
         if not sl or sl == po:
             continue
         sign = 1 if side == "BUY" else -1
@@ -97,7 +98,7 @@ def report(conn, hub_path: Path | None = None) -> str:
     L = ["🔬 BEWIJS TOT NU TOE (echte demotrades)",
          f"'nodig' = aantal trades om een voordeel van {TARGET_R}R per trade aan te tonen (t ≥ 2).", ""]
     bt = bot_trades(conn)
-    for leg in ("G1", "W3", "R", "AI"):
+    for leg in LEGS:
         L.append(line(f"Bot {leg}", stats(bt.get(leg, []))))
     L.append(line("Handmatig (jij)", stats(manual_trades(conn))))
     sh = shadow(conn)
