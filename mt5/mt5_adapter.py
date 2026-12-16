@@ -135,6 +135,16 @@ class MT5Adapter(BrokerAdapter):
             return server_epoch_to_utc_ny_close(server_epoch)
         return self.clock.server_to_utc(server_epoch)
 
+    def mt5_paths(self) -> tuple[str, str, int] | None:
+        """(gedeelde map Common, datamap van deze terminal, login) — voor de AI-aantekeningen in MT5."""
+        try:
+            ti, ai = self.mt5.terminal_info(), self.mt5.account_info()
+            if ti is None or ai is None or not ti.commondata_path:
+                return None
+            return ti.commondata_path, ti.data_path, ai.login
+        except Exception:
+            return None
+
     @property
     def server_offset(self) -> int | None:
         return self.clock.offset_seconds

@@ -1544,3 +1544,9 @@ Tests 223 OK.
 - Grafiek: paarse AI-markeringen (BUY/SELL-voorstel met status + notitie; 'niets' hooguit 1 per uur), checkbox "AI-aantekeningen".
 - AI-plan als stippellijnen (instap/SL/TP van laatste voorstel, max 60 min). Paneel "AI-aantekeningen" op dashboard + mobiel.
 - Status: GETEST (unit). Live: zie deploy-verificatie.
+
+### 16-12-2026 — AI-aantekeningen ook in MT5 (eigenaar 16:55 'ja')
+- core/mt5_notities.py: engine schrijft elke 15 s `<Common>\Files\ClaudeGoldBot_AI_<login>.txt` (servertijd-epoch, tab-gescheiden).
+- mql5/ClaudeGoldBot_AI.mq5: indicator, alleen tekenen (pijltjes/rondjes/notitietekst bij zoom ≥3, plan-lijnen 60 min, kader linksonder).
+- Bot plaatst de indicator bij start in `<datamap>\MQL5\Indicators`. Compileren + op grafiek slepen doet de eigenaar (HANDLEIDING §12).
+- Status: GETEST (unit, Python-kant). MQL5 kon hier niet gecompileerd worden → compilatie op de pc nog te bevestigen.

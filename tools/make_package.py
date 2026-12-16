@@ -21,7 +21,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CODE_DIRS = ("core", "mt5", "risk", "strategy", "telegram", "news", "crypto", "ai", "models")
+CODE_DIRS = ("core", "mt5", "mql5", "risk", "strategy", "telegram", "news", "crypto", "ai", "models")
 DATA_FILES = ("data/__init__.py", "data/db.py")
 TOOLS = ("__init__.py", "app.py", "launcher.py", "setup_core.py", "setup_wizard.py", "check_mt5_login.py", "updater.py",
          "dashboard.py", "dashboard_auth.py", "dashboard.html", "mobile.html", "hub.py", "watchdog.py", "cgb.ico",

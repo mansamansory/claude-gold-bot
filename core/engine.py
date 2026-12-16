@@ -244,6 +244,14 @@ class Engine:
             except Exception as e:
                 log.exception("Oefenarena fout")
                 self.db.event("WARNING", "ARENA_ERROR", repr(e))
+        if self.cfg.get("mt5_notities", {}).get("enabled", True):
+            try:   # AI-aantekeningen ook in MT5 (indicator leest dit bestand); mag de bot nooit hinderen
+                if getattr(self, "_mt5_notes", None) is None:
+                    from core.mt5_notities import Exporter
+                    self._mt5_notes = Exporter(self.db, self.broker)
+                self._mt5_notes.step(now)
+            except Exception:
+                log.warning("MT5-aantekeningen schrijven mislukt", exc_info=True)
         self.db.set("live_trend", cur)
         from core.livefeed import flip
         txt = flip(self._live_prev, cur)

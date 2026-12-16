@@ -172,6 +172,18 @@ Rond belangrijke Amerikaanse cijfers, zoals CPI, NFP en FOMC, geeft de bot 30 mi
 - In het deelpakket staat de AI-trader standaard UIT tot je hem in de installatiehulp kiest. Bij een update blijft
   jouw eigen keuze (AI aan/uit) staan.
 
+## 12. AI-aantekeningen in MT5 zelf (16-12-2026)
+De bot schrijft de aantekeningen van de AI elke 15 seconden naar de gedeelde MT5-map en zet bij de start de
+indicator **ClaudeGoldBot_AI** klaar in `MQL5\Indicators`. De indicator kan alleen tekenen: hij handelt nooit.
+Eenmalig in MT5:
+1. Open MetaEditor (F4 in MT5). Open links onder *Indicators* het bestand **ClaudeGoldBot_AI.mq5** en druk op
+   **Compileren** (F7). Onderin moet "0 errors" staan.
+2. Ga terug naar MT5. Klik in de Navigator met rechts op *Indicatoren* en kies **Vernieuwen**.
+3. Sleep **ClaudeGoldBot_AI** op je XAUUSD-grafiek en klik OK.
+Je ziet dan paarse pijltjes (voorstellen), rondjes (AI doet niets, hooguit 1 per uur), stippellijnen voor het
+AI-plan (instap/SL/TP) en linksonder een kader met de laatste notities. Tekst bij de markeringen verschijnt als je
+inzoomt; ga met de muis op een markering staan voor de volledige notitie.
+
 ## Dashboard op je telefoon (veilig, via Tailscale)
 
 Het dashboard is standaard alleen op de pc zelf te openen. Voor de telefoon gebruiken we **Tailscale**: een gratis
