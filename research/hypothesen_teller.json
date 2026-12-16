@@ -1,5 +1,5 @@
 {
- "totaal": 238,
+ "totaal": 240,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -181,6 +181,13 @@
    "aantal": 5,
    "datum": "2026-12-16",
    "totaal_na": 238,
+   "vereiste_t": 3.71
+  },
+  {
+   "ronde": "ronde23_regelboek",
+   "aantal": 2,
+   "datum": "2026-12-16",
+   "totaal_na": 240,
    "vereiste_t": 3.71
   }
  ]
