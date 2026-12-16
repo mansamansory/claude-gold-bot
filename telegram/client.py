@@ -170,6 +170,8 @@ class TelegramClient:
     def start_polling(self) -> None:
         if self.enabled:
             threading.Thread(target=self._poll_loop, name="telegram-poll", daemon=True).start()
+        else:   # Telegram is optioneel (installatiehulp 'Later instellen'): één regel, geen foutmeldingen
+            log.info("Telegram staat uit (geen token/chat-ID). Bediening via de app; koppelen kan via Instellingen.")
 
     def stop(self) -> None:
         self._stop.set()

@@ -4,7 +4,7 @@
 2. Downloadt het pakket via /download/<bestand> en controleert de SHA-256 uit de versie-informatie.
 3. Pakt veilig uit: geen paden buiten de botmap, en NOOIT over: config/secrets.env, data/ (database, deelnemercode),
    logs/, de meegeleverde python/ (runtime). settings.json wordt samengevoegd: nieuwe sleutels uit het pakket,
-   maar de eigen keuzes van de gebruiker blijven (MT5-pad, deelnemen, risico, modus, dashboard, hub).
+   maar de eigen keuzes van de gebruiker blijven (MT5-pad, deelnemen, risico, modus, dashboard, hub, AI aan/uit).
 4. De draaiende .exe kan niet overschreven worden: die wordt hernoemd naar .old en de nieuwe gaat op zijn plek.
 """
 from __future__ import annotations
@@ -75,6 +75,8 @@ def merge_settings(new: dict, old: dict) -> dict:
             out[k] = old[k]
     if old.get("broker", {}).get("terminal_path"):
         out.setdefault("broker", {})["terminal_path"] = old["broker"]["terminal_path"]
+    if "enabled" in old.get("ai_trader", {}):        # AI aan/uit is een keuze van de deelnemer (installatiehulp)
+        out.setdefault("ai_trader", {})["enabled"] = old["ai_trader"]["enabled"]
     return out
 
 

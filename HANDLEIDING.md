@@ -2,6 +2,21 @@
 
 Deze handleiding is voor dagelijks gebruik. Technische details staan in README.md en PROGRESS.md.
 
+## 0. Installeren (deelnemers) — in 3 klikken
+
+1. Pak de zip uit naar `C:\Claude-Gold-Bot` en dubbelklik **Claude Gold Bot.exe** (Windows-waarschuwing: *Meer info →
+   Toch uitvoeren*). Vink aan dat je alleen een demo-account gebruikt.
+2. **MetaTrader 5** (verplicht): klik *MetaTrader 5 downloaden* (officiële pagina van MetaQuotes), installeer en open
+   het één keer. De hulp vindt `terminal64.exe` zelf (Program Files of `%APPDATA%\MetaQuotes\Terminal`); zo niet: klik
+   *Opnieuw zoeken* of *Kies…*. Vul loginnummer, wachtwoord en server van je **demo**-account in en klik
+   *Test verbinding*. Een live-account wordt geweigerd.
+3. **Telegram** (optioneel): koppel je eigen bot via @BotFather, of klik **Later instellen**. Zonder Telegram werkt de
+   bot gewoon; aan/uit doe je met de knoppen in de app. Later koppelen: app → *Instellingen*.
+4. **AI-trader** (optioneel): **Installeren (±5 GB, eenmalig)** installeert het gratis programma Ollama op de
+   achtergrond; **Overslaan** zet de AI-trader uit (`ai_trader.enabled = false`). Later aanzetten: *Instellingen*.
+5. **Afronden**: deelnemen (standaard UIT), waakhond en *automatisch starten met Windows*. Na *Opslaan en starten*
+   start de bot en opent het dashboard vanzelf.
+
 ## 1. Wat de bot doet
 
 De bot volgt de goudprijs (XAUUSD) via MetaTrader 5 bij Pepperstone en beslist elke minuut opnieuw.
@@ -143,6 +158,12 @@ Rond belangrijke Amerikaanse cijfers, zoals CPI, NFP en FOMC, geeft de bot 30 mi
 - Opgeteld −€50 sinds de laatste vrijgave → DAG stopt (melding) tot jij **/dag_vrijgeven** stuurt. Stand: **/dag**.
 - Draait op de demo én in de oefenarena (alle 5 instapmomenten op papier). Backtest: 0 van 5 varianten geslaagd —
   dit is een experiment, geen bewezen tactiek. Alle regels: docs/DAGHANDEL_REGELS.md.
+
+## 11. Nieuw in versie 1.4.0 (16-12-2026)
+- **Installeren in 3 klikken:** MetaTrader 5 downloaden + automatisch vinden + inloggen (alleen demo), Telegram
+  optioneel ('Later instellen'), AI-trader optioneel ('Installeren' of 'Overslaan'). Zie §0.
+- In het deelpakket staat de AI-trader standaard UIT tot je hem in de installatiehulp kiest. Bij een update blijft
+  jouw eigen keuze (AI aan/uit) staan.
 
 ## Dashboard op je telefoon (veilig, via Tailscale)
 

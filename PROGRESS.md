@@ -1502,3 +1502,22 @@ Tests 223 OK.
   tactiek (tactiek via de instapdeal van dezelfde positie). Live 15:1x: 57 trades, −$1.249 totaal (bot −$45,75).
 - AI vooruit-meting (research/prereg_ai_vooruit.md): sequentiële toets (mSPRT) op AI-trades sinds 16-12 13:29 UTC,
   regel in /bewijs.
+
+## 16-12 — Installeren in 3 klikken (opdracht eigenaar, versie 1.4.0) — GETEST (Linux, logica), Windows-GUI nog niet geverifieerd
+- Installatiehulp nu 5 stappen (setup_core.STEPS): Welkom · MetaTrader 5 · Telegram (optioneel) · AI-trader (optioneel) ·
+  Afronden (deelnemen standaard UIT + waakhond + automatisch starten met Windows). Deelnemen is opgegaan in Afronden.
+- MT5: knop 'MetaTrader 5 downloaden' (algemene MetaQuotes-pagina https://www.metatrader5.com/en/download; geen
+  broker-link in de config), automatisch zoeken (Program Files\*\terminal64.exe, ook x86, en %APPDATA%\MetaQuotes\
+  Terminal\* via terminal64.exe of origin.txt), knop 'Opnieuw zoeken', duidelijke hint als niets gevonden. Inloggen +
+  'Test verbinding' ongewijzigd: alleen DEMO.
+- Telegram optioneel: knop 'Later instellen' (half token wordt niet bewaard). setup_core.needs_setup vraagt nu alleen
+  MT5_LOGIN — anders bleef de app na overslaan elke start de hulp tonen en opende het dashboard nooit. Bot zonder
+  token/chat-ID: TelegramClient uit, één infoboodschap, geen polling/waarschuwingen (getest met engine in simulator).
+- AI optioneel: 'Installeren (±5 GB, eenmalig)' → ai_trader.enabled true + vlag data/OLLAMA_INSTALL (waakhond →
+  INSTALL_OLLAMA.bat); zonder werkende waakhond start de hulp het .bat zelf. 'Overslaan' → ai_trader.enabled false.
+  Pakketsjabloon: ai_trader.enabled = false; INSTALL_OLLAMA.bat nu mee in het pakket (ontbrak). Updater houdt de
+  AI-keuze van de deelnemer (merge_settings).
+- Stapcontrole als pure functie setup_core.step_error; tests/test_onboarding.py (27, o.a. echte Wizard met nep-tkinter).
+- LEESMIJ, HANDLEIDING §0 + §11, DEELNEMEN 'Installeren (3 klikken)'. VERSION 1.4.0.
+- Alleen op Windows te verifiëren: echte Tk-schermen/opmaak, browser openen, terminal-detectie op echte paden,
+  origin.txt-codering, INSTALL_OLLAMA via winget, autostart-snelkoppeling, dashboard opent na 'Opslaan en starten'.

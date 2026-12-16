@@ -3,8 +3,16 @@
 Deze bot is een niet-commercieel hobbyproject. Wie meedoet, helpt de strategieën sneller te beoordelen: meer
 trades betekent sneller bewijs of iets werkt of niet. Meedoen is **vrijwillig en staat standaard UIT**.
 
+## Installeren (3 klikken)
+1. Pak de zip uit naar `C:\Claude-Gold-Bot` en dubbelklik **Claude Gold Bot.exe**.
+2. **MetaTrader 5**: klik *MetaTrader 5 downloaden*, installeer, de hulp vindt het zelf; log in met je **demo**-account
+   en klik *Test verbinding* (alleen demo wordt geaccepteerd).
+3. **Telegram** is optioneel (*Later instellen*), de **AI-trader** ook (*Installeren ±5 GB* of *Overslaan*).
+Daarna start de bot en opent het dashboard vanzelf. Meer uitleg: HANDLEIDING.md §0.
+
 ## Aanzetten en uitzetten
-- In Telegram, bij je **eigen** bot: `/deelnemen aan`, `/deelnemen uit`, `/deelnemen` (status en wat er gedeeld wordt).
+- In de installatiehulp (app → *Instellingen*, laatste stap): vinkje *Resultaten anoniem delen* — standaard UIT.
+- Of in Telegram (als je dat gekoppeld hebt), bij je **eigen** bot: `/deelnemen aan`, `/deelnemen uit`, `/deelnemen` (status en wat er gedeeld wordt).
 - Je hebt een uitnodiging nodig in het Tailscale-netwerk van de beheerder. Zonder dat gaat er niets weg.
 
 ## Wat wordt WEL gedeeld (elke 15 minuten, alleen nieuwe gegevens)
