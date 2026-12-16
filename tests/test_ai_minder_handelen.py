@@ -61,6 +61,43 @@ class MinderHandelenTest(unittest.TestCase):
         self.assertTrue(ai2.cooling(T0 + timedelta(minutes=59)))
         self.assertFalse(ai2.cooling(T0 + timedelta(minutes=61)))
 
+    def test_loss_pause_two_in_a_row(self):
+        """Eigenaar 16-12 22:59: na te veel verlies 25 min pauze, daarna frisse blik."""
+        self.ai.trigger(T0, {"poot": "AI", "richting": "SELL", "resultaat_r": -0.6})
+        self.assertFalse(self.ai.loss_paused(T0 + timedelta(minutes=1)))            # één verlies: geen pauze
+        t1 = T0 + timedelta(minutes=20)
+        self.ai.trigger(t1, {"poot": "AIDAG", "richting": "BUY", "resultaat_r": -0.4})
+        self.assertEqual(parse_iso(self.db.get("ai_verliespauze_tot")), t1 + timedelta(minutes=25))
+        self.assertIsNone(self.ai._trigger)
+        ai2 = AITrader(self.ai.cfg, self.db, FakeTG(), "sk-test", post=lambda b: resp({}))   # 'herstart'
+        self.assertTrue(ai2.loss_paused(t1 + timedelta(minutes=24)))
+        self.assertFalse(ai2.should_ask(t1 + timedelta(minutes=24)))
+        self.assertFalse(ai2.loss_paused(t1 + timedelta(minutes=26)))
+        self.assertTrue(ai2._fresh_after_pause)
+        ai2.should_ask(t1 + timedelta(minutes=26))
+        self.assertEqual(ai2._trigger["poot"], "PAUZE")                              # frisse blik als aanleiding
+        self.assertEqual(self.db.get("ai_recente_uitslagen"), [])                    # schone lei
+
+    def test_loss_pause_by_total_r_and_not_by_wins(self):
+        self.ai.trigger(T0, {"poot": "AI", "resultaat_r": -1.2})
+        self.ai.trigger(T0 + timedelta(minutes=10), {"poot": "AI", "resultaat_r": 1.5})
+        self.assertFalse(self.ai.loss_paused(T0 + timedelta(minutes=11)))           # winst breekt de reeks
+        self.ai.trigger(T0 + timedelta(minutes=30), {"poot": "AI", "resultaat_r": -0.9})
+        self.assertTrue(self.ai.loss_paused(T0 + timedelta(minutes=31)))            # samen 2,1R verlies in 2 uur
+        self.db.set("ai_verliespauze_tot", None)
+        self.db.set("ai_recente_uitslagen", [])
+        self.ai.trigger(T0, {"poot": "G1", "resultaat_r": -3.0})                    # andere poot telt niet
+        self.assertFalse(self.ai.loss_paused(T0 + timedelta(minutes=1)))
+
+    def test_loss_pause_blocks_entry(self):
+        self.db.set("ai_verliespauze_tot", (T0 + timedelta(minutes=25)).isoformat())
+        t = T0 + timedelta(minutes=5)
+        self.ask(t, stop="middel")
+        sig = self.ai.evaluate([Bar(t, 4000.0)], None)
+        self.assertEqual(sig.action, "HOLD")
+        st = self.db.conn.execute("SELECT status FROM ai_decisions ORDER BY id DESC LIMIT 1").fetchone()[0]
+        self.assertEqual(st, "verliespauze")
+
     def test_no_cooldown_after_win_or_other_leg(self):
         self.ai.trigger(T0, {"poot": "AI", "resultaat_r": 1.5})
         self.ai.trigger(T0, {"poot": "G1", "resultaat_r": -1.0})
@@ -114,4 +151,5 @@ class OnbeperktAanroepenTest(unittest.TestCase):
             me._interval = lambda me=me: AITrader._interval(me)
             me._forced_due = lambda n, me=me: AITrader._forced_due(me, n)
             me.ensure_model = lambda: "n.v.t."
+            me.loss_paused = lambda n: False
             self.assertEqual(AITrader.should_ask(me, now), expect, cap)

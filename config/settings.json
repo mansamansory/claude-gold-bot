@@ -208,6 +208,8 @@
     "min_vertrouwen": 0.6,
     "max_per_dag": 0,
     "max_calls_per_dag": 0,
+    "verliespauze": {"aan": true, "minuten": 25, "verlies_r": 2.0, "venster_minuten": 120, "op_rij": 2,
+                     "_uitleg": "Eigenaar 16-12 22:59: na te veel verlies 25 min niet kijken/handelen, daarna frisse blik. Te veel = 2 AI-verliezen op rij of samen ≥ 2R verlies binnen 2 uur."},
     "_max_calls_16_12": "0 = zoveel aanroepen als nodig (eigenaar 16-12 22:51; was 200, limiet bereikt om 20:17 NL). Lokaal model = gratis; tempo begrensd door kijkmomenten (15 min) + extra-aanroepen (min. 10 min tussen) + nooit twee tegelijk. Geen risicogrens.",
     "minuut": 2,
     "max_tokens": 4000,

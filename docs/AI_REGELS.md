@@ -48,3 +48,9 @@ pauze, marge, demo-accountcontrole en live-blokkade. Winststop en winstbeschermi
 
 **Meting:** `ai_decisions.daghandel` (keuze) en `ai_decisions.daghandel_status` (instap / regel R1… / na 12:00 NY /
 al gehandeld / geblokkeerd / verlopen …); trades als eigen poot AIDAG in /bewijs, dashboard en resultaatgrafiek.
+
+## Verliespauze (eigenaar 16-12-2026 22:59)
+Na te veel verlies stopt de AI 25 minuten met kijken én handelen, en begint daarna met een frisse blik (de eerste
+beoordeling na de pauze krijgt als aanleiding: 'opnieuw en onbevooroordeeld kijken'; de verliesgeschiedenis begint
+opnieuw). Te veel verlies = 2 verliezende AI/AI-daghandel-trades op rij, of samen ≥ 2R verlies binnen 2 uur.
+De pauze blijft staan na een herstart. Instellingen: ai_trader.verliespauze.

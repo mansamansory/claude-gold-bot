@@ -22,7 +22,7 @@ import urllib.request
 from datetime import timedelta
 
 from core.models import BUY, CLOSE, HOLD, SELL, Signal
-from core.timeutil import NY_TZ, iso, parse_iso
+from core.timeutil import NY_TZ, iso, parse_iso, to_nl
 
 log = logging.getLogger("cgb.ai")
 API_URL = "https://api.anthropic.com/v1/messages"
@@ -349,6 +349,13 @@ class AITrader:
     def should_ask(self, now) -> bool:
         if not self.enabled or self.braked() or self._busy:
             return False
+        if self.loss_paused(now):
+            return False                     # verliespauze: niet kijken, niet handelen
+        if getattr(self, "_fresh_after_pause", False):
+            self._fresh_after_pause = False
+            self._trigger = {"ts": now, "poot": "PAUZE", "aanleiding_tekst":
+                             "Je komt net uit een verliespauze van 25 minuten. Beoordeel de markt opnieuw en "
+                             "onbevooroordeeld, los van je vorige trades; NIETS blijft een goed antwoord."}
         ny = now.astimezone(NY_TZ)
         if ny.weekday() >= 5 or (ny.weekday() == 4 and ny.hour >= 16) or 16 <= ny.hour < 18:
             return False                     # geen nieuwe beslissingen in het weekend / rond de dagpauze
@@ -385,6 +392,57 @@ class AITrader:
             # afkoelen na een AI-verlies (eigenaar 15-12: 'AI minder en langer handelen'); bewaard in de database,
             # zodat een herstart de pauze niet opheft
             self.db.set("ai_afkoelen_tot", iso(now + timedelta(minutes=mins)))
+        if info.get("poot") in ("AI", "AIDAG") and r is not None:
+            self._loss_pause_check(now, float(r))
+
+    def _loss_cfg(self) -> dict:
+        return {"aan": True, "minuten": 25, "verlies_r": 2.0, "venster_minuten": 120, "op_rij": 2,
+                **(self.cfg.get("verliespauze") or {})}
+
+    def _loss_pause_check(self, now, r: float) -> None:
+        """Verliespauze (eigenaar 16-12-2026 22:59): na te veel verlies 25 min niet handelen en niet kijken, daarna
+        'uitgerust' opnieuw beginnen. Te veel = ≥ op_rij verliezen achter elkaar, of samen ≥ verlies_r R verlies
+        binnen venster_minuten. Bewaard in de database: een herstart heft de pauze niet op."""
+        c = self._loss_cfg()
+        if not c["aan"]:
+            return
+        hist = [h for h in (self.db.get("ai_recente_uitslagen") or [])
+                if now - parse_iso(h[0]) <= timedelta(minutes=int(c["venster_minuten"]))]
+        hist.append([iso(now), round(r, 3)])
+        streak = 0
+        for _, x in reversed(hist):
+            if x < 0:
+                streak += 1
+            else:
+                break
+        lost = -sum(x for _, x in hist if x < 0)
+        if streak >= int(c["op_rij"]) or lost >= float(c["verlies_r"]):
+            until = now + timedelta(minutes=int(c["minuten"]))
+            self.db.set("ai_verliespauze_tot", iso(until))
+            self.db.set("ai_recente_uitslagen", [])          # schone lei na de pauze
+            self._trigger = None
+            why = f"{streak} verliezen op rij" if streak >= int(c["op_rij"]) else f"{lost:.1f}R verlies in {c['venster_minuten']} min"
+            self.db.event("INFO", "AI_VERLIESPAUZE", f"{why} → pauze tot {to_nl(until).strftime('%H:%M')} NL")
+            try:
+                self.tg.send(f"🧊 AI-verliespauze: {why}. De AI kijkt en handelt {c['minuten']} min niet "
+                             f"(tot {to_nl(until).strftime('%H:%M')}) en begint daarna met een frisse blik.")
+            except Exception:
+                pass
+        else:
+            self.db.set("ai_recente_uitslagen", hist)
+
+    def loss_paused(self, now) -> bool:
+        v = self.db.get("ai_verliespauze_tot")
+        if not v or not self._loss_cfg()["aan"]:
+            return False
+        try:
+            paused = now < parse_iso(v)
+        except (TypeError, ValueError):
+            return False
+        if not paused and self.db.get("ai_na_pauze_gemeld") != v:
+            self._fresh_after_pause = True
+            self.db.set("ai_na_pauze_gemeld", v)
+        return paused
 
     def trend_trigger(self, now, text: str) -> None:
         """Live-feed meldt een omslag van de korte-termijn-trend → bij de volgende minuut direct opnieuw kijken
@@ -619,6 +677,9 @@ class AITrader:
         if len(positions) >= max_pos:
             self._record(p, "al een AI-positie" if max_pos == 1 else f"max {max_pos} AI-posities")
             return Signal(HOLD, f"AI: al {len(positions)} positie(s) open (max {max_pos})", bar.open_utc, meta={"leg": "AI"})
+        if self.loss_paused(bar.open_utc + timedelta(minutes=1)):
+            self._record(p, "verliespauze")
+            return Signal(HOLD, "AI: verliespauze na te veel verlies", bar.open_utc, meta={"leg": "AI"})
         if self.cooling(bar.open_utc + timedelta(minutes=1)):
             self._record(p, "afkoelen na stop")
             return Signal(HOLD, "AI: afkoelperiode na een stop", bar.open_utc, meta={"leg": "AI"})
