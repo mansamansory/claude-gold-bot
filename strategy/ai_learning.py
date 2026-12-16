@@ -44,7 +44,10 @@ COST_F = 0.32 / 3650          # kosten per trade als fractie van de prijs (zelfd
 TIMEOUT_H = 48
 NEW_COLS = {"voorstel": "TEXT", "sl_v": "REAL", "tp_v": "REAL", "werkboek": "INTEGER", "beeld": "TEXT",
             "schaduw_r": "REAL", "mfe_r": "REAL", "mae_r": "REAL", "uitkomst": "TEXT", "gereflecteerd": "INTEGER",
-            "aanleiding": "TEXT", "spiegel_r": "REAL"}
+            "aanleiding": "TEXT", "spiegel_r": "REAL",
+            # eigen AI-daghandelpositie (poot AIDAG, besluit eigenaar 16-12-2026 16:22): keuze BUY/SELL/NIETS + wat de
+            # code ermee deed (instap / regel … / na 12:00 NY / al gehandeld / geblokkeerd …) — apart meetbaar
+            "daghandel": "TEXT", "daghandel_status": "TEXT"}
 SCHEMA = [
     """CREATE TABLE IF NOT EXISTS ai_lessen (id INTEGER PRIMARY KEY, ts_utc TEXT, besluit_id INTEGER, r REAL,
        soort TEXT, les TEXT)""",

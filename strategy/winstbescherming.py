@@ -20,7 +20,7 @@ from __future__ import annotations
 from strategy import marktstructuur as M
 
 COMMISSION_PER_LOT = 7.0
-NOOIT_POTEN = ("DAG",)   # DAG heeft een eigen meeloopstop (regel eigenaar 16-12-2026): nooit door winstbescherming sluiten
+NOOIT_POTEN = ("DAG", "AIDAG")   # DAG en AIDAG hebben een eigen meeloopstop (regel eigenaar 16-12-2026): nooit door winstbescherming sluiten
 
 
 def leg_of(comment: str) -> str | None:

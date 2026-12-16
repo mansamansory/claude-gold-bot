@@ -293,6 +293,15 @@
     "meeloop_vanaf_eur": 25.0,
     "eurusd_fallback": 1.05
   },
+  "ai_daghandel": {
+    "_uitleg": "Besluit eigenaar 16-12-2026 16:22 (optie 'Eigen AI-daghandelpositie'): naast zijn gewone trades kiest de AI één keer per handelsdag (18:00 NY → 17:00 NY, ma-vr) zelf moment en richting voor een eigen daghandelpositie (poot AIDAG, ONBEWEZEN, apart gemeten). Veld 'daghandel' (BUY/SELL/NIETS) in het AI-besluit. Code dwingt af: max 1 per handelsdag, instap alleen tot laatste_instap_ny (NY-tijd, standaard 12:00) en niet in de dagpauze/het weekend, richting = sterkste koop/verkoopscore + regels R1 en R2, niet als AIDAG geblokkeerd is. Vast volume 0,01 lot, stop = €25 verlies incl. kosten, geen vast doel, meeloopstop vanaf +€25 netto (zoals DAG), uit uiterlijk 16:50 NY. Eigen boekhouding: opgeteld netto ≤ −€50 sinds vrijgave → AIDAG GEBLOKKEERD tot de eigenaar /aidag_vrijgeven stuurt. Status: /aidag. Telt niet mee voor de gewone AI-grenzen (max_posities, R3/R4/R6/R7) en andersom. Gewone engine-controles (nieuws, spread, max botposities, drawdown, pauze, marge, demo-check, live-blokkade) gelden wel. Winststop en winstbescherming raken AIDAG nooit aan. Regels: docs/DAGHANDEL_REGELS.md en docs/AI_REGELS.md.",
+    "enabled": true,
+    "laatste_instap_ny": "12:00",
+    "volume_lot": 0.01,
+    "max_dagverlies_eur": 25.0,
+    "blokkade_eur": 50.0,
+    "meeloop_vanaf_eur": 25.0
+  },
   "macro_verrassingen": {
     "enabled": true,
     "max_pogingen_uitkomst": 12,

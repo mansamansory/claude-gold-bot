@@ -28,3 +28,25 @@ drawdown/veiligheidsstop, pauze, marge, demo-accountcontrole vlak vóór elke or
 Oefenarena (familie DAG): precies 5 vaste papieren spelers, één per instapvariant; stop 0,7% van de prijs, meeloopstop
 vanaf +1 R op 1 R afstand, uit 16:50 NY. Basis = de variant uit `daghandel.instap`. Geen evolutie: alle 5 worden naast
 elkaar gemeten.
+
+## Poot AIDAG — eigen AI-daghandelpositie (besluit eigenaar 16-12-2026 16:22) — ONBEWEZEN
+
+Zelfde regels als DAG, maar de **AI kiest zelf moment en richting** (veld `daghandel` in het AI-besluit) in plaats van
+de D1-trend en een vast instapmoment. Code: `strategy/ai_daghandel.py` (gebruikt de mechaniek van `DagLeg`);
+instellingen: `config/settings.json` → `ai_daghandel`. Volledige uitleg en de verhouding tot de gewone AI:
+docs/AI_REGELS.md.
+
+| Regel | Inhoud |
+|---|---|
+| Handelsdag | 18:00 NY → 17:00 NY, ma t/m vr. Max **één** AIDAG-trade per handelsdag (orders-tabel, ook na een herstart). DAG en AIDAG tellen elkaar niet mee |
+| Instap | Wanneer de AI `daghandel` BUY/SELL kiest, alleen **vóór 12:00 NY** (`laatste_instap_ny`); niet in de dagpauze of het weekend |
+| Richting | De **sterkste** van koop_score/verkoop_score; regels R1 (score ≥ 0,65 en ≥ 0,20 marge) en R2 (≥ 1 concrete kans) moeten gelden |
+| Volume / stop / meeloop / uit | Als DAG: 0,01 lot · €25 incl. spread en commissie · geen TP · vanaf +€25 netto meeloop op de originele afstand, nooit terug · uiterlijk **16:50 NY** |
+| Dagverlies | max €25 per dag |
+| Blokkade | **eigen** teller: opgeteld NETTO sinds vrijgave ≤ **−€50** → geen AIDAG-trades + melding, tot **/aidag_vrijgeven** (teller opnieuw bij €0). Staat los van de DAG-blokkade |
+| Status | **/aidag** (ook de keuzes van de AI: hoe vaak BUY/SELL gekozen en hoe vaak uitgevoerd) |
+| Meting | Eigen poot `AIDAG` in /bewijs (n · gem R · keuzes), dashboard, telefoon en filter 'Winst & verlies sinds start' |
+
+Gewone engine-controles gelden (nieuws, spread, max botposities — AIDAG telt mee voor het plafond van 3 —, drawdown,
+pauze, marge, demo-check, live-blokkade). Winststop en winstbescherming raken AIDAG nooit aan. Staat de AI-trader uit
+of op de rem, dan komt er ook geen AIDAG-keuze.
