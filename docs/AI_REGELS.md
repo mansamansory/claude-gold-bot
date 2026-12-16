@@ -16,6 +16,7 @@ economische agenda, eigen posities en eigen gemeten resultaten.
 | R3 | Max 3 open AI-posities in dezelfde richting |
 | R4 | Minstens 30 minuten tussen twee AI-instappen |
 | R5 | Spread ≤ 0,50 USD |
+| R7 | Geen positie tegen de eigen open AI-posities in (16-12: 8 BUY's verloren terwijl de SELL's tegelijk wonnen) |
 | R6 | Dagstop: na −3 R gerealiseerd AI-resultaat op een UTC-dag geen nieuwe instappen tot morgen |
 
 Bestaande regels blijven: 60 min afkoelen na een stop; richting 4 uur dicht na 3 stops op rij; nieuws-blackout en

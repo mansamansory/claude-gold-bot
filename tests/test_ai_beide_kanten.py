@@ -151,8 +151,13 @@ class RulebookTest(unittest.TestCase):
         from types import SimpleNamespace
         pos = [SimpleNamespace(side="BUY")] * 3
         self.assertTrue(self.ai.rulebook(self.p(), pos, T0).startswith("R3"))
-        self.assertIsNone(self.ai.rulebook(self.p(actie="SELL", koop_score=0.2, verkoop_score=0.8,
-                                                  kansen_n={"SELL": 1}), pos, T0))
+        self.assertTrue(self.ai.rulebook(self.p(actie="SELL", koop_score=0.2, verkoop_score=0.8,
+                                                kansen_n={"SELL": 1}), pos, T0).startswith("R7"))
+
+    def test_r7_no_opposite_position(self):
+        from types import SimpleNamespace
+        self.assertTrue(self.ai.rulebook(self.p(), [SimpleNamespace(side="SELL")], T0).startswith("R7"))
+        self.assertIsNone(self.ai.rulebook(self.p(), [SimpleNamespace(side="BUY")], T0))
 
     def test_r4_thirty_minutes_between_entries(self):
         self.db._x("INSERT INTO ai_decisions(ts_utc, actie, status) VALUES(?,?,?)",

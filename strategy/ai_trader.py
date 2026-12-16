@@ -64,6 +64,7 @@ R3 at most 3 open AI positions in the same direction;
 R4 at least 30 minutes between two AI entries;
 R5 spread at most 0.50 USD;
 R6 after -3 R of realised AI result today (UTC day): no new entries until tomorrow;
+R7 no position AGAINST your own open AI positions (first close them with SLUIT if you changed your mind);
 plus the existing ones: 60 min cooldown after a stop, a direction closes 4 h after 3 stops in a row, no entries
 around high-impact news, risk per position and in total capped by the code. Work WITHIN these rules: propose an
 entry only when they are met, otherwise NIETS (still fill voorkeur + scores, every hour is measured).
@@ -379,6 +380,8 @@ class AITrader:
             return "R2 (geen concrete kans)"
         if sum(1 for x in positions if getattr(x, "side", None) == side) >= r["max_per_richting"]:
             return f"R3 (al {r['max_per_richting']} {side})"
+        if r.get("geen_tegenpositie", True) and any(getattr(x, "side", side) != side for x in positions):
+            return "R7 (tegengestelde AI-positie staat open)"
         last = self.db.conn.execute("SELECT MAX(ts_utc) FROM ai_decisions WHERE status='instap'").fetchone()[0]
         if last and now - parse_iso(last) < timedelta(minutes=r["min_minuten_tussen"]):
             return f"R4 (< {r['min_minuten_tussen']} min na vorige instap)"
