@@ -20,6 +20,7 @@ from __future__ import annotations
 from strategy import marktstructuur as M
 
 COMMISSION_PER_LOT = 7.0
+NOOIT_POTEN = ("DAG",)   # DAG heeft een eigen meeloopstop (regel eigenaar 16-12-2026): nooit door winstbescherming sluiten
 
 
 def leg_of(comment: str) -> str | None:
@@ -75,7 +76,7 @@ class ProfitGuard:
             return []
         todo = []
         for pos in positions:
-            if leg_of(pos.comment) != "AI":
+            if leg_of(pos.comment) in NOOIT_POTEN or leg_of(pos.comment) != "AI":
                 continue
             net = net_eur(pos, eurusd)
             peak = self._peak(pos.ticket, net)

@@ -376,7 +376,7 @@ def leg_of(comment: str, is_bot: bool) -> str:
     if not is_bot:
         return "handmatig"
     parts = (comment or "").split("-")
-    return parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI") else "bot"
+    return parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI", "DAG") else "bot"
 
 
 def ai_info(c) -> dict:
@@ -399,6 +399,22 @@ def ai_info(c) -> dict:
     if _has(c, "ai_lessen"):
         les = c.execute("SELECT les, r, soort FROM ai_lessen ORDER BY id DESC LIMIT 1").fetchone()
         out["les"] = {"tekst": les[0], "r": les[1], "bron": "Claude" if (les[2] or "").startswith("claude") else "lokaal"} if les else None
+    return out
+
+
+def dag_info(root: Path, c) -> dict:
+    """DAG-poot voor dashboard/telefoon (alleen lezen): aan/uit, instapvariant, geblokkeerd, netto sinds vrijgave."""
+    cfg = json.loads((root / "config" / "settings.json").read_text(encoding="utf-8")).get("daghandel") or {}
+    out = {"aan": bool(cfg.get("enabled")), "instap": cfg.get("instap"), "geblokkeerd": False, "sinds_vrijgave_eur": 0.0}
+    if not _has(c, "state"):
+        return out
+    def get(k, d=None):
+        r = c.execute("SELECT value FROM state WHERE key=?", (k,)).fetchone()
+        return json.loads(r[0]) if r else d
+    rel, led = get("dag_vrijgegeven_utc"), get("dag_resultaten", {}) or {}
+    out["geblokkeerd"] = bool(get("dag_blokkade", False))
+    out["sinds_vrijgave_eur"] = round(sum(x[1] for x in led.values() if rel is None or x[-1] >= rel), 2)
+    out["trades"] = len(led)
     return out
 
 
@@ -444,6 +460,10 @@ def bot_info(db_path: Path, c) -> dict:
         info["rem"] = {leg: bool(json.loads(r[0])) if (r := c.execute("SELECT value FROM state WHERE key=?",
                                                                             (f"leren_rem_{leg}",)).fetchone()) else False
                            for leg in ("G1", "W3", "R", "AI")}
+    try:   # poot DAG (daghandel, eigenaar 16-12-2026): variant, blokkade, opgeteld sinds vrijgave
+        info["dag"] = dag_info(root, c)
+    except Exception:
+        info["dag"] = {}
     try:
         info["ai"] = ai_info(c)
     except Exception:

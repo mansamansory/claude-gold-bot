@@ -278,6 +278,17 @@
     ],
     "_poten": "Besluit eigenaar 15-12-2026 12:32: G1 BUITEN de winststop (backtest: kost G1 −0,039 R/trade, t −3,2; G1-voorsprong zit in het vasthouden over het weekend). Geldt voor AI, R en W3."
   },
+  "daghandel": {
+    "_uitleg": "Opdracht eigenaar 16-12-2026: poot DAG (daghandel, ONBEWEZEN). Eén positie per handelsdag (18:00 NY → 17:00 NY, ma-vr), richting = D1-trend (slot > EMA20 > EMA50 = kopen, spiegelbeeld = verkopen, anders niets; alleen gesloten D1-candles). Vast volume 0,01 lot. Stop = koersafstand waarbij het verlies €25 is inclusief spread en commissie (EURUSD van de broker, anders eurusd_fallback), nooit meer dan 1,5% van de prijs; geen vast doel. Onder +€25 netto blijft de stop staan; vanaf +€25 volgt hij de beste koers op de originele stopafstand (eerst break-even), nooit terug. Uit uiterlijk 16:50 NY. Max €25 verlies per dag. Opgeteld netto ≤ −€50 sinds de laatste vrijgave → DAG GEBLOKKEERD tot de eigenaar /dag_vrijgeven stuurt. Status: /dag. Winststop en winstbescherming raken DAG nooit aan. Regels: docs/DAGHANDEL_REGELS.md.",
+    "enabled": true,
+    "instap": "londen_azie",
+    "_instap": "Keuze: open (18:05 NY) | londen (03:00 NY) | newyork (09:30 NY) | londen_azie (03:00 NY, alleen als 18:00→03:00 NY mee met de trend) | newyork_nacht (09:30 NY, alleen als 18:00→09:30 NY mee met de trend). Gekozen volgens de prereg (beste op ONTWIKKELING): londen_azie (H22D). ONBEWEZEN: ontw t 2,79, validatie t −0,66, test t 0,49; 0 van 5 varianten geslaagd (research/ronde22_daghandel.py). Alle 5 oefenen in de oefenarena (familie DAG).",
+    "volume_lot": 0.01,
+    "max_dagverlies_eur": 25.0,
+    "blokkade_eur": 50.0,
+    "meeloop_vanaf_eur": 25.0,
+    "eurusd_fallback": 1.05
+  },
   "macro_verrassingen": {
     "enabled": true,
     "max_pogingen_uitkomst": 12,
