@@ -184,6 +184,14 @@ Je ziet dan paarse pijltjes (voorstellen), rondjes (AI doet niets, hooguit 1 per
 AI-plan (instap/SL/TP) en linksonder een kader met de laatste notities. Tekst bij de markeringen verschijnt als je
 inzoomt; ga met de muis op een markering staan voor de volledige notitie.
 
+## 13. Nieuw in versie 1.5.0 (16-12-2026)
+- **AI-aantekeningen in de grafiek** (dashboard en telefoon): paarse pijltjes voor voorstellen, rondjes als de AI niets
+  doet (max. 1 per uur), zijn korte notitie ('wat ik zie, waar ik op wacht'), stippellijnen voor zijn plan
+  (instap/SL/TP) en een paneel 'AI-aantekeningen'. Aan/uit met het vinkje 'AI-aantekeningen'.
+- **Dezelfde aantekeningen in MT5** via de indicator ClaudeGoldBot_AI (zie §12; eenmalig compileren en op de grafiek slepen).
+- **Minder onnodige blokkades voor de AI:** geen afkoelpauze meer na een stop (30 min tussen instappen blijft) en een
+  richting gaat na 3 stops op rij 1 uur dicht in plaats van 4 uur. Risico- en dagstopregels zijn ongewijzigd.
+
 ## Dashboard op je telefoon (veilig, via Tailscale)
 
 Het dashboard is standaard alleen op de pc zelf te openen. Voor de telefoon gebruiken we **Tailscale**: een gratis

@@ -1554,3 +1554,4 @@ Tests 223 OK.
 ### 16-12-2026 17:10 — Onnodige AI-blokkades eraf (eigenaar)
 - Schaduwmeting sinds reset: afkoelen na stop +8,7R (16 voorstellen tegengehouden) → `afkoelen_minuten` 0; 'richting dicht' SELL +20,8R (14) → `rem_richting_uren` 4 → 1.
 - Ongewijzigd: max 10 AI-posities (−13,2R tegengehouden = nuttig), R1–R8, dagstop 3R, risico. R1-blokkades waren de scores-fout (al hersteld 16:21).
+- 16-12 17:15: VERSION 1.5.0 (AI-aantekeningen dashboard + MT5, minder blokkades); deelpakket gebouwd via BUILD_PAKKET op de pc.
