@@ -151,3 +151,6 @@ H27A sweep van het dagextreem (omslag), H27B doorbraak Aziatische range (instapm
 
 ### Data: zilver opgeschoond (16-12-2026)
 ft_XAGUSD_M1 2003–2010 bleek onbruikbaar (mediane 1-min-range 65–234 bp tegen 3–7 bp vanaf 2011; tienduizenden sprongen > 1 %/min). research/zilver_schoon.py: alleen vanaf 2011, spikes > 5 % van de 24-uursmediaan weg (2.189 candles). Zilvercontroles van ronde 20 en 27 gebruikten nog het ruwe bestand; hun oordeel steunde niet op zilver (beide al gezakt op de hoofdmarkt). Voortaan: ft_XAGUSD_M1_schoon.csv.
+
+### Ronde 28 — dollar-scalp "dollar verkoopt → goud koopt" (17-12-2026) — NIET GESLAAGD
+H28A 1-min (EURUSD +2σ, goud nog niet mee → 5 min goud): bruto echt (PF 1,17, t 14,5) maar na kosten PF 0,91 t/m 2020 en 0,72 daarna; effect sinds 2015 vrijwel weg. H28B (dollartrend 30 min + goudterugval): geen effect.

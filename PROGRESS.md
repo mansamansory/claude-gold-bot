@@ -1604,3 +1604,4 @@ Tests 223 OK.
 - 17-12 20:45: Eigenaar 20:36 "De AI is een arm, niet het lichaam van de bot": alle poten weer handelen op demo zoals voorheen —
   G1/W3 aan, DAG en AIDAG aan, AI max 10 / AI-B max 5, afkoelen 0 (verliespauze 25 min blijft), oefenmodus AI aan. R blijft uit (besluit eigenaar 16-12).
   PF ≥ 1,30-poort geldt voor echt geld (CLAUDE.md bijgewerkt).
+- 17-12 23:35: Ronde 28 dollar-scalp (eigenaar): NIET geslaagd; verband bestaat bruto maar is kleiner dan kosten en sinds 2015 vrijwel weg. Niet naar papier/demo.

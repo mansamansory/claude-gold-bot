@@ -22,3 +22,11 @@ doel 0,375 % (1,5×), uiterlijk na 60 min dicht. Spiegel voor verkopen. Geen ove
 1. Goud na kosten: route A (vereiste t uit de teller) of route B (ontw t ≥ 2,58, val ≥ 1,65, test ≥ 1,65), gem > 0;
 2. werkwijze eigenaar 17-12: profit factor na kosten ≥ 1,30 t/m 2020 ÉN 2021–2024; zilver bruto gem > 0.
 Geslaagd → papieren test op actuele data (oefenarena, 30 vooruit-trades), daarna pas demo met akkoord eigenaar.
+
+## Uitslag (17-12-2026 23:35) — NIET GESLAAGD (scriptfout minuut-eenheid hersteld vóór de uitslag; regels ongewijzigd)
+| | ontwikkeling 2003–14 | validatie 2015–19 | test 2020–24 | PF t/m 2020 / 2021–24 | goud bruto alles |
+|---|---|---|---|---|---|
+| H28A 1-min-scalp | n 45.662, −0,0004 %, t −0,8 | n 21.638, −0,0079 %, t −17,3 | n 23.900, −0,0080 %, t −15,0 | 0,91 / 0,72 | +0,0046 %, t 14,5, PF 1,17 |
+| H28B dollar-trend + terugval | −0,010 %, t −5,0 | −0,006 %, t −3,0 | −0,008 %, t −3,5 | 0,92 / 0,88 | +0,0004 %, PF 1,00 |
+H28A: het verband bestaat (bruto positief, zilver ook), maar is vooral vóór 2015 aanwezig en veel kleiner dan de kosten
+(~0,009 % per trade); sinds 2015 bruto ≈ +0,001 %. H28B: geen effect. Niet naar papier/demo.

@@ -1,5 +1,5 @@
 {
- "totaal": 250,
+ "totaal": 252,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -216,6 +216,13 @@
    "aantal": 3,
    "datum": "2026-12-16",
    "totaal_na": 250,
+   "vereiste_t": 3.72
+  },
+  {
+   "ronde": "ronde28_dollar_scalp",
+   "aantal": 2,
+   "datum": "2026-12-17",
+   "totaal_na": 252,
    "vereiste_t": 3.72
   }
  ]

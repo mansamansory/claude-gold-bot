@@ -1,0 +1,91 @@
+{
+ "vereiste_t": 3.72,
+ "H28A_1min_scalp": {
+  "goud": {
+   "ontwikkeling": {
+    "n": 45662,
+    "gem_pct": -0.0004,
+    "t": -0.8,
+    "PF": 0.989,
+    "winst_pct": 47.4
+   },
+   "validatie": {
+    "n": 21638,
+    "gem_pct": -0.0079,
+    "t": -17.27,
+    "PF": 0.689,
+    "winst_pct": 41.1
+   },
+   "test": {
+    "n": 23900,
+    "gem_pct": -0.008,
+    "t": -14.95,
+    "PF": 0.742,
+    "winst_pct": 43.2
+   },
+   "pf_tm2020": 0.906,
+   "pf_2021_2024": 0.715
+  },
+  "route_A": false,
+  "route_B": false,
+  "zilver_bruto": {
+   "n": 63552,
+   "gem_pct": 0.0026,
+   "t": 4.18,
+   "PF": 1.054,
+   "winst_pct": 49.0
+  },
+  "geslaagd": false,
+  "bruto_goud": {
+   "n": 91200,
+   "gem_pct": 0.0046,
+   "t": 14.54,
+   "PF": 1.165,
+   "winst_pct": 51.5
+  }
+ },
+ "H28B_dollartrend_terugval": {
+  "goud": {
+   "ontwikkeling": {
+    "n": 14201,
+    "gem_pct": -0.01,
+    "t": -5.01,
+    "PF": 0.908,
+    "winst_pct": 43.9
+   },
+   "validatie": {
+    "n": 7591,
+    "gem_pct": -0.006,
+    "t": -2.95,
+    "PF": 0.917,
+    "winst_pct": 45.4
+   },
+   "test": {
+    "n": 8271,
+    "gem_pct": -0.0077,
+    "t": -3.46,
+    "PF": 0.912,
+    "winst_pct": 45.7
+   },
+   "pf_tm2020": 0.918,
+   "pf_2021_2024": 0.881
+  },
+  "route_A": false,
+  "route_B": false,
+  "zilver_bruto": {
+   "n": 27447,
+   "gem_pct": -0.001,
+   "t": -0.63,
+   "PF": 0.992,
+   "winst_pct": 42.9
+  },
+  "geslaagd": false,
+  "bruto_goud": {
+   "n": 30063,
+   "gem_pct": 0.0004,
+   "t": 0.31,
+   "PF": 1.004,
+   "winst_pct": 46.5
+  }
+ }
+}
