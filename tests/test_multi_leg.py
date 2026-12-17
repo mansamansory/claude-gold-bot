@@ -228,3 +228,19 @@ class InfraTest(unittest.TestCase):
         svc.refresh()
         svc.refresh()
         self.assertEqual(calls.count("G"), 1)                          # tweede keer uit de cache
+
+
+class G1W3MetenTest(unittest.TestCase):
+    """Eigenaar 17-12-2026: G1/W3 alleen meten (PF < 1,30); open posities wel beheren."""
+
+    def test_entry_becomes_hold_close_stays(self):
+        from datetime import datetime, timezone
+        from core.models import Signal
+        from strategy.multi_leg import MultiLegStrategy
+        t = datetime(2026, 12, 18, 21, 0, tzinfo=timezone.utc)
+        for g1w3_on, act, want in ((False, "BUY", "HOLD"), (True, "BUY", "BUY"), (False, "CLOSE", "CLOSE")):
+            st = MultiLegStrategy({"g1w3_enabled": g1w3_on, "r_enabled": False})
+            st.g1w3.evaluate = lambda *a, act=act: Signal(act, "test", t, meta={"leg": "G1"})
+            st.r.evaluate = lambda *a: Signal("HOLD", "", t, meta={"leg": "R"})
+            out = st.evaluate_all([], [], [], [], {"G1": None})
+            self.assertEqual(out[0].action, want, (g1w3_on, act))

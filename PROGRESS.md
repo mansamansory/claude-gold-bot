@@ -1589,3 +1589,9 @@ Tests 223 OK.
 - 16-12 23:13: eigenaar bevestigt testmelding op vergrendelde iPhone ontvangen → pushmeldingen GEVERIFIEERD.
 - 16-12 23:25: opruimen: zilver opgeschoond (research/zilver_schoon.py, vanaf 2011, 2.189 spikes weg); werkmappen hier opgeruimd; tools/opruimen.py (waakhondvlag OPRUIMEN) zet overbodige pc-bestanden in de PRULLENBAK: oude Dukascopy-goud/EURUSD, oude MT5-exports history_*, oude releases (<1.5.0), build/pakket + build/pyi, backups ouder dan de laatste 7. Nooit code/config/database/FT-brondata.
 - 17-12 08:30: AI handelde sinds 16-12 14:18 niet (77× NIETS vannacht; leunde 73× SELL terwijl goud steeg 3660→3683 → terecht). Oorzaak: nachtadvies werkboek v3 (streng, geleerd van één daaldag). Eigenaar: optie 1 + 2 naast elkaar op demo → variant A (poot AI: v3 + trendregel) en variant B (poot AIB: werkboek v1). Eigen posities/pauzes/meting, risico elk ≤0,5%/positie, samen ≤6%. Tests tests/test_ai_varianten.py.
+
+### 17-12-2026 18:15 — Extern advies overgenomen (eigenaar)
+- DAG en AIDAG uit (meting via oefenarena/AI-veld daghandel); G1/W3 alleen meten (strategy.g1w3_enabled false; open posities blijven beheerd).
+- AI: max 1 positie per variant (A en B), afkoelen na AI-verlies weer 60 min, "verlies terugwinnen" geschrapt als doel.
+- Beleid in CLAUDE.md: handelen pas bij PF ≥ 1,30 t/m 2020 én vanaf 2021; 3 maanden/100 trades niets aan regels wijzigen.
+- Open: AI koos sinds 16-12 15:18 alleen NIETS (contra-trend-kansen); bevriezen zonder fix levert geen trades op → eigenaar beslist.

@@ -62,3 +62,9 @@ De pauze blijft staan na een herstart. Instellingen: ai_trader.verliespauze.
 Beide handelen op demo met hetzelfde model, marktbeeld, regels R1–R8, stops en verliespauze; elk eigen posities
 (A max 10, B max 5), elke positie max 0,5% risico, samen max 6%. B vraagt nooit tegelijk met A. Ordercommentaar
 CGB-AI-… / CGB-AIB-…; in de grafiek 'AI' en 'AI-B'. Vergelijking: per poot in /api/resultaat en de dagrapportage.
+
+## Aanscherping 17-12-2026 (eigenaar, na extern advies)
+- Maximaal 1 open positie per AI-variant (A en B elk 1), pauze van 60 min na elk AI-verlies terug (naast de
+  verliespauze van 25 min na te veel verlies). Geen "verlies terugwinnen" meer als reden voor extra posities.
+- DAG en AI-daghandel staan uit (afgekeurd, PF ≤ 1,07 t/m 2020); G1/W3 alleen meten (PF 0,79–1,14 op brokerdata).
+- Een regel handelt pas bij PF ≥ 1,30 na kosten t/m 2020 én vanaf 2021.

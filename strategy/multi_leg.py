@@ -22,6 +22,9 @@ class MultiLegStrategy:
         # eigenaar 16-12-2026 (backtestrapport: R verliest consequent, PF 0,75): R opent geen nieuwe demo-posities meer;
         # een open R-positie wordt nog wel netjes beheerd en gesloten. R blijft op papier oefenen in de oefenarena.
         self.r_enabled = bool(cfg.get("r_enabled", True))
+        # eigenaar 17-12-2026: een regel handelt pas bij PF ≥ 1,30 t/m 2020 én daarna; G1/W3 (brokerdata 0,79–1,14)
+        # alleen meten (oefenarena); open posities worden wel gewoon beheerd/gesloten
+        self.g1w3_enabled = bool(cfg.get("g1w3_enabled", True))
         self.ai = None                 # AITrader, gekoppeld door de engine (heeft db/telegram/sleutel nodig)
         self.ai_b = None               # variant B (poot AIB), eigenaar 17-12-2026
         self.dag = None                # DagLeg (daghandel), gekoppeld door de engine (heeft db/telegram nodig)
@@ -46,6 +49,9 @@ class MultiLegStrategy:
         s = self.g1w3.evaluate(m1, m5, m15, gpos.side if gpos else None)
         if s.action == CLOSE:
             s.meta["leg"] = gleg
+        elif not self.g1w3_enabled and s.action != HOLD:
+            s = Signal(HOLD, "G1/W3 alleen meten: PF onder 1,30 (besluit eigenaar 17-12-2026)", s.candle_utc,
+                       meta={"leg": s.meta.get("leg")})
         out.append(s)
         rpos = legs.get("R")
         if self.r_enabled or rpos is not None:
