@@ -209,6 +209,8 @@
     "model": "claude-sonnet-5-5",
     "min_vertrouwen": 0.6,
     "max_per_dag": 0,
+    "oefenmodus": true,
+    "_oefenmodus": "Eigenaar 17-12-2026 20:33: 'laat hem gewoon weer oefenen met trades plaatsen zoals van tevoren, live op de demo; na 100 candles kijken we verder'. De richting waar de AI naar neigt wordt een oefentrade (eigen stop/doel); R1/R2 vervallen, vertrouwen ≥ min_vertrouwen, R3-R7, max 1 positie per variant, pauzes en risico 0,5% blijven. Wijzigingsstop tot de evaluatie.",
     "max_calls_per_dag": 0,
     "verliespauze": {"aan": true, "minuten": 25, "verlies_r": 2.0, "venster_minuten": 120, "op_rij": 2,
                      "_uitleg": "Eigenaar 16-12 22:59: na te veel verlies 25 min niet kijken/handelen, daarna frisse blik. Te veel = 2 AI-verliezen op rij of samen ≥ 2R verlies binnen 2 uur."},

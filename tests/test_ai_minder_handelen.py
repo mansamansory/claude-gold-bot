@@ -1,4 +1,5 @@
 """AI minder en langer handelen (eigenaar 15-12-2026): klein→middel en afkoelen na een AI-verlies."""
+import json
 import tempfile
 import time
 import unittest
@@ -155,3 +156,34 @@ class OnbeperktAanroepenTest(unittest.TestCase):
             me.leg = "AI"
             me._vsql = lambda: "COALESCE(NULL,'AI')=?"
             self.assertEqual(AITrader.should_ask(me, now), expect, cap)
+
+
+class OefenmodusTest(unittest.TestCase):
+    """Eigenaar 17-12 20:33: AI weer oefenen met trades op demo — neiging wordt oefentrade, R1/R2 vervallen."""
+
+    def _ai(self, oefen):
+        import tempfile
+        from data.db import Database
+        from strategy.ai_trader import AITrader
+        from tests.test_core import FakeTG
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        db = Database(Path(d.name) / "b.sqlite")
+        ans = {"actie": "NIETS", "voorkeur": "SELL", "koop_score": 0.45, "koop_reden": "x", "verkoop_score": 0.6,
+               "verkoop_reden": "y", "stop": "middel", "doel_x": 2, "vertrouwen": 0.65, "reden": "wacht",
+               "daghandel": "NIETS", "notitie": "n"}
+        post = lambda b: {"content": [{"type": "text", "text": json.dumps(ans)}], "usage": {}}
+        return AITrader({"enabled": True, "provider": "anthropic", "oefenmodus": oefen, "min_vertrouwen": 0.6,
+                         "min_stop": "middel"}, db, FakeTG(), "sk", post=post)
+
+    def test_lean_becomes_practice_trade(self):
+        from datetime import datetime, timezone
+
+        now = datetime(2026, 12, 17, 14, 2, tzinfo=timezone.utc)
+        for oefen, want in ((True, "SELL"), (False, "HOLD")):
+            ai = self._ai(oefen)
+            ai._ask(now, {"prijs": {"mid": 4000.0}, "kansen": {"koop": [], "verkoop": []}, "spread": 0.2})
+            sig = ai.evaluate([Bar(now, 4000.0)], None)
+            self.assertEqual(sig.action, want, oefen)
+            if oefen:
+                self.assertTrue(sig.reason.startswith("AI") or "[oefen]" in sig.reason)

@@ -503,7 +503,7 @@ class AITrader:
         sc = p.get("scores") or {}
         kb = sc.get("BUY", p.get("koop_score"))
         vb = sc.get("SELL", p.get("verkoop_score"))
-        broken = self.score_rules(p, side, kb, vb, r)
+        broken = None if p.get("oefen") else self.score_rules(p, side, kb, vb, r)   # oefenmodus: geen R1/R2
         if broken:
             return broken
         if sum(1 for x in positions if getattr(x, "side", None) == side) >= r["max_per_richting"]:
@@ -638,7 +638,17 @@ class AITrader:
             if dec and self.cfg.get("min_stop") == "middel" and str(dec.get("stop", "")).lower() == "klein":
                 dec = {**dec, "stop": "middel"}          # korte, krappe trades betalen vooral kosten (ronde 19)
             raw = normalize(balance(dec), price)
+            oefen = False
+            if self.cfg.get("oefenmodus") and raw and str(raw.get("actie", "")).upper() in ("NIETS", "") \
+                    and str(raw.get("voorkeur", "")).upper() in ("BUY", "SELL"):
+                # Oefenmodus (eigenaar 17-12-2026 20:33: 'laat hem gewoon weer oefenen met trades plaatsen zoals van
+                # tevoren, live op de demo'): de richting waar de AI naar neigt wordt een oefentrade, met zijn eigen stop
+                # en doel. Vertrouwen/stop/doel-controles, R3-R7, max 1 positie, pauzes en risico blijven gelden.
+                raw = {**raw, "actie": str(raw["voorkeur"]).upper()}
+                oefen = True
             d = validate(raw, price, self.min_conf)
+            if oefen and d.get("actie") in ("BUY", "SELL"):
+                d = {**d, "oefen": True, "reden": ("[oefen] " + str(d.get("reden", "")))[:200]}
             from strategy.ai_learning import proposal
             if raw and proposal(raw, price) is None:
                 log.info("AI-voorstel niet meetbaar: %s", json.dumps({k: raw.get(k) for k in (

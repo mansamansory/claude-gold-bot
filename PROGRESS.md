@@ -1595,3 +1595,9 @@ Tests 223 OK.
 - AI: max 1 positie per variant (A en B), afkoelen na AI-verlies weer 60 min, "verlies terugwinnen" geschrapt als doel.
 - Beleid in CLAUDE.md: handelen pas bij PF ≥ 1,30 t/m 2020 én vanaf 2021; 3 maanden/100 trades niets aan regels wijzigen.
 - Open: AI koos sinds 16-12 15:18 alleen NIETS (contra-trend-kansen); bevriezen zonder fix levert geen trades op → eigenaar beslist.
+
+### 17-12-2026 20:40 — AI weer oefenen op demo (eigenaar 20:33)
+- ai_trader.oefenmodus: neiging (voorkeur) → oefentrade met eigen stop/doel; R1/R2 vervallen; vertrouwen ≥ 0,6, stop/doel-checks,
+  R3–R7, max 1 positie per variant (A en B), 60 min pauze na verlies, verliespauze 25 min, risico 0,5% blijven. Reden begint met [oefen].
+- Wijzigingsstop tot evaluatie na 100 H1-candles (~do 24-12 ochtend) of eerder bij 100 trades.
+- Let op (schaduwmeting 16/17-12): neiging SELL 0/42 winst (−42,8R), BUY 5/5 (+9,9R) → verwacht verlies tot de contra-trend-neiging verdwijnt.
