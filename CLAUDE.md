@@ -18,3 +18,6 @@ Vaste regels:
 - Werkwijze eigenaar 17-12-2026 (na extern advies): (1) een regel handelt pas als de profit factor na kosten ≥ 1,30 is
   t/m 2020 ÉN vanaf 2021; anders alleen meten. (2) Na een wijziging aan de handelsregels: 3 maanden of 100 trades niets
   meer aan die regels veranderen (alleen fouten en veiligheid), anders meet je niets. (3) Geen "verlies terugwinnen" als doel.
+- Eigenaar 17-12-2026 20:36: "De AI is een arm, niet het lichaam van de bot." Op DEMO handelen alle poten (G1, W3, DAG, AI,
+  AIB, AIDAG) om te oefenen en data te verzamelen; de PF ≥ 1,30-poort geldt voor echt geld. Uitschakelen van een poot op
+  demo alleen met akkoord eigenaar.

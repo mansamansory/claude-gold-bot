@@ -1601,3 +1601,6 @@ Tests 223 OK.
   R3–R7, max 1 positie per variant (A en B), 60 min pauze na verlies, verliespauze 25 min, risico 0,5% blijven. Reden begint met [oefen].
 - Wijzigingsstop tot evaluatie na 100 H1-candles (~do 24-12 ochtend) of eerder bij 100 trades.
 - Let op (schaduwmeting 16/17-12): neiging SELL 0/42 winst (−42,8R), BUY 5/5 (+9,9R) → verwacht verlies tot de contra-trend-neiging verdwijnt.
+- 17-12 20:45: Eigenaar 20:36 "De AI is een arm, niet het lichaam van de bot": alle poten weer handelen op demo zoals voorheen —
+  G1/W3 aan, DAG en AIDAG aan, AI max 10 / AI-B max 5, afkoelen 0 (verliespauze 25 min blijft), oefenmodus AI aan. R blijft uit (besluit eigenaar 16-12).
+  PF ≥ 1,30-poort geldt voor echt geld (CLAUDE.md bijgewerkt).

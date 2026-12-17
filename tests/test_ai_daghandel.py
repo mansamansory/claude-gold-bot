@@ -388,7 +388,7 @@ class EngineTest(unittest.TestCase):
         validate(json.loads(json.dumps(CFG)))
         a = CFG["ai_daghandel"]
         self.assertEqual((a["enabled"], a["laatste_instap_ny"], a["volume_lot"], a["max_dagverlies_eur"], a["blokkade_eur"],
-                          a["meeloop_vanaf_eur"]), (False, "12:00", 0.01, 25.0, 50.0, 25.0))   # uit sinds 17-12 (eigenaar)
+                          a["meeloop_vanaf_eur"]), (True, "12:00", 0.01, 25.0, 50.0, 25.0))
         self.assertIn("_uitleg", a)
         for k, v in (("laatste_instap_ny", "13:00"), ("laatste_instap_ny", "x"), ("volume_lot", 0.2),
                      ("max_dagverlies_eur", 30), ("blokkade_eur", 60), ("enabled", "ja")):
