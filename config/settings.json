@@ -244,7 +244,8 @@
       "historisch_filter": "informatief"
     },
     "_min_stop": "Besluit eigenaar 15-12-2026: AI minder en langer handelen (ronde 19: kort handelen betaalt vooral kosten). klein→middel, 60 min pauze na een AI-verlies.",
-    "risico_per_positie_pct": 0.6,
+    "risico_per_positie_pct": 0.5,
+    "extra_regels": ["Met de trend mee (variant A, eigenaar 17-12-2026): maakt h1 hogere toppen én hogere bodems en sluit de laatste m15-candle omhoog, dan is KOPEN bij een kleine terugval een geldige instap, ook zonder nieuwe breuk; spiegelbeeld bij lagere toppen én lagere bodems: VERKOPEN bij een kleine opleving. Kopen is dan net zo gewoon als verkopen."],
     "marge_reserve_pct": 20
   },
   "deelnemen": {
@@ -296,6 +297,13 @@
     "blokkade_eur": 50.0,
     "meeloop_vanaf_eur": 25.0,
     "eurusd_fallback": 1.05
+  },
+  "ai_trader_b": {
+    "enabled": true,
+    "werkboek_versie": 1,
+    "max_posities": 5,
+    "risico_per_positie_pct": 0.5,
+    "_uitleg": "Variant B naast variant A, beide op demo (eigenaar 17-12-2026: 'laat versie 1 en 2 langs elkaar oefenen', keuze optie 1 + optie 2, beide op demo). A = poot AI: huidig werkboek (nachtadvies) + trendregel. B = poot AIB: oorspronkelijk ruimer werkboek v1, geen trendregel. Zelfde model, marktbeeld, regels R1-R8, verliespauze en stops; eigen posities (B max 5), eigen meting. Risicoplafond 6% geldt voor A en B samen; elke positie max 0,5%. B vraagt nooit tegelijk met A. Ordercommentaar CGB-AIB-…"
   },
   "ai_daghandel": {
     "_uitleg": "Besluit eigenaar 16-12-2026 16:22 (optie 'Eigen AI-daghandelpositie'): naast zijn gewone trades kiest de AI één keer per handelsdag (18:00 NY → 17:00 NY, ma-vr) zelf moment en richting voor een eigen daghandelpositie (poot AIDAG, ONBEWEZEN, apart gemeten). Veld 'daghandel' (BUY/SELL/NIETS) in het AI-besluit. Code dwingt af: max 1 per handelsdag, instap alleen tot laatste_instap_ny (NY-tijd, standaard 12:00) en niet in de dagpauze/het weekend, richting = sterkste koop/verkoopscore + regels R1 en R2, niet als AIDAG geblokkeerd is. Vast volume 0,01 lot, stop = €25 verlies incl. kosten, geen vast doel, meeloopstop vanaf +€25 netto (zoals DAG), uit uiterlijk 16:50 NY. Eigen boekhouding: opgeteld netto ≤ −€50 sinds vrijgave → AIDAG GEBLOKKEERD tot de eigenaar /aidag_vrijgeven stuurt. Status: /aidag. Telt niet mee voor de gewone AI-grenzen (max_posities, R3/R4/R6/R7) en andersom. Gewone engine-controles (nieuws, spread, max botposities, drawdown, pauze, marge, demo-check, live-blokkade) gelden wel. Winststop en winstbescherming raken AIDAG nooit aan. Regels: docs/DAGHANDEL_REGELS.md en docs/AI_REGELS.md.",

@@ -34,7 +34,7 @@ class DashboardBotInfoTest(unittest.TestCase):
             self.assertTrue(info["auto"] and info["online"])
             self.assertEqual(info["waakhond"], "actief")
             self.assertEqual(info["leerlus"][0]["n"], 1)
-            self.assertEqual(info["rem"], {"G1": False, "W3": True, "R": False, "AI": False})
+            self.assertEqual(info["rem"], {"G1": False, "W3": True, "R": False, "AI": False, "AIB": False})
             self.assertEqual(info["regime"]["H1"]["stand"], "onbekend")
             db.set("mode_override", "SIGNAL_ONLY")
             info = d.bot_info(root / "data" / "bot.db", db.conn)

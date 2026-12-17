@@ -264,14 +264,15 @@ def api_markers(db_path: Path, tf: str, start_utc: datetime | None) -> list[dict
         if _has(c, "ai_decisions"):     # eigenaar 16-12 16:46: de AI zet zijn eigen aantekeningen in de grafiek
             cols = {r[1] for r in c.execute("PRAGMA table_info(ai_decisions)")}
             nsel = "notitie" if "notitie" in cols else "''"
+            vsel = "variant" if "variant" in cols else "'AI'"
             last_hour = {}
-            for ts, act, st, conf, note, why in c.execute(
-                    f"SELECT ts_utc, actie, status, vertrouwen, {nsel}, reden FROM ai_decisions WHERE ts_utc>=? "
+            for ts, act, st, conf, note, why, var in c.execute(
+                    f"SELECT ts_utc, actie, status, vertrouwen, {nsel}, reden, {vsel} FROM ai_decisions WHERE ts_utc>=? "
                     "ORDER BY ts_utc", (since,)):
                 txt = (note or "").strip()
                 if act in ("BUY", "SELL"):
                     done = st == "instap"
-                    lab = f"AI {act} {conf or 0:.1f}" + ("" if done else f" ✗ {(st or '')[:18]}")
+                    lab = f"{'AI-B' if var == 'AIB' else 'AI'} {act} {conf or 0:.1f}" + ("" if done else f" ✗ {(st or '')[:18]}")
                     add(ts, "ai", lab + (f" · {txt}" if txt else ""), "belowBar" if act == "BUY" else "aboveBar",
                         "arrowUp" if act == "BUY" else "arrowDown", "#a855f7" if done else "#7c6a99")
                 else:
@@ -441,7 +442,7 @@ def leg_of(comment: str, is_bot: bool) -> str:
     if not is_bot:
         return "handmatig"
     parts = (comment or "").split("-")
-    return parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI", "DAG", "AIDAG") else "bot"
+    return parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI", "AIB", "DAG", "AIDAG") else "bot"
 
 
 def ai_info(c) -> dict:
@@ -525,7 +526,7 @@ def bot_info(db_path: Path, c) -> dict:
                                       "sinds": fmt_nl(parse_utc(v["sinds"]))[:16] if v.get("sinds") else "—"}
         info["rem"] = {leg: bool(json.loads(r[0])) if (r := c.execute("SELECT value FROM state WHERE key=?",
                                                                             (f"leren_rem_{leg}",)).fetchone()) else False
-                           for leg in ("G1", "W3", "R", "AI")}
+                           for leg in ("G1", "W3", "R", "AI", "AIB")}
     try:   # poot DAG (daghandel, eigenaar 16-12-2026): variant, blokkade, opgeteld sinds vrijgave
         info["dag"] = dag_info(root, c)
     except Exception:

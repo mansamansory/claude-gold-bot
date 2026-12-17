@@ -215,8 +215,11 @@ def validate(d: dict | None, price: float, min_conf: float) -> dict:
 class AITrader:
     leg = "AI"
 
-    def __init__(self, cfg: dict, db, tg, api_key: str | None, post=None):
+    def __init__(self, cfg: dict, db, tg, api_key: str | None, post=None, leg: str = "AI", learner=None):
         self.cfg, self.db, self.tg, self.key = cfg or {}, db, tg, api_key or ""
+        # Twee AI-varianten naast elkaar op demo (eigenaar 17-12-2026): poot "AI" (= variant A) en poot "AIB" (variant
+        # B). Elke variant heeft eigen posities, pauzes en meting; B deelt de leerlus van A (geen dubbel werk).
+        self.leg = leg
         self.provider = self.cfg.get("provider", "ollama")
         self.ollama = self.cfg.get("ollama_url", OLLAMA_URL).rstrip("/")
         self.post = post or (self._http_post if self.provider == "anthropic" else self._ollama_post)
@@ -234,18 +237,44 @@ class AITrader:
         self.day_pick: dict | None = None   # laatste besluit met daghandel BUY/SELL → poot AIDAG (strategy/ai_daghandel.py)
         db.conn.execute(SCHEMA)
         db.conn.commit()
-        from strategy.ai_learning import AILearner
-        self.learner = AILearner(self, db, tg, self.cfg.get("leren", {}))
+        if learner is not None:
+            self.learner = learner
+        else:
+            from strategy.ai_learning import AILearner
+            self.learner = AILearner(self, db, tg, self.cfg.get("leren", {}))
+
+    def _k(self, name: str) -> str:
+        """Database-sleutel per variant (A houdt de oude namen)."""
+        return name if self.leg == "AI" else f"{name}_{self.leg}"
+
+    def _vsql(self) -> str:
+        return "COALESCE(variant,'AI')=?"
+
+    # ------------------------------------------------------------------ werkboek per variant
+    def workbook(self) -> tuple[int, list[str]]:
+        v = self.cfg.get("werkboek_versie")
+        if v:
+            row = self.db.conn.execute("SELECT versie, regels FROM ai_werkboek WHERE versie=?", (int(v),)).fetchone()
+            if row:
+                return row[0], json.loads(row[1])
+        return self.learner.active()
+
+    def prompt_extra(self) -> str:
+        from strategy.ai_learning import BOTH_SIDES_RULE, LABEL_RE
+        v, rules = self.workbook()
+        rules = [r for r in rules if not LABEL_RE.search(r)] + list(self.cfg.get("extra_regels") or []) + [BOTH_SIDES_RULE]
+        return ("\nYour own workbook v%d (rules you derived from your measured results; hypotheses, the code limits "
+                "still apply):\n" % v) + "\n".join(f"- {r}" for r in rules)
 
     # ------------------------------------------------------------------ aan/uit + rem
     @property
     def enabled(self) -> bool:
-        v = self.db.get("ai_aan")
+        v = self.db.get(self._k("ai_aan"))
         has_engine = bool(self.key) if self.provider == "anthropic" else True
         return has_engine and bool(self.cfg.get("enabled", False) if v is None else v)
 
     def braked(self) -> bool:
-        return bool(self.db.get("leren_rem_AI", False))
+        return bool(self.db.get(f"leren_rem_{self.leg}", False))
 
     def check_brake(self, results: list[float]) -> None:
         if self.braked() or not results:
@@ -258,8 +287,8 @@ class AITrader:
         why = (f"laatste 12 AI-trades samen {sum(last):+.1f}R" if len(last) >= 12 and sum(last) <= -6 else
                f"{streak} AI-verliezen op rij" if streak >= 8 else "")
         if why:
-            self.db.set("leren_rem_AI", True)
-            self.db.event("WARNING", "LEREN_REM", f"AI AAN {why}")
+            self.db.set(f"leren_rem_{self.leg}", True)
+            self.db.event("WARNING", "LEREN_REM", f"{self.leg} AAN {why}")
             self.tg.send(f"⚠️ AUTOMATISCHE REM AI-trader\n{why}\nGeen nieuwe AI-trades. Weer aan: /ai aan")
 
     def command(self, text: str) -> str:
@@ -372,7 +401,8 @@ class AITrader:
             # de vaste kijkmomenten en de minimale tijd tussen extra aanroepen, en er loopt er nooit meer dan één tegelijk.
             return True
         day = now.date().isoformat()
-        calls = self.db.conn.execute("SELECT COUNT(*) FROM ai_decisions WHERE ts_utc >= ?", (day,)).fetchone()[0]
+        calls = self.db.conn.execute(f"SELECT COUNT(*) FROM ai_decisions WHERE ts_utc >= ? AND {self._vsql()}",
+                                     (day, self.leg)).fetchone()[0]
         return calls < cap
 
     def _interval(self) -> int:
@@ -388,11 +418,11 @@ class AITrader:
         self._trigger = {"ts": now, **info}
         mins = int(self.cfg.get("afkoelen_minuten", 0) or 0)
         r = info.get("resultaat_r")
-        if mins and info.get("poot") == "AI" and r is not None and r < 0:
+        if mins and info.get("poot") == self.leg and r is not None and r < 0:
             # afkoelen na een AI-verlies (eigenaar 15-12: 'AI minder en langer handelen'); bewaard in de database,
             # zodat een herstart de pauze niet opheft
-            self.db.set("ai_afkoelen_tot", iso(now + timedelta(minutes=mins)))
-        if info.get("poot") in ("AI", "AIDAG") and r is not None:
+            self.db.set(self._k("ai_afkoelen_tot"), iso(now + timedelta(minutes=mins)))
+        if info.get("poot") in ((self.leg, "AIDAG") if self.leg == "AI" else (self.leg,)) and r is not None:
             self._loss_pause_check(now, float(r))
 
     def _loss_cfg(self) -> dict:
@@ -406,7 +436,7 @@ class AITrader:
         c = self._loss_cfg()
         if not c["aan"]:
             return
-        hist = [h for h in (self.db.get("ai_recente_uitslagen") or [])
+        hist = [h for h in (self.db.get(self._k("ai_recente_uitslagen")) or [])
                 if now - parse_iso(h[0]) <= timedelta(minutes=int(c["venster_minuten"]))]
         hist.append([iso(now), round(r, 3)])
         streak = 0
@@ -418,8 +448,8 @@ class AITrader:
         lost = -sum(x for _, x in hist if x < 0)
         if streak >= int(c["op_rij"]) or lost >= float(c["verlies_r"]):
             until = now + timedelta(minutes=int(c["minuten"]))
-            self.db.set("ai_verliespauze_tot", iso(until))
-            self.db.set("ai_recente_uitslagen", [])          # schone lei na de pauze
+            self.db.set(self._k("ai_verliespauze_tot"), iso(until))
+            self.db.set(self._k("ai_recente_uitslagen"), [])          # schone lei na de pauze
             self._trigger = None
             why = f"{streak} verliezen op rij" if streak >= int(c["op_rij"]) else f"{lost:.1f}R verlies in {c['venster_minuten']} min"
             self.db.event("INFO", "AI_VERLIESPAUZE", f"{why} → pauze tot {to_nl(until).strftime('%H:%M')} NL")
@@ -429,19 +459,19 @@ class AITrader:
             except Exception:
                 pass
         else:
-            self.db.set("ai_recente_uitslagen", hist)
+            self.db.set(self._k("ai_recente_uitslagen"), hist)
 
     def loss_paused(self, now) -> bool:
-        v = self.db.get("ai_verliespauze_tot")
+        v = self.db.get(self._k("ai_verliespauze_tot"))
         if not v or not self._loss_cfg()["aan"]:
             return False
         try:
             paused = now < parse_iso(v)
         except (TypeError, ValueError):
             return False
-        if not paused and self.db.get("ai_na_pauze_gemeld") != v:
+        if not paused and self.db.get(self._k("ai_na_pauze_gemeld")) != v:
             self._fresh_after_pause = True
-            self.db.set("ai_na_pauze_gemeld", v)
+            self.db.set(self._k("ai_na_pauze_gemeld"), v)
         return paused
 
     def trend_trigger(self, now, text: str) -> None:
@@ -453,7 +483,7 @@ class AITrader:
     def cooling(self, now) -> bool:
         if not int(self.cfg.get("afkoelen_minuten", 0) or 0):
             return False                     # afkoelen uit (eigenaar 16-12 17:10): ook een oude pauze telt niet meer
-        v = self.db.get("ai_afkoelen_tot")
+        v = self.db.get(self._k("ai_afkoelen_tot"))
         if not v:
             return False
         try:
@@ -480,7 +510,8 @@ class AITrader:
             return f"R3 (al {r['max_per_richting']} {side})"
         if r.get("geen_tegenpositie", True) and any(getattr(x, "side", side) != side for x in positions):
             return "R7 (tegengestelde AI-positie staat open)"
-        last = self.db.conn.execute("SELECT MAX(ts_utc) FROM ai_decisions WHERE status='instap'").fetchone()[0]
+        last = self.db.conn.execute(f"SELECT MAX(ts_utc) FROM ai_decisions WHERE status='instap' AND {self._vsql()}",
+                                    (self.leg,)).fetchone()[0]
         if last and now - parse_iso(last) < timedelta(minutes=r["min_minuten_tussen"]):
             return f"R4 (< {r['min_minuten_tussen']} min na vorige instap)"
         sp = p.get("spread")
@@ -532,7 +563,7 @@ class AITrader:
         try:
             rows = self.db.conn.execute(
                 "SELECT t.side, t.price_open, t.price_close, o.sl FROM trades t JOIN orders o ON o.ticket = t.ticket "
-                "WHERE o.client_id LIKE '%-AI-%' AND t.close_utc >= ?", (now.date().isoformat(),)).fetchall()
+                "WHERE o.client_id LIKE ? AND t.close_utc >= ?", (f"%-{self.leg}-%", now.date().isoformat())).fetchall()
         except Exception:
             return 0.0
         tot = 0.0
@@ -550,8 +581,8 @@ class AITrader:
         try:
             rows = self.db.conn.execute(
                 "SELECT ts_utc, schaduw_r FROM ai_decisions WHERE actie=? AND schaduw_r IS NOT NULL AND status IN "
-                "('instap','geblokkeerd') AND ts_utc >= ? ORDER BY id DESC LIMIT ?",
-                (side, iso(now - timedelta(hours=hours + 12)), n)).fetchall()
+                f"('instap','geblokkeerd') AND ts_utc >= ? AND {self._vsql()} ORDER BY id DESC LIMIT ?",
+                (side, iso(now - timedelta(hours=hours + 12)), self.leg, n)).fetchall()
         except Exception:
             return False
         if len(rows) < n or any(r[1] > -0.9 for r in rows):
@@ -597,7 +628,7 @@ class AITrader:
         price = snapshot.get("prijs", {}).get("mid") or 0
         try:
             body = {"model": self.model, "max_tokens": self.cfg.get("max_tokens", 4000),
-                    "system": SYSTEM + self.learner.prompt_addition(),
+                    "system": SYSTEM + self.prompt_extra(),
                     "messages": [{"role": "user", "content": json.dumps(
                         {k: v for k, v in snapshot.items() if not k.startswith("_")}, ensure_ascii=False)}]}
             resp = self.post(body)
@@ -618,7 +649,7 @@ class AITrader:
                                 "notitie": str((dec or {}).get("notitie", "") or "")[:80],
                                 "scores": scores_of(raw), "kansen_n": {"BUY": len(kn.get("koop") or []),
                                 "SELL": len(kn.get("verkoop") or [])}, "spread": snapshot.get("spread"), "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),
-                                "voorstel": proposal(raw, price), "werkboek": self.learner.active()[0],
+                                "voorstel": proposal(raw, price), "werkboek": self.workbook()[0],
                                 "aanleiding": getattr(self, "_pending_reason", "uur"),
                                 "beeld": _compact(snapshot)}
         except Exception as e:
@@ -633,17 +664,17 @@ class AITrader:
         v = p.get("voorstel") or {}
         cur = self.db._x("INSERT INTO ai_decisions(ts_utc, model, actie, prijs, sl_afstand, tp_afstand, vertrouwen, "
                          "reden, status, tokens_in, tokens_out, voorstel, sl_v, tp_v, werkboek, beeld, aanleiding, daghandel, "
-                         "notitie) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                         "notitie, variant) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                          (iso(p["ts"]), self.model, p["actie"], p.get("prijs"), p.get("sl"), p.get("tp"),
                           p.get("vertrouwen"), p.get("reden", ""), status, *p.get("tokens", (0, 0)), v.get("voorstel"),
                           v.get("sl_v"), v.get("tp_v"), p.get("werkboek"), p.get("beeld"), p.get("aanleiding", "uur"),
-                          p.get("daghandel") or "NIETS", p.get("notitie") or ""))
+                          p.get("daghandel") or "NIETS", p.get("notitie") or "", self.leg))
         p["_row"] = getattr(cur, "lastrowid", None)
 
     def mark_blocked(self) -> None:
         """Instap door de risicocontrole tegengehouden (marge, daglimiet, nieuws …): geen echte instap."""
         self.db._x("UPDATE ai_decisions SET status='geblokkeerd' WHERE id=(SELECT MAX(id) FROM ai_decisions "
-                   "WHERE status='instap')")
+                   f"WHERE status='instap' AND {self._vsql()})", (self.leg,))
 
     # ------------------------------------------------------------------ beslissen (in de engine-lus)
     def evaluate(self, m1, position=None) -> Signal:
@@ -651,65 +682,65 @@ class AITrader:
         positions = [] if position is None else (list(position) if isinstance(position, (list, tuple)) else [position])
         position = positions[0] if positions else None
         if not m1:
-            return Signal(HOLD, "Geen candles", meta={"leg": "AI"})
+            return Signal(HOLD, "Geen candles", meta={"leg": self.leg})
         bar = m1[-1]
         with self._lock:
             p, self.pending = self.pending, None
         if p is None:
-            return Signal(HOLD, "AI: geen nieuwe beslissing", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, "AI: geen nieuwe beslissing", bar.open_utc, meta={"leg": self.leg})
         if bar.open_utc + timedelta(minutes=1) - p["ts"] > timedelta(minutes=10):
             self._record(p, "verlopen")
             if p.get("daghandel") in ("BUY", "SELL"):
                 self.set_day_status(p, "verlopen")
-            return Signal(HOLD, "AI: beslissing te oud", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, "AI: beslissing te oud", bar.open_utc, meta={"leg": self.leg})
         # eigen daghandelpositie (AIDAG): los van alles hieronder (max_posities, afkoelen, R3/R4/R7 …); de poot AIDAG
         # haalt hem in dezelfde minuut op. _record hieronder zet p["_row"] voor de meting.
-        self.day_pick = p if p.get("daghandel") in ("BUY", "SELL") else None
+        self.day_pick = p if p.get("daghandel") in ("BUY", "SELL") and self.leg == "AI" else None
         if p["actie"] == "SLUIT":
             self._record(p, "sluiten" if position is not None else "niets te sluiten")
             if position is not None:
-                return Signal(CLOSE, f"AI: {p.get('reden', '')}", bar.open_utc, meta={"leg": "AI"})
-            return Signal(HOLD, "AI: niets te sluiten", bar.open_utc, meta={"leg": "AI"})
+                return Signal(CLOSE, f"AI: {p.get('reden', '')}", bar.open_utc, meta={"leg": self.leg})
+            return Signal(HOLD, "AI: niets te sluiten", bar.open_utc, meta={"leg": self.leg})
         if p["actie"] not in ("BUY", "SELL"):
             self._record(p, "niets")
-            return Signal(HOLD, f"AI: {p.get('reden', '')[:80]}", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, f"AI: {p.get('reden', '')[:80]}", bar.open_utc, meta={"leg": self.leg})
         max_pos = int(self.cfg.get("max_posities", 1))
         if len(positions) >= max_pos:
             self._record(p, "al een AI-positie" if max_pos == 1 else f"max {max_pos} AI-posities")
-            return Signal(HOLD, f"AI: al {len(positions)} positie(s) open (max {max_pos})", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, f"AI: al {len(positions)} positie(s) open (max {max_pos})", bar.open_utc, meta={"leg": self.leg})
         if self.loss_paused(bar.open_utc + timedelta(minutes=1)):
             self._record(p, "verliespauze")
-            return Signal(HOLD, "AI: verliespauze na te veel verlies", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, "AI: verliespauze na te veel verlies", bar.open_utc, meta={"leg": self.leg})
         if self.cooling(bar.open_utc + timedelta(minutes=1)):
             self._record(p, "afkoelen na stop")
-            return Signal(HOLD, "AI: afkoelperiode na een stop", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, "AI: afkoelperiode na een stop", bar.open_utc, meta={"leg": self.leg})
         if self.direction_closed(p["actie"], bar.open_utc + timedelta(minutes=1)):
             self._record(p, f"richting {p['actie']} dicht na stops")
-            return Signal(HOLD, f"AI: {p['actie']} 4 uur dicht na 3 stops op rij", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, f"AI: {p['actie']} 4 uur dicht na 3 stops op rij", bar.open_utc, meta={"leg": self.leg})
         broken = self.rulebook(p, positions, bar.open_utc + timedelta(minutes=1))
         if broken:
             self._record(p, f"regel {broken}")
-            return Signal(HOLD, f"AI: regel {broken}", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, f"AI: regel {broken}", bar.open_utc, meta={"leg": self.leg})
         day = bar.open_utc.date().isoformat()
         # telt ECHTE AI-orders van vandaag (verzonden, niet afgewezen); geblokkeerde voorstellen tellen nooit mee
-        n = self.db.conn.execute("SELECT COUNT(*) FROM orders WHERE client_id LIKE 'CGB-AI-%' AND ts_utc >= ? AND "
-                                 "status IN ('PENDING','FILLED','UNKNOWN')", (day,)).fetchone()[0]
+        n = self.db.conn.execute("SELECT COUNT(*) FROM orders WHERE client_id LIKE ? AND ts_utc >= ? AND "
+                                 "status IN ('PENDING','FILLED','UNKNOWN')", (f"CGB-{self.leg}-%", day)).fetchone()[0]
         limit = self.cfg.get("max_per_dag", 2)          # 0/None = onbeperkt (besluit eigenaar 15-12-2026)
         if limit and n >= limit:
             self._record(p, "daglimiet AI")
-            return Signal(HOLD, "AI: max instappen vandaag bereikt", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, "AI: max instappen vandaag bereikt", bar.open_utc, meta={"leg": self.leg})
         e = bar.close
         if abs(e - p["prijs"]) > 0.25 * p["sl"]:
             self._record(p, "koers weggelopen")
-            return Signal(HOLD, "AI: koers te ver weggelopen", bar.open_utc, meta={"leg": "AI"})
+            return Signal(HOLD, "AI: koers te ver weggelopen", bar.open_utc, meta={"leg": self.leg})
         h = p.get("historisch") or {}
         if h.get("n"):
             p["reden"] = f"{p.get('reden', '')} [historisch: n {h['n']}, gem {h.get('gem_r')} R]"
         self._record(p, "instap")
         reason = f"AI (ONBEWEZEN, vertrouwen {p['vertrouwen']:.2f}): {p.get('reden', '')}"
         if p["actie"] == BUY:
-            return Signal(BUY, reason, bar.open_utc, e, round(e - p["sl"], 2), round(e + p["tp"], 2), {"leg": "AI", "vertrouwen": p.get("vertrouwen")})
-        return Signal(SELL, reason, bar.open_utc, e, round(e + p["sl"], 2), round(e - p["tp"], 2), {"leg": "AI", "vertrouwen": p.get("vertrouwen")})
+            return Signal(BUY, reason, bar.open_utc, e, round(e - p["sl"], 2), round(e + p["tp"], 2), {"leg": self.leg, "vertrouwen": p.get("vertrouwen")})
+        return Signal(SELL, reason, bar.open_utc, e, round(e + p["sl"], 2), round(e - p["tp"], 2), {"leg": self.leg, "vertrouwen": p.get("vertrouwen")})
 
 
 def _structure(m5, m15, h1) -> dict:

@@ -76,7 +76,7 @@ class ProfitGuard:
             return []
         todo = []
         for pos in positions:
-            if leg_of(pos.comment) in NOOIT_POTEN or leg_of(pos.comment) != "AI":
+            if leg_of(pos.comment) in NOOIT_POTEN or leg_of(pos.comment) not in ("AI", "AIB"):
                 continue
             net = net_eur(pos, eurusd)
             peak = self._peak(pos.ticket, net)

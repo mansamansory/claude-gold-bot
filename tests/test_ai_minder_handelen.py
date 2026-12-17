@@ -141,8 +141,8 @@ class OnbeperktAanroepenTest(unittest.TestCase):
         from strategy.ai_trader import AITrader
         now = datetime(2026, 12, 16, 14, 7, tzinfo=timezone.utc)          # woensdag, buiten de dagpauze
         conn = sqlite3.connect(":memory:")
-        conn.execute("CREATE TABLE ai_decisions(ts_utc TEXT)")
-        conn.executemany("INSERT INTO ai_decisions VALUES(?)", [(now.isoformat(),)] * 300)
+        conn.execute("CREATE TABLE ai_decisions(ts_utc TEXT, variant TEXT)")
+        conn.executemany("INSERT INTO ai_decisions VALUES(?, NULL)", [(now.isoformat(),)] * 300)
         for cap, expect in ((0, True), (200, False)):
             me = SimpleNamespace(enabled=True, braked=lambda: False, _busy=False, _asked_hour=None, provider="anthropic",
                                  cfg={"max_calls_per_dag": cap, "interval_minuten": 15, "minuut": 2},
@@ -152,4 +152,6 @@ class OnbeperktAanroepenTest(unittest.TestCase):
             me._forced_due = lambda n, me=me: AITrader._forced_due(me, n)
             me.ensure_model = lambda: "n.v.t."
             me.loss_paused = lambda n: False
+            me.leg = "AI"
+            me._vsql = lambda: "COALESCE(NULL,'AI')=?"
             self.assertEqual(AITrader.should_ask(me, now), expect, cap)

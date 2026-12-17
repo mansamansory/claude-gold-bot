@@ -170,7 +170,7 @@ class Database:
     def trades_on(self, day_prefix: str, exclude_ai: bool = False) -> int:
         q = "SELECT COUNT(*) FROM orders WHERE status='FILLED' AND ts_utc LIKE ?"
         if exclude_ai:
-            q += " AND client_id NOT LIKE 'CGB-AI-%'"
+            q += " AND client_id NOT LIKE 'CGB-AI-%' AND client_id NOT LIKE 'CGB-AIB-%'"
         return self._x(q, (day_prefix + "%",)).fetchone()[0]
 
     def news(self, headlines) -> int:

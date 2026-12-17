@@ -23,7 +23,7 @@ from telegram import messages as M
 
 log = logging.getLogger("cgb.engine")
 MODE_RANK = {"READ_ONLY": 0, "SIGNAL_ONLY": 1, "AUTO_DEMO": 2}
-LEGS = ("G1", "W3", "R", "AI", "DAG", "AIDAG")   # poten die in het ordercommentaar CGB-<poot>-… herkend worden
+LEGS = ("G1", "W3", "R", "AI", "AIB", "DAG", "AIDAG")   # poten die in het ordercommentaar CGB-<poot>-… herkend worden
 
 
 def closed_only(candles, tf: str, now):
@@ -98,6 +98,12 @@ class Engine:
             from strategy.ai_trader import AITrader
             self.ai = AITrader(cfg.get("ai_trader", {}), db, tg, cfg.get("secrets", {}).get("ANTHROPIC_API_KEY"))
             self.strategy.ai = self.ai
+        self.ai_b = None            # variant B naast A, beide op demo (eigenaar 17-12-2026 'laat versie 1 en 2 langs elkaar oefenen')
+        if self.ai is not None and cfg.get("ai_trader_b", {}).get("enabled"):
+            from strategy.ai_trader import AITrader
+            self.ai_b = AITrader({**cfg.get("ai_trader", {}), "extra_regels": [], **cfg["ai_trader_b"]}, db, tg,
+                                 cfg.get("secrets", {}).get("ANTHROPIC_API_KEY"), leg="AIB", learner=self.ai.learner)
+            self.strategy.ai_b = self.ai_b
         self.dag = None             # poot DAG: daghandel (opdracht eigenaar 16-12-2026, ONBEWEZEN)
         if hasattr(self.strategy, "evaluate_all") and cfg.get("daghandel", {}).get("enabled"):
             from strategy.daghandel import DagLeg
@@ -424,6 +430,7 @@ class Engine:
             h1 = self._candles_cached("H1", 1000, now)
             legs_now = self._legs(positions)
             self.strategy.ai_open = self._ai_positions(positions)
+            self.strategy.ai_b_open = self._ai_positions(positions, "AIB")
             if self.dag is not None:
                 self.strategy.d1 = self._candles_cached("D1", 400, now)
             if self.ai is not None and self.ai.should_ask(now):
@@ -438,6 +445,16 @@ class Engine:
                 except Exception as e:
                     log.exception("AI-marktbeeld mislukt")
                     self.db.event("WARNING", "AI_ERROR", repr(e))
+            if self.ai_b is not None and not (self.ai is not None and self.ai._busy) and self.ai_b.should_ask(now):
+                try:   # variant B: zelfde marktbeeld, eigen posities en eigen werkboek; nooit tegelijk met A (één model)
+                    from strategy.ai_trader import build_snapshot
+                    snap_b = build_snapshot(now, tick, h1, self._candles_cached("D1", 400, now), m15, legs_now, self.db,
+                                            self.news, round(tick.spread, 2) if tick else None, m5,
+                                            self._ai_positions(positions, "AIB"), live=self.live)
+                    self.ai_b.ask_async(now, snap_b)
+                except Exception as e:
+                    log.exception("AI-B-marktbeeld mislukt")
+                    self.db.event("WARNING", "AI_ERROR", f"B: {e!r}")
             if self.ai is not None:
                 try:   # leerlus: schaduwscores, reflectie, automatisch terugdraaien — mag de bot nooit hinderen
                     self.ai.learner.tick_open(now, m15)
@@ -526,8 +543,11 @@ class Engine:
                 log.exception("release mislukt")
 
     @staticmethod
-    def _ai_positions(positions) -> list:
-        return [p for p in positions if (p.comment or "").startswith("CGB-AI-")]
+    def _ai_positions(positions, leg: str = "AI") -> list:
+        return [p for p in positions if (p.comment or "").startswith(f"CGB-{leg}-")]
+
+    def _ai_of(self, leg):
+        return self.ai_b if leg == "AIB" else self.ai
 
     def _legs(self, positions) -> dict:
         """Poot per open botpositie, uit het ordercommentaar CGB-<poot>-…; oude posities: BUY=G1, SELL=W3."""
@@ -886,7 +906,7 @@ class Engine:
         spread_pts = (tick.spread / self.spec.point) if tick else 1e9
         return RiskContext(acc.equity, self.db.get("day_start_equity", acc.equity),
                            self.db.get("initial_equity", acc.equity),
-                           len([p for p in positions if not (p.comment or "").startswith("CGB-AI-")]),
+                           len([p for p in positions if not (p.comment or "").startswith(("CGB-AI-", "CGB-AIB-"))]),
                            self.db.trades_on(now.date().isoformat(), exclude_ai=self._ai_unlimited()), spread_pts, status,
                            acc.margin_free, self.paused, self.safety_stop,
                            RiskManager.open_risk_pct(positions, acc.equity, self.spec) if self.spec else 0.0,
@@ -940,13 +960,17 @@ class Engine:
             self.db._x("DELETE FROM state WHERE key=?", (k,))
         if live:
             self.tg.send(M.closed_msg(t, self.is_demo, leg, r))
-            if self.ai is not None:   # besluit eigenaar 15-12: na elke gesloten positie direct een nieuw instapmoment zoeken
-                self.ai.trigger(utc_now(), {"poot": leg, "richting": t.side, "resultaat_r": r,
-                                            "sluitreden": t.close_reason, "prijs": t.price_close})
+            for ai in (self.ai, self.ai_b):   # besluit eigenaar 15-12: na elke gesloten positie direct opnieuw kijken
+                if ai is not None:
+                    ai.trigger(utc_now(), {"poot": leg, "richting": t.side, "resultaat_r": r,
+                                           "sluitreden": t.close_reason, "prijs": t.price_close})
         if self.ai is not None:
             try:
                 from core import evidence
-                self.ai.check_brake(evidence.bot_trades(self.db.conn).get("AI", []))
+                bt = evidence.bot_trades(self.db.conn)
+                self.ai.check_brake(bt.get("AI", []))
+                if self.ai_b is not None:
+                    self.ai_b.check_brake(bt.get("AIB", []))
             except Exception:
                 log.exception("AI-rem controle mislukt")
         return leg, r
@@ -1124,9 +1148,10 @@ class Engine:
                 self._last_hold[key] = (sig.reason, mode)
                 self.db.signal(sig, mode, "HOLD")
             return
-        if sig.action == CLOSE and sig.meta.get("leg") == "AI" and len(self._ai_positions(positions)) > 1:
-            for p in self._ai_positions(positions):     # AI 'SLUIT' met meerdere posities: alles van de AI dicht
-                self._handle_signal(Signal(CLOSE, sig.reason, sig.candle_utc, meta={"leg": "AI", "_ticket": p.ticket}),
+        aleg = sig.meta.get("leg")
+        if sig.action == CLOSE and aleg in ("AI", "AIB") and len(self._ai_positions(positions, aleg)) > 1:
+            for p in self._ai_positions(positions, aleg):   # AI 'SLUIT' met meerdere posities: alles van die variant dicht
+                self._handle_signal(Signal(CLOSE, sig.reason, sig.candle_utc, meta={"leg": aleg, "_ticket": p.ticket}),
                                     tick, acc, [p], ctx)
             return
         if sig.action == CLOSE:
@@ -1171,22 +1196,24 @@ class Engine:
             return
         sl, tp = self._levels(sig, price)
         ai_pct = None
-        if sig.meta.get("leg") == "AI":
+        if sig.meta.get("leg") in ("AI", "AIB"):
             # besluit eigenaar 15-12-2026: max 5 (15:58: 10) AI-posities, samen max 6% risico, elke positie klein
-            # (risico_per_positie_pct) en passend in de vrije marge; nooit groter dan een normale 2%-positie
-            ac = self.cfg.get("ai_trader", {})
-            mine = self._ai_positions(positions)
+            # (risico_per_positie_pct) en passend in de vrije marge; nooit groter dan een normale 2%-positie.
+            # 17-12: variant B heeft een eigen positieplafond; het risicoplafond (6%) geldt voor A en B SAMEN.
+            ac = {**self.cfg.get("ai_trader", {}), **(self.cfg.get("ai_trader_b", {}) if sig.meta.get("leg") == "AIB" else {})}
+            mine = self._ai_positions(positions, sig.meta.get("leg"))
             # het plafond van 3 geldt voor G1/W3/R; de AI heeft een eigen plafond
             decision.reasons = [r for r in decision.reasons if r != "Maximaal aantal botposities bereikt"]
             if len(mine) >= int(ac.get("max_posities", 1)):
                 decision.reasons.append(f"max {ac.get('max_posities', 1)} AI-posities bereikt")
-            left = float(ac.get("max_risico_totaal_pct", 2.0)) - RiskManager.open_risk_pct(mine, acc.equity, self.spec)
+            both = self._ai_positions(positions) + self._ai_positions(positions, "AIB")
+            left = float(ac.get("max_risico_totaal_pct", 2.0)) - RiskManager.open_risk_pct(both, acc.equity, self.spec)
             if left < 0.2:
                 decision.reasons.append(f"AI-risicoplafond bereikt (nog {max(0.0, left):.2f}% vrij)")
             decision.allowed = not decision.reasons
             ai_pct = max(0.0, min(left, float(ac.get("risico_per_positie_pct", left))))
         vol, risk_money, why = self.risk.position_size(acc.equity, price, sl, self.spec, ai_pct)
-        if sig.meta.get("leg") == "AI" and vol is not None:
+        if sig.meta.get("leg") in ("AI", "AIB") and vol is not None:
             vol, risk_money, why = self._fit_margin(sig.action, vol, risk_money, acc, price, sl)
         if not decision.allowed or vol is None:
             reasons = decision.reasons + ([] if vol is not None else [why])

@@ -54,3 +54,11 @@ Na te veel verlies stopt de AI 25 minuten met kijken én handelen, en begint daa
 beoordeling na de pauze krijgt als aanleiding: 'opnieuw en onbevooroordeeld kijken'; de verliesgeschiedenis begint
 opnieuw). Te veel verlies = 2 verliezende AI/AI-daghandel-trades op rij, of samen ≥ 2R verlies binnen 2 uur.
 De pauze blijft staan na een herstart. Instellingen: ai_trader.verliespauze.
+
+## Twee AI-varianten naast elkaar (eigenaar 17-12-2026)
+- **Variant A (poot AI):** het actuele werkboek (bijgewerkt door het nachtadvies) + trendregel: bij hogere toppen én
+  bodems op H1 met de trend mee kopen bij een kleine terugval (spiegelbeeld bij verkopen).
+- **Variant B (poot AIB):** het oorspronkelijke, ruimere werkboek v1, zonder trendregel.
+Beide handelen op demo met hetzelfde model, marktbeeld, regels R1–R8, stops en verliespauze; elk eigen posities
+(A max 10, B max 5), elke positie max 0,5% risico, samen max 6%. B vraagt nooit tegelijk met A. Ordercommentaar
+CGB-AI-… / CGB-AIB-…; in de grafiek 'AI' en 'AI-B'. Vergelijking: per poot in /api/resultaat en de dagrapportage.

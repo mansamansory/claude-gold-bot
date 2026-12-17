@@ -14,7 +14,7 @@ import sqlite3
 from pathlib import Path
 
 TARGET_R, DEFAULT_SD = 0.10, 1.2
-LEGS = ("G1", "W3", "R", "AI", "DAG", "AIDAG")
+LEGS = ("G1", "W3", "R", "AI", "AIB", "DAG", "AIDAG")
 
 
 def stats(rs: list[float]) -> dict:

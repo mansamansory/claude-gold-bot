@@ -14,7 +14,7 @@ from strategy.weekend_g1_w3 import WeekendG1W3Strategy
 
 class MultiLegStrategy:
     name = "G1W3_PLUS_R_V1"
-    legs = ("G1", "W3", "R", "AI", "DAG", "AIDAG")
+    legs = ("G1", "W3", "R", "AI", "AIB", "DAG", "AIDAG")
 
     def __init__(self, cfg: dict):
         self.g1w3 = WeekendG1W3Strategy(cfg)
@@ -23,6 +23,7 @@ class MultiLegStrategy:
         # een open R-positie wordt nog wel netjes beheerd en gesloten. R blijft op papier oefenen in de oefenarena.
         self.r_enabled = bool(cfg.get("r_enabled", True))
         self.ai = None                 # AITrader, gekoppeld door de engine (heeft db/telegram/sleutel nodig)
+        self.ai_b = None               # variant B (poot AIB), eigenaar 17-12-2026
         self.dag = None                # DagLeg (daghandel), gekoppeld door de engine (heeft db/telegram nodig)
         self.aidag = None              # AIDagLeg (eigen AI-daghandelpositie), gekoppeld door de engine
         self.d1 = None                 # afgeronde D1-candles, door de engine gezet vóór evaluate_all (alleen DAG)
@@ -55,6 +56,9 @@ class MultiLegStrategy:
         if self.ai is not None:
             ai_open = getattr(self, "ai_open", None)
             out.append(self.ai.evaluate(m1, ai_open if ai_open is not None else legs.get("AI")))
+        if self.ai_b is not None:
+            b_open = getattr(self, "ai_b_open", None)
+            out.append(self.ai_b.evaluate(m1, b_open if b_open is not None else legs.get("AIB")))
         if self.dag is not None:
             out.append(self.dag.evaluate(m1, h1, self.d1, legs.get("DAG")))
         if self.aidag is not None:     # na de AI: haalt de daghandelkeuze van het AI-besluit van deze minuut op
@@ -63,8 +67,8 @@ class MultiLegStrategy:
 
     def release(self, sig) -> None:
         leg = sig.meta.get("leg")
-        if leg == "AI":                # AI: geen herkansing; volgend uur een nieuwe beslissing
-            ai = getattr(self, "ai", None)
+        if leg in ("AI", "AIB"):       # AI: geen herkansing; volgend uur een nieuwe beslissing
+            ai = getattr(self, "ai_b" if leg == "AIB" else "ai", None)
             if ai is not None:
                 ai.mark_blocked()      # telt dan niet mee voor de AI-daglimiet (gezien 14-12: 2 blokkades = 'limiet')
             return

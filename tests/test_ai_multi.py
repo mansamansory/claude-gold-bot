@@ -62,7 +62,7 @@ class ConfigCapTest(unittest.TestCase):
         from core.config import load_config, validate
         cfg = load_config()
         self.assertEqual(cfg["ai_trader"]["max_posities"], 10)            # eigenaar 15-12 15:58
-        self.assertEqual(cfg["ai_trader"]["risico_per_positie_pct"], 0.6)
+        self.assertEqual(cfg["ai_trader"]["risico_per_positie_pct"], 0.5)   # 17-12: A en B elk max 0,5%
         validate(cfg)
         bad = json.loads(json.dumps(cfg, default=str))
         bad["ai_trader"]["max_posities"] = 11
