@@ -154,3 +154,6 @@ ft_XAGUSD_M1 2003–2010 bleek onbruikbaar (mediane 1-min-range 65–234 bp tege
 
 ### Ronde 28 — dollar-scalp "dollar verkoopt → goud koopt" (17-12-2026) — NIET GESLAAGD
 H28A 1-min (EURUSD +2σ, goud nog niet mee → 5 min goud): bruto echt (PF 1,17, t 14,5) maar na kosten PF 0,91 t/m 2020 en 0,72 daarna; effect sinds 2015 vrijwel weg. H28B (dollartrend 30 min + goudterugval): geen effect.
+
+### Ronde 29 — methode eigenaar: laatste high/low H1 + supportgebied + trendlijn langs de lows (19-12-2026) — NIET GESLAAGD
+3.697 trades 2003–2024: PF 0,91 t/m 2020, 1,00 daarna, −0,09R per trade (ook vóór kosten negatief). Koopkant ≈ 0, verkoopkant duidelijk negatief.

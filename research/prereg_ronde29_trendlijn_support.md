@@ -19,3 +19,10 @@ Kosten goud 0,32/3650 × prijs per trade (protocol). Splits: ontwikkeling 2003�
 Slagen (alle eisen): goud route A of B na kosten; profit factor ≥ 1,30 t/m 2020 én 2021–2024; zilver (schoon, vanaf 2011)
 bruto gem > 0. Geslaagd → papieren test op actuele data (oefenarena, 30 vooruit-trades), daarna demo met akkoord.
 Eén hypothese (H29), koop- en verkoopkant samen.
+
+## Uitslag (19-12-2026 19:05) — NIET GESLAAGD (vereiste t 3,72)
+| | ontwikkeling 2003–14 | validatie 2015–19 | test 2020–24 |
+|---|---|---|---|
+| goud na kosten | n 2.097, −0,019 %, t −1,7, PF 0,91 | n 803, −0,024 %, t −1,9, PF 0,85 | n 797, +0,004 %, t 0,2, PF 1,02 |
+PF t/m 2020 0,91; 2021–2024 1,00. Gem −0,09R per trade, winrate 32 %. Koopkant ≈ 0 (−0,001 %), verkoopkant −0,029 %.
+Zilver bruto −0,028 %. Goud zelfs vóór kosten licht negatief (PF 0,97). Niet naar papier/demo.

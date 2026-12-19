@@ -1605,3 +1605,4 @@ Tests 223 OK.
   G1/W3 aan, DAG en AIDAG aan, AI max 10 / AI-B max 5, afkoelen 0 (verliespauze 25 min blijft), oefenmodus AI aan. R blijft uit (besluit eigenaar 16-12).
   PF ≥ 1,30-poort geldt voor echt geld (CLAUDE.md bijgewerkt).
 - 17-12 23:35: Ronde 28 dollar-scalp (eigenaar): NIET geslaagd; verband bestaat bruto maar is kleiner dan kosten en sinds 2015 vrijwel weg. Niet naar papier/demo.
+- 19-12 19:05: Ronde 29 methode eigenaar (H1 high/low, supportgebied, trendlijn lows): NIET geslaagd (PF 0,91 / 1,00; −0,09R per trade).

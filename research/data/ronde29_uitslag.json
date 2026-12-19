@@ -1,0 +1,50 @@
+{
+ "vereiste_t": 3.72,
+ "goud": {
+  "ontwikkeling": {
+   "n": 2097,
+   "gem_pct": -0.0192,
+   "t": -1.7,
+   "PF": 0.909,
+   "winst_pct": 32.1
+  },
+  "validatie": {
+   "n": 803,
+   "gem_pct": -0.0237,
+   "t": -1.91,
+   "PF": 0.846,
+   "winst_pct": 29.8
+  },
+  "test": {
+   "n": 797,
+   "gem_pct": 0.0036,
+   "t": 0.23,
+   "PF": 1.02,
+   "winst_pct": 33.1
+  },
+  "pf_tm2020": 0.905,
+  "pf_2021_2024": 1.001,
+  "gem_R": -0.09,
+  "koop_n": 1828,
+  "verkoop_n": 1869,
+  "koop_gem_pct": -0.0011,
+  "verkoop_gem_pct": -0.029
+ },
+ "route_A": false,
+ "route_B": false,
+ "zilver_bruto": {
+  "n": 2307,
+  "gem_pct": -0.0282,
+  "t": -1.73,
+  "PF": 0.913,
+  "winst_pct": 31.7
+ },
+ "geslaagd": false,
+ "goud_bruto": {
+  "n": 3697,
+  "gem_pct": -0.0065,
+  "t": -0.84,
+  "PF": 0.965,
+  "winst_pct": 31.8
+ }
+}
