@@ -21,3 +21,13 @@ Omdat 2015–2024 voor deze familie al bekeken is, is er een nieuwe, nooit gebru
    gem(trade − gemiddelde uurstijging van goud in dezelfde periode × uren in de trade) > 0.
 4. Zilver (schoon) bruto gem > 0 op 2011–2024.
 Slaagt alles → maandag als ONBEWEZEN demo-tactiek voorstellen (akkoord eigenaar). Faalt het → eerlijk melden.
+
+## Uitwerking (vastgelegd vóór de toets, 19-12 19:50)
+- Koopstop: trigger = high instapcandle + 0,1×ATR; geldig in de 3 candles erna; vulprijs = max(trigger, open). Raakt
+  dezelfde candle ook de stop, dan telt het als verlies (voorzichtig).
+- Beheer: stopverplaatsing geldt vanaf de candle ná het bereiken van +1R/+2R; stop en doel in dezelfde candle = stop.
+- Rolwissel: een bevestigde top in de 240 H1-candles vóór L2 met waarde in [L2 − 0,25×ATR, zone + 0,25×ATR].
+- M15-dubbele sweep: de 8 M15-candles die eindigen bij het sluiten van de H1-instapcandle.
+- 'Boven de stijging': gemiddelde close-tot-close-rendement per H1-candle van goud in 2025-01 t/m 2026-10 × het aantal
+  candles dat de trade openstond, afgetrokken van het trade-resultaat.
+- Teller-naam: ronde32_methode_uitbouw, 48.
