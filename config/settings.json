@@ -212,8 +212,14 @@
     "oefenmodus": true,
     "_oefenmodus": "Eigenaar 17-12-2026 20:33: 'laat hem gewoon weer oefenen met trades plaatsen zoals van tevoren, live op de demo; na 100 candles kijken we verder'. De richting waar de AI naar neigt wordt een oefentrade (eigen stop/doel); R1/R2 vervallen, vertrouwen ≥ min_vertrouwen, R3-R7, max 1 positie per variant, pauzes en risico 0,5% blijven. Wijzigingsstop tot de evaluatie.",
     "max_calls_per_dag": 0,
-    "verliespauze": {"aan": true, "minuten": 25, "verlies_r": 2.0, "venster_minuten": 120, "op_rij": 2,
-                     "_uitleg": "Eigenaar 16-12 22:59: na te veel verlies 25 min niet kijken/handelen, daarna frisse blik. Te veel = 2 AI-verliezen op rij of samen ≥ 2R verlies binnen 2 uur."},
+    "verliespauze": {
+      "aan": true,
+      "minuten": 25,
+      "verlies_r": 2.0,
+      "venster_minuten": 120,
+      "op_rij": 2,
+      "_uitleg": "Eigenaar 16-12 22:59: na te veel verlies 25 min niet kijken/handelen, daarna frisse blik. Te veel = 2 AI-verliezen op rij of samen ≥ 2R verlies binnen 2 uur."
+    },
     "_max_calls_16_12": "0 = zoveel aanroepen als nodig (eigenaar 16-12 22:51; was 200, limiet bereikt om 20:17 NL). Lokaal model = gratis; tempo begrensd door kijkmomenten (15 min) + extra-aanroepen (min. 10 min tussen) + nooit twee tegelijk. Geen risicogrens.",
     "minuut": 2,
     "max_tokens": 4000,
@@ -249,7 +255,9 @@
     },
     "_min_stop": "Besluit eigenaar 15-12-2026: AI minder en langer handelen (ronde 19: kort handelen betaalt vooral kosten). klein→middel, 60 min pauze na een AI-verlies.",
     "risico_per_positie_pct": 0.5,
-    "extra_regels": ["Met de trend mee (variant A, eigenaar 17-12-2026): maakt h1 hogere toppen én hogere bodems en sluit de laatste m15-candle omhoog, dan is KOPEN bij een kleine terugval een geldige instap, ook zonder nieuwe breuk; spiegelbeeld bij lagere toppen én lagere bodems: VERKOPEN bij een kleine opleving. Kopen is dan net zo gewoon als verkopen."],
+    "extra_regels": [
+      "Met de trend mee (variant A, eigenaar 17-12-2026): maakt h1 hogere toppen én hogere bodems en sluit de laatste m15-candle omhoog, dan is KOPEN bij een kleine terugval een geldige instap, ook zonder nieuwe breuk; spiegelbeeld bij lagere toppen én lagere bodems: VERKOPEN bij een kleine opleving. Kopen is dan net zo gewoon als verkopen."
+    ],
     "marge_reserve_pct": 20
   },
   "deelnemen": {
@@ -341,5 +349,9 @@
     "familie_spelers": 8,
     "familie_min_trades": 8,
     "_families": "Opdracht eigenaar 15-12-2026 20:50: S1, G1, W3 en R oefenen elk als familie van 8 varianten (basis = huidige regels, blijft altijd; spiegel + mutaties). Evolutie binnen de familie elke 4 u (afvallen pas na ≥ 8 trades en negatief gemiddelde). Papier; nooit automatisch actief."
+  },
+  "trendlijn": {
+    "enabled": true,
+    "_akkoord_eigenaar": "19-12-2026 19:41: methode eigenaar uitgebouwd (ronde 32, TL-koop v2) als APARTE tactiek op demo meten; ONBEWEZEN; risico via risk_per_trade_pct (0,5%); alleen kopen; 1 positie; 100 trades niets aan de regels veranderen."
   }
 }

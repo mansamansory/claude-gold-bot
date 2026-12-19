@@ -442,7 +442,7 @@ def leg_of(comment: str, is_bot: bool) -> str:
     if not is_bot:
         return "handmatig"
     parts = (comment or "").split("-")
-    return parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI", "AIB", "DAG", "AIDAG") else "bot"
+    return parts[1] if len(parts) >= 3 and parts[1] in ("G1", "W3", "R", "AI", "AIB", "DAG", "AIDAG", "TL") else "bot"
 
 
 def ai_info(c) -> dict:

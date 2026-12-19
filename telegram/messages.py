@@ -8,7 +8,8 @@ from core.timeutil import fmt_nl, to_nl, utc_now
 HEADER = "CLAUDE GOLD BOT"
 LEG_NAMES = {"G1": "G1 · weekend-long", "W3": "W3 · maandag-short", "R": "R · trendomslag",
              "AI": "AI-handelaar (ONBEWEZEN)", "DAG": "DAG · daghandel (ONBEWEZEN)",
-             "AIDAG": "AIDAG · eigen AI-daghandelpositie (ONBEWEZEN)", "handmatig": "handmatig"}
+             "AIDAG": "AIDAG · eigen AI-daghandelpositie (ONBEWEZEN)",
+             "TL": "TL · trendlijn-koop v2 (ONBEWEZEN)", "handmatig": "handmatig"}
 
 
 def leg_line(meta: dict) -> str:
@@ -125,6 +126,7 @@ INFORMATIE
 /dag — daghandel (DAG): instapvariant, vandaag, opgeteld sinds vrijgave, geblokkeerd ja/nee
 /dag_vrijgeven — DAG weer vrijgeven na de blokkade (−€50 opgeteld); teller begint opnieuw
 /aidag — eigen AI-daghandelpositie (AIDAG): vandaag, opgeteld sinds vrijgave, geblokkeerd ja/nee, keuzes van de AI
+/tl — trendlijn-koop (TL, ONBEWEZEN): wachtende koopstops
 /aidag_vrijgeven — AIDAG weer vrijgeven na de blokkade (−€50 opgeteld); teller begint opnieuw
 /health — gezondheid van bot, data, back-ups, schijf en waakhond
 /btc — BTC-EUR analyse (informatief, alleen lezen)

@@ -23,7 +23,7 @@ from telegram import messages as M
 
 log = logging.getLogger("cgb.engine")
 MODE_RANK = {"READ_ONLY": 0, "SIGNAL_ONLY": 1, "AUTO_DEMO": 2}
-LEGS = ("G1", "W3", "R", "AI", "AIB", "DAG", "AIDAG")   # poten die in het ordercommentaar CGB-<poot>-… herkend worden
+LEGS = ("G1", "W3", "R", "AI", "AIB", "DAG", "AIDAG", "TL")   # poten die in het ordercommentaar CGB-<poot>-… herkend worden
 
 
 def closed_only(candles, tf: str, now):
@@ -114,6 +114,11 @@ class Engine:
             from strategy.ai_daghandel import AIDagLeg
             self.aidag = AIDagLeg(cfg["ai_daghandel"], db, tg, self.ai)
             self.strategy.aidag = self.aidag
+        self.tl = None              # poot TL: trendlijn-koop v2 (methode eigenaar, ronde 32; opdracht 19-12-2026, ONBEWEZEN)
+        if hasattr(self.strategy, "evaluate_all") and cfg.get("trendlijn", {}).get("enabled"):
+            from strategy.trendlijn import TrendlijnLeg
+            self.tl = TrendlijnLeg(cfg["trendlijn"], db)
+            self.strategy.tl = self.tl
         self._acc_ccy = None        # accountvaluta (voor de €-regels van DAG/AIDAG)
         self.lock = None
         if cfg.get("winststop", {}).get("enabled", False):
@@ -1674,6 +1679,11 @@ class Engine:
     def _levels(self, sig: Signal, price: float) -> tuple[float, float]:
         """Behoud de SL/TP-afstanden van het signaal, maar ten opzichte van de werkelijke prijs."""
         d = self.spec.digits
+        if sig.meta.get("sl_vast") and sig.sl:     # TL: stop is een vaste koers (onder candle/trendlijn), doel = rr × risico
+            rr = float(sig.meta.get("rr", 3.0))
+            if sig.action == BUY:
+                return round(sig.sl, d), round(price + rr * (price - sig.sl), d)
+            return round(sig.sl, d), round(price - rr * (sig.sl - price), d)
         sl_dist, tp_dist = abs(sig.entry_ref - sig.sl), abs(sig.tp - sig.entry_ref)
         if sig.action == BUY:
             return round(price - sl_dist, d), round(price + tp_dist, d)
@@ -2014,6 +2024,16 @@ class Engine:
             return self.health(now)
         if cmd == "/g1":
             return self.g1.report() if self.g1 else "G1-weekendobservatie staat uit."
+        if cmd == "/tl":
+            if not self.tl:
+                return "Trendlijn-koop (TL) staat uit (trendlijn.enabled)."
+            w = self.db.get("tl_wachtend", []) or []
+            return ("CLAUDE GOLD BOT — TL · trendlijn-koop v2 (ONBEWEZEN, alleen demo)\n"
+                    "H1: stijgende bodems + trendlijn + supportgebied, afwijzingscandle → koopstop 0,1×ATR boven die candle "
+                    "(3 u geldig), stop onder candle/trendlijn, doel 3R, uit na 48 u, alleen kopen.\n"
+                    + ("Wachtende koopstops:\n" + "\n".join(f"• koop boven {x['koopstop']} · stop {x['stop']} · geldig tot "
+                                                           f"{fmt_nl(parse_iso(x['geldig_tot']))[:16]}" for x in w)
+                       if w else "Geen wachtende koopstop."))
         if cmd == "/dag":
             return self.dag.status_text(now) if self.dag else "Daghandel (DAG) staat uit (daghandel.enabled)."
         if cmd == "/dag_vrijgeven":

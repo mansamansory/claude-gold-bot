@@ -1624,3 +1624,4 @@ Tests 223 OK.
   → 3 correctielessen (claude_advies …-r31). Geen regelwijziging (wijzigingsstop tot ~24-12).
 
 - 19-12 20:05: Ronde 32 (48 varianten, nieuwe eindtoets 2025-26): beste = koopstop + krappere stop, ongezien 2025-26 PF 1,46 maar niet significant, 2020-24 PF 1,10, zilver negatief → niet geslaagd. Voorstel: 'TL-koop v2' als ONBEWEZEN demo-meetpoot (akkoord eigenaar nodig).
+- 19-12 20:30: Poot TL (trendlijn-koop v2, methode eigenaar uitgebouwd in ronde 32) gebouwd als APARTE tactiek (akkoord eigenaar 19-12 19:41). strategy/trendlijn.py = exacte herhaling van de backtest (pariteit gecontroleerd: 474/474 trades 2015–2026 identiek). Alleen kopen, koopstop 3 u geldig, vaste stop onder candle/trendlijn, doel 3R, uit na 48 u, 1 positie, risico 0,5%. Telegram /tl. ONBEWEZEN; 100 trades niets aan de regels veranderen. Status: GETEST (unit), live op demo na herstart.
