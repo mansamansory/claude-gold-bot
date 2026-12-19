@@ -1606,3 +1606,4 @@ Tests 223 OK.
   PF ≥ 1,30-poort geldt voor echt geld (CLAUDE.md bijgewerkt).
 - 17-12 23:35: Ronde 28 dollar-scalp (eigenaar): NIET geslaagd; verband bestaat bruto maar is kleiner dan kosten en sinds 2015 vrijwel weg. Niet naar papier/demo.
 - 19-12 19:05: Ronde 29 methode eigenaar (H1 high/low, supportgebied, trendlijn lows): NIET geslaagd (PF 0,91 / 1,00; −0,09R per trade).
+- 19-12 19:20: Ronde 30 (96 varianten op methode eigenaar): beste = alleen kopen + afwijzingscandle + 3R; ongezien licht positief maar niet significant, PF 2021–24 0,89 → niet geslaagd. Vraag eigenaar: toch als ONBEWEZEN demo-poot meten?

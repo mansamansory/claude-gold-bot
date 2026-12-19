@@ -21,3 +21,11 @@ te houden: ÉÉN keuzemoment op de ontwikkelperiode, daarna één bevestiging op
    (Ontwikkeling telt niet als bewijs: daar is op gekozen.)
 3. Faalt hij: geen tweede keuze op dezelfde data. Uitslag naar de eigenaar; eventueel nieuwe ronde met nieuw idee.
 Geslaagd → maandag papieren/vooruit-test + demo (akkoord eigenaar), nooit automatisch live.
+
+## Uitslag (19-12-2026 19:20) — NIET GESLAAGD
+Gekozen op 2003–2014 (hoogste t van 96): ALLEEN KOPEN + afwijzingscandle (R) + doel 3R; geen trendfilter, geen sessie, geen
+lont-eis. Ontwikkeling n 687, +0,036 %, t 1,21, PF 1,13. Ongezien: validatie 2015–19 n 219, +0,046 %, t 1,17, PF 1,23;
+test 2020–24 n 256, +0,036 %, t 0,79, PF 1,14. PF 2015–2020 1,44, 2021–2024 0,89. Zilver bruto +0,013 % (t 0,3).
+Positief in alle drie perioden maar nergens significant; 2021–2024 onder de PF-grens. Kanttekening: alleen-kopen op goud
+profiteert van de stijging 2003–2024 (~+0,035 % per handelsdag), ongeveer even groot als het gevonden gemiddelde.
+De dubbele-sweep-lont (W), trendfilter (T) en sessie (S) maakten de uitkomst op 2003–2014 niet beter.

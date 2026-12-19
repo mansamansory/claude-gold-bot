@@ -1,5 +1,5 @@
 {
- "totaal": 253,
+ "totaal": 349,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -231,6 +231,13 @@
    "datum": "2026-12-19",
    "totaal_na": 253,
    "vereiste_t": 3.72
+  },
+  {
+   "ronde": "ronde30_trendlijn_varianten",
+   "aantal": 96,
+   "datum": "2026-12-19",
+   "totaal_na": 349,
+   "vereiste_t": 3.8
   }
  ]
 }
