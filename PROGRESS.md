@@ -1607,3 +1607,19 @@ Tests 223 OK.
 - 17-12 23:35: Ronde 28 dollar-scalp (eigenaar): NIET geslaagd; verband bestaat bruto maar is kleiner dan kosten en sinds 2015 vrijwel weg. Niet naar papier/demo.
 - 19-12 19:05: Ronde 29 methode eigenaar (H1 high/low, supportgebied, trendlijn lows): NIET geslaagd (PF 0,91 / 1,00; −0,09R per trade).
 - 19-12 19:20: Ronde 30 (96 varianten op methode eigenaar): beste = alleen kopen + afwijzingscandle + 3R; ongezien licht positief maar niet significant, PF 2021–24 0,89 → niet geslaagd. Vraag eigenaar: toch als ONBEWEZEN demo-poot meten?
+
+### 19-12-2026 19:15 — Advies dagreview uitgevoerd + ronde 31 (eigenaar: "Ga aan de gang met advies. En backtest ook op 24h 12h 4h 15m")
+- FOUT hersteld: met R uit (16-12) werd het H1-regime niet meer berekend (RegimeR.update liep alleen via R.evaluate) →
+  uurlabel stond sinds 16-12 vast op BEARISH (dashboard, Telegram-trendomslag, AI-leerlus). multi_leg: met R uit alleen
+  `self.r.update(h1)`; R opent niets. Test tests/test_regime_label_r_uit.py.
+- FOUT hersteld: positie_in_dagrange en niveaus (vandaag/24u) namen de lopende koers niet mee (afgeronde H1) → waarden
+  < 0 of > 1 en negatieve afstanden in het AI-beeld. Nu geklemd met de actuele koers.
+- Uitrol 19-12 19:10 NL (markt dicht): ONDERHOUD aan → 4 bestanden (md5 4/4) → STOP 18:11 UTC → HERSTART-vlag → START 18:12 UTC
+  (AUTO_DEMO, Pepperstone-demo) → ONDERHOUD uit. Volledige suite: 548 tests OK. Live-controle van het uurlabel: na
+  marktopening (zo 23:00 NL), eerste Telegram 'TRENDOMSLAG' of /regime. Status: GETEST (unit), live nog te bevestigen.
+- Claude-advies 18-12 (22 lessen) door de bot ingelezen 18-12 22:22 UTC → GEVERIFIEERD.
+- Ronde 31 (prereg vóór de toets, 24 hypothesen): positie in de range 24u/12u/4u/15m, AI-opzet stop 0,5 %/doel 2R,
+  2003–2026: GEEN voorsprong (0/24; hoogste PF 1,13; SELL 0,86–0,96, BUY 1,01–1,13). De dagrange-patronen uit de
+  schaduwmeting (SELL randen goed / midden slecht, BUY bovenin slecht) houden historisch geen stand.
+  → 3 correctielessen (claude_advies …-r31). Geen regelwijziging (wijzigingsstop tot ~24-12).
+
