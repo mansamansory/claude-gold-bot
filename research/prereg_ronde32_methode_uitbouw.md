@@ -1,4 +1,4 @@
-# Pre-registratie ronde 31 — methode eigenaar verder uitbouwen (19-12-2026 19:40 NL, vóór de toets)
+# Pre-registratie ronde 32 — methode eigenaar verder uitbouwen (19-12-2026 19:40 NL, vóór de toets)
 
 Opdracht eigenaar 19-12 19:35: "Ga verder met het uitbouwen van de methode." Kern = beste van ronde 30: H1 trendlijn langs
 stijgende bodems + supportgebied, ALLEEN KOPEN, afwijzingscandle bij instap, doel 3R, max 48 H1-candles.
