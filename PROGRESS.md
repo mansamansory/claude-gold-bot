@@ -1623,3 +1623,4 @@ Tests 223 OK.
   schaduwmeting (SELL randen goed / midden slecht, BUY bovenin slecht) houden historisch geen stand.
   → 3 correctielessen (claude_advies …-r31). Geen regelwijziging (wijzigingsstop tot ~24-12).
 
+- 19-12 20:05: Ronde 32 (48 varianten, nieuwe eindtoets 2025-26): beste = koopstop + krappere stop, ongezien 2025-26 PF 1,46 maar niet significant, 2020-24 PF 1,10, zilver negatief → niet geslaagd. Voorstel: 'TL-koop v2' als ONBEWEZEN demo-meetpoot (akkoord eigenaar nodig).

@@ -160,3 +160,6 @@ H28A 1-min (EURUSD +2σ, goud nog niet mee → 5 min goud): bruto echt (PF 1,17,
 
 ### Ronde 30 — 96 varianten op de trendlijn/support-methode (19-12-2026) — NIET GESLAAGD (beste kandidaat bewaard)
 Beste (gekozen op 2003–14): alleen kopen + afwijzingscandle + doel 3R. Ongezien positief (val t 1,17 PF 1,23; test t 0,79 PF 1,14) maar niet significant; PF 2021–24 0,89. Mogelijk grotendeels de lange stijging van goud. Kandidaat 'TL-koop' voor eventuele demo-meting (ONBEWEZEN).
+
+### Ronde 32 — uitbouw methode eigenaar, 48 varianten (19-12-2026) — NIET GESLAAGD, beste kandidaat tot nu toe
+'TL-koop v2': H1 trendlijn stijgende bodems + supportgebied, afwijzingscandle, koopstop 0,1×ATR boven die candle (3 candles geldig), stop onder candle/trendlijn −0,1×ATR, doel 3R, max 48 u. 2003–19 t 2,20 PF 1,23; 2020–24 PF 1,10; 2025–26 (ongezien) PF 1,46 (n 83, t 1,26). Zilver negatief. ONBEWEZEN; geschikt als demo-meetpoot.

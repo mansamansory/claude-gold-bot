@@ -31,3 +31,12 @@ Slaagt alles → maandag als ONBEWEZEN demo-tactiek voorstellen (akkoord eigenaa
 - 'Boven de stijging': gemiddelde close-tot-close-rendement per H1-candle van goud in 2025-01 t/m 2026-10 × het aantal
   candles dat de trade openstond, afgetrokken van het trade-resultaat.
 - Teller-naam: ronde32_methode_uitbouw, 48.
+
+## Uitslag (19-12-2026 20:05) — NIET GESLAAGD
+Gekozen op 2003–2019 (beste van 48): KOOPSTOP boven de afwijzingscandle + KRAPPERE STOP (onder candle/trendlijn), geen
+beheer, geen extra filter. 2003–19 n 737, +0,056 %, t 2,20, PF 1,23 (beste tot nu toe op deze familie).
+Controle 2020–24: n 209, +0,025 %, PF 1,10 (2020 alleen: 1,63) → onder de rem van 1,15.
+Eindtoets 2025-01 t/m 2026-10 (nooit gebruikt): n 83, +0,147 %, PF 1,46, t 1,26; na aftrek stijging goud +0,094 %, PF 1,27.
+Zilver bruto 2011–24: −0,044 % (PF 0,90). Faalt op: controle, t eindtoets, zilver.
+Les: koopstop + krappere stop helpt duidelijk (t 1,21 → 2,20 op ontwikkeling); stopverplaatsing naar instap, steile lijn,
+rolwissel en M15-dubbele sweep hielpen niet.
