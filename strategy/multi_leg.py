@@ -59,6 +59,10 @@ class MultiLegStrategy:
             if not self.r_enabled and rs.action not in (CLOSE, HOLD):
                 rs = Signal(HOLD, "R staat uit (besluit eigenaar 16-12-2026)", rs.candle_utc, meta={"leg": "R"})
             out.append(rs)
+        else:
+            # fout gevonden 18-12-2026: met R uit werd het H1-regime niet meer bijgewerkt → uurlabel stond sinds 16-12
+            # vast op BEARISH (dashboard, Telegram, AI-leerlus). Alleen de stand bijwerken; R opent niets.
+            self.r.update(h1)
         if self.ai is not None:
             ai_open = getattr(self, "ai_open", None)
             out.append(self.ai.evaluate(m1, ai_open if ai_open is not None else legs.get("AI")))

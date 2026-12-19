@@ -487,7 +487,8 @@ class REnabledTest(unittest.TestCase):
         from strategy.multi_leg import MultiLegStrategy
         s = MultiLegStrategy({"r_enabled": False})
         s.g1w3 = SimpleNamespace(evaluate=lambda *a: Signal(HOLD, "x", None, meta={}))
-        s.r = SimpleNamespace(evaluate=lambda m1, h1, pos: Signal(BUY, "omslag", None, meta={"leg": "R"}))
+        s.r = SimpleNamespace(evaluate=lambda m1, h1, pos: Signal(BUY, "omslag", None, meta={"leg": "R"}),
+                              update=lambda h1: {})   # 18-12: regime wordt ook met R uit bijgewerkt
         out = s.evaluate_all([], [], [], [], {})
         self.assertFalse(any(x.meta.get("leg") == "R" and x.action == BUY for x in out))
         s.r = SimpleNamespace(evaluate=lambda m1, h1, pos: Signal(CLOSE, "omslag", None, meta={"leg": "R"}))

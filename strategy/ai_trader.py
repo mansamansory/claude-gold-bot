@@ -808,6 +808,8 @@ def _levels(h1, tick) -> dict:
     for name, cs in (("vandaag", today), ("vorige_dag", prev_day), ("laatste_24u", d24)):
         if cs:
             hi, lo = max(c.high for c in cs), min(c.low for c in cs)
+            if name != "vorige_dag":      # lopend uur zit niet in de afgeronde H1-candles (fout 18-12: negatieve afstanden)
+                hi, lo = max(hi, mid), min(lo, mid)
             out[name] = {"hoog": round(hi, 2), "laag": round(lo, 2), "nu_onder_hoog_usd": round(hi - mid, 2),
                          "nu_boven_laag_usd": round(mid - lo, 2)}
     return out
@@ -820,7 +822,8 @@ def _movement(h1, tick) -> dict:
     now = (tick.bid + tick.ask) / 2 if tick else h1[-1].close
     last = h1[-1].open_utc.date()
     today = [c for c in h1 if c.open_utc.date() == last]
-    hi, lo = max(c.high for c in today), min(c.low for c in today)
+    # lopend uur zit niet in de afgeronde H1-candles: koers meenemen, anders positie < 0 of > 1 (fout gezien 18-12-2026)
+    hi, lo = max(max(c.high for c in today), now), min(min(c.low for c in today), now)
     return {"pct_12u": round((now / h1[-13].close - 1) * 100, 2), "pct_24u": round((now / h1[-25].close - 1) * 100, 2),
             "positie_in_dagrange": round((now - lo) / (hi - lo), 2) if hi > lo else None}
 
