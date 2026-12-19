@@ -19,3 +19,14 @@ Vergelijking met de basis TL v2 op dezelfde data (goud, na kosten). Een variant 
 Kanttekening vooraf: 2020–2026 is voor de basisfamilie al bekeken; dit is een vergelijking binnen die familie, geen nieuw
 bewijs. Uitkomst positief → als papieren schaduwvariant naast TL meten; TL zelf verandert niet vóór 100 trades
 (regel eigenaar 17-12), tenzij de eigenaar anders beslist.
+
+## Uitslag (19-12-2026 21:45) — NIET VERSCHERPT
+| | 2003–19 n / PF / t | 2020–24 n / PF | 2025–26 n / PF |
+|---|---|---|---|
+| basis TL v2 | 737 / 1,23 / 2,20 | 209 / 1,10 | 83 / 1,46 |
+| B1 hogere toppen | 464 / 1,28 / 2,06 | 129 / 1,20 | 51 / 1,28 |
+| B2 + doel bovenlijn | 315 / 1,16 / 0,97 | 92 / 1,64 | 35 / 1,72 |
+| B3 + geen wig | 258 / 1,35 / 1,90 | 72 / 1,00 | 30 / 1,41 |
+Gekozen (hoogste t 2003–19): B1. Iets betere trades in 2003–24, maar 37% minder trades, lagere t en zwakker in 2025–26.
+B2 ziet er goed uit in 2020–26 maar is zwak op de keuzeperiode; die achteraf kiezen = toevalstreffer zoeken. Conclusie:
+de bovenlijn maakt de methode niet aantoonbaar scherper. TL blijft ongewijzigd.

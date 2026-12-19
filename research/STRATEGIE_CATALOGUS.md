@@ -163,3 +163,6 @@ Beste (gekozen op 2003–14): alleen kopen + afwijzingscandle + doel 3R. Ongezie
 
 ### Ronde 32 — uitbouw methode eigenaar, 48 varianten (19-12-2026) — NIET GESLAAGD, beste kandidaat tot nu toe
 'TL-koop v2': H1 trendlijn stijgende bodems + supportgebied, afwijzingscandle, koopstop 0,1×ATR boven die candle (3 candles geldig), stop onder candle/trendlijn −0,1×ATR, doel 3R, max 48 u. 2003–19 t 2,20 PF 1,23; 2020–24 PF 1,10; 2025–26 (ongezien) PF 1,46 (n 83, t 1,26). Zilver negatief. ONBEWEZEN; geschikt als demo-meetpoot.
+
+### Ronde 33 — bovenlijn langs de toppen op TL v2 (19-12-2026) — NIET VERSCHERPT
+Hogere toppen (B1): PF 1,28/1,20/1,28 vs basis 1,23/1,10/1,46, met 37% minder trades. Doel op bovenlijn (B2) zwak op 2003–19. Geen wig (B3) geen verbetering.
