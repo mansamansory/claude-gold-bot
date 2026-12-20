@@ -166,3 +166,6 @@ Beste (gekozen op 2003–14): alleen kopen + afwijzingscandle + doel 3R. Ongezie
 
 ### Ronde 33 — bovenlijn langs de toppen op TL v2 (19-12-2026) — NIET VERSCHERPT
 Hogere toppen (B1): PF 1,28/1,20/1,28 vs basis 1,23/1,10/1,46, met 37% minder trades. Doel op bovenlijn (B2) zwak op 2003–19. Geen wig (B3) geen verbetering.
+
+### Ronde 34 — cobalt (IMF maanddata 1990–2024) (20-12-2026) — ONDERZOEK, niet verhandelbaar bij broker
+Trend 3 mnd +12%/jaar, t 1,94 (onder teller-lat 3,85); tegen-de-trend t −2,75. Trendvolgen op maandbasis past het best; geen bewezen voorsprong. Broker heeft geen cobalt.

@@ -1,5 +1,5 @@
 {
- "totaal": 424,
+ "totaal": 431,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -258,6 +258,13 @@
    "aantal": 3,
    "datum": "2026-12-19",
    "totaal_na": 424,
+   "vereiste_t": 3.85
+  },
+  {
+   "ronde": "ronde34_cobalt",
+   "aantal": 7,
+   "datum": "2026-12-20",
+   "totaal_na": 431,
    "vereiste_t": 3.85
   }
  ]
