@@ -172,3 +172,8 @@ Trend 3 mnd +12%/jaar, t 1,94 (onder teller-lat 3,85); tegen-de-trend t −2,75.
 
 ### Ronde 35/36 — cobalt in yuan en metalen voor 'kantoor 2' (20-12-2026) — NIET GESLAAGD
 Yuan ≈ dollar (correlatie 0,99; dollar iets beter). Koper/nikkel/zilver: dagelijks trendvolgen bij de broker na spread+swap nergens PF ≥ 1,30; beste koper Donchian (PF 1,17 t/m 2020, 0,94 erna). Nikkel te korte historie (2023–).
+
+### Ronde 37 — FOMC (20-12-2026)
+| H37A pre-FOMC-drift (long 24 u vóór verklaring) | ronde37_fomc | +0,007% t 0,07 / +0,10% t 1,36 / +0,13% t 1,23; zilver t 2,71 | AFGEVALLEN (pas na 2015) |
+| H37B na-FOMC-doorloop (richting 13:55→14:45 ET, 24 u) | ronde37_fomc | +0,30% t 1,42 / +0,20% t 1,14 / +0,18% t 0,99 (PF 1,54/1,62/1,48); zilver +0,77% t 3,17 | VOLGLIJST — consistent positief, te weinig n (8/jaar) |
+| H37C FOMC-week-opbouw | ronde37_fomc | −0,11% / +0,18% / −0,05% | AFGEVALLEN |

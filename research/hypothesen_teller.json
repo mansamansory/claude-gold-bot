@@ -1,5 +1,5 @@
 {
- "totaal": 450,
+ "totaal": 453,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -280,6 +280,13 @@
    "datum": "2026-12-20",
    "totaal_na": 450,
    "vereiste_t": 3.86
+  },
+  {
+   "ronde": "ronde37_fomc",
+   "aantal": 3,
+   "datum": "2026-12-20",
+   "totaal_na": 453,
+   "vereiste_t": 3.87
   }
  ]
 }
