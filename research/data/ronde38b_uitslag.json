@@ -1,0 +1,75 @@
+{
+ "vereiste_t": 3.87,
+ "gekozen": {
+  "E": "E3",
+  "n": 3017,
+  "gem_pct": -0.0101,
+  "t": -2.38,
+  "PF": 0.878,
+  "winst_pct": 75.9
+ },
+ "validatie": {
+  "n": 1289,
+  "gem_pct": -0.0118,
+  "t": -3.36,
+  "PF": 0.761,
+  "winst_pct": 73.3
+ },
+ "test": {
+  "n": 1270,
+  "gem_pct": -0.0037,
+  "t": -0.87,
+  "PF": 0.932,
+  "winst_pct": 74.7
+ },
+ "pf_2003_2020": 0.859,
+ "pf_2021_2024": 0.927,
+ "zilver_bruto": {
+  "n": 3552,
+  "gem_pct": 0.0101,
+  "t": 2.12,
+  "PF": 1.104,
+  "winst_pct": 75.8
+ },
+ "goud_bruto_alles": {
+  "n": 5576,
+  "gem_pct": -0.0003,
+  "t": -0.1,
+  "PF": 0.996,
+  "winst_pct": 75.1
+ },
+ "winst_pct_trades": 75.1,
+ "gem_winst_vs_verlies_pct": [
+  0.0794,
+  -0.2749
+ ],
+ "route_A": false,
+ "route_B": false,
+ "geslaagd": false,
+ "alle_varianten_2003_2014": [
+  {
+   "E": "E1",
+   "n": 2994,
+   "gem_pct": -0.0186,
+   "t": -4.13,
+   "PF": 0.79,
+   "winst_pct": 74.5
+  },
+  {
+   "E": "E2",
+   "n": 2723,
+   "gem_pct": -0.0235,
+   "t": -5.31,
+   "PF": 0.733,
+   "winst_pct": 74.9
+  },
+  {
+   "E": "E3",
+   "n": 3017,
+   "gem_pct": -0.0101,
+   "t": -2.38,
+   "PF": 0.878,
+   "winst_pct": 75.9
+  }
+ ]
+}

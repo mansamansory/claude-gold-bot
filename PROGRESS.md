@@ -1630,3 +1630,4 @@ Tests 223 OK.
 - 20-12 14:40: Ronde 35 (cobalt yuan ≈ dollar) en 36 (koper/nikkel/zilver bij broker, trendvolgen na kosten): geen kandidaat voor 'kantoor 2'. Data: tools/export_cobalt.py modi cny/metalen.
 - 20-12 14:01: Eigenaar: cobalt/metalen/kantoor 2 GEPARKEERD ('laat wat we net gedaan hebben zitten'). Niets bouwen; onderzoek en data blijven bewaard. Focus terug op XAUUSD.
 - 20-12 20:15: Ronde 37 (FOMC, datums federalreserve.gov 2003–2026 via tools/export_fomc.py): geen kandidaat; H37B na-FOMC-doorloop op VOLGLIJST (positief in 3 tijdvakken + zilver t 3,2, maar n 8/jaar). Volgende ronde 38 op 27-12 19:43.
+- 20-12 21:55: Ronde 38/38b €5-scalper (verzoek eigenaar, ook 'grotere winsten laten doorlopen'): alle 9 varianten na kosten verliesgevend (PF ≤ 1,03); niet gebouwd. Let op: geplande zondagronde 27-12 gebruikt het volgende vrije nummer (39).

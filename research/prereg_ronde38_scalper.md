@@ -27,3 +27,7 @@ goud t 2,04 PF 1,08, zilver t 2,03 → de spread eet de kleine winst op.
 vastgelegd vóór de run. Zelfde instappen E1/E2/E3, T = 1,0×ATR14(M5), beginstop 3T. Bij +T NIET sluiten maar stop naar
 +0,5T (winst vast) en daarna de stop T onder de beste koers (long; spiegel voor short). Uiterlijk na 240 minuten op de
 slotkoers. 3 varianten (teller). Zelfde keuze (2003–14, n ≥ 500) en oordeel als hierboven.
+
+## Uitslag 38b (20-12 21:55) — NIET GESLAAGD
+Winst laten doorlopen maakt het slechter: 2003–14 E1 PF 0,79 · E2 0,73 · E3 0,88 (gekozen). Validatie PF 0,76, test 0,93.
+Gemiddelde winnaar +0,079% tegen verliezer −0,275% (±1 : 3,5) bij 75% winnende trades; nodig ±78%. Bruto ≈ 0.

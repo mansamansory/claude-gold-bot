@@ -177,3 +177,6 @@ Yuan ≈ dollar (correlatie 0,99; dollar iets beter). Koper/nikkel/zilver: dagel
 | H37A pre-FOMC-drift (long 24 u vóór verklaring) | ronde37_fomc | +0,007% t 0,07 / +0,10% t 1,36 / +0,13% t 1,23; zilver t 2,71 | AFGEVALLEN (pas na 2015) |
 | H37B na-FOMC-doorloop (richting 13:55→14:45 ET, 24 u) | ronde37_fomc | +0,30% t 1,42 / +0,20% t 1,14 / +0,18% t 0,99 (PF 1,54/1,62/1,48); zilver +0,77% t 3,17 | VOLGLIJST — consistent positief, te weinig n (8/jaar) |
 | H37C FOMC-week-opbouw | ronde37_fomc | −0,11% / +0,18% / −0,05% | AFGEVALLEN |
+
+### Ronde 38 — snelle '€5-scalper' op verzoek eigenaar (20-12-2026) — AFGEVALLEN
+M5-momentum, terugkeer en trend-terugval; doel 0,5–1×ATR(M5), stop 3×, max 60 min (38) of winst vastzetten en trailen, max 240 min (38b). Alle 9 varianten na kosten PF 0,68–1,03; ±75% winnende trades maar 1 winst ≈ 3,5 verlies. Bruto hooguit PF 1,08 → spread eet de winst op.
