@@ -80,9 +80,51 @@ def broker(res):
         b.shutdown()
 
 
+def cny(res):
+    """Ronde 35 (eigenaar 20-12 13:45: cobalt tegen yuan): USDCNH-dagkoersen van de broker + USD/CNY per maand (FRED)."""
+    from core.config import load_config
+    from mt5.mt5_adapter import MT5Adapter
+    cfg = load_config()
+    b = MT5Adapter(cfg["secrets"], cfg["broker"], cfg["data"]["clock_samples_required"])
+    if not b.connect():
+        res["broker"] = f"geen MT5-verbinding: {b.last_error}"
+    else:
+        try:
+            for name in ("USDCNH", "XAUCNH"):
+                b.mt5.symbol_select(name, True)
+                r = b.mt5.copy_rates_from_pos(name, b.mt5.TIMEFRAME_D1, 0, 6000)
+                if r is not None and len(r):
+                    with open(OUT / f"broker_{name}_D1.csv", "w", encoding="utf-8") as f:
+                        f.write("time_utc,open,high,low,close\n")
+                        for x in r:
+                            f.write(f"{int(x['time'])},{x['open']},{x['high']},{x['low']},{x['close']}\n")
+                res.setdefault("broker_candles", {})[name] = 0 if r is None else len(r)
+        finally:
+            b.shutdown()
+    for s in ("EXCHUS",):
+        for url in (f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}",
+                    f"https://fred.stlouisfed.org/series/{s}/downloaddata/{s}.csv"):
+            try:
+                data = http(url)
+                (OUT / f"fred_{s}.csv").write_bytes(data)
+                res.setdefault("fred", {})[s] = f"OK {len(data)} bytes"
+                break
+            except Exception as e:
+                res.setdefault("fred", {})[s] = f"mislukt: {str(e)[:160]}"
+    res["ok"] = bool(res.get("broker_candles", {}).get("USDCNH"))
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     res = {"ok": False}
+    if len(sys.argv) > 1 and sys.argv[1] == "cny":
+        try:
+            cny(res)
+        except Exception as e:
+            res["fout"] = repr(e)
+        (OUT / "status_cny.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+        (ROOT / "data" / "COBALT_KLAAR").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+        return 0
     try:
         broker(res)
     except Exception as e:
@@ -107,6 +149,7 @@ def main() -> int:
         except Exception as e:
             res.setdefault("fred", {})[s] = f"mislukt: {str(e)[:120]}"
     res["ok"] = any(v.startswith("OK") for v in pogingen.values())
+    (OUT / "status.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
     (ROOT / "data" / "COBALT_KLAAR").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
     return 0
 
