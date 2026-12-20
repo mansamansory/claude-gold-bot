@@ -169,3 +169,6 @@ Hogere toppen (B1): PF 1,28/1,20/1,28 vs basis 1,23/1,10/1,46, met 37% minder tr
 
 ### Ronde 34 — cobalt (IMF maanddata 1990–2024) (20-12-2026) — ONDERZOEK, niet verhandelbaar bij broker
 Trend 3 mnd +12%/jaar, t 1,94 (onder teller-lat 3,85); tegen-de-trend t −2,75. Trendvolgen op maandbasis past het best; geen bewezen voorsprong. Broker heeft geen cobalt.
+
+### Ronde 35/36 — cobalt in yuan en metalen voor 'kantoor 2' (20-12-2026) — NIET GESLAAGD
+Yuan ≈ dollar (correlatie 0,99; dollar iets beter). Koper/nikkel/zilver: dagelijks trendvolgen bij de broker na spread+swap nergens PF ≥ 1,30; beste koper Donchian (PF 1,17 t/m 2020, 0,94 erna). Nikkel te korte historie (2023–).

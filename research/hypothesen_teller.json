@@ -1,5 +1,5 @@
 {
- "totaal": 438,
+ "totaal": 450,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -272,6 +272,13 @@
    "aantal": 7,
    "datum": "2026-12-20",
    "totaal_na": 438,
+   "vereiste_t": 3.86
+  },
+  {
+   "ronde": "ronde36_metalen_kantoor",
+   "aantal": 12,
+   "datum": "2026-12-20",
+   "totaal_na": 450,
    "vereiste_t": 3.86
   }
  ]
