@@ -335,7 +335,7 @@ def export_cobalt() -> str:
     py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
                if p.exists()), None)
     if sys.platform == "win32" and py:
-        subprocess.Popen([str(py), str(ROOT / "tools" / "export_cobalt.py")] + (["cny"] if arg == "cny" else []), cwd=str(ROOT),
+        subprocess.Popen([str(py), str(ROOT / "tools" / "export_cobalt.py")] + ([arg] if arg in ("cny", "metalen") else []), cwd=str(ROOT),
                          creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     log("cobalt-data ophalen gestart (achtergrond)")

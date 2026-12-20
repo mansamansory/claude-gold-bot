@@ -114,9 +114,55 @@ def cny(res):
     res["ok"] = bool(res.get("broker_candles", {}).get("USDCNH"))
 
 
+def metalen(res):
+    """Ronde 36 (eigenaar 20-12 13:47: lithium/nikkel/koper/zilver als 'kantoor 2'): broker-candles + voorwaarden."""
+    from core.config import load_config
+    from mt5.mt5_adapter import MT5Adapter
+    cfg = load_config()
+    b = MT5Adapter(cfg["secrets"], cfg["broker"], cfg["data"]["clock_samples_required"])
+    if not b.connect():
+        res["broker"] = f"geen MT5-verbinding: {b.last_error}"
+        return
+    try:
+        syms = b.mt5.symbols_get() or []
+        res["lithium_symbolen"] = [s.name for s in syms if "LITH" in (s.name + (s.description or "")).upper()]
+        for name in ("Copper", "Nickel", "XAGUSD", "Aluminium", "Zinc", "XPTUSD"):
+            if not b.mt5.symbol_select(name, True):
+                res.setdefault("niet_gevonden", []).append(name)
+                continue
+            s = b.mt5.symbol_info(name)
+            res.setdefault("voorwaarden", {})[name] = {
+                "omschrijving": s.description, "digits": s.digits, "contract": s.trade_contract_size,
+                "lot_min": s.volume_min, "lot_stap": s.volume_step, "spread_pnt": s.spread, "point": s.point,
+                "swap_long": s.swap_long, "swap_short": s.swap_short, "swap_mode": s.swap_mode,
+                "valuta_winst": s.currency_profit, "handel": s.trade_mode, "pad": s.path,
+                "stops_level": s.trade_stops_level, "marge_init": s.margin_initial}
+            for tf, tn, n in ((b.mt5.TIMEFRAME_D1, "D1", 6000), (b.mt5.TIMEFRAME_H1, "H1", 60000)):
+                r = b.mt5.copy_rates_from_pos(name, tf, 0, n)
+                if r is not None and len(r):
+                    with open(OUT / f"broker_{name}_{tn}.csv", "w", encoding="utf-8") as f:
+                        f.write("time_utc,open,high,low,close,tick_volume,spread\n")
+                        for x in r:
+                            f.write(f"{int(x['time'])},{x['open']},{x['high']},{x['low']},{x['close']},"
+                                    f"{x['tick_volume']},{x['spread']}\n")
+                res.setdefault("candles", {})[f"{name}_{tn}"] = 0 if r is None else len(r)
+    finally:
+        b.shutdown()
+    res["ok"] = bool(res.get("candles"))
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     res = {"ok": False}
+    if len(sys.argv) > 1 and sys.argv[1] == "metalen":
+        try:
+            metalen(res)
+        except Exception as e:
+            res["fout"] = repr(e)
+        (OUT / "status_metalen.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+        (ROOT / "data" / "COBALT_KLAAR").write_text(json.dumps({"ok": res.get("ok"), "broker_cobalt": "metalen"}),
+                                                     encoding="utf-8")
+        return 0
     if len(sys.argv) > 1 and sys.argv[1] == "cny":
         try:
             cny(res)
