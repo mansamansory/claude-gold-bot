@@ -1628,3 +1628,4 @@ Tests 223 OK.
 - 19-12 21:45: Ronde 33 (bovenlijn langs toppen, 3 varianten): niet verscherpt (B1 iets betere PF, minder trades, zwakker 2025–26). TL ongewijzigd.
 - 20-12 14:20: Ronde 34 cobalt: data via tools/export_cobalt.py (IMF PCOBA maand 1981–2026-08; broker heeft geen cobalt). Trend 3 mnd beste (t 1,94, niet bewezen), terugkeer verliest. Niet verhandelbaar in de bot.
 - 20-12 14:40: Ronde 35 (cobalt yuan ≈ dollar) en 36 (koper/nikkel/zilver bij broker, trendvolgen na kosten): geen kandidaat voor 'kantoor 2'. Data: tools/export_cobalt.py modi cny/metalen.
+- 20-12 14:01: Eigenaar: cobalt/metalen/kantoor 2 GEPARKEERD ('laat wat we net gedaan hebben zitten'). Niets bouwen; onderzoek en data blijven bewaard. Focus terug op XAUUSD.
