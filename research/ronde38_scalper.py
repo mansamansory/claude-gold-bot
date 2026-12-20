@@ -57,6 +57,87 @@ def signals(m5, E):
     return pd.Series(np.where(ok & m5.atr.notna(), s, 0), index=m5.index)
 
 
+def run_b(m1, m5, E, k=1.0, costs=True, max_min=240):
+    """38b: bij +T stop naar +0,5T, daarna trailen op afstand T; max 240 min."""
+    t1 = m1.index.asi8
+    o, h, l, c = (m1[x].to_numpy() for x in ("open", "high", "low", "close"))
+    sig = signals(m5, E)
+    sig = sig[sig != 0]
+    atr = m5.atr.reindex(sig.index).to_numpy()
+    starts = (sig.index + pd.Timedelta(minutes=5)).asi8
+    out, free = [], np.int64(0)
+    MIN = 60_000_000_000
+    for side, a, st in zip(sig.to_numpy(), atr, starts):
+        if st < free:
+            continue
+        e = np.searchsorted(t1, st)
+        if e >= len(t1) or t1[e] - st > 2 * MIN:
+            continue
+        px, T = o[e], k * a
+        if not T > 0:
+            continue
+        j = np.searchsorted(t1, st + max_min * MIN)
+        stop, best, armed, ex, kk = px - side * 3 * T, px, False, None, e
+        for kk in range(e, j):
+            if side > 0:
+                if l[kk] <= stop:
+                    ex = stop
+                    break
+                best = max(best, h[kk])
+                if not armed and best >= px + T:
+                    armed = True
+                if armed:
+                    stop = max(stop, px + 0.5 * T, best - T)
+            else:
+                if h[kk] >= stop:
+                    ex = stop
+                    break
+                best = min(best, l[kk])
+                if not armed and best <= px - T:
+                    armed = True
+                if armed:
+                    stop = min(stop, px - 0.5 * T, best + T)
+        if j <= e:
+            continue
+        ex = c[j - 1] if ex is None else ex
+        r = side * (ex / px - 1) - (COST if costs else 0)
+        out.append((m1.index[e], r * 100, r * px / (3 * T)))
+        free = t1[kk] + MIN
+    return out
+
+
+def main_b(gold, silver):
+    req = teller.register("ronde38b_scalper_doorlopen", 3, "2026-12-20")
+    g = load(gold)
+    g5 = prep(g)
+    table, allrows = [], {}
+    for E in ("E1", "E2", "E3"):
+        rows = run_b(g, g5, E)
+        allrows[E] = rows
+        d = per(rows, 2003, 2014)
+        table.append({"E": E, **summ([r[1] for r in d])})
+        print(table[-1], flush=True)
+    best = max([x for x in table if x.get("n", 0) >= 500], key=lambda x: x["t"])
+    rows = allrows[best["E"]]
+    dev = summ([r[1] for r in per(rows, 2003, 2014)])
+    val, tst = summ([r[1] for r in per(rows, 2015, 2019)]), summ([r[1] for r in per(rows, 2020, 2024)])
+    pfa, pfb = pf([r[1] for r in per(rows, 2003, 2020)]), pf([r[1] for r in per(rows, 2021, 2024)])
+    s = load(silver)
+    zil = summ([r[1] for r in run_b(s, prep(s), best["E"], costs=False)])
+    A = bool(dev.get("t", 0) >= req and val.get("gem_pct", -1) > 0 and tst.get("gem_pct", -1) > 0)
+    B = bool(dev.get("t", 0) >= 2.58 and val.get("t", 0) >= 1.65 and tst.get("t", 0) >= 1.65)
+    res = {"vereiste_t": round(req, 2), "gekozen": best, "validatie": val, "test": tst, "pf_2003_2020": pfa,
+           "pf_2021_2024": pfb, "zilver_bruto": zil, "goud_bruto_alles": summ([r[1] + COST * 100 for r in rows]),
+           "winst_pct_trades": round(float(np.mean([r[1] > 0 for r in rows]) * 100), 1),
+           "gem_winst_vs_verlies_pct": [round(float(np.mean([r[1] for r in rows if r[1] > 0])), 4),
+                                        round(float(np.mean([r[1] for r in rows if r[1] <= 0])), 4)],
+           "route_A": A, "route_B": B,
+           "geslaagd": bool((A or B) and (pfa or 0) >= 1.30 and (pfb or 0) >= 1.30 and zil.get("gem_pct", -1) > 0),
+           "alle_varianten_2003_2014": table}
+    open("research/data/ronde38b_uitslag.json", "w").write(json.dumps(res, indent=1, default=str))
+    print(json.dumps({k: v for k, v in res.items() if k != "alle_varianten_2003_2014"}, indent=1, default=str))
+
+
 def run(m1, m5, E, k, costs=True):
     t1 = m1.index.asi8
     o, h, l, c = (m1[x].to_numpy() for x in ("open", "high", "low", "close"))
@@ -136,4 +217,4 @@ def main(gold, silver):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    (main_b if len(sys.argv) > 3 and sys.argv[3] == "b" else main)(sys.argv[1], sys.argv[2])

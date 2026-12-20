@@ -1,5 +1,5 @@
 {
- "totaal": 453,
+ "totaal": 459,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -286,6 +286,13 @@
    "aantal": 3,
    "datum": "2026-12-20",
    "totaal_na": 453,
+   "vereiste_t": 3.87
+  },
+  {
+   "ronde": "ronde38_scalper",
+   "aantal": 6,
+   "datum": "2026-12-20",
+   "totaal_na": 459,
    "vereiste_t": 3.87
   }
  ]

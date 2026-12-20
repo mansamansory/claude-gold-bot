@@ -17,3 +17,13 @@ na 20:00 UTC).
 Kiezen op 2003–14: hoogste t, n ≥ 500. Die ene variant: validatie 2015–19 en test 2020–24 gem > 0; route A (teller-t)
 of route B (2,58 / 1,65 / 1,65); regel eigenaar PF ≥ 1,30 t/m 2020 én 2021–24; zilver bruto > 0.
 Verwachting vooraf (eerlijk): eerdere scalp-tests (ronde 28) waren bruto licht positief en na kosten negatief.
+
+## Uitslag 38 (20-12 21:40) — NIET GESLAAGD
+2003–14 (alle 6, ±75% winnende trades): E1 t −4,2/−2,1 · E2 −0,2/−1,5 · E3 −2,1/+0,55. Gekozen E3 k=1,0 (PF 1,03);
+validatie PF 0,68 (t −5,0), test PF 0,90. PF 2003–20 0,96, 2021–24 0,85. Bruto (vóór kosten) wél licht positief:
+goud t 2,04 PF 1,08, zilver t 2,03 → de spread eet de kleine winst op.
+
+## Aanvulling 38b (eigenaar 20-12 21:17: "hij mag ook op grotere winsten doelen als die zichtbaar onderweg zijn"),
+vastgelegd vóór de run. Zelfde instappen E1/E2/E3, T = 1,0×ATR14(M5), beginstop 3T. Bij +T NIET sluiten maar stop naar
++0,5T (winst vast) en daarna de stop T onder de beste koers (long; spiegel voor short). Uiterlijk na 240 minuten op de
+slotkoers. 3 varianten (teller). Zelfde keuze (2003–14, n ≥ 500) en oordeel als hierboven.
