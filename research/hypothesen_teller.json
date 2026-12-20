@@ -1,5 +1,5 @@
 {
- "totaal": 431,
+ "totaal": 438,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -266,6 +266,13 @@
    "datum": "2026-12-20",
    "totaal_na": 431,
    "vereiste_t": 3.85
+  },
+  {
+   "ronde": "ronde35_cobalt_yuan",
+   "aantal": 7,
+   "datum": "2026-12-20",
+   "totaal_na": 438,
+   "vereiste_t": 3.86
   }
  ]
 }

@@ -1,0 +1,189 @@
+{
+ "vereiste_t_teller": 3.86,
+ "periode": "2016-01\u20132026-08",
+ "regels": {
+  "S1_trend12": {
+   "USD": {
+    "n": 108,
+    "gem_pct_mnd": 1.365,
+    "jaar_pct": 16.4,
+    "t": 1.65,
+    "PF": 1.66,
+    "max_daling_pct": -50.6
+   },
+   "CNY": {
+    "n": 108,
+    "gem_pct_mnd": 1.409,
+    "jaar_pct": 16.9,
+    "t": 1.72,
+    "PF": 1.68,
+    "max_daling_pct": -47.4
+   }
+  },
+  "S2_trend6": {
+   "USD": {
+    "n": 108,
+    "gem_pct_mnd": 1.912,
+    "jaar_pct": 22.9,
+    "t": 2.23,
+    "PF": 1.94,
+    "max_daling_pct": -61.9
+   },
+   "CNY": {
+    "n": 108,
+    "gem_pct_mnd": 1.631,
+    "jaar_pct": 19.6,
+    "t": 1.89,
+    "PF": 1.73,
+    "max_daling_pct": -62.4
+   }
+  },
+  "S3_trend3": {
+   "USD": {
+    "n": 108,
+    "gem_pct_mnd": 1.057,
+    "jaar_pct": 12.7,
+    "t": 1.21,
+    "PF": 1.42,
+    "max_daling_pct": -120.1
+   },
+   "CNY": {
+    "n": 108,
+    "gem_pct_mnd": 0.919,
+    "jaar_pct": 11.0,
+    "t": 1.05,
+    "PF": 1.35,
+    "max_daling_pct": -128.6
+   }
+  },
+  "S4_ma10": {
+   "USD": {
+    "n": 108,
+    "gem_pct_mnd": 2.165,
+    "jaar_pct": 26.0,
+    "t": 2.56,
+    "PF": 2.17,
+    "max_daling_pct": -56.0
+   },
+   "CNY": {
+    "n": 108,
+    "gem_pct_mnd": 1.265,
+    "jaar_pct": 15.2,
+    "t": 1.47,
+    "PF": 1.54,
+    "max_daling_pct": -103.3
+   }
+  },
+  "S5_ma10_long": {
+   "USD": {
+    "n": 108,
+    "gem_pct_mnd": 0.942,
+    "jaar_pct": 11.3,
+    "t": 1.5,
+    "PF": 1.8,
+    "max_daling_pct": -54.1
+   },
+   "CNY": {
+    "n": 108,
+    "gem_pct_mnd": 0.52,
+    "jaar_pct": 6.2,
+    "t": 0.93,
+    "PF": 1.44,
+    "max_daling_pct": -59.7
+   }
+  },
+  "S6_terugkeer3": {
+   "USD": {
+    "n": 108,
+    "gem_pct_mnd": -1.381,
+    "jaar_pct": -16.6,
+    "t": -1.59,
+    "PF": 0.63,
+    "max_daling_pct": -201.0
+   },
+   "CNY": {
+    "n": 108,
+    "gem_pct_mnd": -1.243,
+    "jaar_pct": -14.9,
+    "t": -1.43,
+    "PF": 0.67,
+    "max_daling_pct": -200.3
+   }
+  },
+  "B_kopen_houden": {
+   "USD": {
+    "n": 108,
+    "gem_pct_mnd": -0.023,
+    "jaar_pct": -0.3,
+    "t": -0.03,
+    "PF": 0.99,
+    "max_daling_pct": -143.0
+   },
+   "CNY": {
+    "n": 108,
+    "gem_pct_mnd": 0.075,
+    "jaar_pct": 0.9,
+    "t": 0.09,
+    "PF": 1.02,
+    "max_daling_pct": -129.0
+   }
+  }
+ },
+ "correlatie_maandrendement": 0.992,
+ "jaarvol_pct": {
+  "USD": 32.6,
+  "CNY": 32.5,
+  "USDCNY": 4.0
+ },
+ "stand": {
+  "2026-01": {
+   "USD": 55500,
+   "CNY": 386463
+  },
+  "2026-02": {
+   "USD": 55858,
+   "CNY": 385405
+  },
+  "2026-03": {
+   "USD": 55849,
+   "CNY": 385185
+  },
+  "2026-04": {
+   "USD": 55857,
+   "CNY": 381945
+  },
+  "2026-05": {
+   "USD": 55854,
+   "CNY": 379732
+  },
+  "2026-06": {
+   "USD": 55855,
+   "CNY": 378731
+  },
+  "2026-07": {
+   "USD": 55873,
+   "CNY": 378670
+  },
+  "2026-08": {
+   "USD": 55854,
+   "CNY": 376210
+  }
+ },
+ "china_spot_vs_lme": {
+  "2026-04": {
+   "SMM_yuan_incl_btw": 413000,
+   "SMM_ex_btw": 365487,
+   "LME_x_koers": 381945
+  },
+  "2026-05": {
+   "SMM_yuan_incl_btw": 425000,
+   "SMM_ex_btw": 376106,
+   "LME_x_koers": 379732
+  },
+  "2026-07": {
+   "SMM_yuan_incl_btw": 383500,
+   "SMM_ex_btw": 339381,
+   "LME_x_koers": 378670
+  }
+ }
+}
