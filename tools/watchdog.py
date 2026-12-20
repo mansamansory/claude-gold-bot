@@ -313,6 +313,34 @@ def opruimen() -> str:
     return "gestart"
 
 
+def export_cobalt() -> str:
+    """Eenmalig (bestand data/EXPORT_COBALT, opdracht eigenaar 20-12-2026 13:34): cobalt-data ophalen (broker-symbool +
+    IMF-maandprijzen + koper/nikkel). Alleen lezen. Resultaat data/COBALT_KLAAR → Telegram."""
+    flag, done = ROOT / "data" / "EXPORT_COBALT", ROOT / "data" / "COBALT_KLAAR"
+    if done.exists():
+        try:
+            r = json.loads(done.read_text(encoding="utf-8"))
+        except Exception as e:
+            r = {"ok": False, "fout": repr(e)}
+        done.unlink()
+        msg = ("🔵 Cobalt-data: " + ("binnen" if r.get("ok") else "deels/niet binnen") + f" · broker-symbool: "
+               f"{r.get('broker_cobalt') or 'geen'}")
+        log(msg + " " + json.dumps(r, ensure_ascii=False)[:600])
+        telegram(msg)
+        return msg
+    if not flag.exists():
+        return ""
+    flag.unlink()
+    py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
+               if p.exists()), None)
+    if sys.platform == "win32" and py:
+        subprocess.Popen([str(py), str(ROOT / "tools" / "export_cobalt.py")], cwd=str(ROOT),
+                         creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("cobalt-data ophalen gestart (achtergrond)")
+    return "gestart"
+
+
 def export_histdata() -> str:
     """Eenmalig (bestand data/EXPORT_HISTDATA, eigenaar 16-12-2026 'vind andere wegen'): EURUSD-minuutdata 2003-2024
     via HistData.com (tweede gratis bron; Dukascopy ging te traag). Achtergrond; resultaat data/HISTDATA_KLAAR."""
@@ -509,6 +537,7 @@ def main() -> int:
         push_setup()
         export_dollar()
         export_histdata()
+        export_cobalt()
         opruimen()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
