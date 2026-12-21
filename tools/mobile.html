@@ -93,14 +93,15 @@
   button.plain { border:1px solid #555; background:transparent; color:inherit; border-radius:7px; padding:3px 9px; font-size:12px; }
   /* pc (breed scherm) op Posities: open posities als kolom naast de grafiek (eigenaar 21-12 11:09) */
   @media (min-width: 1200px) {
-    body.pg-posities .wrap { max-width:1760px; display:grid; grid-template-columns:minmax(0,1.65fr) minmax(380px,1fr); column-gap:12px; }
-    body.pg-posities .top, body.pg-posities .subs { grid-column:1 / -1; }
-    body.pg-posities #chartbox { grid-column:1; grid-row:3; }
-    body.pg-posities #pg-posities { grid-column:2; grid-row:3; max-height:calc(100vh - 150px); overflow-y:auto; }
-    body.pg-posities #err { grid-column:1 / -1; grid-row:4; }
-    body.pg-posities #chart { height:calc(100vh - 230px); }
-    body.pg-posities #pg-posities .sub { padding-top:0; }
+    body.pg-posities .wrap, body.pg-signalen .wrap { max-width:1760px; display:grid; grid-template-columns:minmax(0,1.65fr) minmax(380px,1fr); column-gap:12px; }
+    body.pg-posities .top, body.pg-posities .subs, body.pg-signalen .top, body.pg-signalen .subs { grid-column:1 / -1; }
+    body.pg-posities #chartbox, body.pg-signalen #chartbox { grid-column:1; grid-row:3; }
+    body.pg-posities #pg-posities, body.pg-signalen #pg-signalen { grid-column:2; grid-row:3; max-height:calc(100vh - 150px); overflow-y:auto; }
+    body.pg-posities #err, body.pg-signalen #err { grid-column:1 / -1; grid-row:4; }
+    body.pg-posities #chart, body.pg-signalen #chart { height:calc(100vh - 230px); }
+    body.pg-posities #pg-posities .sub, body.pg-signalen #pg-signalen .sub { padding-top:0; }
     body.pg-posities #pg-posities .tiles { grid-template-columns:1fr 1fr; }
+    body.pg-signalen #pg-signalen .duo { grid-template-columns:1fr; }
   }
   @media (min-width: 900px) {
     body { padding-bottom:60px; }
@@ -299,7 +300,10 @@ function showPage(p) {
   el("subs").innerHTML = SUBS[p].map(([k, t]) => `<button data-s="${k}" class="${k === cur ? "on" : ""}">${t}</button>`).join("");
   el("subs").querySelectorAll("button").forEach(b => b.onclick = () => showSub(b.dataset.s));
   showSub(SUBS[p].some(([k]) => k === cur) ? cur : SUBS[p][0][0]);
-  if (CHART_PAGES.includes(p)) setTimeout(() => chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight }), 30);
+  if (CHART_PAGES.includes(p)) setTimeout(() => {          // grafiek was verborgen: maat + beeld opnieuw (anders samengeperst)
+    chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight });
+    chart.timeScale().fitContent(); chart.timeScale().scrollToRealTime();
+  }, 40);
 }
 function showSub(s) {
   LSs("cgb_sub_" + page, s);
@@ -466,7 +470,7 @@ async function load() {
     const c = (cd && cd.candles) || [];
     series.setData(c); mergeLast(c); barTimes = c.map(x => x.time); window.__c = c;
     if (c.length) allMarkers = (m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text}));
-    if (first && c.length) { chart.timeScale().fitContent(); first = false; }
+    if (first && c.length && el("chart").clientWidth) { chart.timeScale().fitContent(); first = false; }
     const a = s.account || {}, dg = s.dag || {};
     CUR = a.bid || (c.length ? c[c.length - 1].close : null);
     el("last").textContent = f2(CUR);
