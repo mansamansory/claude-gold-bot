@@ -1669,3 +1669,7 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
 - Nieuw: /api/kantoor2 (momentopname), /api/nieuws, /api/botlog. tools/kantoor2_monitor.py (ALLEEN LEZEN, koppelt
   uitsluitend aan C:\MT5-ReadOnly\terminal64.exe en controleert dat; nooit orders) — waakhond start hem elke minuut.
 - Engine/kantoor 1 niet aangeraakt (geen bot-herstart nodig). Tests: +3 (test_kantoor2), 2 indelingstests bijgewerkt.
+- 21-12 10:45: App-aanpassingen (eigenaar): equity-grafiek per kantoor (pag. 1), signalen + trend samen (pag. 2),
+  subtabblad Totaal met open resultaat van beide kantoren bovenaan (pag. 3), instappijlen in de grafiek op pag. 3 ALLEEN
+  voor echt open posities (K1 groen/rood, K2 blauw); overige aantekeningen alleen op pag. 2. Openingstijden nu via
+  servertijd → UTC (ook in de kantoor-2-meekijker; daar stond servertijd eerder als UTC).

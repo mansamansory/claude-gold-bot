@@ -98,8 +98,13 @@ class MT5Source:
     def positions(self):
         with self.lock:
             ps = self.mt5.positions_get(symbol=self.symbol) or []
+        def ts(p):                         # openingstijd (servertijd → NL-tijdas van de grafiek), voor de instappijl
+            try:
+                return nl_ts(server_epoch_to_utc_ny_close(float(p.time)))
+            except Exception:
+                return None
         return [{"ticket": p.ticket, "side": "BUY" if p.type == 0 else "SELL", "volume": p.volume,
-                 "open": p.price_open, "sl": p.sl, "tp": p.tp, "profit": p.profit,
+                 "open": p.price_open, "sl": p.sl, "tp": p.tp, "profit": p.profit, "nl_ts": ts(p),
                  "bot": p.magic == self.magic, "poot": leg_of(getattr(p, "comment", ""), p.magic == self.magic)}
                 for p in ps]
 

@@ -7,9 +7,19 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 OUT = ROOT / "data" / "k2" / "snapshot.json"
 TERMINAL = Path(r"C:\MT5-ReadOnly\terminal64.exe")
 MAGIC_ROBOT = {2028661: "K2_GroteBar"}
+
+
+def utc_of(server_epoch) -> datetime:
+    """MT5-tijden zijn servertijd (FTMO: New York-sluiting = 00:00, GMT+2/+3) → echte UTC."""
+    try:
+        from core.timeutil import server_epoch_to_utc_ny_close
+        return server_epoch_to_utc_ny_close(float(server_epoch))
+    except Exception:
+        return datetime.fromtimestamp(server_epoch, timezone.utc)
 
 
 def snapshot(mt5) -> dict:
@@ -31,14 +41,14 @@ def snapshot(mt5) -> dict:
         snap["posities"] = [{"ticket": p.ticket, "side": "BUY" if p.type == 0 else "SELL", "volume": p.volume,
                              "symbool": p.symbol, "open": p.price_open, "sl": p.sl or None, "tp": p.tp or None,
                              "koers": p.price_current, "winst": p.profit + p.swap, "robot": MAGIC_ROBOT.get(p.magic, "handmatig"),
-                             "tijd_utc": datetime.fromtimestamp(p.time, timezone.utc).isoformat()}
+                             "tijd_utc": utc_of(p.time).isoformat()}
                             for p in (mt5.positions_get() or [])]
         deals = mt5.history_deals_get(now - timedelta(days=3650), now + timedelta(days=1)) or []
         closed = [d for d in deals if d.entry in (1, 3) and d.type in (0, 1)]          # uitgang (OUT / OUT_BY)
         snap["gesloten"] = [{"ticket": d.position_id, "side": "SELL" if d.type == 0 else "BUY", "volume": d.volume,
                              "symbool": d.symbol, "prijs": d.price, "winst": round(d.profit + d.swap + d.commission, 2),
                              "robot": MAGIC_ROBOT.get(d.magic, "handmatig"),
-                             "tijd_utc": datetime.fromtimestamp(d.time, timezone.utc).isoformat()} for d in closed]
+                             "tijd_utc": utc_of(d.time).isoformat()} for d in closed]
         w = [x["winst"] for x in snap["gesloten"]]
         snap["totaal"] = {"n": len(w), "winst": round(sum(w), 2), "n_winst": sum(x > 0 for x in w),
                           "n_verlies": sum(x <= 0 for x in w)}

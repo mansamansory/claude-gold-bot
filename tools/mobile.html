@@ -300,7 +300,28 @@ const series = chart.addCandlestickSeries({ upColor:"#1fa856", downColor:"#e04a4
 const ZOOM_TEKST = 40;
 let allMarkers = [], _zoomWas = null;
 const zoomedIn = () => { const r = chart.timeScale().getVisibleLogicalRange(); return r ? (r.to - r.from) <= ZOOM_TEKST : false; };
+let barTimes = [];
+function snapBar(t) {                      // instaptijd → begin van de candle waarin hij valt
+  if (!t || !barTimes.length) return null;
+  let lo = 0, hi = barTimes.length - 1;
+  if (t < barTimes[0]) return null;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (barTimes[m] <= t) lo = m; else hi = m - 1; }
+  return barTimes[lo];
+}
+function posMarkers() {                    // pagina 3: ALLEEN echt geopende posities (eigenaar 21-12 10:33)
+  const sub = LSg("cgb_sub_posities", "totaal"), out = [];
+  const add = (k, p, t, col) => {
+    const bt = snapBar(t);
+    if (!bt) return;
+    out.push({ time: bt, position: p.side === "BUY" ? "belowBar" : "aboveBar", shape: p.side === "BUY" ? "arrowUp" : "arrowDown",
+               color: col || (p.side === "BUY" ? "#16b34a" : "#e0484a"), text: `${k} ${p.side} ${p.volume}` });
+  };
+  if (sub !== "k2") ((S && S.posities) || []).forEach(p => add("K1", p, p.nl_ts));
+  if (sub !== "k1") ((K2 && K2.posities) || []).forEach(p => add("K2", p, p.nl_ts, "#4c8dff"));
+  return out.sort((a, b) => a.time - b.time);
+}
 function applyMarkers() {
+  if (page === "posities") { series.setMarkers(posMarkers()); return; }
   const show = zoomedIn() && page === "signalen";
   series.setMarkers(page === "signalen" ? allMarkers.map(x => show ? x : ({...x, text: ""})) : []);
 }
@@ -395,7 +416,7 @@ async function load() {
     try { window.Meldingen && Meldingen.update(s); } catch (e) {}
     try { window.Handel && Handel.account(s.account); } catch (e) {}
     const c = (cd && cd.candles) || [];
-    series.setData(c); mergeLast(c);
+    series.setData(c); mergeLast(c); barTimes = c.map(x => x.time);
     if (c.length) allMarkers = (m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text}));
     if (first && c.length) { chart.timeScale().fitContent(); first = false; }
     const a = s.account || {}, dg = s.dag || {};
