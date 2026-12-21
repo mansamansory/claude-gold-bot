@@ -50,6 +50,10 @@ def snapshot(mt5) -> dict:
                              "symbool": d.symbol, "prijs": d.price, "winst": round(d.profit + d.swap + d.commission, 2),
                              "robot": MAGIC_ROBOT.get(d.magic, "handmatig"),
                              "tijd_utc": utc_of(d.time).isoformat()} for d in closed]
+        entries = [d for d in deals if d.entry == 0 and d.type in (0, 1)][-20:]       # instappen = 'signalen' van kantoor 2
+        snap["instappen"] = [{"ticket": d.position_id, "side": "BUY" if d.type == 0 else "SELL", "volume": d.volume,
+                              "prijs": d.price, "robot": MAGIC_ROBOT.get(d.magic, "handmatig"),
+                              "tijd_utc": utc_of(d.time).isoformat()} for d in entries]
         w = [x["winst"] for x in snap["gesloten"]]
         snap["totaal"] = {"n": len(w), "winst": round(sum(w), 2), "n_winst": sum(x > 0 for x in w),
                           "n_verlies": sum(x <= 0 for x in w)}

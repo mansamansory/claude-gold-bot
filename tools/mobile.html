@@ -85,6 +85,8 @@
   .leg { text-align:center; padding:6px 3px; border:1px solid var(--line); border-radius:7px; font-size:12px; }
   .leg small { display:block; font-size:10px; color:var(--mut); }
   .quote { font-size:12px; background:#15171c; border-radius:7px; padding:6px 8px; margin-top:4px; }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .duo .card { margin:6px 0 0; min-width:0; }
+  .duo .card .item { font-size:12px; }
   .log { font-family:ui-monospace,Consolas,monospace; font-size:11px; }
   .log .lv-ERROR, .log .lv-CRITICAL { color:var(--dn); } .log .lv-WARNING { color:#fbb315; }
   .news a { color:var(--txt); text-decoration:none; } .news .item { font-size:13px; }
@@ -160,7 +162,10 @@
 <!-- ============ 2 GRAFIEK + SIGNALEN ============ -->
 <section class="page" id="pg-signalen">
   <div class="sub on" id="s-signalen-sig">
-    <div class="card"><h2>Laatste signalen (kantoor 1)</h2><div id="sigs"><div class="note">Nog geen BUY/SELL-signalen.</div></div></div>
+    <div class="duo">
+      <div class="card"><h2><span class="k1t">●</span> Kantoor 1 · signalen</h2><div id="sigs"><div class="note">Nog geen BUY/SELL-signalen.</div></div></div>
+      <div class="card"><h2><span class="k2t">●</span> Kantoor 2 · instappen robot</h2><div id="k2-sigs"><div class="note">Nog geen instappen.</div></div></div>
+    </div>
     <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
     <div class="card"><h2>Trend (regime)</h2>
       <div class="row"><span>Uur (H1)</span><span id="b-h1">—</span></div><div class="row"><span>Dag (D1)</span><span id="b-d1">—</span></div></div>
@@ -303,6 +308,29 @@ const series = chart.addCandlestickSeries({ upColor:"#1fa856", downColor:"#e04a4
 const ZOOM_TEKST = 40;
 let allMarkers = [], _zoomWas = null;
 const zoomedIn = () => { const r = chart.timeScale().getVisibleLogicalRange(); return r ? (r.to - r.from) <= ZOOM_TEKST : false; };
+// ---- trendlijnen (eigenaar 21-12 10:51): door de laatste twee bevestigde bodems (steun) en toppen (weerstand),
+//      swingpunt = unieke laagste/hoogste in ±3 candles — dezelfde regel als de TL-poot. Alleen op de signalenpagina.
+let tlLines = null;
+function trendLines(c) {
+  if (!tlLines) tlLines = { sup: chart.addLineSeries({ color: "#16b34a", lineWidth: 2, lineStyle: 0, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }),
+                            res: chart.addLineSeries({ color: "#e0484a", lineWidth: 2, lineStyle: 0, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }) };
+  if (page !== "signalen" || c.length < 20) { tlLines.sup.setData([]); tlLines.res.setData([]); return; }
+  const K = 3, n = c.length, lows = [], highs = [];
+  for (let i = K; i < n - K; i++) {
+    let lo = true, hi = true;
+    for (let j = i - K; j <= i + K; j++) { if (j === i) continue; if (c[j].low <= c[i].low) lo = false; if (c[j].high >= c[i].high) hi = false; }
+    if (lo) lows.push(i); if (hi) highs.push(i);
+  }
+  const line = (pts, key, up) => {
+    if (pts.length < 2) return [];
+    const a = pts[pts.length - 2], b = pts[pts.length - 1], va = c[a][key], vb = c[b][key];
+    if (up ? vb <= va : vb >= va) return [];                                    // alleen stijgende bodems / dalende toppen
+    const slope = (vb - va) / (b - a);
+    return [{ time: c[a].time, value: va }, { time: c[b].time, value: vb }, { time: c[n - 1].time, value: vb + slope * (n - 1 - b) }];
+  };
+  tlLines.sup.setData(line(lows, "low", true));
+  tlLines.res.setData(line(highs, "high", false));
+}
 let barTimes = [];
 function snapBar(t) {                      // instaptijd → begin van de candle waarin hij valt
   if (!t || !barTimes.length) return null;
@@ -324,6 +352,7 @@ function posMarkers() {                    // pagina 3: ALLEEN echt geopende pos
   return out.sort((a, b) => a.time - b.time);
 }
 function applyMarkers() {
+  try { trendLines(window.__c || []); } catch (e) {}
   if (page === "posities") { series.setMarkers(posMarkers()); return; }
   const show = zoomedIn() && page === "signalen";
   series.setMarkers(page === "signalen" ? allMarkers.map(x => show ? x : ({...x, text: ""})) : []);
@@ -419,7 +448,7 @@ async function load() {
     try { window.Meldingen && Meldingen.update(s); } catch (e) {}
     try { window.Handel && Handel.account(s.account); } catch (e) {}
     const c = (cd && cd.candles) || [];
-    series.setData(c); mergeLast(c); barTimes = c.map(x => x.time);
+    series.setData(c); mergeLast(c); barTimes = c.map(x => x.time); window.__c = c;
     if (c.length) allMarkers = (m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text}));
     if (first && c.length) { chart.timeScale().fitContent(); first = false; }
     const a = s.account || {}, dg = s.dag || {};
@@ -554,6 +583,10 @@ async function loadK2() {
   el("k2-pos").innerHTML = pos.length ? pos.map(p => `<div class="item"><div class="row"><span><b class="${p.side === "BUY" ? "buy" : "sell"}">${p.side} ${p.volume}</b> @ ${f2(p.open)} · <span class="note">${esc(p.robot)}</span></span>
       <b class="${cls(p.winst)}">${f2(p.winst)}</b></div>${posBar(p.side, p.open, p.sl, p.tp, p.koers)}</div>`).join("")
     : `<div class="note">${d.verbonden ? "Geen open posities." : esc(d.fout || "Nog geen verbinding.")}</div>`;
+  const ins = (d.instappen || []).slice().reverse();
+  el("k2-sigs").innerHTML = ins.length ? ins.slice(0, 10).map(x => `<div class="item"><div class="row"><b class="${x.side === "BUY" ? "buy" : "sell"}">${x.side} ${f2(x.prijs)}</b><span class="note">${esc((x.tijd || "").slice(0, 16))}</span></div>
+      <div class="note">${esc(x.robot)} · ${esc(x.volume)} lot</div></div>`).join("")
+    : `<div class="note">${d.verbonden ? "Nog geen instappen. K2_GroteBar koopt alleen na een grote stijgende H4-candle (±15× per jaar)." : esc(d.fout || "Nog geen verbinding.")}</div>`;
   el("k2-acc").innerHTML = d.verbonden ? `<div class="row"><span>Account</span><span>${esc(a.login)} · ${esc(a.server)}</span></div>
       <div class="row"><span>Equity · saldo</span><span>${f2(a.equity)} · ${f2(a.saldo)} ${esc(a.valuta)}</span></div>
       <div class="row"><span>Soort</span><span>${a.demo ? "DEMO" : '<b class="neg">LIVE</b>'}</span></div>

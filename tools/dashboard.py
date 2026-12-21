@@ -718,7 +718,7 @@ def api_kantoor2(root: Path) -> dict:
     except (OSError, ValueError) as e:
         return {"verbonden": False, "fout": f"momentopname onleesbaar: {e}"}
     d["leeftijd_s"] = int(datetime.now(timezone.utc).timestamp() - f.stat().st_mtime)
-    for x in d.get("gesloten", []) + d.get("posities", []):
+    for x in d.get("gesloten", []) + d.get("posities", []) + d.get("instappen", []):
         try:
             x["tijd"] = fmt_nl(parse_utc(x["tijd_utc"]))[:16]
             x["nl_ts"] = nl_ts(parse_utc(x["tijd_utc"]))
