@@ -67,7 +67,7 @@ def run(b, slm, tpm, max_bars, rnd=None):
 
 
 def per(rows, a, b):
-    return [x for x in rows if a <= x[0] < b]
+    return [x for x in rows if pd.Timestamp(a) <= x[0] < pd.Timestamp(z if False else b)]
 
 
 def stats(rows):
