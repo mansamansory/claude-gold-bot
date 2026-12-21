@@ -93,7 +93,7 @@
   button.plain { border:1px solid #555; background:transparent; color:inherit; border-radius:7px; padding:3px 9px; font-size:12px; }
   /* pc (breed scherm) op Posities: open posities als kolom naast de grafiek (eigenaar 21-12 11:09) */
   @media (min-width: 1200px) {
-    body.pg-posities .wrap, body.pg-signalen .wrap { max-width:1760px; display:grid; grid-template-columns:minmax(0,1.65fr) minmax(380px,1fr); column-gap:12px; }
+    body.pg-posities .wrap, body.pg-signalen .wrap { max-width:1760px; display:grid; grid-template-columns:minmax(0,1fr) minmax(380px,1fr); column-gap:14px; }
     body.pg-posities .top, body.pg-posities .subs, body.pg-signalen .top, body.pg-signalen .subs { grid-column:1 / -1; }
     body.pg-posities #chartbox, body.pg-signalen #chartbox { grid-column:1; grid-row:3; }
     body.pg-posities #pg-posities, body.pg-signalen #pg-signalen { grid-column:2; grid-row:3; max-height:calc(100vh - 150px); overflow-y:auto; }
