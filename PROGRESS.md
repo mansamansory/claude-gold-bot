@@ -1639,3 +1639,12 @@ Tests 223 OK.
   → weektest telt als gehaald. Geplande weektest-controle 21-12 10:17 blijft staan (uitschakelen geweigerd door toestemmingscontrole); die controle moet dit besluit respecteren en F7 NIET terugzetten.
 - F7 resterend: zomertijdwissel live (controle 15-03-2027, al GETEST in simulatie).
 Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
+
+## 21-12 KANTOOR 2 gestart (opdracht eigenaar 09:16): verkregen strategieën, handel via FTMO — kantoor 1 NIET aangeraakt
+- Zip 'Goud_GroteBar_MT5' gescand: .mq5 (StrategyQuant X) zonder DLL/internet; .ex5 versleuteld → niet gebruikt.
+  Origineel vereist SqATR/SqLowest-indicatoren (niet meegeleverd) → schone nabouw kantoor2/mql5/K2_GroteBar.mq5
+  (alleen ingebouwde functies, demo-slot, magic 2028661). Broncode wijkt af van LEESMIJ (2,3/1,6 ATR + 12-candle-limiet).
+- Ronde 39 (eigen goudhistorie 2003–2026): n 398, t 3,64, PF 1,51; PF t/m 2020 1,57 / vanaf 2021 1,36 (haalt regel
+  eigenaar), test 2020–24 zwak (PF 1,07) → ONBEWEZEN, KANDIDAAT voor FTMO-demo.
+- Kantoor 1 is vastgepind op de Pepperstone-terminal (terminal_path + controle) → een tweede (FTMO-)terminal raakt het niet.
+- Wacht op eigenaar: FTMO gratis demo/proefaccount aanmaken (geen betaalde challenge zonder akkoord), FTMO-MT5 installeren.

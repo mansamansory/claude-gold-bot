@@ -1,0 +1,64 @@
+GOUD-ROBOT "GROTE BAR OMHOOG" VOOR MT5 (XAUUSD, H4) -- ALLEEN VOOR EEN DEMO-ACCOUNT
+=================================================================================
+
+Inhoud
+------
+  Goud_GroteBar_2028661.ex5   klaar om te draaien (gecompileerd met MT5 van FTMO)
+  Goud_GroteBar_2028661.mq5   de broncode (gemaakt met StrategyQuant X)
+
+Wat doet hij?
+-------------
+Alleen KOPEN (long) op goud, grafiek H4.
+- Instap: na een grote stijgende H4-kaars (body groter dan ca. 1,75 x de gemiddelde
+  beweging, ATR20).
+- Stop-loss ca. 2,2 ATR, winstdoel ca. 1,5 ATR, beide meteen bij de broker.
+- Eerder uit als de koers sluit onder het laagste punt van de laatste 30-40 kaarsen.
+
+Installeren (5 minuten)
+-----------------------
+1. Open MetaTrader 5 en log in op de FTMO-DEMO.
+2. Menu Bestand -> Open gegevensmap -> MQL5\Experts. Kopieer het .ex5-bestand daarheen.
+3. In MT5: rechtsklik op "Expert Advisors" in de Navigator -> Vernieuwen.
+4. Open een grafiek XAUUSD, tijdframe H4.
+5. Sleep de robot op de grafiek, vink "Algo trading toestaan" aan.
+6. Zet de knop "Algo Trading" bovenaan aan (groen). Rechtsboven op de grafiek hoort
+   een blauw hoedje te staan.
+
+Belangrijk
+----------
+- Tijdframe MOET H4 zijn. De robot kijkt daarnaast zelf naar de daggrafiek van goud.
+- Heet goud bij de broker anders dan "XAUUSD" (bv. "XAUUSD.r" of "GOLD")? Zet dan bij de
+  invoer "Subchart1Symbol" dezelfde naam als de grafiek.
+- Lotgrootte: invoer "mmLots", standaard 0,01 lot (= 1 ons goud), voor een account van
+  10.000 met ca. 1% risico. De stop ligt nu ca. $85 per ons onder de instap, dus 0,01 lot
+  riskeert ca. $85. Vaste lot: het risico beweegt mee met de beweeglijkheid van goud.
+- Magic-nummer 2028661; hij raakt geen andere robots of handmatige posities.
+- MT5 moet aan blijven staan (pc of VPS), anders handelt de robot niet.
+
+Testcijfers op de FTMO-tester (echte FTMO-koersen)
+--------------------------------------------------
+R = het bedrag dat de stop riskeert (bij 0,01 lot nu ca. $85).
+                         2018 t/m nu     2021 t/m nu
+  Winnende trades        63%             60%
+  Gemiddelde winst       +0,59 R         +0,61 R    (ca. +$50 bij 0,01 lot)
+  Gemiddeld verlies      -0,88 R         -0,87 R    (ca. -$75)
+  Gemiddeld per trade    +0,05 R         +0,02 R    (ca. +$2)
+  Aantal trades          134             92         (ca. 15 per jaar)
+  Langste verliesreeks   5               5
+
+  Per jaar in R: 2018 +2,4 | 2019 +0,3 | 2020 +2,6 | 2021 -2,7 | 2022 -2,9 | 2023 -1,5 |
+                 2024 +3,3 | 2025 +2,7 | 2026 +2,9
+  Let op: in dollars met vaste lot ziet het er beter uit (PF ca. 1,5), omdat goud van
+  $1.800 naar $4.400 steeg en de latere trades dus groter in geld waren. In R is het
+  voordeel klein, en 2021-2023 waren drie verliesjaren achter elkaar.
+
+Waarom alleen demo?
+-------------------
+Hij haalde bijna alle stappen van onze strenge zeef, maar niet allemaal:
+- het voordeel boven willekeurig kopen op goud is klein en statistisch niet hard
+  (goud steeg sterk in deze jaren; elke koper verdiende);
+- in onze eigen versie met een extra tijdslimiet viel hij bij FTMO terug naar PF 1,0-1,1.
+Daarom: eerst een paar maanden op demo laten draaien en de uitkomst vergelijken met de
+cijfers hierboven.
+
+Geen beleggingsadvies. Resultaten uit het verleden geven geen zekerheid over de toekomst.

@@ -180,3 +180,6 @@ Yuan ≈ dollar (correlatie 0,99; dollar iets beter). Koper/nikkel/zilver: dagel
 
 ### Ronde 38 — snelle '€5-scalper' op verzoek eigenaar (20-12-2026) — AFGEVALLEN
 M5-momentum, terugkeer en trend-terugval; doel 0,5–1×ATR(M5), stop 3×, max 60 min (38) of winst vastzetten en trailen, max 240 min (38b). Alle 9 varianten na kosten PF 0,68–1,03; ±75% winnende trades maar 1 winst ≈ 3,5 verlies. Bruto hooguit PF 1,08 → spread eet de winst op.
+
+### Ronde 39 — kantoor 2: externe EA 'Goud_GroteBar' (StrategyQuant X) nagebouwd (21-12-2026) — KANDIDAAT (demo kantoor 2)
+H4 long na grote stijgende bar (body > 1,75×ATR20), stop 2,3×ATR14, doel 1,6×ATR14, uit onder laagste low 30 of na 12 candles. 2003–2026: n 398, t 3,64, PF 1,51; PF t/m 2020 1,57, vanaf 2021 1,36; test 2020–24 zwak (PF 1,07). Boven willekeurig kopen. Route A/B niet gehaald.

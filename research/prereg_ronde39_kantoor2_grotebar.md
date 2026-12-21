@@ -15,3 +15,13 @@ ATR = gemiddelde true range (SMA). Kosten: 0,32/3650 relatief + swap long −0,7
 Ontwikkeling 2003–14, validatie 2015–19, test 2020–24; kluis 2025-01 t/m 2026-10 (alleen info). Per periode n, gem %,
 gem R, PF, t. Regel eigenaar: PF ≥ 1,30 t/m 2020 én vanaf 2021. Vergelijking: willekeurige koop op dezelfde dagen
 van de week met dezelfde stop/doel/uitstap ('elke koper verdiende' — de LEESMIJ waarschuwt hier zelf voor).
+
+## Uitslag (21-12-2026 09:55) — beste externe kandidaat tot nu toe; ONBEWEZEN (route B faalt op test)
+Variant S (broncode), na kosten+swap: 2003–14 n 195, +0,23%/trade, t 2,86, PF 1,61 · 2015–19 n 90, t 1,79, PF 1,51 ·
+2020–24 n 93, t 0,30, PF 1,07 · kluis 2025–26 n 20, PF 3,0. Alles n 398, +0,19%, t 3,64, PF 1,51.
+PF t/m 2020 1,57, vanaf 2021 1,36 → haalt de PF-1,30-regel van de eigenaar. Willekeurig kopen met dezelfde uitstap:
+−0,016% ± 0,06 → de grote-bar-instap voegt echt iets toe boven 'elke koper verdiende'.
+Variant L (leesmij): vergelijkbaar (t 3,42, PF 1,47; validatie zwakker t 0,96).
+Route A (t 3,87) en route B (test t ≥ 1,65) niet gehaald: 2021–23 drie verliesjaren (−3,9 / −0,7 / −2,4 R), zelfde als de
+maker meldt. 2003–2017 lag waarschijnlijk buiten de data van de maker (FTMO-tester vanaf 2018) en is daar positief.
+Oordeel: KANDIDAAT voor demo in kantoor 2 (eigenaar wil dat); niet voor echt geld.
