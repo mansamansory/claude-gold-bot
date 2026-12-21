@@ -245,6 +245,7 @@ class DashboardKeeper:
     def bring_up(self) -> bool:
         if self.L.dashboard_running():
             return True
+        self.replaced = True                 # wachtpagina staat er nu: daarna de echte pagina opnieuw laden (fout 21-12)
         self.window.load_html(_page("Dashboard wordt gestart…"))
         self.L.start_dashboard(False)
         for _ in range(self.wait_s * 2):
@@ -257,9 +258,9 @@ class DashboardKeeper:
         shown = False
         while not stop.is_set():
             if self.bring_up():
-                if not shown:
+                if not shown or getattr(self, "replaced", False):
                     self.window.load_url(self.url)
-                    shown = True
+                    shown, self.replaced = True, False
                 self.retry.wait(10)
                 self.retry.clear()
                 continue

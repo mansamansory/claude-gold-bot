@@ -145,6 +145,29 @@ class KeeperTest(unittest.TestCase):
         self.assertIn("gestart", w.pages[0][1])          # eerst laadscherm, geen Edge-foutpagina
         self.assertEqual(w.pages[-1], ("url", "http://127.0.0.1:8765/?app=1"))
 
+    def test_reloads_page_after_dashboard_restart(self):
+        """Fout 21-12: dashboard viel weg na een uitrol → wachtpagina, en de app laadde daarna de echte pagina niet meer."""
+        state = {"up": True, "rounds": 0}
+        k, w, calls = self.make(up_after=0)
+        k.L.dashboard_running = staticmethod(lambda: state["up"])
+        stop = threading.Event()
+
+        def wait(t):
+            state["rounds"] += 1
+            if state["rounds"] == 1:             # na de eerste ronde valt het dashboard weg …
+                state["up"] = False
+                k.L.dashboard_running = staticmethod(lambda: state.__setitem__("up", True) or False)
+            elif state["rounds"] >= 2:
+                k.L.dashboard_running = staticmethod(lambda: True)
+            if state["rounds"] >= 3:
+                stop.set()
+        k.retry.wait = wait
+        k.run(stop)
+        kinds = [x[0] for x in w.pages]
+        self.assertEqual(kinds[0], "url")
+        self.assertIn("html", kinds)                                   # wachtpagina getoond
+        self.assertEqual(w.pages[-1], ("url", "http://127.0.0.1:8765/?app=1"))   # en daarna weer de echte pagina
+
     def test_failure_shows_reason_and_retry_button(self):
         k, w, calls = self.make(up_after=None)
         stop = threading.Event()
