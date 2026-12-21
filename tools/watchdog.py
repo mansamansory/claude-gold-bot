@@ -361,6 +361,31 @@ def kantoor2_snapshot() -> str:
     return "gestart"
 
 
+def ensure_k2_bewaker() -> str:
+    """KANTOOR 2-tak van de engine (eigenaar 21-12 11:41): houdt tools/kantoor2_bewaker.py draaiende (bewaken, geen
+    eigen trades). Start als de hartslag ouder is dan 90 s; het lockbestand voorkomt een tweede exemplaar."""
+    term = Path(r"C:\MT5-ReadOnly\terminal64.exe")
+    hb = ROOT / "data" / "k2" / "bewaker_alive"
+    if sys.platform != "win32" or not term.exists():
+        return ""
+    try:
+        if not json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8")).get("kantoor2", {}).get("enabled", True):
+            return ""
+    except Exception:
+        return ""
+    if hb.exists() and time.time() - hb.stat().st_mtime < 90:
+        return "ok"
+    py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
+               if p.exists()), None)
+    if not py:
+        return ""
+    subprocess.Popen([str(py), str(ROOT / "tools" / "kantoor2_bewaker.py")], cwd=str(ROOT),
+                     creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("K2-tak (kantoor2_bewaker) was uit → gestart")
+    return "gestart"
+
+
 def export_histdata() -> str:
     """Eenmalig (bestand data/EXPORT_HISTDATA, eigenaar 16-12-2026 'vind andere wegen'): EURUSD-minuutdata 2003-2024
     via HistData.com (tweede gratis bron; Dukascopy ging te traag). Achtergrond; resultaat data/HISTDATA_KLAAR."""
@@ -558,7 +583,8 @@ def main() -> int:
         export_dollar()
         export_histdata()
         export_cobalt()
-        kantoor2_snapshot()
+        ensure_k2_bewaker()
+        kantoor2_snapshot()   # reserve: alleen als de K2-tak geen verse momentopname schrijft
         opruimen()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}

@@ -1693,3 +1693,10 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   (apart proces, alleen FTMO-terminal + demo-check, lot ≤ 0,10, SL verplicht, magic 0; sluit alleen handmatige K2-posities,
   nooit de robot K2_GroteBar). Paneel op pc even breed als de positiekolom. Tests: tests/test_kantoor2_handel.py. Status: GETEST
   (nog niet GEVERIFIEERD op de FTMO-terminal).
+- 21-12-2026 11:55 — KANTOOR 2 als eigen tak van de engine (eigenaar 11:41, keuze "EA blijft, engine bewaakt").
+  core/kantoor2.py (logica) + tools/kantoor2_bewaker.py (eigen proces, alleen FTMO-terminal, elke 10 s; waakhond
+  ensure_k2_bewaker). Opent NOOIT trades. Bewaakt: Telegram bij openen/sluiten (USD + R), bewijs per trade
+  (data/k2/k2.sqlite), dag-/totaalverlies (waarschuwing 3%, stop 4% dag / 8% totaal; FTMO 5%/10%; posities sluiten
+  standaard UIT), schaduw (engine rekent de GroteBar-regel mee en telt gelijkloop met de EA). Telegram /k2, /k2_reset.
+  Dashboard ongewijzigd (snapshot nu elke 10 s). Overname EA door engine (eigenaar 11:45) pas na bewijs:
+  PF ≥ 1,30 t/m 2020 én vanaf 2021 + genoeg demo-trades + schaduw = EA. Status: GETEST (nog niet GEVERIFIEERD op de pc).

@@ -2034,6 +2034,17 @@ class Engine:
                     + ("Wachtende koopstops:\n" + "\n".join(f"• koop boven {x['koopstop']} · stop {x['stop']} · geldig tot "
                                                            f"{fmt_nl(parse_iso(x['geldig_tot']))[:16]}" for x in w)
                        if w else "Geen wachtende koopstop."))
+        if cmd == "/k2":                     # kantoor 2-tak (eigen proces tools/kantoor2_bewaker.py), alleen lezen hier
+            from core import kantoor2 as _k2
+            try:
+                st = json.loads((self.stop_file.parent / "k2" / "status.json").read_text(encoding="utf-8"))
+            except Exception:
+                st = None
+            return _k2.status_tekst(st, now)
+        if cmd == "/k2_reset":
+            (self.stop_file.parent / "k2").mkdir(parents=True, exist_ok=True)
+            (self.stop_file.parent / "k2" / "RESET_STOP").write_text(iso(now), encoding="utf-8")
+            return "K2: verzoek om de veiligheidsstop op te heffen is doorgegeven aan de K2-tak (bevestiging volgt)."
         if cmd == "/dag":
             return self.dag.status_text(now) if self.dag else "Daghandel (DAG) staat uit (daghandel.enabled)."
         if cmd == "/dag_vrijgeven":

@@ -1,4 +1,14 @@
 {
+  "kantoor2": {
+    "_uitleg": "Eigenaar 21-12-2026 11:41 (keuze 'EA blijft, engine bewaakt'): eigen tak van de engine voor kantoor 2 (FTMO-demo, robot K2_GroteBar). Opent NOOIT trades. Bewaakt: Telegram bij openen/sluiten, bewijs per trade in R (data/k2/k2.sqlite), dag-/totaalverlies (FTMO: 5%/10%; hier strenger), schaduw = engine rekent de EA-regel mee. Overname door de engine pas als ingeleerd en bewezen (eigenaar 11:45). Grenzen alleen strenger maken zonder akkoord eigenaar.",
+    "enabled": true,
+    "startsaldo": 10000.0,
+    "dag_waarschuw_pct": 3.0,
+    "dag_stop_pct": 4.0,
+    "max_verlies_pct": 8.0,
+    "sluit_posities_bij_stop": false,
+    "interval_s": 10
+  },
   "project": "CLAUDE GOLD BOT V1.0",
   "mode": "AUTO_DEMO",
   "broker": {

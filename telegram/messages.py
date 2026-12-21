@@ -131,6 +131,8 @@ INFORMATIE
 /health — gezondheid van bot, data, back-ups, schijf en waakhond
 /btc — BTC-EUR analyse (informatief, alleen lezen)
 /testknop — testbericht met knoppen (plaatst geen order)
+/k2 — kantoor 2 (FTMO-demo): status, bewaking, bewijs GroteBar, schaduw
+/k2_reset — K2-veiligheidsstop (totaalverlies) opheffen
 /trade <reden> (of /dagboek <reden>) — noteer waarom je een handmatige trade zet; wordt aan die trade gekoppeld
 /handmatig — analyse van jouw handmatige trades (per sessie, richting, trend)
 /ai — AI-trader (Claude): status en laatste beslissingen; /ai aan|uit
