@@ -520,7 +520,7 @@ async function loadK2() {
   el("k2-acc").innerHTML = d.verbonden ? `<div class="row"><span>Account</span><span>${esc(a.login)} · ${esc(a.server)}</span></div>
       <div class="row"><span>Equity · saldo</span><span>${f2(a.equity)} · ${f2(a.saldo)} ${esc(a.valuta)}</span></div>
       <div class="row"><span>Soort</span><span>${a.demo ? "DEMO" : '<b class="neg">LIVE</b>'}</span></div>
-      <div class="row"><span>Algo trading</span><span>${a.algo_toegestaan ? '<span class="pill ok">aan</span>' : '<span class="pill bad">uit</span>'}</span></div>
+      <div class="row"><span>Meekijker kan handelen</span><span><span class="pill ok">nee (alleen lezen)</span></span></div>
       <div class="note">Bijgewerkt ${d.leeftijd_s ?? "?"} s geleden.</div>`
     : `<div class="note">${esc(d.fout || "Nog geen verbinding met de FTMO-terminal.")}</div>`;
   samen(); drawLines();
