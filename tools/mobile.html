@@ -195,7 +195,7 @@
       <div class="tile k3"><small>K3 Live · equity (alleen lezen)</small><b id="t-k3-eq">—</b><i id="t-k3-i">—</i></div>
       <div class="tile k3"><small>K3 Live · vandaag gesloten</small><b id="t-k3-vd">—</b><i id="t-k3-tot">—</i></div>
     </div>
-    <div class="card"><h2>Equity beide kantoren · <span class="k1t">● kantoor 1</span> · <span class="k2t">● kantoor 2</span></h2>
+    <div class="card"><h2>Equity kantoren · <span class="k1t">● kantoor 1</span> · <span class="k2t">● kantoor 2</span> · <span class="k3t">● K3 Live (EUR, linker schaal)</span></h2>
       <div id="eq0" style="height:150px"></div><div class="note" id="eq0n">Laden…</div></div>
     <div class="card"><h2>Samen (gesloten trades)</h2>
       <div class="row"><span>Totaal beide kantoren</span><b id="t-samen">—</b></div>
@@ -855,6 +855,7 @@ async function loadK3() {
   el("t-k3-vd").innerHTML = t.vandaag_gesloten !== undefined ? `<span class="${cls(t.vandaag_gesloten)}">${sgn(t.vandaag_gesloten)}</span>` : "—";
   el("t-k3-tot").textContent = t.n !== undefined ? `totaal ${sgn(t.winst)} · ${t.n} trades` : "—";
   if (page === "k3") drawLines();
+  if (page === "overzicht" && LSg("cgb_sub_overzicht", "totaal") === "totaal") eqDraw();
 }
 function renderK3(d, P, EQID, zicht) {
   const el = id => document.getElementById(id.replace(/^k3-/, P + "-").replace(/^eq3n$/, EQID + "n"));
@@ -881,6 +882,7 @@ function renderK3(d, P, EQID, zicht) {
     const data = (d.saldo_punten || []).filter(x => x.nl_ts).map(x => { const t = Math.max(x.nl_ts, last + 1); last = t; return { time: t, value: x.saldo }; });
     const now = Math.max(Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60, last + 1);
     data.push({ time: now, value: Math.round(a.equity * 100) / 100 });
+    window.K3EQ = data;
     if (zicht) { const k = eqChart(EQID, ["#ff5d73"]); if (k) { k.ser[0].setData(data); k.c.timeScale().fitContent(); } }
     el("eq3n").innerHTML = `Nu ${f2(a.equity)} ${esc(a.valuta)} · saldo ${f2(a.saldo)} · open ${sgn(a.zwevend)}`;
   } else el("eq3n").textContent = d.fout || "Nog geen verbinding met de Fusion-terminal.";
@@ -934,10 +936,16 @@ function eqDraw() {
   if (k0) {
     if (r1) k0.ser[0].setData(r1.data);
     if (r2) k0.ser[1].setData(r2.data);
+    if (window.K3EQ && window.K3EQ.length) {               // K3 Live (EUR) op een eigen linker schaal
+      if (!k0.k3) { k0.c.applyOptions({ leftPriceScale: { visible: true, borderColor: "#2a313b" } });
+        k0.k3 = k0.c.addLineSeries({ color: "#ff5d73", lineWidth: 2, priceScaleId: "left", priceFormat: { type: "price", precision: 0, minMove: 1 } }); }
+      k0.k3.setData(window.K3EQ);
+    }
     k0.c.timeScale().fitContent();
   }
   el("eq0n").innerHTML = [r1 ? `<span class="k1t">K1</span> ${eqTekst(a.equity ?? a.balance, a.currency, r1.start)}` : "",
-    r2 ? `<span class="k2t">K2</span> ${eqTekst(b.equity ?? b.saldo, b.valuta, r2.start)}` : ""].filter(Boolean).join("<br>") || "Laden…";
+    r2 ? `<span class="k2t">K2</span> ${eqTekst(b.equity ?? b.saldo, b.valuta, r2.start)}` : "",
+    K3 && K3.account && K3.account.equity !== undefined ? `<span class="k3t">K3 Live</span> Nu ${f2(K3.account.equity)} ${esc(K3.account.valuta)} · saldo ${f2(K3.account.saldo)} · open <b class="${cls(K3.account.zwevend)}">${sgn(K3.account.zwevend)}</b> (alleen lezen)` : ""].filter(Boolean).join("<br>") || "Laden…";
 }
 
 function countdown() {
