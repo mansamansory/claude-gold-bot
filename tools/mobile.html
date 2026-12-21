@@ -391,7 +391,8 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => showPage(
 const chart = LightweightCharts.createChart(el("chart"), {
   layout: { background: { color: "#12151a" }, textColor: "#9aa3ad", fontSize: 11 },
   grid: { vertLines: { color: "rgba(120,130,145,.10)" }, horzLines: { color: "rgba(120,130,145,.14)" } },
-  timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#2a2e36", rightOffset: 3 },
+  timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#2a2e36", rightOffset: 3,
+               rightBarStaysOnScroll: true, shiftVisibleRangeOnNewBar: true },   // laatste candle = anker (eigenaar 21-12 12:47)
   rightPriceScale: { borderColor: "#2a2e36" },
   handleScale: { pinch: true, mouseWheel: true }, handleScroll: { horzTouchDrag: true, vertTouchDrag: false },
   crosshair: { mode: 0 },
@@ -502,19 +503,23 @@ function plaatsHandel() {
   } else { hb.style.left = ""; hb.style.width = ""; hb.style.right = ""; }
 }
 window.addEventListener("resize", plaatsHandel);
-// ---- zoom bewaren: pagina wisselen (of app herladen) verandert de zoom van de grafiek niet
-let zoomRange = (() => { try { return JSON.parse(localStorage.getItem("cgb_zoom") || "null"); } catch (e) { return null; } })(), _zetten = false;
+// ---- zoom bewaren + ankeren (eigenaar 21-12 11:25 en 12:47): de laatste candle is altijd het ankerpunt rechts;
+//      bij een nieuwe candle schuift de grafiek er meteen naartoe. Alleen de zoom (breedte per candle) wordt onthouden,
+//      per timeframe, ook na wisselen van pagina of herladen. Zelf in- en uitzoomen blijft gewoon mogelijk.
+let zoomBs = (() => { try { return JSON.parse(localStorage.getItem("cgb_zoom_bs") || "{}"); } catch (e) { return {}; } })(), _zetten = false;
+function anker() { try { chart.timeScale().scrollToRealTime(); } catch (e) {} }
 function zetZoom() {
   if (!el("chart").clientWidth) return;
   _zetten = true;
-  if (zoomRange && zoomRange.tf === tf) chart.timeScale().setVisibleLogicalRange({ from: zoomRange.from, to: zoomRange.to });
+  if (zoomBs[tf]) chart.timeScale().applyOptions({ barSpacing: zoomBs[tf] });
   else chart.timeScale().fitContent();
-  setTimeout(() => _zetten = false, 60);
+  anker();
+  setTimeout(() => _zetten = false, 80);
 }
 chart.timeScale().subscribeVisibleLogicalRangeChange(r => {
   if (!r || _zetten || !el("chart").clientWidth) return;   // verborgen grafiek of eigen herstel: niet opslaan
-  zoomRange = { tf, from: r.from, to: r.to };
-  try { localStorage.setItem("cgb_zoom", JSON.stringify(zoomRange)); } catch (e) {}
+  const bs = chart.timeScale().options().barSpacing;
+  if (bs && bs !== zoomBs[tf]) { zoomBs[tf] = bs; try { localStorage.setItem("cgb_zoom_bs", JSON.stringify(zoomBs)); } catch (e) {} }
 });
 chart.timeScale().subscribeVisibleLogicalRangeChange(() => { const z = zoomedIn(); if (z !== _zoomWas) { _zoomWas = z; applyMarkers(); } });
 new ResizeObserver(() => { if (el("chart").clientWidth) chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight }); }).observe(el("chart"));
@@ -524,7 +529,7 @@ chart.subscribeCrosshairMove(p => {
 });
 function tfButtons() {
   el("tfs").innerHTML = TFS.map(t => `<button class="${t === tf ? "on" : ""}" data-tf="${t}">${t}</button>`).join("");
-  el("tfs").querySelectorAll("button").forEach(b => b.onclick = () => { tf = b.dataset.tf; LSs("cgb_m_tf", tf); first = true; lastBar = null; tfButtons(); load(); });
+  el("tfs").querySelectorAll("button").forEach(b => b.onclick = () => { tf = b.dataset.tf; LSs("cgb_m_tf", tf); first = true; window.__lastT = 0; lastBar = null; tfButtons(); load(); });
 }
 function toast(t) { el("toast").textContent = t; el("toast").style.display = "block"; setTimeout(() => el("toast").style.display = "none", 8000);
   try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
@@ -550,6 +555,7 @@ function onTick(k) {
   if (k.t >= lastBar.time + st) {
     const bt = lastBar.time + Math.floor((k.t - lastBar.time) / st) * st;
     lastBar = {time: bt, open: k.bid, high: k.bid, low: k.bid, close: k.bid};
+    setTimeout(anker, 0);                                   // nieuwe candle → meteen daarop ankeren
   } else { lastBar.high = Math.max(lastBar.high, k.bid); lastBar.low = Math.min(lastBar.low, k.bid); lastBar.close = k.bid; }
   series.update({...lastBar});
   if (page === "signalen") try { tlTeken(lastBar.time); } catch (e) {}   // trendlijn loopt mee met elke tik
@@ -614,6 +620,9 @@ async function load() {
     try { window.Handel && Handel.account(s.account); } catch (e) {}
     const c = (cd && cd.candles) || [];
     series.setData(c); mergeLast(c); barTimes = c.map(x => x.time); window.__c = c;
+    const lt = c.length ? c[c.length - 1].time : 0;
+    if (window.__lastT && lt > window.__lastT) anker();     // nieuwe candle via verversing → ankeren
+    window.__lastT = lt;
     if (c.length) allMarkers = (m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text}));
     if (first && c.length && el("chart").clientWidth) { zetZoom(); first = false; }
     const a = s.account || {}, dg = s.dag || {};
