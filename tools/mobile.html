@@ -319,7 +319,7 @@ function showPage(p) {
   showSub(SUBS[p].some(([k]) => k === cur) ? cur : SUBS[p][0][0]);
   if (CHART_PAGES.includes(p)) setTimeout(() => {          // grafiek was verborgen: maat + beeld opnieuw (anders samengeperst)
     chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight });
-    chart.timeScale().fitContent(); chart.timeScale().scrollToRealTime();
+    zetZoom();                                              // zoom/positie blijft gelijk bij wisselen (eigenaar 21-12 11:25)
   }, 40);
 }
 function showSub(s) {
@@ -426,6 +426,20 @@ function applyMarkers() {
   const show = zoomedIn() && page === "signalen";
   series.setMarkers(page === "signalen" ? allMarkers.map(x => show ? x : ({...x, text: ""})) : []);
 }
+// ---- zoom bewaren: pagina wisselen (of app herladen) verandert de zoom van de grafiek niet
+let zoomRange = (() => { try { return JSON.parse(localStorage.getItem("cgb_zoom") || "null"); } catch (e) { return null; } })(), _zetten = false;
+function zetZoom() {
+  if (!el("chart").clientWidth) return;
+  _zetten = true;
+  if (zoomRange && zoomRange.tf === tf) chart.timeScale().setVisibleLogicalRange({ from: zoomRange.from, to: zoomRange.to });
+  else chart.timeScale().fitContent();
+  setTimeout(() => _zetten = false, 60);
+}
+chart.timeScale().subscribeVisibleLogicalRangeChange(r => {
+  if (!r || _zetten || !el("chart").clientWidth) return;   // verborgen grafiek of eigen herstel: niet opslaan
+  zoomRange = { tf, from: r.from, to: r.to };
+  try { localStorage.setItem("cgb_zoom", JSON.stringify(zoomRange)); } catch (e) {}
+});
 chart.timeScale().subscribeVisibleLogicalRangeChange(() => { const z = zoomedIn(); if (z !== _zoomWas) { _zoomWas = z; applyMarkers(); } });
 new ResizeObserver(() => { if (el("chart").clientWidth) chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight }); }).observe(el("chart"));
 chart.subscribeCrosshairMove(p => {
@@ -520,7 +534,7 @@ async function load() {
     const c = (cd && cd.candles) || [];
     series.setData(c); mergeLast(c); barTimes = c.map(x => x.time); window.__c = c;
     if (c.length) allMarkers = (m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text}));
-    if (first && c.length && el("chart").clientWidth) { chart.timeScale().fitContent(); first = false; }
+    if (first && c.length && el("chart").clientWidth) { zetZoom(); first = false; }
     const a = s.account || {}, dg = s.dag || {};
     CUR = a.bid || (c.length ? c[c.length - 1].close : null);
     el("last").textContent = f2(CUR);

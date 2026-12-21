@@ -1688,3 +1688,4 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   koop/verkoop-paneel op Posities als eigen vak rechtsonder; op Signalen géén handelsknoppen meer (alleen Posities).
   Trendlijn: eindpunt loopt met elke tik mee; ankers (2 swingpunten) worden elk kwartier herberekend bij drukke markt
   (candlebereik laatste uur > 1,2× gemiddelde 24 u) en elk uur bij rustige markt. Alleen weergave, geen handelsregel. Status: GETEST.
+- 21-12-2026 11:30 — App: zoom/positie van de grafiek blijft bewaard bij wisselen van pagina (en na herladen, per timeframe). Status: GETEST.
