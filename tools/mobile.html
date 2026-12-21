@@ -128,6 +128,10 @@
       <div class="tile k1"><small>Kantoor 1 · 30 dagen</small><b id="t-k1-30">—</b><i id="t-k1-vd">—</i></div>
       <div class="tile k2"><small>Kantoor 2 · open nu</small><b id="t-k2-open">—</b><i id="t-k2-eq">—</i></div>
     </div>
+    <div class="card"><h2><span class="k1t">●</span> Equity kantoor 1 (Pepperstone)</h2><div id="eq1" style="height:130px"></div>
+      <div class="note" id="eq1n">Laden…</div></div>
+    <div class="card"><h2><span class="k2t">●</span> Equity kantoor 2 (FTMO)</h2><div id="eq2" style="height:130px"></div>
+      <div class="note" id="eq2n">Laden…</div></div>
     <div class="card"><h2>Samen (gesloten trades)</h2>
       <div class="row"><span>Totaal beide kantoren</span><b id="t-samen">—</b></div>
       <div class="note">Kantoor 1 = eigen onderzoek (Pepperstone demo) · Kantoor 2 = verkregen strategieën (FTMO demo).</div></div>
@@ -270,6 +274,7 @@ function showSub(s) {
   el("subs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
   document.querySelectorAll(`#pg-${page} .sub`).forEach(x => x.classList.toggle("on", x.id === `s-${page}-${s}`));
   if (page === "overzicht" && s === "k1") resLoad();
+  if (page === "overzicht" && s === "totaal") setTimeout(eqDraw, 30);
   drawLines();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => showPage(b.dataset.p));
@@ -523,7 +528,7 @@ async function loadK2() {
       <div class="row"><span>Meekijker kan handelen</span><span><span class="pill ok">nee (alleen lezen)</span></span></div>
       <div class="note">Bijgewerkt ${d.leeftijd_s ?? "?"} s geleden.</div>`
     : `<div class="note">${esc(d.fout || "Nog geen verbinding met de FTMO-terminal.")}</div>`;
-  samen(); drawLines();
+  samen(); drawLines(); eqDraw();
 }
 
 // ---- nieuws + botlog ----
@@ -562,7 +567,7 @@ async function resLoad() {
     RES = d;
     el("t-k1-tot").innerHTML = `<span class="${cls(d.totaal || 0)}">${sgn(d.totaal || 0)}</span>`;
     el("t-k1-n").textContent = `${(d.punten || []).length} trades · ${d.n_winst || 0} winst / ${d.n_verlies || 0} verlies`;
-    samen();
+    samen(); eqDraw();
   }
   if (!resChart) resInit();
   if (!resChart) return;
@@ -580,6 +585,49 @@ async function resLoad() {
     sel.value = [...sel.options].some(o => o.value === cur) ? cur : "alles";
   }
 }
+// ---- equity per kantoor (eigenaar 21-12 10:29): startsaldo + opgeteld resultaat van gesloten trades, laatste punt = equity nu ----
+const EQ = {};
+function eqChart(id, color) {
+  const box = el(id);
+  if (!box || !box.clientWidth || !window.LightweightCharts) return null;
+  if (EQ[id]) return EQ[id];
+  const c = LightweightCharts.createChart(box, { height: 130, layout: { background: { color: "transparent" }, textColor: "#8b929c", fontSize: 10 },
+    grid: { vertLines: { visible: false }, horzLines: { color: "#1f252d" } }, rightPriceScale: { borderColor: "#2a313b" },
+    timeScale: { borderColor: "#2a313b", timeVisible: true }, handleScroll: false, handleScale: false });
+  const ser = c.addAreaSeries({ lineColor: color, topColor: color + "55", bottomColor: color + "05", lineWidth: 2,
+    priceFormat: { type: "price", precision: 0, minMove: 1 } });
+  new ResizeObserver(() => box.clientWidth && c.applyOptions({ width: box.clientWidth })).observe(box);
+  return (EQ[id] = { c, ser });
+}
+function eqSeries(pts, nu, eqNu) {         // pts: [{time, pnl}] oplopend; nu = huidig saldo; eqNu = equity nu
+  const tot = pts.reduce((x, p) => x + p.pnl, 0), start = nu - tot;
+  let cum = start, last = 0;
+  const out = [];
+  pts.forEach(p => { cum += p.pnl; const t = Math.max(p.time, last + 1); last = t; out.push({ time: t, value: Math.round(cum * 100) / 100 }); });
+  const now = Math.max(Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60, last + 1);   // lokale (NL) tijdas zoals de rest van de app
+  if (!out.length) out.push({ time: now - 86400, value: start });
+  out.push({ time: now, value: eqNu ?? nu });
+  return { data: out, start };
+}
+function eqDraw() {
+  const a = (S && S.account) || {};
+  if (RES && a.balance !== undefined) {
+    const k = eqChart("eq1", "#d4a72c");
+    const r = eqSeries((RES.punten || []).map(p => ({ time: p.time, pnl: p.pnl })), a.balance, a.equity);
+    if (k) { k.ser.setData(r.data); k.c.timeScale().fitContent(); }
+    const d = (a.equity ?? a.balance) - r.start;
+    el("eq1n").innerHTML = `Nu ${f2(a.equity)} ${esc(a.currency)} · sinds start <b class="${cls(d)}">${sgn(d)}</b> (${(d / r.start * 100).toFixed(2)}%)`;
+  }
+  const b = (K2 && K2.account) || {};
+  if (K2 && K2.verbonden && b.saldo !== undefined) {
+    const k = eqChart("eq2", "#4c8dff");
+    const r = eqSeries((K2.gesloten || []).map(x => ({ time: x.nl_ts, pnl: x.winst })).filter(x => x.time).sort((x, y) => x.time - y.time), b.saldo, b.equity);
+    if (k) { k.ser.setData(r.data); k.c.timeScale().fitContent(); }
+    const d = (b.equity ?? b.saldo) - r.start;
+    el("eq2n").innerHTML = `Nu ${f2(b.equity)} ${esc(b.valuta)} · sinds start <b class="${cls(d)}">${sgn(d)}</b> (${(d / r.start * 100).toFixed(2)}%)`;
+  } else if (K2) el("eq2n").textContent = K2.fout || "Nog geen verbinding met de FTMO-terminal.";
+}
+
 function countdown() {
   const secs = TFSEC[tf];
   if (tf === "H4") { el("cd").textContent = "—"; return; }
