@@ -138,6 +138,14 @@
     <div class="card"><h2>Vandaag (goud)</h2>
       <div class="range"><div class="k" id="dk" style="left:50%"></div></div>
       <div class="row"><span>Laag · opening · hoog</span><span><span id="dlo">—</span> · <span id="dop">—</span> · <span id="dhi">—</span></span></div></div>
+    <div class="duo">
+      <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
+      <div>
+        <div class="card"><h2>Trend (regime)</h2>
+          <div class="row"><span>Uur (H1)</span><span id="b-h1">—</span></div><div class="row"><span>Dag (D1)</span><span id="b-d1">—</span></div></div>
+        <div class="card"><h2>Oefenarena (papier, 24/7)</h2><div id="ar"><div class="note">Wacht op de eerste oefentrades…</div></div></div>
+      </div>
+    </div>
     <div class="card"><h2>Laatste nieuws</h2><div class="news" id="news-kort"><div class="note">Laden…</div></div></div>
   </div>
   <div class="sub" id="s-overzicht-k1">
@@ -166,10 +174,6 @@
       <div class="card"><h2><span class="k1t">●</span> Kantoor 1 · signalen</h2><div id="sigs"><div class="note">Nog geen BUY/SELL-signalen.</div></div></div>
       <div class="card"><h2><span class="k2t">●</span> Kantoor 2 · instappen robot</h2><div id="k2-sigs"><div class="note">Nog geen instappen.</div></div></div>
     </div>
-    <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
-    <div class="card"><h2>Trend (regime)</h2>
-      <div class="row"><span>Uur (H1)</span><span id="b-h1">—</span></div><div class="row"><span>Dag (D1)</span><span id="b-d1">—</span></div></div>
-    <div class="card"><h2>Oefenarena (papier, 24/7)</h2><div id="ar"><div class="note">Wacht op de eerste oefentrades…</div></div></div>
   </div>
   <div class="sub" id="s-signalen-meld">
     <div class="card"><h2>Instapmeldingen</h2><button id="cgb-meldknop" onclick="Meldingen.enable()">🔔 Meldingen aanzetten</button>
@@ -257,7 +261,7 @@
 <script>
 const SUBS = {
   overzicht: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["nieuws", "Nieuws"]],
-  signalen: [["sig", "Signalen & trend"], ["meld", "Meldingen"], ["log", "Botlog"], ["ai", "AI"]],
+  signalen: [["sig", "Signalen"], ["meld", "Meldingen"], ["log", "Botlog"], ["ai", "AI"]],
   posities: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"]],
   account: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["poten", "Poten"], ["risico", "Risico"], ["app", "App"]],
 };
