@@ -14,6 +14,7 @@
   css.textContent = `#cgb-banner{position:fixed;left:8px;right:8px;top:8px;z-index:9999;display:none;border-radius:12px;
     padding:12px 14px;color:#fff;font:14px/1.35 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)}
     #cgb-banner.buy{background:#0f7a2a}#cgb-banner.sell{background:#a12a2b}
+    #cgb-banner.tp{background:linear-gradient(135deg,#0f7a2a,#b8901c)}
     #cgb-banner b{font-size:16px}#cgb-banner .x{float:right;background:rgba(255,255,255,.2);border:0;color:#fff;
     border-radius:8px;padding:4px 10px;font-size:14px;margin-left:8px}
     #cgb-banner .w{display:block;margin-top:4px;font-size:12px;opacity:.9}
@@ -37,6 +38,58 @@
         g.gain.setValueAtTime(0.25, audio.currentTime + d); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + d + 0.22);
         o.start(audio.currentTime + d); o.stop(audio.currentTime + d + 0.23);
       });
+    } catch (e) {}
+  }
+  // 💰 Geldtelmachine (eigenaar 21-12-2026): zelf opgewekt met WebAudio — geritsel van biljetten + "ka-tsjing".
+  function cash() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = audio.currentTime + 0.02, sr = audio.sampleRate;
+      const noise = audio.createBuffer(1, Math.floor(sr * 0.03), sr), d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+      for (let i = 0; i < 26; i++) {                         // ±1,1 s biljetten tellen, steeds iets sneller
+        const t = t0 + i * (0.05 - i * 0.0008), src = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+        src.buffer = noise; bp.type = "bandpass"; bp.frequency.value = 2200 + Math.random() * 1800; bp.Q.value = 0.9;
+        g.gain.value = 0.5; src.connect(bp); bp.connect(g); g.connect(audio.destination); src.start(t);
+      }
+      const tb = t0 + 1.25;                                   // ka-tsjing: klikje + belletje met boventonen
+      [[1318, 0.32], [1975, 0.22], [2637, 0.12], [1568, 0.18]].forEach(([f, v], i) => {
+        const o = audio.createOscillator(), g = audio.createGain(), st = tb + (i === 3 ? 0.09 : 0);
+        o.type = "triangle"; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+        g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(v, st + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.9); o.start(st); o.stop(st + 0.95);
+      });
+    } catch (e) {}
+  }
+  const TPK = "cgb_tp_gezien";
+  let tpSeen = null;
+  function tp(list) {
+    const ids = (list || []).map(x => x.id);
+    if (tpSeen === null) {                                    // eerste keer: alleen onthouden, niets afspelen
+      try { tpSeen = new Set(JSON.parse(localStorage.getItem(TPK) || "null") || ids); } catch (e) { tpSeen = new Set(ids); }
+    }
+    for (const x of list || []) {
+      if (tpSeen.has(x.id)) continue;
+      tpSeen.add(x.id);
+      if (!on()) continue;
+      const w = `${Number(x.winst) >= 0 ? "+" : ""}${f2(x.winst)}${x.valuta ? " " + esc(x.valuta) : ""}`;
+      ban.className = "tp";
+      ban.innerHTML = `<button class="x" onclick="this.parentNode.style.display='none'">OK</button>` +
+        `<b>💰 TP geraakt! · kantoor ${esc(String(x.kantoor).slice(1))}</b><br>${esc(x.side)} ${esc(x.volume)} XAUUSD gesloten op het winstdoel ${f2(x.prijs)}` +
+        `<br><b>${w}</b>${x.tijd ? ` · ${esc(x.tijd)}` : ""}`;
+      ban.style.display = "block";
+      cash();
+      try { navigator.vibrate && navigator.vibrate([80, 40, 80, 40, 80, 40, 300]); } catch (e) {}
+      systemTxt(`💰 TP geraakt — kantoor ${String(x.kantoor).slice(1)}`, `${x.side} ${x.volume} XAUUSD op ${f2(x.prijs)} · ${w}`, x.id);
+    }
+    try { localStorage.setItem(TPK, JSON.stringify([...tpSeen].slice(-200))); } catch (e) {}
+  }
+  async function systemTxt(title, body, tag) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (reg) return reg.showNotification(title, { body, tag, renotify: true });
+      new Notification(title, { body, tag });
     } catch (e) {}
   }
   async function system(m) {
@@ -120,7 +173,7 @@
   if ("Notification" in window && window.isSecureContext && Notification.permission === "granted")
     push().then(renderKnop);                                  // abonnement bij elke start verversen
   window.Meldingen = {
-    enable, test,
+    enable, test, tp, cash,
     update(s) {
       const ms = (s && s.meldingen) || [];
       list(ms); renderKnop();

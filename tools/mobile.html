@@ -128,10 +128,8 @@
       <div class="tile k1"><small>Kantoor 1 · 30 dagen</small><b id="t-k1-30">—</b><i id="t-k1-vd">—</i></div>
       <div class="tile k2"><small>Kantoor 2 · open nu</small><b id="t-k2-open">—</b><i id="t-k2-eq">—</i></div>
     </div>
-    <div class="card"><h2><span class="k1t">●</span> Equity kantoor 1 (Pepperstone)</h2><div id="eq1" style="height:130px"></div>
-      <div class="note" id="eq1n">Laden…</div></div>
-    <div class="card"><h2><span class="k2t">●</span> Equity kantoor 2 (FTMO)</h2><div id="eq2" style="height:130px"></div>
-      <div class="note" id="eq2n">Laden…</div></div>
+    <div class="card"><h2>Equity beide kantoren · <span class="k1t">● kantoor 1</span> · <span class="k2t">● kantoor 2</span></h2>
+      <div id="eq0" style="height:150px"></div><div class="note" id="eq0n">Laden…</div></div>
     <div class="card"><h2>Samen (gesloten trades)</h2>
       <div class="row"><span>Totaal beide kantoren</span><b id="t-samen">—</b></div>
       <div class="note">Kantoor 1 = eigen onderzoek (Pepperstone demo) · Kantoor 2 = verkregen strategieën (FTMO demo).</div></div>
@@ -141,6 +139,8 @@
     <div class="card"><h2>Laatste nieuws</h2><div class="news" id="news-kort"><div class="note">Laden…</div></div></div>
   </div>
   <div class="sub" id="s-overzicht-k1">
+    <div class="card"><h2><span class="k1t">●</span> Equity kantoor 1 (Pepperstone)</h2><div id="eq1" style="height:140px"></div>
+      <div class="note" id="eq1n">Laden…</div></div>
     <div class="card"><h2>Kantoor 1 · winst &amp; verlies sinds start</h2>
       <div class="row"><span><select id="res-f"><option value="alles">Alle trades</option><option value="bot">Alleen de bot</option></select></span><span id="res-tot">—</span></div>
       <div id="res-chart" style="height:200px;margin-top:6px"></div>
@@ -148,6 +148,8 @@
     <div class="card"><h2>Volgende momenten</h2><div id="next"></div></div>
   </div>
   <div class="sub" id="s-overzicht-k2">
+    <div class="card"><h2><span class="k2t">●</span> Equity kantoor 2 (FTMO)</h2><div id="eq2" style="height:140px"></div>
+      <div class="note" id="eq2n">Laden…</div></div>
     <div class="card"><h2>Kantoor 2 · gesloten trades (FTMO)</h2><div id="k2-gesloten"><div class="note">Nog geen gesloten trades.</div></div></div>
   </div>
   <div class="sub" id="s-overzicht-nieuws">
@@ -166,7 +168,8 @@
   </div>
   <div class="sub" id="s-signalen-meld">
     <div class="card"><h2>Instapmeldingen</h2><button id="cgb-meldknop" onclick="Meldingen.enable()">🔔 Meldingen aanzetten</button>
-      <button class="plain" id="cgb-meldtest" onclick="Meldingen.test()">Test</button><div id="cgb-meldlijst"><div class="note">Laden…</div></div></div>
+      <button class="plain" id="cgb-meldtest" onclick="Meldingen.test()">Test</button>
+      <button class="plain" onclick="Meldingen.cash()">💰 Test TP-geluid</button><div id="cgb-meldlijst"><div class="note">Laden…</div></div></div>
   </div>
   <div class="sub" id="s-signalen-log">
     <div class="card"><h2>Botlog (kantoor 1)</h2><div class="log" id="botlog"><div class="note">Laden…</div></div></div>
@@ -282,7 +285,7 @@ function showSub(s) {
   el("subs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
   document.querySelectorAll(`#pg-${page} .sub`).forEach(x => x.classList.toggle("on", x.id === `s-${page}-${s}`));
   if (page === "overzicht" && s === "k1") resLoad();
-  if (page === "overzicht" && s === "totaal") setTimeout(eqDraw, 30);
+  if (page === "overzicht") setTimeout(eqDraw, 30);
   drawLines();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => showPage(b.dataset.p));
@@ -568,6 +571,16 @@ async function loadNews() {
   el("news").innerHTML = n.length ? n.map(it).join("") : `<div class="note">Nog geen nieuws.</div>`;
   el("news-kort").innerHTML = n.length ? n.slice(0, 4).map(it).join("") : `<div class="note">Nog geen nieuws.</div>`;
 }
+let VERSIE = null;                        // na een update herlaadt de app zichzelf (geen handwerk nodig)
+async function checkVersie() {
+  try {
+    const v = (await fetch("/api/versie").then(r => r.json())).versie;
+    if (VERSIE === null) VERSIE = v; else if (v !== VERSIE) location.reload();
+  } catch (e) {}
+}
+async function loadTp() {                // 💰 TP geraakt (beide kantoren)
+  try { const l = await fetch("/api/tp").then(r => r.json()); window.Meldingen && Meldingen.tp(l); } catch (e) {}
+}
 async function loadLog() {
   let l;
   try { l = await fetch("/api/botlog").then(r => r.json()); } catch (e) { return; }
@@ -633,15 +646,16 @@ function renderTotaal() {
 
 // ---- equity per kantoor (eigenaar 21-12 10:29): startsaldo + opgeteld resultaat van gesloten trades, laatste punt = equity nu ----
 const EQ = {};
-function eqChart(id, color) {
+function eqChart(id, colors) {
   const box = el(id);
   if (!box || !box.clientWidth || !window.LightweightCharts) return null;
   if (EQ[id]) return EQ[id];
-  const c = LightweightCharts.createChart(box, { height: 130, layout: { background: { color: "transparent" }, textColor: "#8b929c", fontSize: 10 },
+  const c = LightweightCharts.createChart(box, { height: box.clientHeight || 140, layout: { background: { color: "transparent" }, textColor: "#8b929c", fontSize: 10 },
     grid: { vertLines: { visible: false }, horzLines: { color: "#1f252d" } }, rightPriceScale: { borderColor: "#2a313b" },
     timeScale: { borderColor: "#2a313b", timeVisible: true }, handleScroll: false, handleScale: false });
-  const ser = c.addAreaSeries({ lineColor: color, topColor: color + "55", bottomColor: color + "05", lineWidth: 2,
-    priceFormat: { type: "price", precision: 0, minMove: 1 } });
+  const ser = colors.map(col => colors.length === 1
+    ? c.addAreaSeries({ lineColor: col, topColor: col + "55", bottomColor: col + "05", lineWidth: 2, priceFormat: { type: "price", precision: 0, minMove: 1 } })
+    : c.addLineSeries({ color: col, lineWidth: 2, priceFormat: { type: "price", precision: 0, minMove: 1 } }));
   new ResizeObserver(() => box.clientWidth && c.applyOptions({ width: box.clientWidth })).observe(box);
   return (EQ[id] = { c, ser });
 }
@@ -655,23 +669,33 @@ function eqSeries(pts, nu, eqNu) {         // pts: [{time, pnl}] oplopend; nu = 
   out.push({ time: now, value: eqNu ?? nu });
   return { data: out, start };
 }
+function eqTekst(nu, cur, start) {
+  const d = nu - start;
+  return `Nu ${f2(nu)} ${esc(cur)} · sinds start <b class="${cls(d)}">${sgn(d)}</b> (${(d / start * 100).toFixed(2)}%)`;
+}
 function eqDraw() {
-  const a = (S && S.account) || {};
+  const a = (S && S.account) || {}, b = (K2 && K2.account) || {};
+  let r1 = null, r2 = null;
   if (RES && a.balance !== undefined) {
-    const k = eqChart("eq1", "#d4a72c");
-    const r = eqSeries((RES.punten || []).map(p => ({ time: p.time, pnl: p.pnl })), a.balance, a.equity);
-    if (k) { k.ser.setData(r.data); k.c.timeScale().fitContent(); }
-    const d = (a.equity ?? a.balance) - r.start;
-    el("eq1n").innerHTML = `Nu ${f2(a.equity)} ${esc(a.currency)} · sinds start <b class="${cls(d)}">${sgn(d)}</b> (${(d / r.start * 100).toFixed(2)}%)`;
+    r1 = eqSeries((RES.punten || []).map(p => ({ time: p.time, pnl: p.pnl })), a.balance, a.equity);
+    const k = eqChart("eq1", ["#d4a72c"]);
+    if (k) { k.ser[0].setData(r1.data); k.c.timeScale().fitContent(); }
+    el("eq1n").innerHTML = eqTekst(a.equity ?? a.balance, a.currency, r1.start);
   }
-  const b = (K2 && K2.account) || {};
   if (K2 && K2.verbonden && b.saldo !== undefined) {
-    const k = eqChart("eq2", "#4c8dff");
-    const r = eqSeries((K2.gesloten || []).map(x => ({ time: x.nl_ts, pnl: x.winst })).filter(x => x.time).sort((x, y) => x.time - y.time), b.saldo, b.equity);
-    if (k) { k.ser.setData(r.data); k.c.timeScale().fitContent(); }
-    const d = (b.equity ?? b.saldo) - r.start;
-    el("eq2n").innerHTML = `Nu ${f2(b.equity)} ${esc(b.valuta)} · sinds start <b class="${cls(d)}">${sgn(d)}</b> (${(d / r.start * 100).toFixed(2)}%)`;
+    r2 = eqSeries((K2.gesloten || []).map(x => ({ time: x.nl_ts, pnl: x.winst })).filter(x => x.time).sort((x, y) => x.time - y.time), b.saldo, b.equity);
+    const k = eqChart("eq2", ["#4c8dff"]);
+    if (k) { k.ser[0].setData(r2.data); k.c.timeScale().fitContent(); }
+    el("eq2n").innerHTML = eqTekst(b.equity ?? b.saldo, b.valuta, r2.start);
   } else if (K2) el("eq2n").textContent = K2.fout || "Nog geen verbinding met de FTMO-terminal.";
+  const k0 = eqChart("eq0", ["#d4a72c", "#4c8dff"]);
+  if (k0) {
+    if (r1) k0.ser[0].setData(r1.data);
+    if (r2) k0.ser[1].setData(r2.data);
+    k0.c.timeScale().fitContent();
+  }
+  el("eq0n").innerHTML = [r1 ? `<span class="k1t">K1</span> ${eqTekst(a.equity ?? a.balance, a.currency, r1.start)}` : "",
+    r2 ? `<span class="k2t">K2</span> ${eqTekst(b.equity ?? b.saldo, b.valuta, r2.start)}` : ""].filter(Boolean).join("<br>") || "Laden…";
 }
 
 function countdown() {
@@ -682,7 +706,7 @@ function countdown() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); loadK2(); } });
 tfButtons(); showPage(page); load(); startTicks(); loadK2(); loadNews(); loadLog();
-setInterval(load, 5000); setInterval(loadK2, 15000); setInterval(loadNews, 120000); setInterval(loadLog, 20000); setInterval(countdown, 1000);
+setInterval(load, 5000); setInterval(loadK2, 15000); setInterval(loadTp, 5000); loadTp(); checkVersie(); setInterval(checkVersie, 30000); setInterval(loadNews, 120000); setInterval(loadLog, 20000); setInterval(countdown, 1000);
 setTimeout(resLoad, 1200); setInterval(resLoad, 60000);
 </script>
 </body>

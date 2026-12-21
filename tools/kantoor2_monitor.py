@@ -45,7 +45,8 @@ def snapshot(mt5) -> dict:
                             for p in (mt5.positions_get() or [])]
         deals = mt5.history_deals_get(now - timedelta(days=3650), now + timedelta(days=1)) or []
         closed = [d for d in deals if d.entry in (1, 3) and d.type in (0, 1)]          # uitgang (OUT / OUT_BY)
-        snap["gesloten"] = [{"ticket": d.position_id, "side": "SELL" if d.type == 0 else "BUY", "volume": d.volume,
+        snap["gesloten"] = [{"ticket": d.position_id, "deal": getattr(d, "ticket", d.position_id),
+                             "reden": {4: "SL", 5: "TP"}.get(getattr(d, "reason", None), ""), "side": "SELL" if d.type == 0 else "BUY", "volume": d.volume,
                              "symbool": d.symbol, "prijs": d.price, "winst": round(d.profit + d.swap + d.commission, 2),
                              "robot": MAGIC_ROBOT.get(d.magic, "handmatig"),
                              "tijd_utc": utc_of(d.time).isoformat()} for d in closed]

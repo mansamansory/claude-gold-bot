@@ -1673,3 +1673,10 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   subtabblad Totaal met open resultaat van beide kantoren bovenaan (pag. 3), instappijlen in de grafiek op pag. 3 ALLEEN
   voor echt open posities (K1 groen/rood, K2 blauw); overige aantekeningen alleen op pag. 2. Openingstijden nu via
   servertijd → UTC (ook in de kantoor-2-meekijker; daar stond servertijd eerder als UTC).
+- 21-12 10:50 FOUT HERSTELD: dashboard deed mt5.initialize() zonder pad → koppelde (sinds de FTMO-terminal erbij is)
+  aan de verkeerde terminal → kantoor 1 toonde 'geen open posities' en 0 gesloten trades. Nu vastgepind op
+  broker.terminal_path (Pepperstone) + controle (anders stopt het dashboard). Test test_dashboard_pinned_to_kantoor1_terminal.
+- 21-12 10:50: 💰 TP-melding (geldtelmachine-geluid, zelf opgewekt met WebAudio, + groene banner + push) voor beide
+  kantoren (K1: deals met reden TP; K2: meekijker 'reden'). Dashboard-draad controleert elke 15 s, eerste run markeert
+  bestaande als gezien. App herlaadt zichzelf na een update (/api/versie). Equity: pag. 1 Totaal = beide kantoren in één
+  grafiek; subtabbladen Kantoor 1/2 elk hun eigen equity-grafiek. Pag. 3 subtabblad Totaal (open resultaat beide).

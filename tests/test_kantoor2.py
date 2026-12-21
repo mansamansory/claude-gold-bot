@@ -80,3 +80,47 @@ class ApiTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TpMeldingTest(unittest.TestCase):
+    def test_tp_push_alleen_nieuw(self):
+        class Src:
+            deals = [{"id": "K1-1", "kantoor": "K1", "side": "BUY", "volume": 0.05, "prijs": 3600.0, "winst": 25.0, "tijd": "10:00"}]
+            def tp_deals(self):
+                return list(self.deals)
+        src, sent = Src(), []
+        with tempfile.TemporaryDirectory() as d:
+            root, sp = Path(d), Path(d) / "tp.json"
+            self.assertEqual(dash.tp_check(src, root, sp, push=sent.append), [])      # eerste keer: niets afspelen
+            self.assertEqual(sent, [])
+            src.deals.append({"id": "K1-2", "kantoor": "K1", "side": "SELL", "volume": 0.05, "prijs": 3590.0,
+                              "winst": 30.0, "tijd": "10:05"})
+            (root / "data" / "k2").mkdir(parents=True)
+            (root / "data" / "k2" / "snapshot.json").write_text(json.dumps({"verbonden": True, "gesloten": [
+                {"ticket": 9, "deal": 99, "reden": "TP", "side": "BUY", "volume": 0.01, "prijs": 3700.0, "winst": 16.0,
+                 "tijd_utc": "2026-12-21T10:00:00+00:00"}]}))
+            new = dash.tp_check(src, root, sp, push=sent.append)
+            self.assertEqual(sorted(x["id"] for x in new), ["K1-2", "K2-99"])
+            self.assertEqual(len(sent), 2)
+            self.assertIn("💰 TP geraakt", sent[0]["title"])
+            self.assertEqual(dash.tp_check(src, root, sp, push=sent.append), [])      # niet dubbel
+            self.assertEqual(len(dash.tp_lijst(sp)), 2)
+
+
+class DashboardPinTest(unittest.TestCase):
+    def test_dashboard_pinned_to_kantoor1_terminal(self):
+        class M:
+            TIMEFRAME_M1 = TIMEFRAME_M5 = TIMEFRAME_M15 = TIMEFRAME_H1 = TIMEFRAME_H4 = TIMEFRAME_D1 = 0
+            def __init__(self, p): self.p, self.kw, self.down = p, None, False
+            def initialize(self, **kw): self.kw = kw; return True
+            def terminal_info(self): return NS(path=self.p)
+            def shutdown(self): self.down = True
+            def last_error(self): return (0, "")
+        pep = r"C:\Program Files\Pepperstone MetaTrader 5\terminal64.exe"
+        m = M(r"C:\Program Files\Pepperstone MetaTrader 5")
+        dash.MT5Source("XAUUSD", 1, terminal_path=pep, mt5=m)
+        self.assertEqual(m.kw, {"path": pep})
+        m2 = M(r"C:\MT5-ReadOnly")
+        with self.assertRaises(RuntimeError):
+            dash.MT5Source("XAUUSD", 1, terminal_path=pep, mt5=m2)
+        self.assertTrue(m2.down)

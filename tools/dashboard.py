@@ -62,12 +62,22 @@ def parse_utc(s: str | None) -> datetime | None:
 class MT5Source:
     """Alleen-lezen koppeling met de al draaiende MT5-terminal (geen login, geen orders)."""
 
-    def __init__(self, symbol: str, magic: int):
-        import MetaTrader5 as mt5  # alleen op de pc beschikbaar
+    def __init__(self, symbol: str, magic: int, terminal_path: str | None = None, mt5=None):
+        if mt5 is None:
+            import MetaTrader5 as mt5  # alleen op de pc beschikbaar
         self.mt5, self.symbol, self.magic = mt5, symbol, magic
         self.lock = threading.Lock()
-        if not mt5.initialize():
+        # Vastpinnen op de terminal van KANTOOR 1 (fout 21-12: zonder pad koppelde het dashboard soms aan de
+        # FTMO-terminal van kantoor 2 → 'geen open posities' terwijl die er wel waren).
+        ok = mt5.initialize(path=terminal_path) if terminal_path else mt5.initialize()
+        if not ok:
             raise RuntimeError(f"MT5 niet bereikbaar: {mt5.last_error()}")
+        if terminal_path:
+            ti = mt5.terminal_info()
+            from pathlib import PureWindowsPath as W
+            if ti is None or str(W(ti.path)).lower().rstrip("\\") != str(W(terminal_path).parent).lower():
+                mt5.shutdown()
+                raise RuntimeError(f"Dashboard gekoppeld aan verkeerde terminal ({ti.path if ti else '?'}); gestopt")
         self.tf = {"M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15,
                    "H1": mt5.TIMEFRAME_H1, "H4": mt5.TIMEFRAME_H4, "D1": mt5.TIMEFRAME_D1}
 
@@ -108,6 +118,23 @@ class MT5Source:
                  "bot": p.magic == self.magic, "poot": leg_of(getattr(p, "comment", ""), p.magic == self.magic)}
                 for p in ps]
 
+    def tp_deals(self, days: int = 3) -> list[dict]:
+        """Gesloten op het winstdoel (DEAL_REASON_TP = 5) — voor de 💰-melding (eigenaar 21-12-2026)."""
+        now = datetime.now(timezone.utc)
+        with self.lock:
+            deals = self.mt5.history_deals_get(now - timedelta(days=days), now + timedelta(hours=3)) or []
+        out = []
+        for d in deals:
+            if d.entry in (1, 3) and getattr(d, "reason", None) == 5:
+                try:
+                    t = fmt_nl(server_epoch_to_utc_ny_close(float(d.time)))[11:16]
+                except Exception:
+                    t = ""
+                out.append({"id": f"K1-{d.ticket}", "kantoor": "K1", "side": "BUY" if d.type == 1 else "SELL",
+                            "volume": d.volume, "prijs": d.price, "winst": round(d.profit + d.swap + d.commission, 2),
+                            "tijd": t})
+        return out
+
     def deal_history(self, days: int = 30):
         now = datetime.now(timezone.utc)
         with self.lock:
@@ -121,8 +148,12 @@ class MT5Source:
     def deal_history_full(self, days: int = 3650):
         """Alle gesloten deals sinds het begin (eigenaar 16-12: grafiek winst/verlies vanaf het begin)."""
         now = datetime.now(timezone.utc)
-        with self.lock:
-            deals = self.mt5.history_deals_get(now - timedelta(days=days), now + timedelta(hours=3)) or []
+        deals = []
+        for dd in (days, 730, 365, 120):    # sommige terminals geven bij een heel lange periode niets terug
+            with self.lock:
+                deals = self.mt5.history_deals_get(now - timedelta(days=dd), now + timedelta(hours=3)) or []
+            if deals:
+                break
         out = []
         # MT5 geeft bij het SLUITEN vaak geen botcommentaar mee: tactiek opzoeken via de instapdeal van dezelfde positie
         entry_comment = {getattr(d, "position_id", None): getattr(d, "comment", "") for d in deals if d.entry == 0}
@@ -722,6 +753,68 @@ def api_botlog(db_path: Path, n: int = 60) -> list[dict]:
             for t, lv, k, m in rows]
 
 
+TP_STATE = ROOT / "data" / "tp_meldingen.json"
+
+
+def tp_check(src, root: Path = ROOT, state_path: Path | None = None, push=None) -> list[dict]:
+    """Nieuwe TP-treffers van beide kantoren → pushmelding + lijst voor de app. Eerste keer: bestaande alleen
+    als 'gezien' markeren (geen stortvloed). Geeft de nieuwe treffers terug."""
+    sp = state_path or TP_STATE
+    try:
+        st = json.loads(sp.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        st = None
+    hits = []
+    try:
+        hits += src.tp_deals() if hasattr(src, "tp_deals") else []
+    except Exception:
+        pass
+    k2 = api_kantoor2(root)
+    for x in k2.get("gesloten", []):
+        if x.get("reden") == "TP":
+            hits.append({"id": f"K2-{x.get('deal', x.get('ticket'))}", "kantoor": "K2", "side": x.get("side"),
+                         "volume": x.get("volume"), "prijs": x.get("prijs"), "winst": x.get("winst"),
+                         "tijd": (x.get("tijd") or "")[11:16]})
+    if st is None:
+        st = {"gezien": [h["id"] for h in hits], "lijst": []}
+        sp.write_text(json.dumps(st), encoding="utf-8")
+        return []
+    seen = set(st.get("gezien", []))
+    new = [h for h in hits if h["id"] not in seen]
+    if not new:
+        return []
+    for h in new:
+        h["valuta"] = "USD" if h["kantoor"] == "K2" else ""
+        msg = {"title": f"💰 TP geraakt — kantoor {h['kantoor'][1]}",
+               "body": f"{h['side']} {h['volume']} XAUUSD gesloten op het winstdoel {h['prijs']:.2f} · "
+                       f"{h['winst']:+.2f} {h['valuta']}".strip(), "tag": h["id"], "url": "/m"}
+        try:
+            (push or __import__("core.webpush", fromlist=["send_async"]).send_async)(msg)
+        except Exception:
+            pass
+    st["gezien"] = (st.get("gezien", []) + [h["id"] for h in new])[-500:]
+    st["lijst"] = (st.get("lijst", []) + new)[-20:]
+    sp.write_text(json.dumps(st), encoding="utf-8")
+    return new
+
+
+def tp_lijst(state_path: Path | None = None) -> list[dict]:
+    try:
+        return json.loads((state_path or TP_STATE).read_text(encoding="utf-8")).get("lijst", [])
+    except (OSError, ValueError):
+        return []
+
+
+def _tp_loop(src, interval: float = 15.0):
+    import time as _t
+    while True:
+        try:
+            tp_check(src)
+        except Exception:
+            pass
+        _t.sleep(interval)
+
+
 def api_status(db_path: Path, src) -> dict:
     st = {"tijd": fmt_nl(datetime.now(timezone.utc)), "auto_trade": {"beschikbaar": False,
           "reden": "Aan/uit via Telegram (/auto). Handmatig handelen via de knoppen alleen op demo (engine controleert). AUTO_LIVE blijft technisch geblokkeerd."}}
@@ -1054,6 +1147,12 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                                       "application/json")
                 if u.path == "/api/nieuws":
                     return self._send(200, json.dumps(api_nieuws(db_path)), "application/json")
+                if u.path == "/api/versie":         # app herlaadt zichzelf na een update (eigenaar 21-12)
+                    here = Path(__file__).resolve().parent
+                    v = max((here / f).stat().st_mtime for f in ("mobile.html", "meldingen.js", "handel.js"))
+                    return self._send(200, json.dumps({"versie": int(v)}), "application/json")
+                if u.path == "/api/tp":
+                    return self._send(200, json.dumps(tp_lijst()), "application/json")
                 if u.path == "/api/botlog":
                     return self._send(200, json.dumps(api_botlog(db_path)), "application/json")
                 if u.path == "/api/status":
@@ -1083,7 +1182,7 @@ def main() -> int:
         print("Telefoontoegang staat aan, maar er is nog geen wachtwoord. Start eerst DASHBOARD_WACHTWOORD.bat.")
         remote = False
     ensure_library()
-    src = MT5Source(*source_args(cfg))
+    src = MT5Source(*source_args(cfg), terminal_path=cfg.get("broker", {}).get("terminal_path"))
     auth = Auth(pw_hash) if pw_hash else None
     bind = "0.0.0.0" if remote else HOST
     owner = None
@@ -1099,6 +1198,7 @@ def main() -> int:
     if "--geen-browser" not in sys.argv:       # de starter (Claude Gold Bot.exe) opent zelf de browser
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     threading.Thread(target=_reload_on_change, args=(srv,), daemon=True).start()
+    threading.Thread(target=_tp_loop, args=(src,), daemon=True).start()     # 💰 TP-meldingen (eigenaar 21-12)
     srv.serve_forever()
     return 0
 

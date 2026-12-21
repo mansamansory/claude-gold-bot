@@ -14,6 +14,8 @@ def fake_mt5():
     m = types.ModuleType("MetaTrader5")
     m.initialize = lambda *a, **k: True
     m.last_error = lambda: (0, "ok")
+    m.terminal_info = lambda: types.SimpleNamespace(path=r"C:\Program Files\Pepperstone MetaTrader 5")   # kantoor 1
+    m.shutdown = lambda: None
     for i, tf in enumerate(("M1", "M5", "M15", "H1", "H4", "D1")):
         setattr(m, f"TIMEFRAME_{tf}", i)
     return m
