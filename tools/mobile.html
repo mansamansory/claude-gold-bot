@@ -106,6 +106,19 @@
     body.pg-signalen #pg-signalen { grid-column:2 / 4; }
     body.pg-signalen #pg-signalen .duo { grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
     body.pg-signalen #pg-signalen .duo .card { margin-top:0; }
+    /* koop/verkoop-paneel (pc): eigen vak rechtsonder i.p.v. over de grafiek (eigenaar 21-12 11:12) */
+    body.pg-posities #handelbar .hb, body.pg-signalen #handelbar .hb { position:fixed; top:auto; left:auto; bottom:74px;
+      width:360px; padding:12px; border-radius:12px; background:#15181e; z-index:20; }
+    body.pg-posities #handelbar .hb { right:max(16px, calc((100vw - 1760px) / 2)); }
+    body.pg-signalen #handelbar .hb { right:max(16px, calc((100vw - 2300px) / 2)); }
+    body.pg-posities #handelbar .hb::before, body.pg-signalen #handelbar .hb::before { content:"HANDELEN · XAUUSD"; display:block;
+      font-size:10px; letter-spacing:.14em; color:#8b929c; margin:0 0 8px 2px; }
+    body.pg-posities #handelbar .hb .bt, body.pg-signalen #handelbar .hb .bt { flex:1; padding:8px 12px; }
+    body.pg-posities #handelbar .hb .bt b, body.pg-signalen #handelbar .hb .bt b { font-size:18px; }
+    body.pg-posities #handelbar .hb .r2, body.pg-signalen #handelbar .hb .r2 { margin-top:10px; font-size:12px; }
+    body.pg-posities #handelbar .hb .r2 input, body.pg-signalen #handelbar .hb .r2 input { width:52px; padding:3px 5px; font-size:12px; }
+    body.pg-posities #handelbar .hb .msg, body.pg-signalen #handelbar .hb .msg { max-width:none; }
+    body.pg-posities #pg-posities, body.pg-signalen #pg-signalen { padding-bottom:190px; }
   }
   @media (min-width: 900px) {
     body { padding-bottom:60px; }
