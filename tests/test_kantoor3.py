@@ -57,7 +57,7 @@ class LezerTest(unittest.TestCase):
         self.assertEqual(s["server_offset_uur"], 2)
         self.assertEqual(s["posities"][0]["notitie"], "breakout telefoon")
         self.assertEqual(s["posities"][0]["bron"], "telefoon")
-        self.assertEqual(s["gesloten"][0]["reden"], "SL")
+        self.assertEqual(s["gesloten"][0]["reden"], "SL"); self.assertEqual(s["gesloten"][0]["notitie"], "")
         self.assertEqual([p["saldo"] for p in s["saldo_punten"]], [1000.0, 992.5])
         self.assertTrue(any(n["tekst"] == "breakout telefoon" for n in s["notities"]))
 

@@ -1706,3 +1706,4 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   gesloten trades, stortingen (equitycurve). App: eigen hoofdtab "K3 · Live" vóór Overzicht met grafiek, equity, posities
   met SL/TP-balk; geen handelsknoppen (CSS + /api/handel weigert kantoor k3). Engine/AI lezen niets van K3.
   Status: GETEST (nog niet GEVERIFIEERD op de pc).
+- 21-12-2026 12:45 — K3: tab heet LIVE ACCOUNT; K3 Live ook als subtab op Overzicht (+2 tegels op Totaal); notities en wachtende orders van de livepagina gehaald; [sl]/[tp]-servernotities niet meer bij gesloten trades.

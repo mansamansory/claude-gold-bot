@@ -82,7 +82,8 @@ def lees(m, ti, klok: Klok, now: datetime) -> dict:
         if d.type in (0, 1) and d.entry in (1, 3):            # uitgang van een trade
             gesloten.append({"ticket": d.position_id, "deal": d.ticket, "symbool": d.symbol,
                              "side": "SELL" if d.type == 0 else "BUY", "volume": d.volume, "prijs": d.price,
-                             "winst": round(bedrag, 2), "reden": REDEN.get(d.reason, ""), "notitie": d.comment or "",
+                             "winst": round(bedrag, 2), "reden": REDEN.get(d.reason, ""),
+                             "notitie": "" if SYS_NOTITIE.match(d.comment or "") else (d.comment or ""),
                              "tijd_utc": u(d.time)})
         if d.type not in (0, 1) or d.entry in (1, 3) or bedrag:
             saldo += bedrag
