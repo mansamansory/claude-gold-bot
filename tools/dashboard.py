@@ -640,19 +640,34 @@ def handel_verzoek(data_dir: Path, req: dict) -> str | None:
     else:
         return None
     clean["ts_utc"] = datetime.now(timezone.utc).isoformat()
-    rid = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + _sec.token_hex(3)
-    d = data_dir / "handel"
+    k2 = req.get("kantoor") == "k2"            # eigenaar 21-12 11:28: kiezen tussen K1 (Pepperstone) en K2 (FTMO)
+    rid = ("k2" if k2 else "") + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + _sec.token_hex(3)
+    d = data_dir / ("handel_k2" if k2 else "handel")
     d.mkdir(parents=True, exist_ok=True)
     tmp = d / f"_{rid}.tmp"
     tmp.write_text(json.dumps(clean), encoding="utf-8")
     tmp.replace(d / f"verzoek_{rid}.json")
+    if k2:
+        start_k2_handel()
     return rid
+
+
+def start_k2_handel() -> None:
+    """Kantoor 2 voert uit in een APART proces (tools/kantoor2_handel.py) — dit dashboard blijft aan Pepperstone."""
+    import subprocess
+    try:
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        subprocess.Popen([sys.executable, str(Path(__file__).resolve().parent / "kantoor2_handel.py")],
+                         cwd=str(Path(__file__).resolve().parent.parent), creationflags=flags,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
 
 
 def handel_resultaat(data_dir: Path, rid: str) -> dict:
     if not rid.isalnum():
         return {"status": "fout", "detail": "ongeldig id"}
-    f = data_dir / "handel" / f"resultaat_{rid}.json"
+    f = data_dir / ("handel_k2" if rid.startswith("k2") else "handel") / f"resultaat_{rid}.json"
     if not f.exists():
         return {"status": "wacht"}
     try:

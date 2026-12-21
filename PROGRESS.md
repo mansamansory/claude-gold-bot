@@ -1689,3 +1689,7 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   Trendlijn: eindpunt loopt met elke tik mee; ankers (2 swingpunten) worden elk kwartier herberekend bij drukke markt
   (candlebereik laatste uur > 1,2× gemiddelde 24 u) en elk uur bij rustige markt. Alleen weergave, geen handelsregel. Status: GETEST.
 - 21-12-2026 11:30 — App: zoom/positie van de grafiek blijft bewaard bij wisselen van pagina (en na herladen, per timeframe). Status: GETEST.
+- 21-12-2026 11:35 — Handelspaneel: keuze K1 (Pepperstone) / K2 (FTMO) / Beide. K2 voert uit via tools/kantoor2_handel.py
+  (apart proces, alleen FTMO-terminal + demo-check, lot ≤ 0,10, SL verplicht, magic 0; sluit alleen handmatige K2-posities,
+  nooit de robot K2_GroteBar). Paneel op pc even breed als de positiekolom. Tests: tests/test_kantoor2_handel.py. Status: GETEST
+  (nog niet GEVERIFIEERD op de FTMO-terminal).

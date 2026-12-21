@@ -108,7 +108,7 @@
     body.pg-signalen #pg-signalen .duo { grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
     body.pg-signalen #pg-signalen .duo .card { margin-top:0; }
     /* koop/verkoop-paneel (pc): eigen vak rechtsonder i.p.v. over de grafiek (eigenaar 21-12 11:12) */
-    body.pg-posities #handelbar.hb { position:fixed; top:auto; left:auto; bottom:74px;
+    body.pg-posities #handelbar.hb { position:fixed; top:auto; left:auto; bottom:74px; box-sizing:border-box;
       width:360px; padding:12px; border-radius:12px; background:#15181e; z-index:20; }
     body.pg-posities #handelbar.hb { right:max(16px, calc((100vw - 1760px) / 2)); }
     body.pg-posities #handelbar.hb::before { content:"HANDELEN · XAUUSD"; display:block;
@@ -118,6 +118,7 @@
     body.pg-posities #handelbar.hb .r2 { margin-top:10px; font-size:12px; }
     body.pg-posities #handelbar.hb .r2 input { width:52px; padding:3px 5px; font-size:12px; }
     body.pg-posities #handelbar.hb .msg { max-width:none; }
+    body.pg-posities #handelbar.hb .kz button { font-size:12px; padding:5px 6px; }
     body.pg-posities #pg-posities { padding-bottom:190px; }
   }
   @media (min-width: 900px) {
@@ -320,6 +321,7 @@ function showPage(p) {
   if (CHART_PAGES.includes(p)) setTimeout(() => {          // grafiek was verborgen: maat + beeld opnieuw (anders samengeperst)
     chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight });
     zetZoom();                                              // zoom/positie blijft gelijk bij wisselen (eigenaar 21-12 11:25)
+    plaatsHandel();
   }, 40);
 }
 function showSub(s) {
@@ -426,6 +428,16 @@ function applyMarkers() {
   const show = zoomedIn() && page === "signalen";
   series.setMarkers(page === "signalen" ? allMarkers.map(x => show ? x : ({...x, text: ""})) : []);
 }
+// ---- handelspaneel (pc, Posities): even breed als de positiekolom, rechtsonder (eigenaar 21-12 11:29)
+function plaatsHandel() {
+  const hb = el("handelbar"), col = el("pg-posities");
+  if (!hb) return;
+  if (page === "posities" && window.innerWidth >= 1200 && col && col.clientWidth) {
+    const r = col.getBoundingClientRect();
+    hb.style.left = r.left + "px"; hb.style.width = r.width + "px"; hb.style.right = "auto";
+  } else { hb.style.left = ""; hb.style.width = ""; hb.style.right = ""; }
+}
+window.addEventListener("resize", plaatsHandel);
 // ---- zoom bewaren: pagina wisselen (of app herladen) verandert de zoom van de grafiek niet
 let zoomRange = (() => { try { return JSON.parse(localStorage.getItem("cgb_zoom") || "null"); } catch (e) { return null; } })(), _zetten = false;
 function zetZoom() {
@@ -653,6 +665,7 @@ async function loadK2() {
   let d;
   try { d = await fetch("/api/kantoor2").then(r => r.json()); } catch (e) { return; }
   K2 = d;
+  try { window.Handel && Handel.account2(d.verbonden ? d.account : null); } catch (e) {}
   const ok = d.verbonden && (d.leeftijd_s ?? 999) < 300;
   el("k2st").innerHTML = ok ? '<span class="pos">online</span>' : '<span class="neg">' + (d.verbonden ? "verouderd" : "offline") + "</span>";
   const a = d.account || {}, t = d.totaal || {n: 0, winst: 0};
@@ -665,7 +678,7 @@ async function loadK2() {
     `<div class="item"><div class="row"><span><b class="${x.side === "BUY" ? "buy" : "sell"}">${x.side} ${x.volume}</b> ${esc(x.symbool)} · <span class="note">${esc(x.robot)}</span></span><b class="${cls(x.winst)}">${sgn(x.winst)}</b></div><div class="note">${esc(x.tijd || "")}</div></div>`).join("")
     : `<div class="note">${d.verbonden ? "Nog geen gesloten trades." : esc(d.fout || "Nog geen verbinding.")}</div>`;
   el("k2-pos").innerHTML = pos.length ? pos.map(p => `<div class="item"><div class="row"><span><b class="${p.side === "BUY" ? "buy" : "sell"}">${p.side} ${p.volume}</b> @ ${f2(p.open)} · <span class="note">${esc(p.robot)}</span></span>
-      <b class="${cls(p.winst)}">${f2(p.winst)}</b></div>${posBar(p.side, p.open, p.sl, p.tp, p.koers)}</div>`).join("")
+      <span><b class="${cls(p.winst)}">${f2(p.winst)}</b>${window.Handel && p.robot === "handmatig" ? Handel.closeBtn(p.ticket, "k2") : ""}</span></div>${posBar(p.side, p.open, p.sl, p.tp, p.koers)}</div>`).join("")
     : `<div class="note">${d.verbonden ? "Geen open posities." : esc(d.fout || "Nog geen verbinding.")}</div>`;
   const ins = (d.instappen || []).slice().reverse();
   el("k2-sigs").innerHTML = ins.length ? ins.slice(0, 10).map(x => `<div class="item"><div class="row"><b class="${x.side === "BUY" ? "buy" : "sell"}">${x.side} ${f2(x.prijs)}</b><span class="note">${esc((x.tijd || "").slice(0, 16))}</span></div>
@@ -755,10 +768,10 @@ function renderTotaal() {
   el("tot-k1i").textContent = a1.balance !== undefined ? `${p1.length} open · saldo ${f2(a1.balance)} · equity ${f2(a1.equity)}` : "—";
   el("tot-k2").innerHTML = `<span class="${cls(z2)}">${sgn(z2)}</span>`;
   el("tot-k2i").textContent = a2.saldo !== undefined ? `${p2.length} open · saldo ${f2(a2.saldo)} · equity ${f2(a2.equity)}` : "geen verbinding";
-  const rows = p1.map(p => ({k: "K1", c: "k1t", side: p.side, vol: p.volume, open: p.open, sl: p.sl, tp: p.tp, pnl: p.profit, cur: CUR, wie: p.poot || (p.bot ? "bot" : "handmatig")}))
-    .concat(p2.map(p => ({k: "K2", c: "k2t", side: p.side, vol: p.volume, open: p.open, sl: p.sl, tp: p.tp, pnl: p.winst, cur: p.koers, wie: p.robot})));
+  const rows = p1.map(p => ({k: "K1", c: "k1t", side: p.side, vol: p.volume, open: p.open, sl: p.sl, tp: p.tp, pnl: p.profit, cur: CUR, wie: p.poot || (p.bot ? "bot" : "handmatig"), t: p.ticket, x: true}))
+    .concat(p2.map(p => ({k: "K2", c: "k2t", side: p.side, vol: p.volume, open: p.open, sl: p.sl, tp: p.tp, pnl: p.winst, cur: p.koers, wie: p.robot, t: p.ticket, x: p.robot === "handmatig"})));
   el("tot-pos").innerHTML = rows.length ? rows.map(r => `<div class="item"><div class="row"><span><b class="${r.c}">${r.k}</b> <b class="${r.side === "BUY" ? "buy" : "sell"}">${r.side} ${r.vol}</b> @ ${f2(r.open)} · <span class="note">${esc(r.wie)}</span></span>
-      <b class="${cls(r.pnl)}">${sgn(r.pnl)}</b></div>${posBar(r.side, r.open, r.sl, r.tp, r.cur)}</div>`).join("") : `<div class="note">Geen open posities.</div>`;
+      <span><b class="${cls(r.pnl)}">${sgn(r.pnl)}</b>${window.Handel && r.x && r.t ? Handel.closeBtn(r.t, r.k.toLowerCase()) : ""}</span></div>${posBar(r.side, r.open, r.sl, r.tp, r.cur)}</div>`).join("") : `<div class="note">Geen open posities.</div>`;
 }
 
 // ---- equity per kantoor (eigenaar 21-12 10:29): startsaldo + opgeteld resultaat van gesloten trades, laatste punt = equity nu ----

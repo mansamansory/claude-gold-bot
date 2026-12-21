@@ -7,7 +7,8 @@
   const LS = k => { try { return localStorage.getItem("cgb_h_" + k); } catch (e) { return null; } };
   const SS = (k, v) => { try { localStorage.setItem("cgb_h_" + k, String(v)); } catch (e) {} };
   let bid = null, ask = null, demo = null, lot = Number(LS("lot") || 0.01), sl = Number(LS("sl") || 10),
-      tp = Number(LS("tp") || 15), oneClick = LS("een") === "1", armed = null, armT = null, busy = false;
+      tp = Number(LS("tp") || 15), oneClick = LS("een") === "1", armed = null, armT = null, busy = false,
+      demo2 = null, kantoor = ["k1", "k2", "beide"].includes(LS("kantoor")) ? LS("kantoor") : "k1";
   const MAXLOT = 0.10;
 
   const css = document.createElement("style");
@@ -35,6 +36,9 @@
   .hb .tag.bad{background:#4a1f20;color:#ff8a8a}
   .hb .msg{margin-top:3px;font-size:11px;max-width:250px;display:none}
   .hb .msg.ok{color:#6fdc8c;display:block}.hb .msg.bad{color:#ff8a8a;display:block}.hb .msg.wt{color:#c9ced6;display:block}
+  .hb .kz{display:flex;gap:3px;margin-bottom:4px}
+  .hb .kz button{flex:1;background:#1d222a;border:1px solid #2b313b;color:#8b929c;border-radius:5px;font-size:10px;padding:2px 4px;cursor:pointer}
+  .hb .kz button.on{background:#2a2410;border-color:#d4a72c;color:#ffd34d;font-weight:600}
   .hx{background:#2a2f37;border:0;color:#c9ced6;border-radius:4px;cursor:pointer;font-size:11px;padding:1px 6px;margin-left:6px}
   .hx:hover{background:#c8383a;color:#fff}.hx.arm{background:#c8383a;color:#fff}`;
   document.head.appendChild(css);
@@ -42,7 +46,8 @@
   const root = document.getElementById("handelbar");
   if (!root) return;
   root.className = "hb";
-  root.innerHTML = `<div class="r">
+  root.innerHTML = `<div class="kz" id="hb-kz"><button data-k="k1">K1 · Pepperstone</button><button data-k="k2">K2 · FTMO</button><button data-k="beide">Beide</button></div>
+    <div class="r">
       <button class="bt sell" id="hb-s"><small>SELL</small><b id="hb-bid">—</b></button>
       <div class="vol"><div class="v"><button id="hb-m">−</button><input id="hb-l" inputmode="decimal"><button id="hb-p">+</button></div>
         <span class="sp" id="hb-sp">lot · spr —</span></div>
@@ -87,23 +92,54 @@
       msg("Geen antwoord van de bot (draait hij?). Controleer de posities.", "bad");
     } catch (e) { msg("✗ " + (e.message || e), "bad"); } finally { busy = false; }
   }
-  const order = side => send({ soort: "open", side, lot, sl_usd: sl, tp_usd: tp }, `${side} ${lot.toFixed(2)}`);
+  async function één(body) {                      // één verzoek → resultaattekst {ok, detail}
+    const r = await fetch("/api/handel", { method: "POST", headers: { "Content-Type": "application/json", "X-CGB": "1" },
+      body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.id) return { ok: false, detail: j.fout || `fout ${r.status}` };
+    for (let i = 0; i < 40; i++) {               // K2 start een apart proces: iets meer geduld
+      await new Promise(res => setTimeout(res, 700));
+      const x = await fetch("/api/handel/resultaat?id=" + j.id).then(r => r.json()).catch(() => ({}));
+      if (x.status === "ok") return { ok: true, detail: x.detail };
+      if (x.status === "fout") return { ok: false, detail: x.detail };
+    }
+    return { ok: false, detail: (body.kantoor === "k2" ? "K2" : "K1") + ": geen antwoord (draait het?). Controleer de posities." };
+  }
+  async function sendMeer(bodies, label) {
+    if (busy) return; busy = true; msg(`${label} … verstuurd`, "wt");
+    try {
+      const res = await Promise.all(bodies.map(b => één(b).catch(e => ({ ok: false, detail: String(e.message || e) }))));
+      const m = $("hb-msg"); m.className = "msg " + (res.every(r => r.ok) ? "ok" : "bad");
+      m.innerHTML = res.map(r => (r.ok ? "✓ " : "✗ ") + String(r.detail).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))).join("<br>");
+    } finally { busy = false; }
+  }
+  const order = side => {
+    const ks = kantoor === "beide" ? ["k1", "k2"] : [kantoor];
+    sendMeer(ks.map(k => ({ soort: "open", side, lot, sl_usd: sl, tp_usd: tp, kantoor: k })),
+             `${side} ${lot.toFixed(2)} op ${kantoor === "beide" ? "K1 + K2" : kantoor.toUpperCase()}`);
+  };
+  root.querySelectorAll("#hb-kz button").forEach(b => b.onclick = () => { kantoor = b.dataset.k; SS("kantoor", kantoor); disarm(); render(); });
   $("hb-s").onclick = () => arm($("hb-s"), () => order("SELL"));
   $("hb-b").onclick = () => arm($("hb-b"), () => order("BUY"));
 
   function render() {
     $("hb-bid").textContent = f2(bid); $("hb-ask").textContent = f2(ask);
     $("hb-sp").textContent = `lot · spr ${bid != null && ask != null ? (ask - bid).toFixed(2) : "—"}`;
-    const off = demo !== true;
-    $("hb-s").disabled = off; $("hb-b").disabled = off;
-    $("hb-d").textContent = demo === true ? "DEMO" : demo === false ? "LIVE: UIT" : "…";
-    $("hb-d").className = "tag" + (demo === true ? "" : " bad");
+    const ds = kantoor === "k1" ? [demo] : kantoor === "k2" ? [demo2] : [demo, demo2];
+    const alle = ds.every(d => d === true), live = ds.some(d => d === false);
+    $("hb-s").disabled = !alle; $("hb-b").disabled = !alle;
+    $("hb-d").textContent = alle ? "DEMO" : live ? "LIVE: UIT" : "…";
+    $("hb-d").className = "tag" + (alle ? "" : " bad");
+    root.querySelectorAll("#hb-kz button").forEach(b => b.classList.toggle("on", b.dataset.k === kantoor));
   }
   window.Handel = {
     tick(b, a) { if (b != null) bid = b; if (a != null) ask = a; render(); },
+    account2(acc) { if (acc && acc.demo !== undefined) demo2 = !!acc.demo; render(); },
     account(acc) { if (acc && acc.demo !== undefined) demo = !!acc.demo; if (acc && acc.bid && bid == null) { bid = acc.bid; ask = acc.ask ?? ask; } render(); },
-    closeBtn(ticket) { return `<button class="hx" title="Positie sluiten" onclick="Handel.close(${Number(ticket)}, this)">✕</button>`; },
-    close(ticket, btn) { arm(btn, () => send({ soort: "sluit", ticket }, `Sluiten ${ticket}`)); },
+    closeBtn(ticket, k) { const kk = k === "k2" ? "k2" : "k1";
+      return `<button class="hx" title="Positie sluiten (${kk.toUpperCase()})" onclick="Handel.close(${Number(ticket)}, this, '${kk}')">✕</button>`; },
+    close(ticket, btn, k) { const kk = k === "k2" ? "k2" : "k1";
+      arm(btn, () => sendMeer([{ soort: "sluit", ticket, kantoor: kk }], `Sluiten ${kk.toUpperCase()} ${ticket}`)); },
   };
   render();
 })();
