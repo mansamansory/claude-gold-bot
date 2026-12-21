@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 K3 = ROOT / "data" / "k3"
 TERMINAL = Path(r"C:\Program Files\Fusion Markets MetaTrader 5\terminal64.exe")
+import re
+SYS_NOTITIE = re.compile(r"^\[(sl|tp|so)\b.*\]$", re.I)     # automatische servernotitie, geen notitie van de eigenaar
 REDEN = {0: "pc", 1: "telefoon", 2: "web", 3: "robot", 4: "SL", 5: "TP", 6: "stop-out"}
 
 
@@ -86,11 +88,11 @@ def lees(m, ti, klok: Klok, now: datetime) -> dict:
             saldo += bedrag
             punten.append({"tijd_utc": u(d.time), "saldo": round(saldo, 2),
                            "soort": "storting/opname" if d.type == 2 else "trade"})
-        if d.comment and d.type in (0, 1):
+        if d.comment and d.type in (0, 1) and not SYS_NOTITIE.match(d.comment):
             notities.append({"tijd_utc": u(d.time), "symbool": d.symbol, "tekst": d.comment,
                              "bron": REDEN.get(d.reason, "")})
     for p in snap["posities"]:
-        if p["notitie"]:
+        if p["notitie"] and not SYS_NOTITIE.match(p["notitie"]):
             notities.append({"tijd_utc": p["tijd_utc"], "symbool": p["symbool"], "tekst": p["notitie"], "bron": "open positie"})
     snap["gesloten"] = gesloten[-500:]
     snap["saldo_punten"] = punten[-1000:]
