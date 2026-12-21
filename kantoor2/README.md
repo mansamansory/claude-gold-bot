@@ -14,3 +14,8 @@ Gescheiden van kantoor 1 (eigen onderzoek, Pepperstone). Kantoor 1 is vastgepind
 - bron_*.mq5 / bron_LEESMIJ.txt = origineel (ter controle). Het meegeleverde .ex5 is versleuteld en NIET gebruikt.
 - mql5/K2_GroteBar.mq5 = schone nabouw met alleen ingebouwde functies (origineel heeft SqATR/SqLowest nodig).
 - Toets: research/ronde39_grotebar.py — status ONBEWEZEN (zie prereg ronde 39).
+
+## Installatie (21-12-2026)
+- FTMO-terminal: C:\MT5-ReadOnly (gegevensmap ...\MetaQuotes\Terminal\118622A1A5587A0782168B57592A15B3),
+  ingelogd op FTMO-Demo (demo-account, hedging) door de eigenaar op 21-12 09:27.
+- K2_GroteBar.mq5 geplaatst in MQL5\Experts van die terminal. Compileren + op XAUUSD H4 zetten: eigenaar.
