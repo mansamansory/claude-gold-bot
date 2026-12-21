@@ -1639,6 +1639,10 @@ Tests 223 OK.
   → weektest telt als gehaald. Geplande weektest-controle 21-12 10:17 blijft staan (uitschakelen geweigerd door toestemmingscontrole); die controle moet dit besluit respecteren en F7 NIET terugzetten.
 - F7 resterend: zomertijdwissel live (controle 15-03-2027, al GETEST in simulatie).
 Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
+- 21-12 09:17 UTC (10:17 NL) geplande weektest-controle uitgevoerd: leestoegang tot C:\Claude-Gold-Bot gevraagd, maar het
+  toestemmingsvenster op de pc werd niet beantwoord → bot.sqlite/-wal en bot.log NIET opnieuw gestaged; geen eigen
+  herberekening van de ≤ 6-minutenregel per STOP→START. Besluit eigenaar 08:51 gerespecteerd: F7 blijft 8/9 (weektest
+  GEVERIFIEERD). Geen nieuwe controle gepland. Niets aan de bot gewijzigd; PROGRESS.md niet naar de pc gekopieerd (geen toegang).
 
 ## 21-12 KANTOOR 2 gestart (opdracht eigenaar 09:16): verkregen strategieën, handel via FTMO — kantoor 1 NIET aangeraakt
 - Zip 'Goud_GroteBar_MT5' gescand: .mq5 (StrategyQuant X) zonder DLL/internet; .ex5 versleuteld → niet gebruikt.
