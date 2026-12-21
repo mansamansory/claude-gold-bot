@@ -1631,3 +1631,11 @@ Tests 223 OK.
 - 20-12 14:01: Eigenaar: cobalt/metalen/kantoor 2 GEPARKEERD ('laat wat we net gedaan hebben zitten'). Niets bouwen; onderzoek en data blijven bewaard. Focus terug op XAUUSD.
 - 20-12 20:15: Ronde 37 (FOMC, datums federalreserve.gov 2003–2026 via tools/export_fomc.py): geen kandidaat; H37B na-FOMC-doorloop op VOLGLIJST (positief in 3 tijdvakken + zilver t 3,2, maar n 8/jaar). Volgende ronde 38 op 27-12 19:43.
 - 20-12 21:55: Ronde 38/38b €5-scalper (verzoek eigenaar, ook 'grotere winsten laten doorlopen'): alle 9 varianten na kosten verliesgevend (PF ≤ 1,03); niet gebouwd. Let op: geplande zondagronde 27-12 gebruikt het volgende vrije nummer (39).
+
+## 21-12 08:51 F7 weektest GEVERIFIEERD (besluit eigenaar) → F7 8/9, totaal 48/49
+- Periode 13-12 19:20 UTC → 21-12 07:41 UTC (7,5 dagen), uit bot.sqlite: 0 onverwachte herstarts, 0 foutmeldingen,
+  geen enkel stil gat > 1 uur (uurlijkse hartslag), weekend-sluiting/heropening goed. Wel 67 GEPLANDE herstarts voor
+  updates (langste ononderbroken stuk ±2 dagen). Eigenaar 21-12 08:51: "hij heeft los van updates gewoon goed gedraaid"
+  → weektest telt als gehaald. Geplande weektest-controle 21-12 10:17 uitgeschakeld (overbodig).
+- F7 resterend: zomertijdwissel live (controle 15-03-2027, al GETEST in simulatie).
+Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
