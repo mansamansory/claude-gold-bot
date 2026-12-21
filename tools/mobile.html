@@ -35,6 +35,7 @@
   .subs button.on .k1t, .subs button.on .k2t { color:#111317; }
   #chartbox { display:none; }
   body.chart #chartbox { display:block; }
+  body.pg-signalen #handelbar { display:none !important; }   /* handmatig handelen alleen op Posities (eigenaar 21-12 11:15) */
   .tfs { display:flex; gap:5px; padding:0 10px 4px; }
   .tfs button { flex:1; height:28px; background:var(--panel); color:var(--mut); border:1px solid var(--line); border-radius:7px; font-size:12px; }
   .tfs button.on { color:var(--txt); border-color:var(--acc); }
@@ -107,18 +108,17 @@
     body.pg-signalen #pg-signalen .duo { grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
     body.pg-signalen #pg-signalen .duo .card { margin-top:0; }
     /* koop/verkoop-paneel (pc): eigen vak rechtsonder i.p.v. over de grafiek (eigenaar 21-12 11:12) */
-    body.pg-posities #handelbar .hb, body.pg-signalen #handelbar .hb { position:fixed; top:auto; left:auto; bottom:74px;
+    body.pg-posities #handelbar.hb { position:fixed; top:auto; left:auto; bottom:74px;
       width:360px; padding:12px; border-radius:12px; background:#15181e; z-index:20; }
-    body.pg-posities #handelbar .hb { right:max(16px, calc((100vw - 1760px) / 2)); }
-    body.pg-signalen #handelbar .hb { right:max(16px, calc((100vw - 2300px) / 2)); }
-    body.pg-posities #handelbar .hb::before, body.pg-signalen #handelbar .hb::before { content:"HANDELEN · XAUUSD"; display:block;
+    body.pg-posities #handelbar.hb { right:max(16px, calc((100vw - 1760px) / 2)); }
+    body.pg-posities #handelbar.hb::before { content:"HANDELEN · XAUUSD"; display:block;
       font-size:10px; letter-spacing:.14em; color:#8b929c; margin:0 0 8px 2px; }
-    body.pg-posities #handelbar .hb .bt, body.pg-signalen #handelbar .hb .bt { flex:1; padding:8px 12px; }
-    body.pg-posities #handelbar .hb .bt b, body.pg-signalen #handelbar .hb .bt b { font-size:18px; }
-    body.pg-posities #handelbar .hb .r2, body.pg-signalen #handelbar .hb .r2 { margin-top:10px; font-size:12px; }
-    body.pg-posities #handelbar .hb .r2 input, body.pg-signalen #handelbar .hb .r2 input { width:52px; padding:3px 5px; font-size:12px; }
-    body.pg-posities #handelbar .hb .msg, body.pg-signalen #handelbar .hb .msg { max-width:none; }
-    body.pg-posities #pg-posities, body.pg-signalen #pg-signalen { padding-bottom:190px; }
+    body.pg-posities #handelbar.hb .bt { flex:1; padding:8px 12px; }
+    body.pg-posities #handelbar.hb .bt b { font-size:18px; }
+    body.pg-posities #handelbar.hb .r2 { margin-top:10px; font-size:12px; }
+    body.pg-posities #handelbar.hb .r2 input { width:52px; padding:3px 5px; font-size:12px; }
+    body.pg-posities #handelbar.hb .msg { max-width:none; }
+    body.pg-posities #pg-posities { padding-bottom:190px; }
   }
   @media (min-width: 900px) {
     body { padding-bottom:60px; }
@@ -146,7 +146,7 @@
 <div id="chartbox">
   <div class="tfs" id="tfs"></div>
   <div style="position:relative"><div id="handelbar"></div><div id="chart"></div></div>
-  <div class="meta"><span id="ohlc">Tik op een candle voor details</span><span>Candle <b id="cd">—</b> · <span id="upd">—</span></span></div>
+  <div class="meta"><span id="ohlc">Tik op een candle voor details</span><span id="tlinfo" style="color:#7d8590"></span><span>Candle <b id="cd">—</b> · <span id="upd">—</span></span></div>
 </div>
 <div class="err" id="err"></div>
 
@@ -347,26 +347,58 @@ let allMarkers = [], _zoomWas = null;
 const zoomedIn = () => { const r = chart.timeScale().getVisibleLogicalRange(); return r ? (r.to - r.from) <= ZOOM_TEKST : false; };
 // ---- trendlijnen (eigenaar 21-12 10:51): door de laatste twee bevestigde bodems (steun) en toppen (weerstand),
 //      swingpunt = unieke laagste/hoogste in ±3 candles — dezelfde regel als de TL-poot. Alleen op de signalenpagina.
-let tlLines = null;
-function trendLines(c) {
-  if (!tlLines) tlLines = { sup: chart.addLineSeries({ color: "#16b34a", lineWidth: 2, lineStyle: 0, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }),
-                            res: chart.addLineSeries({ color: "#e0484a", lineWidth: 2, lineStyle: 0, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }) };
-  if (page !== "signalen" || c.length < 20) { tlLines.sup.setData([]); tlLines.res.setData([]); return; }
+let tlLines = null, tlAnk = null;
+// Ankers (de twee swingpunten) worden niet bij elke verversing opnieuw gekozen, maar per kwartier bij veel beweging
+// en per uur bij rustige markt (eigenaar 21-12 11:14). Het lijnstuk naar "nu" loopt wel met elke tik mee.
+function tlDrukte(c, st) {                 // gem. candlebereik laatste uur vs. laatste ~24 uur
+  const h = Math.max(4, Math.round(3600 / st)), base = Math.max(40, Math.round(86400 / st));
+  const gem = a => a.reduce((x, b) => x + (b.high - b.low), 0) / Math.max(1, a.length);
+  const r = gem(c.slice(-h)), b = gem(c.slice(-base));
+  return b > 0 ? r / b : 1;
+}
+function tlAnkers(c) {
   const K = 3, n = c.length, lows = [], highs = [];
   for (let i = K; i < n - K; i++) {
     let lo = true, hi = true;
     for (let j = i - K; j <= i + K; j++) { if (j === i) continue; if (c[j].low <= c[i].low) lo = false; if (c[j].high >= c[i].high) hi = false; }
     if (lo) lows.push(i); if (hi) highs.push(i);
   }
-  const line = (pts, key, up) => {
-    if (pts.length < 2) return [];
+  const mk = (pts, key, up) => {
+    if (pts.length < 2) return null;
     const a = pts[pts.length - 2], b = pts[pts.length - 1], va = c[a][key], vb = c[b][key];
-    if (up ? vb <= va : vb >= va) return [];                                    // alleen stijgende bodems / dalende toppen
-    const slope = (vb - va) / (b - a);
-    return [{ time: c[a].time, value: va }, { time: c[b].time, value: vb }, { time: c[n - 1].time, value: vb + slope * (n - 1 - b) }];
+    if (up ? vb <= va : vb >= va) return null;                                  // alleen stijgende bodems / dalende toppen
+    return { ta: c[a].time, va, tb: c[b].time, vb, slope: (vb - va) / (b - a) };
   };
-  tlLines.sup.setData(line(lows, "low", true));
-  tlLines.res.setData(line(highs, "high", false));
+  return { sup: mk(lows, "low", true), res: mk(highs, "high", false) };
+}
+function tlWaarde(l, t) {                  // lijnwaarde op tijd t, geteld in candles sinds het tweede anker
+  const st = TFSEC[tf] || 60, ib = barTimes.indexOf(l.tb);
+  if (ib < 0) return null;
+  const last = barTimes.length - 1, it = t <= barTimes[last] ? barTimes.indexOf(t) : last + Math.round((t - barTimes[last]) / st);
+  return it < 0 ? null : l.vb + l.slope * (it - ib);
+}
+function tlTeken(nu) {
+  if (!tlLines || !tlAnk) return;
+  for (const k of ["sup", "res"]) {
+    const l = tlAnk[k], v = l ? tlWaarde(l, nu) : null;
+    tlLines[k].setData(l && v != null && nu > l.tb ? [{ time: l.ta, value: l.va }, { time: l.tb, value: l.vb }, { time: nu, value: v }] : []);
+  }
+}
+function trendLines(c) {
+  if (!tlLines) tlLines = { sup: chart.addLineSeries({ color: "#16b34a", lineWidth: 2, lineStyle: 0, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }),
+                            res: chart.addLineSeries({ color: "#e0484a", lineWidth: 2, lineStyle: 0, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }) };
+  if (page !== "signalen" || c.length < 20) { tlLines.sup.setData([]); tlLines.res.setData([]); el("tlinfo").textContent = ""; return; }
+  const st = TFSEC[tf] || 60, druk = tlDrukte(c, st), iv = druk > 1.2 ? 900 : 3600;
+  const slot = tf + ":" + Math.floor(Date.now() / 1000 / iv);
+  if (!tlAnk || tlAnk.slot !== slot) {
+    tlAnk = { ...tlAnkers(c), slot, iv };
+    const nu = new Date(), nx = new Date((Math.floor(nu / 1000 / iv) + 1) * iv * 1000);
+    window.__tlInfo = `trendlijn bijgewerkt ${nu.toLocaleTimeString("nl-NL", {hour:"2-digit", minute:"2-digit"})} · `
+      + (iv === 900 ? "drukke markt → elk kwartier" : "rustige markt → elk uur")
+      + ` · volgende ${nx.toLocaleTimeString("nl-NL", {hour:"2-digit", minute:"2-digit"})}`;
+  }
+  el("tlinfo").textContent = window.__tlInfo || "";
+  tlTeken(lastBar ? Math.max(lastBar.time, c[c.length - 1].time) : c[c.length - 1].time);
 }
 let barTimes = [];
 function snapBar(t) {                      // instaptijd → begin van de candle waarin hij valt
@@ -430,6 +462,7 @@ function onTick(k) {
     lastBar = {time: bt, open: k.bid, high: k.bid, low: k.bid, close: k.bid};
   } else { lastBar.high = Math.max(lastBar.high, k.bid); lastBar.low = Math.min(lastBar.low, k.bid); lastBar.close = k.bid; }
   series.update({...lastBar});
+  if (page === "signalen") try { tlTeken(lastBar.time); } catch (e) {}   // trendlijn loopt mee met elke tik
 }
 function startTicks() { if (!window.EventSource) return; const es = new EventSource("/api/ticks"); es.onmessage = e => { try { onTick(JSON.parse(e.data)); } catch (x) {} }; }
 

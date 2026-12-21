@@ -1683,3 +1683,8 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
 - 21-12 11:00: Signalen & trend: kantoor 1-signalen en kantoor 2-instappen naast elkaar; trendlijnen in de grafiek (steun door laatste 2 stijgende bodems, weerstand door laatste 2 dalende toppen, swing ±3 candles zoals TL). Meekijker K2 levert nu ook 'instappen'.
 - 21-12 11:05 FOUT: na uitrol startten app + waakhond 6 dashboards tegelijk; MT5-koppeling liep vast en Windows liet meerdere op poort 8765 luisteren → app bleef op 'Dashboard wordt gestart'. Herstel: één-proces-slot (data/dashboard.lock), allow_reuse_address=False, MT5-init timeout 20 s, voortgang direct in dashboard.log.
 - 21-12 11:10 App-fout: na een wegvallend dashboard bleef de app op 'Dashboard wordt gestart' (laadde de echte pagina niet opnieuw). Hersteld in tools/app.py + test; nieuwe .exe via BUILD_EXE (bouwt zodra de app dicht is).
+
+- 21-12-2026 11:15 — App-indeling (pc): signalenpagina 3 kolommen (grafiek · K1 · K2); posities 2 even brede kolommen;
+  koop/verkoop-paneel op Posities als eigen vak rechtsonder; op Signalen géén handelsknoppen meer (alleen Posities).
+  Trendlijn: eindpunt loopt met elke tik mee; ankers (2 swingpunten) worden elk kwartier herberekend bij drukke markt
+  (candlebereik laatste uur > 1,2× gemiddelde 24 u) en elk uur bij rustige markt. Alleen weergave, geen handelsregel. Status: GETEST.
