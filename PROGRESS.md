@@ -1681,3 +1681,4 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   bestaande als gezien. App herlaadt zichzelf na een update (/api/versie). Equity: pag. 1 Totaal = beide kantoren in één
   grafiek; subtabbladen Kantoor 1/2 elk hun eigen equity-grafiek. Pag. 3 subtabblad Totaal (open resultaat beide).
 - 21-12 11:00: Signalen & trend: kantoor 1-signalen en kantoor 2-instappen naast elkaar; trendlijnen in de grafiek (steun door laatste 2 stijgende bodems, weerstand door laatste 2 dalende toppen, swing ±3 candles zoals TL). Meekijker K2 levert nu ook 'instappen'.
+- 21-12 11:05 FOUT: na uitrol startten app + waakhond 6 dashboards tegelijk; MT5-koppeling liep vast en Windows liet meerdere op poort 8765 luisteren → app bleef op 'Dashboard wordt gestart'. Herstel: één-proces-slot (data/dashboard.lock), allow_reuse_address=False, MT5-init timeout 20 s, voortgang direct in dashboard.log.

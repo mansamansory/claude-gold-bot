@@ -69,7 +69,7 @@ class MT5Source:
         self.lock = threading.Lock()
         # Vastpinnen op de terminal van KANTOOR 1 (fout 21-12: zonder pad koppelde het dashboard soms aan de
         # FTMO-terminal van kantoor 2 → 'geen open posities' terwijl die er wel waren).
-        ok = mt5.initialize(path=terminal_path) if terminal_path else mt5.initialize()
+        ok = mt5.initialize(path=terminal_path, timeout=20000) if terminal_path else mt5.initialize()
         if not ok:
             raise RuntimeError(f"MT5 niet bereikbaar: {mt5.last_error()}")
         if terminal_path:
@@ -1181,17 +1181,29 @@ def main() -> int:
     if remote and not pw_hash:
         print("Telefoontoegang staat aan, maar er is nog geen wachtwoord. Start eerst DASHBOARD_WACHTWOORD.bat.")
         remote = False
+    # Eén dashboard tegelijk (fout 21-12: app + waakhond startten er 6 tegelijk → MT5-koppeling liep vast,
+    # en Windows liet ze allemaal op dezelfde poort luisteren).
+    from core.lock import SingleInstance
+    guard = SingleInstance(ROOT / "data" / "dashboard.lock")
+    if not guard.acquire():
+        print("Dashboard draait al (ander proces) — deze start stopt.", flush=True)
+        return 0
     ensure_library()
+    print("MT5 koppelen (kantoor 1, Pepperstone)…", flush=True)
     src = MT5Source(*source_args(cfg), terminal_path=cfg.get("broker", {}).get("terminal_path"))
+    print("MT5 gekoppeld.", flush=True)
     auth = Auth(pw_hash) if pw_hash else None
     bind = "0.0.0.0" if remote else HOST
     owner = None
     if remote and dc.get("alleen_eigen_account", True):
         from tools.dashboard_auth import TailscaleOwner
         owner = TailscaleOwner()          # deelnemers (gedeelde pc voor de hub) komen niet in het dashboard
-    srv = ThreadingHTTPServer((bind, port), make_handler(src, ROOT / "data" / "bot.sqlite", auth, owner))
+    class Srv(ThreadingHTTPServer):
+        allow_reuse_address = False          # Windows: anders kunnen meerdere processen op dezelfde poort luisteren
+        daemon_threads = True
+    srv = Srv((bind, port), make_handler(src, ROOT / "data" / "bot.sqlite", auth, owner))
     url = f"http://{HOST}:{port}"
-    print(f"Dashboard draait op {url} (alleen lezen). Sluit dit venster om te stoppen.")
+    print(f"Dashboard draait op {url} (alleen lezen). Sluit dit venster om te stoppen.", flush=True)
     if remote:
         print(f"Telefoon: via Tailscale op http://<Tailscale-naam-van-deze-pc>:{port} (wachtwoord vereist). "
               "Andere adressen worden geweigerd.")

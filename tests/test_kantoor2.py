@@ -119,7 +119,7 @@ class DashboardPinTest(unittest.TestCase):
         pep = r"C:\Program Files\Pepperstone MetaTrader 5\terminal64.exe"
         m = M(r"C:\Program Files\Pepperstone MetaTrader 5")
         dash.MT5Source("XAUUSD", 1, terminal_path=pep, mt5=m)
-        self.assertEqual(m.kw, {"path": pep})
+        self.assertEqual(m.kw["path"], pep)
         m2 = M(r"C:\MT5-ReadOnly")
         with self.assertRaises(RuntimeError):
             dash.MT5Source("XAUUSD", 1, terminal_path=pep, mt5=m2)
