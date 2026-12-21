@@ -10,166 +10,224 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.svg">
 <title>Gold Bot</title>
+<!-- Indeling (eigenaar 21-12-2026): 4 hoofdtabbladen met subtabbladen; kantoor 1 (Pepperstone) en kantoor 2 (FTMO) in één app.
+     1 Overzicht · 2 Grafiek + signalen + botlog · 3 Grafiek + open posities (stop/doel-balk) · 4 Account & instellingen -->
 <style>
-  :root { --bg:#111317; --panel:#1a1d23; --line:#2a2e36; --txt:#e7e7e7; --mut:#9c9c9c; --up:#0aac23; --dn:#dc3c3d; --acc:#d4a72c; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  body { padding: env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom)); }
-  .top { padding:12px 14px 6px; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
-  .sym { font-size:13px; color:var(--acc); font-weight:600; letter-spacing:.4px; }
-  .price { font-size:30px; font-weight:600; font-variant-numeric: tabular-nums; line-height:1.1; }
-  .chg { display:inline-block; margin-top:4px; font-size:13px; font-weight:600; padding:2px 8px; border-radius:6px; }
-  .chg.up { color:var(--up); background:rgba(10,172,35,.14); } .chg.dn { color:var(--dn); background:rgba(220,60,61,.14); }
-  .status { text-align:right; font-size:12px; color:var(--mut); }
-  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--mut); margin-right:5px; vertical-align:middle; }
+  :root { --bg:#111317; --panel:#181b21; --line:#262a32; --txt:#e7e7e7; --mut:#949aa3; --up:#16b34a; --dn:#e0484a; --acc:#d4a72c; --k2:#4c8dff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 calc(60px + env(safe-area-inset-bottom)); }
+  .wrap { max-width:1100px; margin:0 auto; }
+  .top { padding:8px 12px 4px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .sym { font-size:11px; color:var(--acc); font-weight:600; letter-spacing:.4px; }
+  .price { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .chg { font-size:12px; font-weight:600; padding:1px 6px; border-radius:5px; margin-left:6px; }
+  .chg.up { color:var(--up); background:rgba(22,179,74,.14); } .chg.dn { color:var(--dn); background:rgba(224,72,74,.14); }
+  .status { text-align:right; font-size:11px; color:var(--mut); line-height:1.5; }
+  .dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--mut); margin-right:4px; vertical-align:middle; }
   .dot.ok { background:var(--up); } .dot.warn { background:#fbb315; } .dot.bad { background:var(--dn); }
-  .tfs { display:flex; gap:6px; padding:6px 14px; overflow-x:auto; }
-  .tfs button { flex:1; min-width:44px; height:34px; background:var(--panel); color:var(--mut); border:1px solid var(--line); border-radius:8px; font-size:13px; }
+  .subs { display:flex; gap:6px; padding:4px 10px 6px; overflow-x:auto; scrollbar-width:none; }
+  .subs::-webkit-scrollbar { display:none; }
+  .subs button { flex:0 0 auto; height:30px; padding:0 12px; background:var(--panel); color:var(--mut); border:1px solid var(--line);
+                 border-radius:15px; font-size:12px; font-weight:600; }
+  .subs button.on { color:#111317; background:var(--acc); border-color:var(--acc); }
+  .k1t { color:var(--acc); } .k2t { color:var(--k2); }
+  .subs button.on .k1t, .subs button.on .k2t { color:#111317; }
+  #chartbox { display:none; }
+  body.chart #chartbox { display:block; }
+  .tfs { display:flex; gap:5px; padding:0 10px 4px; }
+  .tfs button { flex:1; height:28px; background:var(--panel); color:var(--mut); border:1px solid var(--line); border-radius:7px; font-size:12px; }
   .tfs button.on { color:var(--txt); border-color:var(--acc); }
-  #chart { height:52vh; min-height:280px; margin:4px 8px; border-radius:12px; overflow:hidden; background:#12151a; border:1px solid var(--line); }
-  #handelbar.hb { top:12px; left:16px; }
-  .meta { display:flex; justify-content:space-between; padding:4px 16px; font-size:12px; color:var(--mut); }
-  .panel { display:none; padding:6px 10px 12px; } .panel.on { display:block; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; }
-  .card h2 { font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--mut); margin:0 0 8px; font-weight:600; }
-  .row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; font-size:14px; }
+  #chart { height:42vh; min-height:250px; margin:0 8px; border-radius:10px; overflow:hidden; background:#12151a; border:1px solid var(--line); }
+  #handelbar.hb { top:8px; left:14px; }
+  .meta { display:flex; justify-content:space-between; padding:3px 14px; font-size:11px; color:var(--mut); }
+  .page { display:none; } .page.on { display:block; }
+  .sub { display:none; padding:2px 10px 10px; } .sub.on { display:block; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:6px 0; }
+  .card h2 { font-size:10px; text-transform:uppercase; letter-spacing:.8px; color:var(--mut); margin:0 0 6px; font-weight:600; }
+  .row { display:flex; justify-content:space-between; gap:8px; padding:3px 0; font-size:13px; }
   .row span:first-child { color:var(--mut); }
-  .buy { color:var(--up); } .sell { color:var(--dn); }
-  .item { padding:10px 0; border-bottom:1px solid var(--line); } .item:last-child { border-bottom:0; }
-  .note { font-size:12px; color:var(--mut); }
-  .pbar { position:relative; height:6px; border-radius:3px; background:#2a2e36; margin:8px 0 4px; overflow:hidden; }
-  .pbar span { position:absolute; top:0; bottom:0; }
-  .range { position:relative; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--dn),#fbb315,var(--up)); margin:10px 0 6px; }
-  .range .k { position:absolute; top:-5px; width:16px; height:16px; border-radius:50%; background:#fff; border:2px solid var(--bg); transform:translateX(-50%); }
-  input[type=number] { width:84px; font-size:16px; background:#111317; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+  .tiles { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin:6px 0; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .tile small { display:block; font-size:10px; color:var(--mut); text-transform:uppercase; letter-spacing:.6px; }
+  .tile b { font-size:18px; font-variant-numeric:tabular-nums; }
+  .tile i { display:block; font-style:normal; font-size:11px; color:var(--mut); }
+  .tile.k1 { border-left:3px solid var(--acc); } .tile.k2 { border-left:3px solid var(--k2); }
+  .buy, .pos { color:var(--up); } .sell, .neg { color:var(--dn); }
+  .item { padding:7px 0; border-bottom:1px solid var(--line); } .item:last-child { border-bottom:0; }
+  .note { font-size:11px; color:var(--mut); }
+  .pbar { position:relative; height:8px; border-radius:4px; margin:6px 0 2px; overflow:hidden;
+          background:linear-gradient(90deg,rgba(224,72,74,.55),#2a2e36 50%,rgba(22,179,74,.55)); }
+  .pbar span { position:absolute; top:-1px; bottom:-1px; width:3px; background:#fff; border-radius:2px; }
+  .pbar em { position:absolute; top:0; bottom:0; width:1px; background:rgba(255,255,255,.35); }
+  .range { position:relative; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--dn),#fbb315,var(--up)); margin:8px 0 4px; }
+  .range .k { position:absolute; top:-4px; width:14px; height:14px; border-radius:50%; background:#fff; border:2px solid var(--bg); transform:translateX(-50%); }
+  input[type=number], select { font-size:15px; background:#111317; color:var(--txt); border:1px solid var(--line); border-radius:7px; padding:4px 6px; }
+  input[type=number] { width:80px; }
   .lock { display:flex; align-items:center; justify-content:space-between; }
-  .toggle { width:50px; height:30px; border-radius:15px; background:#3a3f48; position:relative; opacity:.55; }
-  .toggle::after { content:""; position:absolute; top:4px; left:4px; width:22px; height:22px; border-radius:50%; background:#777; }
-  .toggle.on { background:rgba(10,172,35,.35); opacity:1; } .toggle.on::after { left:24px; background:var(--up); }
-  nav { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5,1fr); background:#15171c;
-        border-top:1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index:5; }
-  nav button { height:58px; background:none; border:0; color:var(--mut); font-size:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
-  nav button svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; }
+  .toggle { width:46px; height:26px; border-radius:13px; background:#3a3f48; position:relative; opacity:.55; }
+  .toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#777; }
+  .toggle.on { background:rgba(22,179,74,.35); opacity:1; } .toggle.on::after { left:23px; background:var(--up); }
+  nav { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4,1fr); background:#15171c;
+        border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); z-index:5; }
+  nav button { height:54px; background:none; border:0; color:var(--mut); font-size:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  nav button svg { width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.8; }
   nav button.on { color:var(--acc); }
-  .badge { background:var(--dn); color:#fff; border-radius:9px; font-size:10px; padding:0 6px; margin-left:4px; }
+  .badge { background:var(--dn); color:#fff; border-radius:9px; font-size:10px; padding:0 5px; margin-left:3px; }
   .toast { position:fixed; left:12px; right:12px; top:calc(10px + env(safe-area-inset-top)); background:#20242b; border:1px solid var(--acc);
-           padding:12px 14px; border-radius:12px; font-size:14px; display:none; z-index:10; box-shadow:0 8px 30px rgba(0,0,0,.5); }
-  .err { color:var(--dn); font-size:12px; padding:0 16px; }
+           padding:10px 12px; border-radius:10px; font-size:13px; display:none; z-index:10; box-shadow:0 8px 30px rgba(0,0,0,.5); }
+  .err { color:var(--dn); font-size:11px; padding:0 14px; }
   a { color:var(--mut); }
-  .pill { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:6px; background:#2a2e36; }
-  .pill.ok { color:var(--up); background:rgba(10,172,35,.14); } .pill.bad { color:var(--dn); background:rgba(220,60,61,.14); }
-  .pill.warn { color:#fbb315; background:rgba(251,179,21,.14); }
-  .legs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-  .leg { text-align:center; padding:8px 4px; border:1px solid var(--line); border-radius:8px; font-size:13px; }
-  .leg small { display:block; font-size:11px; color:var(--mut); }
-  .quote { font-size:13px; color:var(--txt); background:#15171c; border-radius:8px; padding:8px 10px; margin-top:6px; }
+  .pill { display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:5px; background:#2a2e36; }
+  .pill.ok { color:var(--up); background:rgba(22,179,74,.14); } .pill.bad { color:var(--dn); background:rgba(224,72,74,.14); }
+  .pill.warn { color:#fbb315; background:rgba(251,179,21,.14); } .pill.k2 { color:var(--k2); background:rgba(76,141,255,.14); }
+  .legs { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+  .leg { text-align:center; padding:6px 3px; border:1px solid var(--line); border-radius:7px; font-size:12px; }
+  .leg small { display:block; font-size:10px; color:var(--mut); }
+  .quote { font-size:12px; background:#15171c; border-radius:7px; padding:6px 8px; margin-top:4px; }
+  .log { font-family:ui-monospace,Consolas,monospace; font-size:11px; }
+  .log .lv-ERROR, .log .lv-CRITICAL { color:var(--dn); } .log .lv-WARNING { color:#fbb315; }
+  .news a { color:var(--txt); text-decoration:none; } .news .item { font-size:13px; }
+  button.plain { border:1px solid #555; background:transparent; color:inherit; border-radius:7px; padding:3px 9px; font-size:12px; }
+  @media (min-width: 900px) {
+    body { padding-bottom:60px; }
+    #chart { height:52vh; }
+    .tiles { grid-template-columns:repeat(4,1fr); }
+  }
 </style>
 </head>
 <body>
 <div class="toast" id="toast"></div>
+<div class="wrap">
 <div class="top">
   <div>
     <div class="sym">XAUUSD · GOUD</div>
-    <div class="price" id="last">—</div>
-    <span class="chg" id="chg">—</span>
+    <div><span class="price" id="last">—</span><span class="chg" id="chg">—</span></div>
   </div>
   <div class="status">
-    <div><span class="dot" id="dot"></span><span id="mkt">…</span></div>
-    <div id="px">—</div>
-    <div>Candle <b id="cd">—</b></div>
+    <div><span class="dot" id="dot"></span><span id="mkt">…</span> · <span id="px">—</span></div>
+    <div><span class="k1t">●</span> K1 <span id="k1st">—</span> &nbsp; <span class="k2t">●</span> K2 <span id="k2st">—</span></div>
   </div>
 </div>
-<div class="tfs" id="tfs"></div>
-<div style="position:relative"><div id="handelbar"></div><div id="chart"></div></div>
-<div class="meta"><span id="ohlc">Tik op een candle voor details</span><span id="upd">—</span></div>
+
+<div class="subs" id="subs"></div>
+
+<div id="chartbox">
+  <div class="tfs" id="tfs"></div>
+  <div style="position:relative"><div id="handelbar"></div><div id="chart"></div></div>
+  <div class="meta"><span id="ohlc">Tik op een candle voor details</span><span>Candle <b id="cd">—</b> · <span id="upd">—</span></span></div>
+</div>
 <div class="err" id="err"></div>
 
-<section class="panel on" id="p-markt">
-  <div class="card">
-    <h2>Vandaag</h2>
-    <div class="range"><div class="k" id="dk" style="left:50%"></div></div>
-    <div class="row"><span>Laag</span><span id="dlo">—</span></div>
-    <div class="row"><span>Opening</span><span id="dop">—</span></div>
-    <div class="row"><span>Hoog</span><span id="dhi">—</span></div>
+<!-- ============ 1 OVERZICHT ============ -->
+<section class="page on" id="pg-overzicht">
+  <div class="sub on" id="s-overzicht-totaal">
+    <div class="tiles">
+      <div class="tile k1"><small>Kantoor 1 · gesloten totaal</small><b id="t-k1-tot">—</b><i id="t-k1-n">—</i></div>
+      <div class="tile k2"><small>Kantoor 2 · gesloten totaal</small><b id="t-k2-tot">—</b><i id="t-k2-n">—</i></div>
+      <div class="tile k1"><small>Kantoor 1 · 30 dagen</small><b id="t-k1-30">—</b><i id="t-k1-vd">—</i></div>
+      <div class="tile k2"><small>Kantoor 2 · open nu</small><b id="t-k2-open">—</b><i id="t-k2-eq">—</i></div>
+    </div>
+    <div class="card"><h2>Samen (gesloten trades)</h2>
+      <div class="row"><span>Totaal beide kantoren</span><b id="t-samen">—</b></div>
+      <div class="note">Kantoor 1 = eigen onderzoek (Pepperstone demo) · Kantoor 2 = verkregen strategieën (FTMO demo).</div></div>
+    <div class="card"><h2>Vandaag (goud)</h2>
+      <div class="range"><div class="k" id="dk" style="left:50%"></div></div>
+      <div class="row"><span>Laag · opening · hoog</span><span><span id="dlo">—</span> · <span id="dop">—</span> · <span id="dhi">—</span></span></div></div>
+    <div class="card"><h2>Laatste nieuws</h2><div class="news" id="news-kort"><div class="note">Laden…</div></div></div>
   </div>
-  <div class="card">
-    <h2>Volgende momenten</h2>
-    <div id="next"></div>
+  <div class="sub" id="s-overzicht-k1">
+    <div class="card"><h2>Kantoor 1 · winst &amp; verlies sinds start</h2>
+      <div class="row"><span><select id="res-f"><option value="alles">Alle trades</option><option value="bot">Alleen de bot</option></select></span><span id="res-tot">—</span></div>
+      <div id="res-chart" style="height:200px;margin-top:6px"></div>
+      <div class="note" id="res-note">Groen/rood = per trade · gele lijn = opgeteld.</div></div>
+    <div class="card"><h2>Volgende momenten</h2><div id="next"></div></div>
   </div>
-  <div class="card">
-    <h2>Observaties</h2>
-    <div id="obs"></div>
+  <div class="sub" id="s-overzicht-k2">
+    <div class="card"><h2>Kantoor 2 · gesloten trades (FTMO)</h2><div id="k2-gesloten"><div class="note">Nog geen gesloten trades.</div></div></div>
+  </div>
+  <div class="sub" id="s-overzicht-nieuws">
+    <div class="card"><h2>Nieuws (goud, dollar, VS, geopolitiek)</h2><div class="news" id="news"><div class="note">Laden…</div></div></div>
   </div>
 </section>
 
-<section class="panel" id="p-pos">
-  <div class="card"><h2>Instapmeldingen</h2><button id="cgb-meldknop" onclick="Meldingen.enable()">🔔 Meldingen aanzetten</button> <button id="cgb-meldtest" onclick="Meldingen.test()" style="font-size:12px">Test</button><div id="cgb-meldlijst"><div class="note">Laden…</div></div></div>
-  <div class="card"><h2>AI-aantekeningen (paars in de grafiek)</h2><div id="ainotes"><div class="note">Nog geen aantekeningen.</div></div></div>
-  <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
-  <div class="card"><h2>Oefenarena (papier, 24/7)</h2><div id="ar"><div class="note">Wacht op de eerste oefentrades…</div></div></div>
-  <div class="card"><h2>Open posities</h2><div id="pos"><div class="note">Geen.</div></div></div>
-  <div class="card"><h2>Winst &amp; verlies sinds start</h2>
-    <div class="row"><span><select id="res-f" style="background:#1b2028;color:inherit;border:1px solid #2a313b;border-radius:6px;padding:3px 6px"><option value="alles">Alle trades</option><option value="bot">Alleen de bot</option></select></span><span id="res-tot">—</span></div>
-    <div id="res-chart" style="height:220px;margin-top:6px"></div>
-    <div class="note" id="res-note">Groen/rood staafje = winst/verlies per gesloten trade · lijn = opgeteld resultaat.</div></div>
-  <div class="card"><h2>Resultaat 30 dagen (gesloten)</h2><div class="row"><span>Totaal</span><span id="r30">—</span></div>
-    <div class="row"><span>Vandaag gesloten</span><span id="today">—</span></div></div>
+<!-- ============ 2 GRAFIEK + SIGNALEN ============ -->
+<section class="page" id="pg-signalen">
+  <div class="sub on" id="s-signalen-sig">
+    <div class="card"><h2>Laatste signalen (kantoor 1)</h2><div id="sigs"><div class="note">Nog geen BUY/SELL-signalen.</div></div></div>
+  </div>
+  <div class="sub" id="s-signalen-meld">
+    <div class="card"><h2>Instapmeldingen</h2><button id="cgb-meldknop" onclick="Meldingen.enable()">🔔 Meldingen aanzetten</button>
+      <button class="plain" id="cgb-meldtest" onclick="Meldingen.test()">Test</button><div id="cgb-meldlijst"><div class="note">Laden…</div></div></div>
+  </div>
+  <div class="sub" id="s-signalen-log">
+    <div class="card"><h2>Botlog (kantoor 1)</h2><div class="log" id="botlog"><div class="note">Laden…</div></div></div>
+  </div>
+  <div class="sub" id="s-signalen-ai">
+    <div class="card"><h2>AI-aantekeningen (paars in de grafiek)</h2><div id="ainotes"><div class="note">Nog geen aantekeningen.</div></div></div>
+    <div class="card"><h2>AI-handelaar · ONBEWEZEN</h2><div id="b-ai"><div class="note">Nog geen AI-besluiten.</div></div></div>
+  </div>
+  <div class="sub" id="s-signalen-trend">
+    <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
+    <div class="card"><h2>Trend (regime)</h2>
+      <div class="row"><span>Uur (H1)</span><span id="b-h1">—</span></div><div class="row"><span>Dag (D1)</span><span id="b-d1">—</span></div></div>
+    <div class="card"><h2>Oefenarena (papier, 24/7)</h2><div id="ar"><div class="note">Wacht op de eerste oefentrades…</div></div></div>
+  </div>
 </section>
 
-<section class="panel" id="p-sig">
-  <div class="card"><h2>Laatste signalen</h2><div id="sigs"><div class="note">Nog geen BUY/SELL-signalen.</div></div></div>
+<!-- ============ 3 GRAFIEK + OPEN POSITIES ============ -->
+<section class="page" id="pg-posities">
+  <div class="sub on" id="s-posities-k1">
+    <div class="card"><h2>Kantoor 1 · open posities (Pepperstone)</h2><div id="pos"><div class="note">Geen.</div></div></div>
+  </div>
+  <div class="sub" id="s-posities-k2">
+    <div class="card"><h2>Kantoor 2 · open posities (FTMO)</h2><div id="k2-pos"><div class="note">Geen.</div></div>
+      <div class="note">Blauwe lijnen in de grafiek = kantoor 2. Koers in de grafiek is van Pepperstone; FTMO kan iets afwijken.</div></div>
+  </div>
 </section>
 
-<section class="panel" id="p-acc">
-  <div class="card">
-    <h2>Account</h2>
-    <div id="acc"></div>
+<!-- ============ 4 ACCOUNT & INSTELLINGEN ============ -->
+<section class="page" id="pg-account">
+  <div class="sub on" id="s-account-k1">
+    <div class="card"><h2>Kantoor 1 · account (Pepperstone)</h2><div id="acc"></div></div>
+    <div class="card"><h2>Kantoor 1 · bot</h2>
+      <div class="row"><span>Status</span><span id="b-online">—</span></div>
+      <div class="row"><span>Modus</span><span id="b-modus">—</span></div>
+      <div class="row"><span>Waakhond</span><span id="b-wh">—</span></div></div>
   </div>
-  <div class="card">
-    <h2>Risicocalculator</h2>
-    <div class="row"><span>Risico per trade</span><span><input id="rk" type="number" inputmode="decimal" value="2" step="0.25"> %</span></div>
-    <div class="row"><span>Stopafstand (USD)</span><span><input id="sd" type="number" inputmode="decimal" value="10" step="0.5"></span></div>
-    <div class="row"><span>Lotgrootte</span><b id="lot">—</b></div>
-    <div class="note" id="lotnote"></div>
+  <div class="sub" id="s-account-k2">
+    <div class="card"><h2>Kantoor 2 · account (FTMO)</h2><div id="k2-acc"><div class="note">Laden…</div></div></div>
+    <div class="card"><h2>Kantoor 2 · robots</h2>
+      <div class="row"><span>K2_GroteBar (XAUUSD H4, alleen kopen)</span><span class="pill k2">ONBEWEZEN</span></div>
+      <div class="note">Draait in de FTMO-MetaTrader (moet openstaan). Dit scherm kijkt alleen mee; handelen gebeurt door de robot.</div></div>
   </div>
-  <div class="card">
-    <h2>Auto-trade</h2>
-    <div class="lock"><span>Automatisch handelen (demo)</span><div class="toggle" id="autotgl" aria-disabled="true"></div></div>
-    <div class="note" id="autonote">Geblokkeerd.</div>
+  <div class="sub" id="s-account-poten">
+    <div class="card"><h2>Kantoor 1 · strategie-poten</h2><div class="legs" id="b-legs"></div>
+      <div class="note" style="margin-top:6px">Rem = poot automatisch stilgezet na te veel verlies (weer aan via Telegram).</div></div>
+    <div class="card"><h2>Observaties</h2><div id="obs"></div></div>
   </div>
-  <div class="card"><div class="note">Alleen lezen — dit scherm kan niet handelen. Tijden in NL-tijd.</div>
-    <div class="row"><a href="/?desktop=1">Desktopweergave</a><a href="/logout">Uitloggen</a></div></div>
-</section>
-
-<section class="panel" id="p-bot">
-  <div class="card">
-    <h2>Bot</h2>
-    <div class="row"><span>Status</span><span id="b-online">—</span></div>
-    <div class="row"><span>Modus</span><span id="b-modus">—</span></div>
-    <div class="row"><span>Waakhond</span><span id="b-wh">—</span></div>
+  <div class="sub" id="s-account-risico">
+    <div class="card"><h2>Risicocalculator (kantoor 1)</h2>
+      <div class="row"><span>Risico per trade</span><span><input id="rk" type="number" inputmode="decimal" value="0.5" step="0.25"> %</span></div>
+      <div class="row"><span>Stopafstand (USD)</span><span><input id="sd" type="number" inputmode="decimal" value="10" step="0.5"></span></div>
+      <div class="row"><span>Lotgrootte</span><b id="lot">—</b></div>
+      <div class="note" id="lotnote"></div></div>
   </div>
-  <div class="card">
-    <h2>Trend (regime)</h2>
-    <div class="row"><span>Uur (H1)</span><span id="b-h1">—</span></div>
-    <div class="row"><span>Dag (D1)</span><span id="b-d1">—</span></div>
-  </div>
-  <div class="card">
-    <h2>Strategie-poten</h2>
-    <div class="legs" id="b-legs"></div>
-    <div class="note" style="margin-top:6px">Rem = poot automatisch stilgezet na te veel verlies (weer aan via Telegram).</div>
-  </div>
-  <div class="card">
-    <h2>AI-handelaar · ONBEWEZEN</h2>
-    <div id="b-ai"><div class="note">Nog geen AI-besluiten.</div></div>
+  <div class="sub" id="s-account-app">
+    <div class="card"><h2>Auto-trade (kantoor 1)</h2>
+      <div class="lock"><span>Automatisch handelen (demo)</span><div class="toggle" id="autotgl" aria-disabled="true"></div></div>
+      <div class="note" id="autonote">Geblokkeerd.</div></div>
+    <div class="card"><div class="note">Tijden in NL-tijd. Handelen kan alleen op demo; live handelen blijft geblokkeerd.</div>
+      <div class="row"><a href="/?desktop=1&oud=1">Oude desktopweergave</a><a href="/logout">Uitloggen</a></div></div>
   </div>
 </section>
+</div>
 
 <nav>
-  <button class="on" data-p="markt"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/></svg>Markt</button>
-  <button data-p="pos"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2"/></svg>Posities</button>
-  <button data-p="sig"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M5 12H2m20 0h-3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2"/></svg>Signalen<span class="badge" id="nb" style="display:none">!</span></button>
-  <button data-p="bot"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/></svg>Bot</button>
-  <button data-p="acc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
+  <button class="on" data-p="overzicht"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Overzicht</button>
+  <button data-p="signalen"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/></svg>Signalen<span class="badge" id="nb" style="display:none">!</span></button>
+  <button data-p="posities"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2"/></svg>Posities</button>
+  <button data-p="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
 </nav>
 
 <script src="/static/meldingen.js"></script>
@@ -177,13 +235,46 @@
 <script src="/static/lwc.js"></script>
 <script>if (!window.LightweightCharts) document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>');</script>
 <script>
-const TFS = ["M1","M5","M15","H1","H4"];
-let tf = localStorage.getItem("cgb_m_tf") || "M15", first = true, lines = [], lastSig = null;
+const SUBS = {
+  overzicht: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["nieuws", "Nieuws"]],
+  signalen: [["sig", "Signalen"], ["meld", "Meldingen"], ["log", "Botlog"], ["ai", "AI"], ["trend", "Trend"]],
+  posities: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"]],
+  account: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["poten", "Poten"], ["risico", "Risico"], ["app", "App"]],
+};
+const CHART_PAGES = ["signalen", "posities"];
+const TFS = ["M1", "M5", "M15", "H1", "H4"];
+const LSg = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+const LSs = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let page = LSg("cgb_pg", "overzicht"), tf = LSg("cgb_m_tf", "M15"), first = true, lines = [], lastSig = null, K2 = null;
+if (!SUBS[page]) page = "overzicht";
 const f2 = v => (v === null || v === undefined || v === "") ? "—" : Number(v).toFixed(2);
-const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const sgn = v => (v >= 0 ? "+" : "") + Number(v).toFixed(2);
+const cls = v => v >= 0 ? "pos" : "neg";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const el = id => document.getElementById(id);
 
-const chart = LightweightCharts.createChart(el("chart"), {   // eigenaar 16-12: strakker, rustiger raster
+function showPage(p) {
+  page = p; LSs("cgb_pg", p);
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  document.querySelectorAll(".page").forEach(x => x.classList.toggle("on", x.id === "pg-" + p));
+  document.body.classList.toggle("chart", CHART_PAGES.includes(p));
+  if (p === "signalen") el("nb").style.display = "none";
+  const cur = LSg("cgb_sub_" + p, SUBS[p][0][0]);
+  el("subs").innerHTML = SUBS[p].map(([k, t]) => `<button data-s="${k}" class="${k === cur ? "on" : ""}">${t}</button>`).join("");
+  el("subs").querySelectorAll("button").forEach(b => b.onclick = () => showSub(b.dataset.s));
+  showSub(SUBS[p].some(([k]) => k === cur) ? cur : SUBS[p][0][0]);
+  if (CHART_PAGES.includes(p)) setTimeout(() => chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight }), 30);
+}
+function showSub(s) {
+  LSs("cgb_sub_" + page, s);
+  el("subs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
+  document.querySelectorAll(`#pg-${page} .sub`).forEach(x => x.classList.toggle("on", x.id === `s-${page}-${s}`));
+  if (page === "overzicht" && s === "k1") resLoad();
+  drawLines();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showPage(b.dataset.p));
+
+const chart = LightweightCharts.createChart(el("chart"), {
   layout: { background: { color: "#12151a" }, textColor: "#9aa3ad", fontSize: 11 },
   grid: { vertLines: { color: "rgba(120,130,145,.10)" }, horzLines: { color: "rgba(120,130,145,.14)" } },
   timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#2a2e36", rightOffset: 3 },
@@ -193,46 +284,30 @@ const chart = LightweightCharts.createChart(el("chart"), {   // eigenaar 16-12: 
 });
 const series = chart.addCandlestickSeries({ upColor:"#1fa856", downColor:"#e04a4d", borderVisible:true,
   borderUpColor:"#5fe08f", borderDownColor:"#ff8a8c", wickUpColor:"#5fe08f", wickDownColor:"#ff8a8c" });
-
-// Eigenaar 15-12: uitgezoomd alleen de pijltjes/tekens (in/uit), tekst pas bij inzoomen (minder dan ZOOM_TEKST candles in beeld)
 const ZOOM_TEKST = 40;
-let allMarkers = [];
-function zoomedIn() {
-  const r = chart.timeScale().getVisibleLogicalRange();
-  return r ? (r.to - r.from) <= ZOOM_TEKST : false;
-}
+let allMarkers = [], _zoomWas = null;
+const zoomedIn = () => { const r = chart.timeScale().getVisibleLogicalRange(); return r ? (r.to - r.from) <= ZOOM_TEKST : false; };
 function applyMarkers() {
-  const show = zoomedIn();
-  series.setMarkers(allMarkers.map(x => show ? x : ({...x, text: ""})));
+  const show = zoomedIn() && page === "signalen";
+  series.setMarkers(page === "signalen" ? allMarkers.map(x => show ? x : ({...x, text: ""})) : []);
 }
-let _zoomWas = null;
-chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
-  const z = zoomedIn();
-  if (z !== _zoomWas) { _zoomWas = z; applyMarkers(); }
-});
-new ResizeObserver(() => chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight })).observe(el("chart"));
+chart.timeScale().subscribeVisibleLogicalRangeChange(() => { const z = zoomedIn(); if (z !== _zoomWas) { _zoomWas = z; applyMarkers(); } });
+new ResizeObserver(() => { if (el("chart").clientWidth) chart.applyOptions({ width: el("chart").clientWidth, height: el("chart").clientHeight }); }).observe(el("chart"));
 chart.subscribeCrosshairMove(p => {
   const d = p && p.seriesData ? p.seriesData.get(series) : null;
   el("ohlc").textContent = d ? `O ${f2(d.open)}  H ${f2(d.high)}  L ${f2(d.low)}  C ${f2(d.close)}` : "Tik op een candle voor details";
 });
-
 function tfButtons() {
-  el("tfs").innerHTML = TFS.map(t => `<button class="${t===tf?'on':''}" data-tf="${t}">${t}</button>`).join("");
-  el("tfs").querySelectorAll("button").forEach(b => b.onclick = () => { tf = b.dataset.tf; localStorage.setItem("cgb_m_tf", tf); first = true; lastBar = null; tfButtons(); load(); });
+  el("tfs").innerHTML = TFS.map(t => `<button class="${t === tf ? "on" : ""}" data-tf="${t}">${t}</button>`).join("");
+  el("tfs").querySelectorAll("button").forEach(b => b.onclick = () => { tf = b.dataset.tf; LSs("cgb_m_tf", tf); first = true; lastBar = null; tfButtons(); load(); });
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
-  if (b.dataset.p === "sig") el("nb").style.display = "none";
-});
 function toast(t) { el("toast").textContent = t; el("toast").style.display = "block"; setTimeout(() => el("toast").style.display = "none", 8000);
   try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
 
-
-// ---- live koers: elke tick direct in de laatste candle (eigenaar 15-12-2026) ----
+// live koers (elke tick)
 const TFSEC = {M1:60, M5:300, M15:900, H1:3600, H4:14400, D1:86400};
-let lastBar = null, lastTick = null, es = null;
-function mergeLast(c) {          // na het volledig herladen niet terugvallen achter de live koers
+let lastBar = null, lastTick = null;
+function mergeLast(c) {
   if (!c.length) { lastBar = null; return; }
   const nb = {...c[c.length - 1]};
   if (lastBar && lastBar.time === nb.time) {
@@ -250,15 +325,50 @@ function onTick(k) {
   if (k.t >= lastBar.time + st) {
     const bt = lastBar.time + Math.floor((k.t - lastBar.time) / st) * st;
     lastBar = {time: bt, open: k.bid, high: k.bid, low: k.bid, close: k.bid};
-  } else {
-    lastBar.high = Math.max(lastBar.high, k.bid); lastBar.low = Math.min(lastBar.low, k.bid); lastBar.close = k.bid;
-  }
+  } else { lastBar.high = Math.max(lastBar.high, k.bid); lastBar.low = Math.min(lastBar.low, k.bid); lastBar.close = k.bid; }
   series.update({...lastBar});
 }
-function startTicks() {
-  if (!window.EventSource) return;
-  es = new EventSource("/api/ticks");            // verbindt na een onderbreking vanzelf opnieuw
-  es.onmessage = e => { try { onTick(JSON.parse(e.data)); } catch (x) {} };
+function startTicks() { if (!window.EventSource) return; const es = new EventSource("/api/ticks"); es.onmessage = e => { try { onTick(JSON.parse(e.data)); } catch (x) {} }; }
+
+// positiebalk: waar staat de koers tussen stop en doel
+function posBar(side, open, sl, tp, cur) {
+  if (!sl || !tp || !cur) return `<div class="note">${sl ? "" : "Geen stop · "}${tp ? "" : "geen doel"}</div>`;
+  const lo = side === "BUY" ? sl : tp, hi = side === "BUY" ? tp : sl;
+  const x = Math.max(0, Math.min(1, (cur - Math.min(lo, hi)) / Math.abs(hi - lo))), o = Math.max(0, Math.min(1, (open - Math.min(lo, hi)) / Math.abs(hi - lo)));
+  const xs = side === "BUY" ? x : 1 - x, os = side === "BUY" ? o : 1 - o;
+  const toTp = Math.abs(tp - cur), toSl = Math.abs(cur - sl);
+  return `<div class="pbar"><em style="left:${os * 100}%"></em><span style="left:calc(${xs * 100}% - 1px)"></span></div>
+    <div class="row note"><span>SL ${f2(sl)} · nog ${f2(toSl)}</span><span>nog ${f2(toTp)} · TP ${f2(tp)}</span></div>`;
+}
+
+let S = null, CUR = null;
+function drawLines() {
+  lines.forEach(l => series.removePriceLine(l)); lines = [];
+  if (!S) return;
+  const sub = LSg("cgb_sub_" + page, "");
+  const showK1 = page === "posities" ? sub !== "k2" : page === "signalen";
+  const showK2 = page === "posities" && sub === "k2";
+  if (showK1) (S.posities || []).forEach(p => {
+    lines.push(series.createPriceLine({ price:p.open, color: p.side === "BUY" ? "#16b34a" : "#e0484a", lineWidth:2, title:"K1 " + p.side }));
+    if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#e0484a", lineStyle:2, title:"SL" }));
+    if (p.tp) lines.push(series.createPriceLine({ price:p.tp, color:"#16b34a", lineStyle:2, title:"TP" }));
+  });
+  if (showK2 && K2) (K2.posities || []).forEach(p => {
+    lines.push(series.createPriceLine({ price:p.open, color:"#4c8dff", lineWidth:2, title:"K2 " + p.side }));
+    if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#4c8dff", lineStyle:2, title:"K2 SL" }));
+    if (p.tp) lines.push(series.createPriceLine({ price:p.tp, color:"#4c8dff", lineStyle:2, title:"K2 TP" }));
+  });
+  if (page === "signalen") {
+    const ap = S.ai_plan;
+    if (ap) {
+      lines.push(series.createPriceLine({ price:ap.instap, color:"#a855f7", lineStyle:1, lineWidth:1, title:`AI ${ap.richting}` }));
+      lines.push(series.createPriceLine({ price:ap.sl, color:"#a855f7", lineStyle:2, lineWidth:1, title:"AI SL" }));
+      lines.push(series.createPriceLine({ price:ap.tp, color:"#a855f7", lineStyle:2, lineWidth:1, title:"AI TP" }));
+    }
+    const lv = S.niveaus || {};
+    [[lv.h1_hoog, "H1 hoog"], [lv.h1_laag, "H1 laag"]].forEach(([v, t]) => v && lines.push(series.createPriceLine({ price:v, color:"#d4a72c", lineStyle:3, lineWidth:1, title:t })));
+  }
+  applyMarkers();
 }
 
 async function load() {
@@ -266,105 +376,99 @@ async function load() {
     const [cd, m, s] = await Promise.all([
       fetch(`/api/candles?tf=${tf}&n=300`).then(r => { if (r.status === 401) location.href = "/"; return r.json(); }),
       fetch(`/api/markers?tf=${tf}`).then(r => r.json()),
-      fetch(`/api/status`).then(r => { if (r.status === 503) { location.reload(); throw new Error('onderhoud'); } return r.json(); }),
+      fetch(`/api/status`).then(r => { if (r.status === 503) { location.reload(); throw new Error("onderhoud"); } return r.json(); }),
     ]);
+    S = s;
     try { window.Meldingen && Meldingen.update(s); } catch (e) {}
     try { window.Handel && Handel.account(s.account); } catch (e) {}
     const c = (cd && cd.candles) || [];
     series.setData(c); mergeLast(c);
-    try {
-      const a = s.arena;
-      if (a) el("ar").innerHTML = `<div class="row"><span>Generatie / spelers</span><span>${a.generatie} / ${a.spelers}</span></div>
-        <div class="row"><span>Oefentrades vandaag</span><span>${a.trades_vandaag} · gem ${a.gem_vandaag >= 0 ? "+" : ""}${a.gem_vandaag} R</span></div>
-        <div class="row"><span>Kandidaten / geslaagd</span><span>${a.kandidaten} / ${a.geslaagd}</span></div>` +
-        (a.top || []).slice(0, 3).map(t => `<div class="note">#${t.id} ${t.n} trades, gem ${t.gem_r >= 0 ? "+" : ""}${t.gem_r} R — ${t.regel}</div>`).join("") +
-        Object.entries(a.families || {}).map(([k, v]) => {
-          const b = v.basis || {}, x = v.beste, p = y => (y === null || y === undefined) ? "—" : (y >= 0 ? "+" : "") + y + " R";
-          return `<div class="row"><span>${k}: basis ${b.n || 0} tr ${p(b.gem_r)}</span><span>${x ? `beste #${x.id} ${x.n} tr ${p(x.gem_r)}` : "beste —"}</span></div>` +
-            (x ? `<div class="note">${x.vs_basis !== undefined ? p(x.vs_basis) + " vs basis · " : ""}${esc(x.regel)}</div>` : "");
-        }).join("");
-    } catch (e) {}
-    try {
-      const lt = s.live_trend;
-      if (lt && lt.horizon) {
-        const N = {"1m":"1 min","5m":"5 min","15m":"15 min","1u":"1 uur","4u":"4 uur"};
-        const ar = r => r === "OP" ? "▲ OP" : r === "NEER" ? "▼ NEER" : "▬ VLAK";
-        el("lt").innerHTML = `<div class="row"><span>Kort / middellang</span><span><b>${lt.kort}</b> / <b>${lt.middellang}</b></span></div>` +
-          Object.entries(N).filter(([k]) => lt.horizon[k]).map(([k, n]) => `<div class="row"><span>${n}</span><span>${ar(lt.horizon[k].richting)} ${lt.horizon[k].verandering_usd >= 0 ? "+" : ""}${lt.horizon[k].verandering_usd} $</span></div>`).join("") +
-          `<div class="note">Laatste tick ${lt.laatste_tick_nl || "—"} · ${lt.ticks_laatste_minuut ?? "—"} ticks/min</div>`;
-      }
-    } catch (e) {}
-    if (c.length) { allMarkers = (m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text})); applyMarkers(); }
+    if (c.length) allMarkers = (m || []).filter(x => x.time >= c[0].time).map(({kind, ...x}) => ({...x, text: x.text.length > 14 ? x.text.slice(0, 14) : x.text}));
     if (first && c.length) { chart.timeScale().fitContent(); first = false; }
-    lines.forEach(l => series.removePriceLine(l)); lines = [];
-    const pos = s.posities || [];
-    pos.forEach(p => {
-      lines.push(series.createPriceLine({ price:p.open, color: p.side === "BUY" ? "#0aac23" : "#dc3c3d", lineWidth:2, title:p.side }));
-      if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#dc3c3d", lineStyle:2, title:"SL" }));
-      if (p.tp) lines.push(series.createPriceLine({ price:p.tp, color:"#0aac23", lineStyle:2, title:"TP" }));
-    });
-    const ap = s.ai_plan;
-    if (ap) {
-      lines.push(series.createPriceLine({ price:ap.instap, color:"#a855f7", lineStyle:1, lineWidth:1, title:`AI ${ap.richting}` }));
-      lines.push(series.createPriceLine({ price:ap.sl, color:"#a855f7", lineStyle:2, lineWidth:1, title:"AI SL" }));
-      lines.push(series.createPriceLine({ price:ap.tp, color:"#a855f7", lineStyle:2, lineWidth:1, title:"AI TP" }));
-    }
-    try {
-      const n = s.ai_notities || [];
-      if (n.length) el("ainotes").innerHTML = n.map(x => `<div class="row"><span>${x.tijd} · <b>${x.actie}</b> ${x.status || ""}</span></div><div class="note">${(x.notitie || x.reden || "").replace(/</g, "&lt;")}</div>`).join("");
-    } catch (e) {}
-    const lv = s.niveaus || {};
-    [[lv.h1_hoog, "H1 hoog"], [lv.h1_laag, "H1 laag"]].forEach(([v, t]) => v && lines.push(series.createPriceLine({ price:v, color:"#d4a72c", lineStyle:3, lineWidth:1, title:t })));
-
     const a = s.account || {}, dg = s.dag || {};
-    const cur = a.bid || (c.length ? c[c.length - 1].close : null);
-    el("last").textContent = f2(cur);
-    if (dg.open && cur) {
-      const ch = cur - dg.open, pct = ch / dg.open * 100;
-      el("chg").textContent = `${ch >= 0 ? "+" : ""}${f2(ch)}  (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
+    CUR = a.bid || (c.length ? c[c.length - 1].close : null);
+    el("last").textContent = f2(CUR);
+    if (dg.open && CUR) {
+      const ch = CUR - dg.open, pct = ch / dg.open * 100;
+      el("chg").textContent = `${ch >= 0 ? "+" : ""}${f2(ch)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
       el("chg").className = "chg " + (ch >= 0 ? "up" : "dn");
       el("dlo").textContent = f2(dg.laag); el("dop").textContent = f2(dg.open); el("dhi").textContent = f2(dg.hoog);
-      el("dk").style.left = (dg.hoog > dg.laag ? Math.max(0, Math.min(1, (cur - dg.laag) / (dg.hoog - dg.laag))) : .5) * 100 + "%";
+      el("dk").style.left = (dg.hoog > dg.laag ? Math.max(0, Math.min(1, (CUR - dg.laag) / (dg.hoog - dg.laag))) : .5) * 100 + "%";
     }
     const ms = s.marktstatus || "onbekend";
     el("mkt").textContent = ms;
     el("dot").className = "dot " + (ms === "OPEN" ? "ok" : ms === "GESLOTEN" ? "warn" : "bad");
     el("px").textContent = a.bid ? `${f2(a.bid)} / ${f2(a.ask)}` : "—";
     el("upd").textContent = new Date().toLocaleTimeString("nl-NL");
-    el("next").innerHTML = (s.volgende || []).map(x => `<div class="row"><span>${esc(x.split(": ")[0])}</span><span>${esc(x.split(": ")[1])}</span></div>`).join("");
-    el("obs").innerHTML = `<div class="row"><span>S1</span><span>${esc(s.s1 || "—")}</span></div><div class="row"><span>G1 weekend</span><span>${esc(s.g1 || "nog niet actief")}</span></div>`;
-    el("pos").innerHTML = pos.length ? pos.map(p => {
-      let bar = "";
-      if (p.sl && p.tp && cur) {
-        const lo = Math.min(p.sl, p.tp), hi = Math.max(p.sl, p.tp), x = Math.max(0, Math.min(1, (cur - lo) / (hi - lo)));
-        bar = `<div class="pbar"><span style="left:${x*100}%;width:3px;background:#fff"></span></div>
-               <div class="row note"><span>${p.side==='BUY'?'SL':'TP'} ${f2(lo)}</span><span>${p.side==='BUY'?'TP':'SL'} ${f2(hi)}</span></div>`;
-      }
-      return `<div class="item"><div class="row"><span><b class="${p.side==='BUY'?'buy':'sell'}">${p.side} ${p.volume}</b> @ ${f2(p.open)} · <span class="note">${esc(p.poot || (p.bot ? "bot" : "handmatig"))}</span></span>
-              <span><b class="${p.profit>=0?'buy':'sell'}">${f2(p.profit)}</b>${window.Handel ? Handel.closeBtn(p.ticket) : ""}</span></div>${bar}</div>`;
-    }).join("") : `<div class="note">Geen.</div>`;
-    const eqc = s.equity_curve || [];
-    el("r30").innerHTML = eqc.length ? `<b class="${eqc[eqc.length-1].value>=0?'buy':'sell'}">${f2(eqc[eqc.length-1].value)}</b> (${eqc.length} deals)` : "—";
-    el("today").textContent = s.vandaag ? `${s.vandaag.trades} trades · ${f2(s.vandaag.resultaat)}` : "—";
-    const sig = s.signalen || [];
-    el("sigs").innerHTML = sig.length ? sig.map(x => `<div class="item"><div class="row"><b class="${x.actie==='BUY'?'buy':'sell'}">${x.actie} ${f2(x.instap)}</b><span class="note">${esc(x.tijd).slice(0, 16)}</span></div>
-        <div class="note">SL ${f2(x.sl)} · TP ${f2(x.tp)} · ${esc(x.reden)}</div><div class="note">Afloop: <b>${esc(x.afloop)}</b></div></div>`).join("")
-      : `<div class="note">Nog geen BUY/SELL-signalen.</div>`;
-    if (sig.length) {
-      const k = sig[0].tijd + sig[0].actie;
-      if (lastSig && lastSig !== k) { toast(`Nieuw signaal: ${sig[0].actie} ${f2(sig[0].instap)} · SL ${f2(sig[0].sl)} · TP ${f2(sig[0].tp)}`); el("nb").style.display = "inline"; }
-      lastSig = k;
-    }
-    el("acc").innerHTML = a.equity !== undefined ? `<div class="row"><span>Equity</span><span>${f2(a.equity)} ${esc(a.currency)}</span></div>
-      <div class="row"><span>Saldo</span><span>${f2(a.balance)}</span></div><div class="row"><span>Soort</span><span>${a.demo ? "DEMO" : "LIVE"}</span></div>
-      <div class="row"><span>Laatste botactiviteit</span><span>${esc(s.laatste_activiteit)}</span></div>` : `<div class="note">—</div>`;
     const bi = s.bot || {};
-    el("autonote").textContent = bi.auto ? "AAN op het demo-account (AUTO_DEMO). Live handelen blijft geblokkeerd." : `Uit (modus ${bi.modus || "onbekend"}).`;
-    el("autotgl").classList.toggle("on", !!bi.auto);
-    renderBot(bi);
-    window.__eq = a.equity; calc();
+    el("k1st").innerHTML = bi.online ? '<span class="pos">online</span>' : '<span class="neg">offline</span>';
+    renderOverview(s); renderSignals(s); renderK1Pos(s); renderAccount(s); renderBot(bi);
+    drawLines();
     el("err").textContent = s.fout || "";
   } catch (e) { el("err").textContent = "Geen verbinding met het dashboard: " + e; }
+}
+
+let RES = null;
+function renderOverview(s) {
+  const eqc = s.equity_curve || [];
+  if (eqc.length) { const v = eqc[eqc.length - 1].value; el("t-k1-30").innerHTML = `<span class="${cls(v)}">${sgn(v)}</span>`; }
+  el("t-k1-vd").textContent = s.vandaag ? `vandaag ${s.vandaag.trades} trades · ${sgn(s.vandaag.resultaat)}` : "—";
+  el("next").innerHTML = (s.volgende || []).map(x => `<div class="row"><span>${esc(x.split(": ")[0])}</span><span>${esc(x.split(": ")[1])}</span></div>`).join("");
+  el("obs").innerHTML = `<div class="row"><span>S1</span><span>${esc(s.s1 || "—")}</span></div><div class="row"><span>G1 weekend</span><span>${esc(s.g1 || "nog niet actief")}</span></div>`;
+  samen();
+}
+function samen() {
+  const k1 = RES ? RES.totaal || 0 : null, k2 = K2 && K2.totaal ? K2.totaal.winst : (K2 && K2.verbonden ? 0 : null);
+  if (k1 === null && k2 === null) return;
+  const t = (k1 || 0) + (k2 || 0);
+  el("t-samen").innerHTML = `<span class="${cls(t)}">${sgn(t)}</span>`;
+}
+function renderSignals(s) {
+  const sig = s.signalen || [];
+  el("sigs").innerHTML = sig.length ? sig.map(x => `<div class="item"><div class="row"><b class="${x.actie === "BUY" ? "buy" : "sell"}">${x.actie} ${f2(x.instap)}</b><span class="note">${esc(x.tijd).slice(0, 16)}</span></div>
+      <div class="note">SL ${f2(x.sl)} · TP ${f2(x.tp)} · afloop <b>${esc(x.afloop)}</b></div><div class="note">${esc(x.reden)}</div></div>`).join("")
+    : `<div class="note">Nog geen BUY/SELL-signalen.</div>`;
+  if (sig.length) {
+    const k = sig[0].tijd + sig[0].actie;
+    if (lastSig && lastSig !== k) { toast(`Nieuw signaal: ${sig[0].actie} ${f2(sig[0].instap)} · SL ${f2(sig[0].sl)} · TP ${f2(sig[0].tp)}`); if (page !== "signalen") el("nb").style.display = "inline"; }
+    lastSig = k;
+  }
+  try {
+    const n = s.ai_notities || [];
+    if (n.length) el("ainotes").innerHTML = n.map(x => `<div class="item"><div class="row"><span>${esc(x.tijd)} · <b>${esc(x.actie)}</b> ${esc(x.status || "")}</span></div><div class="note">${esc(x.notitie || x.reden || "")}</div></div>`).join("");
+  } catch (e) {}
+  try {
+    const lt = s.live_trend;
+    if (lt && lt.horizon) {
+      const N = {"1m":"1 min","5m":"5 min","15m":"15 min","1u":"1 uur","4u":"4 uur"};
+      const ar = r => r === "OP" ? "▲ OP" : r === "NEER" ? "▼ NEER" : "▬ VLAK";
+      el("lt").innerHTML = `<div class="row"><span>Kort / middellang</span><span><b>${esc(lt.kort)}</b> / <b>${esc(lt.middellang)}</b></span></div>` +
+        Object.entries(N).filter(([k]) => lt.horizon[k]).map(([k, nm]) => `<div class="row"><span>${nm}</span><span>${ar(lt.horizon[k].richting)} ${lt.horizon[k].verandering_usd >= 0 ? "+" : ""}${lt.horizon[k].verandering_usd} $</span></div>`).join("") +
+        `<div class="note">Laatste tick ${esc(lt.laatste_tick_nl || "—")} · ${lt.ticks_laatste_minuut ?? "—"} ticks/min</div>`;
+    }
+  } catch (e) {}
+  try {
+    const a = s.arena;
+    if (a) el("ar").innerHTML = `<div class="row"><span>Generatie / spelers</span><span>${a.generatie} / ${a.spelers}</span></div>
+      <div class="row"><span>Oefentrades vandaag</span><span>${a.trades_vandaag} · gem ${a.gem_vandaag >= 0 ? "+" : ""}${a.gem_vandaag} R</span></div>
+      <div class="row"><span>Kandidaten / geslaagd</span><span>${a.kandidaten} / ${a.geslaagd}</span></div>`;
+  } catch (e) {}
+}
+function renderK1Pos(s) {
+  const pos = s.posities || [];
+  el("pos").innerHTML = pos.length ? pos.map(p => `<div class="item"><div class="row"><span><b class="${p.side === "BUY" ? "buy" : "sell"}">${p.side} ${p.volume}</b> @ ${f2(p.open)} · <span class="note">${esc(p.poot || (p.bot ? "bot" : "handmatig"))}</span></span>
+      <span><b class="${cls(p.profit)}">${f2(p.profit)}</b>${window.Handel ? Handel.closeBtn(p.ticket) : ""}</span></div>${posBar(p.side, p.open, p.sl, p.tp, CUR)}</div>`).join("")
+    : `<div class="note">Geen open posities.</div>`;
+}
+function renderAccount(s) {
+  const a = s.account || {};
+  el("acc").innerHTML = a.equity !== undefined ? `<div class="row"><span>Equity</span><span>${f2(a.equity)} ${esc(a.currency)}</span></div>
+    <div class="row"><span>Saldo</span><span>${f2(a.balance)}</span></div><div class="row"><span>Soort</span><span>${a.demo ? "DEMO" : "LIVE"}</span></div>
+    <div class="row"><span>Laatste botactiviteit</span><span>${esc(s.laatste_activiteit)}</span></div>` : `<div class="note">—</div>`;
+  const bi = s.bot || {};
+  el("autonote").textContent = bi.auto ? "AAN op het demo-account (AUTO_DEMO). Live handelen blijft geblokkeerd." : `Uit (modus ${bi.modus || "onbekend"}).`;
+  el("autotgl").classList.toggle("on", !!bi.auto);
+  window.__eq = a.equity; calc();
 }
 function renderBot(bi) {
   el("b-online").innerHTML = bi.online ? '<span class="pill ok">online</span>' : '<span class="pill bad">offline</span>';
@@ -373,18 +477,16 @@ function renderBot(bi) {
   const rg = bi.regime || {}, pr = r => r ? `<span class="pill ${r.stand === "BULLISH" ? "ok" : r.stand === "BEARISH" ? "bad" : ""}">${esc(r.stand)}</span> <span class="note">sinds ${esc(r.sinds)}</span>` : "—";
   el("b-h1").innerHTML = pr(rg.H1); el("b-d1").innerHTML = pr(rg.D1);
   const rem = bi.rem || {};
-  el("b-legs").innerHTML = ["G1", "W3", "R", "AI"].map(k => `<div class="leg"><b>${k}</b><small class="${rem[k] ? "sell" : "buy"}">${rem[k] ? "REM" : "actief"}</small></div>`).join("")
-    + (bi.dag && bi.dag.aan ? `<div class="leg"><b>DAG</b><small class="${bi.dag.geblokkeerd ? "sell" : "buy"}">${bi.dag.geblokkeerd ? "GEBLOKKEERD" : "actief"} · ${bi.dag.sinds_vrijgave_eur >= 0 ? "+" : ""}€${Number(bi.dag.sinds_vrijgave_eur).toFixed(0)}</small></div>` : "")
-    + (bi.aidag && bi.aidag.aan ? `<div class="leg"><b>AIDAG</b><small class="${bi.aidag.geblokkeerd ? "sell" : "buy"}">${bi.aidag.geblokkeerd ? "GEBLOKKEERD" : "actief"} · ${bi.aidag.sinds_vrijgave_eur >= 0 ? "+" : ""}€${Number(bi.aidag.sinds_vrijgave_eur).toFixed(0)}</small></div>` : "");
-  const ai = bi.ai || {}, l = ai.laatste, m = ai.metingen || {};
-  if (!l) { el("b-ai").innerHTML = '<div class="note">Nog geen AI-besluiten.</div>'; return; }
-  const cls = l.actie === "BUY" ? "buy" : l.actie === "SELL" ? "sell" : "";
-  el("b-ai").innerHTML = `<div class="row"><span>Laatste besluit</span><span><b class="${cls}">${esc(l.actie)}</b> · ${esc(l.tijd)}</span></div>
+  el("b-legs").innerHTML = ["G1", "W3", "TL", "AI"].map(k => `<div class="leg"><b>${k}</b><small class="${rem[k] ? "sell" : "buy"}">${rem[k] ? "REM" : "actief"}</small></div>`).join("")
+    + (bi.dag && bi.dag.aan ? `<div class="leg"><b>DAG</b><small class="${bi.dag.geblokkeerd ? "sell" : "buy"}">${bi.dag.geblokkeerd ? "GEBLOKKEERD" : "actief"}</small></div>` : "")
+    + (bi.aidag && bi.aidag.aan ? `<div class="leg"><b>AIDAG</b><small class="${bi.aidag.geblokkeerd ? "sell" : "buy"}">${bi.aidag.geblokkeerd ? "GEBLOKKEERD" : "actief"}</small></div>` : "");
+  const ai = bi.ai || {}, l = ai.laatste, mm = ai.metingen || {};
+  if (!l) return;
+  const c = l.actie === "BUY" ? "buy" : l.actie === "SELL" ? "sell" : "";
+  el("b-ai").innerHTML = `<div class="row"><span>Laatste besluit</span><span><b class="${c}">${esc(l.actie)}</b> · ${esc(l.tijd)}</span></div>
     <div class="row"><span>Vertrouwen · status</span><span>${l.vertrouwen != null ? Number(l.vertrouwen).toFixed(2) : "—"} · ${esc(l.status)}</span></div>
     <div class="quote">${esc(l.reden)}</div>
-    <div class="row" style="margin-top:6px"><span>Gemeten (schaduw)</span><span>${m.n ? `${m.n} · gem ${m.gem_r >= 0 ? "+" : ""}${Number(m.gem_r).toFixed(2)}R · ${m.winst_pct}% winst` : "nog geen"}</span></div>
-    <div class="row"><span>Werkboek</span><span>${ai.werkboek ? `v${ai.werkboek.versie} (${ai.werkboek.regels} regels)` : "nog geen"}</span></div>
-    ${ai.les ? `<div class="note" style="margin-top:6px">Laatste les (${esc(ai.les.bron)}): ${esc(ai.les.tekst)}</div>` : ""}`;
+    <div class="row"><span>Gemeten (schaduw)</span><span>${mm.n ? `${mm.n} · gem ${mm.gem_r >= 0 ? "+" : ""}${Number(mm.gem_r).toFixed(2)}R · ${mm.winst_pct}% winst` : "nog geen"}</span></div>`;
 }
 function calc() {
   const eq = window.__eq, rk = parseFloat(el("rk").value), sd = parseFloat(el("sd").value);
@@ -395,55 +497,99 @@ function calc() {
     `0,01 lot riskeert al ${sd.toFixed(2)} (${(sd / eq * 100).toFixed(2)}%). Kleinere stop of overslaan.`;
 }
 ["rk", "sd"].forEach(id => el(id).addEventListener("input", calc));
-function countdown() {
-  const secs = { M1: 60, M5: 300, M15: 900, H1: 3600, H4: 14400 }[tf];
-  if (tf === "H4") { el("cd").textContent = "—"; return; }
-  const left = secs - (Math.floor(Date.now() / 1000) % secs);
-  el("cd").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-}
-document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
-tfButtons(); load(); startTicks(); setInterval(load, 5000); setInterval(countdown, 1000); countdown();
 
-// Eigenaar 16-12-2026: grafiek met winst en verlies vanaf het begin (per trade + opgeteld)
+// ---- kantoor 2 (FTMO, alleen meekijken) ----
+async function loadK2() {
+  let d;
+  try { d = await fetch("/api/kantoor2").then(r => r.json()); } catch (e) { return; }
+  K2 = d;
+  const ok = d.verbonden && (d.leeftijd_s ?? 999) < 300;
+  el("k2st").innerHTML = ok ? '<span class="pos">online</span>' : '<span class="neg">' + (d.verbonden ? "verouderd" : "offline") + "</span>";
+  const a = d.account || {}, t = d.totaal || {n: 0, winst: 0};
+  el("t-k2-tot").innerHTML = d.verbonden ? `<span class="${cls(t.winst)}">${sgn(t.winst)}</span>` : "—";
+  el("t-k2-n").textContent = d.verbonden ? `${t.n} trades · ${t.n_winst || 0} winst / ${t.n_verlies || 0} verlies` : "nog geen verbinding";
+  const pos = d.posities || [], zw = pos.reduce((x, p) => x + (p.winst || 0), 0);
+  el("t-k2-open").innerHTML = pos.length ? `<span class="${cls(zw)}">${sgn(zw)}</span>` : "0";
+  el("t-k2-eq").textContent = a.equity !== undefined ? `${pos.length} open · equity ${f2(a.equity)} ${esc(a.valuta)}` : "—";
+  el("k2-gesloten").innerHTML = (d.gesloten || []).length ? d.gesloten.slice().reverse().slice(0, 30).map(x =>
+    `<div class="item"><div class="row"><span><b class="${x.side === "BUY" ? "buy" : "sell"}">${x.side} ${x.volume}</b> ${esc(x.symbool)} · <span class="note">${esc(x.robot)}</span></span><b class="${cls(x.winst)}">${sgn(x.winst)}</b></div><div class="note">${esc(x.tijd || "")}</div></div>`).join("")
+    : `<div class="note">${d.verbonden ? "Nog geen gesloten trades." : esc(d.fout || "Nog geen verbinding.")}</div>`;
+  el("k2-pos").innerHTML = pos.length ? pos.map(p => `<div class="item"><div class="row"><span><b class="${p.side === "BUY" ? "buy" : "sell"}">${p.side} ${p.volume}</b> @ ${f2(p.open)} · <span class="note">${esc(p.robot)}</span></span>
+      <b class="${cls(p.winst)}">${f2(p.winst)}</b></div>${posBar(p.side, p.open, p.sl, p.tp, p.koers)}</div>`).join("")
+    : `<div class="note">${d.verbonden ? "Geen open posities." : esc(d.fout || "Nog geen verbinding.")}</div>`;
+  el("k2-acc").innerHTML = d.verbonden ? `<div class="row"><span>Account</span><span>${esc(a.login)} · ${esc(a.server)}</span></div>
+      <div class="row"><span>Equity · saldo</span><span>${f2(a.equity)} · ${f2(a.saldo)} ${esc(a.valuta)}</span></div>
+      <div class="row"><span>Soort</span><span>${a.demo ? "DEMO" : '<b class="neg">LIVE</b>'}</span></div>
+      <div class="row"><span>Algo trading</span><span>${a.algo_toegestaan ? '<span class="pill ok">aan</span>' : '<span class="pill bad">uit</span>'}</span></div>
+      <div class="note">Bijgewerkt ${d.leeftijd_s ?? "?"} s geleden.</div>`
+    : `<div class="note">${esc(d.fout || "Nog geen verbinding met de FTMO-terminal.")}</div>`;
+  samen(); drawLines();
+}
+
+// ---- nieuws + botlog ----
+async function loadNews() {
+  let n;
+  try { n = await fetch("/api/nieuws").then(r => r.json()); } catch (e) { return; }
+  const it = x => `<div class="item"><a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(x.titel)}</a><div class="note">${esc(x.tijd)} · ${esc(x.bron)}</div></div>`;
+  el("news").innerHTML = n.length ? n.map(it).join("") : `<div class="note">Nog geen nieuws.</div>`;
+  el("news-kort").innerHTML = n.length ? n.slice(0, 4).map(it).join("") : `<div class="note">Nog geen nieuws.</div>`;
+}
+async function loadLog() {
+  let l;
+  try { l = await fetch("/api/botlog").then(r => r.json()); } catch (e) { return; }
+  el("botlog").innerHTML = l.length ? l.map(x => `<div class="item lv-${esc(x.niveau)}"><span class="note">${esc(x.tijd.slice(11))}</span> <b>${esc(x.soort)}</b> ${esc(x.bericht)}</div>`).join("") : `<div class="note">Leeg.</div>`;
+}
+
+// ---- kantoor 1: winst/verlies-grafiek ----
 let resChart = null, resBars = null, resLine = null, resPoten = "";
 function resInit() {
-  const box = document.getElementById("res-chart");
-  if (!box || !window.LightweightCharts) return;
-  resChart = LightweightCharts.createChart(box, { height: 220, layout: { background: { color: "transparent" }, textColor: "#8b929c" },
+  const box = el("res-chart");
+  if (!box || !window.LightweightCharts || !box.clientWidth) return;
+  resChart = LightweightCharts.createChart(box, { height: 200, layout: { background: { color: "transparent" }, textColor: "#8b929c" },
     grid: { vertLines: { color: "#1f252d" }, horzLines: { color: "#1f252d" } }, rightPriceScale: { borderColor: "#2a313b" },
-    timeScale: { borderColor: "#2a313b", timeVisible: true }, handleScroll: true, handleScale: true });
+    timeScale: { borderColor: "#2a313b", timeVisible: true } });
   resBars = resChart.addHistogramSeries({ priceScaleId: "left", priceFormat: { type: "price", precision: 2, minMove: 0.01 } });
   resChart.priceScale("left").applyOptions({ visible: true, borderColor: "#2a313b" });
   resLine = resChart.addLineSeries({ color: "#d6a836", lineWidth: 2, priceFormat: { type: "price", precision: 2, minMove: 0.01 } });
-  new ResizeObserver(() => resChart.applyOptions({ width: box.clientWidth })).observe(box);
-  document.getElementById("res-f").addEventListener("change", resLoad);
+  new ResizeObserver(() => box.clientWidth && resChart.applyOptions({ width: box.clientWidth })).observe(box);
+  el("res-f").addEventListener("change", resLoad);
 }
 async function resLoad() {
-  if (!resChart) resInit();
-  if (!resChart) return;
-  const f = document.getElementById("res-f").value;
+  const f = el("res-f").value;
   let d;
   try { d = await fetch("/api/resultaat?f=" + encodeURIComponent(f)).then(r => r.json()); } catch (e) { return; }
+  if (f === "alles") {
+    RES = d;
+    el("t-k1-tot").innerHTML = `<span class="${cls(d.totaal || 0)}">${sgn(d.totaal || 0)}</span>`;
+    el("t-k1-n").textContent = `${(d.punten || []).length} trades · ${d.n_winst || 0} winst / ${d.n_verlies || 0} verlies`;
+    samen();
+  }
+  if (!resChart) resInit();
+  if (!resChart) return;
   const pts = d.punten || [];
   resBars.setData(pts.map(p => ({ time: p.time, value: p.pnl, color: p.pnl >= 0 ? "#16b34a" : "#e0484a" })));
   resLine.setData(pts.map(p => ({ time: p.time, value: p.cum })));
   resChart.timeScale().fitContent();
-  const fmt = x => (x >= 0 ? "+" : "") + Number(x).toFixed(2);
-  document.getElementById("res-tot").innerHTML = pts.length ? `<b style="color:${d.totaal >= 0 ? "#16b34a" : "#e0484a"}">${fmt(d.totaal)}</b>` : "—";
-  document.getElementById("res-note").textContent = pts.length
-    ? `${d.n_winst} winst (${fmt(d.winst)}) · ${d.n_verlies} verlies (${fmt(d.verlies)}) · groen/rood = per trade, gele lijn = opgeteld`
-    : "Nog geen gesloten trades.";
+  el("res-tot").innerHTML = pts.length ? `<b class="${cls(d.totaal)}">${sgn(d.totaal)}</b>` : "—";
+  el("res-note").textContent = pts.length ? `${d.n_winst} winst (${sgn(d.winst)}) · ${d.n_verlies} verlies (${sgn(d.verlies)})` : "Nog geen gesloten trades.";
   const key = (d.poten || []).join(",");
-  if (key !== resPoten) {                  // keuzelijst aanvullen met de tactieken (G1, W3, R, AI, DAG, AIDAG, handmatig)
+  if (key !== resPoten) {
     resPoten = key;
-    const sel = document.getElementById("res-f"), cur = sel.value;
-    sel.innerHTML = '<option value="alles">Alle trades</option><option value="bot">Alleen de bot</option>' +
-      (d.poten || []).map(p => `<option value="${p}">${p}</option>`).join("");
+    const sel = el("res-f"), cur = sel.value;
+    sel.innerHTML = '<option value="alles">Alle trades</option><option value="bot">Alleen de bot</option>' + (d.poten || []).map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
     sel.value = [...sel.options].some(o => o.value === cur) ? cur : "alles";
   }
 }
-setTimeout(resLoad, 1500);
-setInterval(resLoad, 60000);
+function countdown() {
+  const secs = TFSEC[tf];
+  if (tf === "H4") { el("cd").textContent = "—"; return; }
+  const left = secs - (Math.floor(Date.now() / 1000) % secs);
+  el("cd").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); loadK2(); } });
+tfButtons(); showPage(page); load(); startTicks(); loadK2(); loadNews(); loadLog();
+setInterval(load, 5000); setInterval(loadK2, 15000); setInterval(loadNews, 120000); setInterval(loadLog, 20000); setInterval(countdown, 1000);
+setTimeout(resLoad, 1200); setInterval(resLoad, 60000);
 </script>
 </body>
 </html>

@@ -342,6 +342,25 @@ def export_cobalt() -> str:
     return "gestart"
 
 
+def kantoor2_snapshot() -> str:
+    """KANTOOR 2 (eigenaar 21-12): elke minuut een momentopname van de FTMO-terminal (alleen lezen) voor het dashboard.
+    Alleen als de FTMO-terminal geïnstalleerd is en de vorige opname ouder is dan 45 s."""
+    term = Path(r"C:\MT5-ReadOnly\terminal64.exe")
+    snap = ROOT / "data" / "k2" / "snapshot.json"
+    if sys.platform != "win32" or not term.exists():
+        return ""
+    if snap.exists() and time.time() - snap.stat().st_mtime < 45:
+        return ""
+    py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
+               if p.exists()), None)
+    if not py:
+        return ""
+    subprocess.Popen([str(py), str(ROOT / "tools" / "kantoor2_monitor.py")], cwd=str(ROOT),
+                     creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return "gestart"
+
+
 def export_histdata() -> str:
     """Eenmalig (bestand data/EXPORT_HISTDATA, eigenaar 16-12-2026 'vind andere wegen'): EURUSD-minuutdata 2003-2024
     via HistData.com (tweede gratis bron; Dukascopy ging te traag). Achtergrond; resultaat data/HISTDATA_KLAAR."""
@@ -539,6 +558,7 @@ def main() -> int:
         export_dollar()
         export_histdata()
         export_cobalt()
+        kantoor2_snapshot()
         opruimen()
     sp = ROOT / "data" / "watchdog_state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}

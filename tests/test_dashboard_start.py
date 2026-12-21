@@ -58,8 +58,16 @@ class PhoneDataTest(unittest.TestCase):
 
     def test_phone_page_has_bot_tab(self):
         html = (Path(dashboard.__file__).with_name("mobile.html")).read_text(encoding="utf-8")
-        self.assertIn('data-p="bot"', html)
+        # eigenaar 21-12-2026: 4 hoofdtabbladen (≤5) met subtabbladen (≤6); botstatus staat onder Account
+        import re
+        self.assertEqual(re.findall(r'data-p="(\w+)"', html), ["overzicht", "signalen", "posities", "account"])
         self.assertIn("renderBot", html)
+        self.assertIn('id="b-online"', html)
+        subs = re.search(r"const SUBS = \{(.*?)\};", html, re.S).group(1)
+        for line in subs.strip().splitlines():
+            self.assertLessEqual(line.count("[\""), 1 + 6, line)       # max 6 subtabbladen per pagina
+        for k in ("k1", "k2"):
+            self.assertIn(f'"{k}"', subs)
 
 
 class ReloadTest(unittest.TestCase):

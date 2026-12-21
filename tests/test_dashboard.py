@@ -125,7 +125,9 @@ class DashboardTests(unittest.TestCase):
         try:
             rq = urllib.request.Request(base + "/", headers={"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)"})
             self.assertIn("<nav>", urllib.request.urlopen(rq).read().decode())
-            rq = urllib.request.Request(base + "/?desktop=1", headers={"User-Agent": "iPhone"})
+            # eigenaar 21-12-2026: pc krijgt dezelfde app; de oude desktop alleen via ?oud=1
+            self.assertIn("<nav>", urllib.request.urlopen(base + "/").read().decode())
+            rq = urllib.request.Request(base + "/?oud=1", headers={"User-Agent": "iPhone"})
             self.assertNotIn("<nav>", urllib.request.urlopen(rq).read().decode())
             self.assertIn("standalone", urllib.request.urlopen(base + "/manifest.json").read().decode())
         finally:

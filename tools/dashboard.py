@@ -672,6 +672,51 @@ def live_trend(c) -> dict | None:
         return None
 
 
+def api_kantoor2(root: Path) -> dict:
+    """KANTOOR 2 (FTMO, eigenaar 21-12): laatste momentopname van tools/kantoor2_monitor.py (alleen lezen)."""
+    f = root / "data" / "k2" / "snapshot.json"
+    if not f.exists():
+        return {"verbonden": False, "fout": "nog geen gegevens van de FTMO-terminal (meekijker start binnen 1 minuut)"}
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return {"verbonden": False, "fout": f"momentopname onleesbaar: {e}"}
+    d["leeftijd_s"] = int(datetime.now(timezone.utc).timestamp() - f.stat().st_mtime)
+    for x in d.get("gesloten", []) + d.get("posities", []):
+        try:
+            x["tijd"] = fmt_nl(parse_utc(x["tijd_utc"]))[:16]
+            x["nl_ts"] = nl_ts(parse_utc(x["tijd_utc"]))
+        except Exception:
+            pass
+    return d
+
+
+def api_nieuws(db_path: Path, n: int = 25) -> list[dict]:
+    if not db_path.exists():
+        return []
+    c = _db(db_path)
+    try:
+        rows = c.execute("SELECT time_utc, source, title, link, score FROM news ORDER BY time_utc DESC LIMIT ?",
+                         (n,)).fetchall()
+    finally:
+        c.close()
+    return [{"tijd": fmt_nl(parse_utc(t))[:16], "bron": src, "titel": ti, "link": li, "score": sc}
+            for t, src, ti, li, sc in rows]
+
+
+def api_botlog(db_path: Path, n: int = 60) -> list[dict]:
+    if not db_path.exists():
+        return []
+    c = _db(db_path)
+    try:
+        rows = c.execute("SELECT ts_utc, level, kind, message FROM events WHERE kind != 'HEARTBEAT' "
+                         "ORDER BY id DESC LIMIT ?", (n,)).fetchall()
+    finally:
+        c.close()
+    return [{"tijd": fmt_nl(parse_utc(t))[:16], "niveau": lv, "soort": k, "bericht": (m or "")[:300]}
+            for t, lv, k, m in rows]
+
+
 def api_status(db_path: Path, src) -> dict:
     st = {"tijd": fmt_nl(datetime.now(timezone.utc)), "auto_trade": {"beschikbaar": False,
           "reden": "Aan/uit via Telegram (/auto). Handmatig handelen via de knoppen alleen op demo (engine controleert). AUTO_LIVE blijft technisch geblokkeerd."}}
@@ -962,7 +1007,8 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                     return self._send(200, mobile, "text/html; charset=utf-8")
                 if u.path == "/":
                     ua = (self.headers.get("User-Agent") or "").lower()
-                    phone = any(k in ua for k in ("iphone", "android", "mobile")) and q.get("desktop") != "1"
+                    # Eigenaar 21-12-2026: één app voor telefoon én pc (kantoor 1 + 2, 4 tabbladen); oude desktop via ?oud=1
+                    phone = q.get("oud") != "1"
                     page = "mobile.html" if phone else "dashboard.html"   # per verzoek lezen: updates zonder herstart
                     try:
                         body = Path(__file__).with_name(page).read_text(encoding="utf-8")
@@ -998,6 +1044,13 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                                       "application/json")
                 if u.path == "/api/ticks" and feed is not None:
                     return self._stream_ticks(q)
+                if u.path == "/api/kantoor2":
+                    return self._send(200, json.dumps(api_kantoor2(Path(__file__).resolve().parents[1]), default=str),
+                                      "application/json")
+                if u.path == "/api/nieuws":
+                    return self._send(200, json.dumps(api_nieuws(db_path)), "application/json")
+                if u.path == "/api/botlog":
+                    return self._send(200, json.dumps(api_botlog(db_path)), "application/json")
                 if u.path == "/api/status":
                     return self._send(200, json.dumps(api_status(db_path, src), default=str), "application/json")
                 return self._send(404, "niet gevonden", "text/plain")

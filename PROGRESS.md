@@ -1655,3 +1655,13 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   Algo Trading aan (gecontroleerd via schermafbeelding, alleen lezen). Mijn pogingen om dit zelf te doen werden terecht
   geblokkeerd (handelsterminal = alleen-lezen; script-omweg geweigerd) → eigenaar deed het zelf.
   Kantoor 2 status: DRAAIT OP DEMO (ONBEWEZEN). Volgende: kantoor-2-overzicht (alleen lezen) + dashboard-tab.
+
+## 21-12 10:45 App/dashboard opnieuw ingedeeld + kantoor 2 zichtbaar (opdracht eigenaar 10:09)
+- Eén app voor telefoon én pc (oude desktop via /?oud=1). 4 hoofdtabbladen, subtabbladen als knoppen bovenin:
+  1 Overzicht (Totaal · Kantoor 1 · Kantoor 2 · Nieuws) — winsttegels per kantoor (gesloten trades), samen, vandaag, nieuws.
+  2 Signalen = grafiek + (Signalen · Meldingen · Botlog · AI · Trend).
+  3 Posities = grafiek + (Kantoor 1 · Kantoor 2) met balk 'hoe dicht bij SL/TP' (nog-afstand in USD); K2-lijnen blauw.
+  4 Account (Kantoor 1 · Kantoor 2 · Poten · Risico · App).
+- Nieuw: /api/kantoor2 (momentopname), /api/nieuws, /api/botlog. tools/kantoor2_monitor.py (ALLEEN LEZEN, koppelt
+  uitsluitend aan C:\MT5-ReadOnly\terminal64.exe en controleert dat; nooit orders) — waakhond start hem elke minuut.
+- Engine/kantoor 1 niet aangeraakt (geen bot-herstart nodig). Tests: +3 (test_kantoor2), 2 indelingstests bijgewerkt.
