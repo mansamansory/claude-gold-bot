@@ -140,6 +140,7 @@
     body { padding-bottom:60px; }
     #chart { height:52vh; }
     .tiles { grid-template-columns:repeat(4,1fr); }
+    .tiles.rij2 { grid-template-columns:1fr 1fr; }
   }
 </style>
 </head>
@@ -187,10 +188,10 @@
 <!-- ============ 1 OVERZICHT ============ -->
 <section class="page on" id="pg-overzicht">
   <div class="sub on" id="s-overzicht-totaal">
-    <div class="tiles">
+    <div class="tiles rij2">   <!-- per kantoor één rij onder elkaar (eigenaar 21-12 12:45) -->
       <div class="tile k1"><small>Kantoor 1 · gesloten totaal</small><b id="t-k1-tot">—</b><i id="t-k1-n">—</i></div>
-      <div class="tile k2"><small>Kantoor 2 · gesloten totaal</small><b id="t-k2-tot">—</b><i id="t-k2-n">—</i></div>
       <div class="tile k1"><small>Kantoor 1 · 30 dagen</small><b id="t-k1-30">—</b><i id="t-k1-vd">—</i></div>
+      <div class="tile k2"><small>Kantoor 2 · gesloten totaal</small><b id="t-k2-tot">—</b><i id="t-k2-n">—</i></div>
       <div class="tile k2"><small>Kantoor 2 · open nu</small><b id="t-k2-open">—</b><i id="t-k2-eq">—</i></div>
       <div class="tile k3"><small>K3 Live · equity (alleen lezen)</small><b id="t-k3-eq">—</b><i id="t-k3-i">—</i></div>
       <div class="tile k3"><small>K3 Live · vandaag gesloten</small><b id="t-k3-vd">—</b><i id="t-k3-tot">—</i></div>
