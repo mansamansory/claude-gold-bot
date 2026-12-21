@@ -1708,3 +1708,4 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   Status: GETEST (nog niet GEVERIFIEERD op de pc).
 - 21-12-2026 12:45 — K3: tab heet LIVE ACCOUNT; K3 Live ook als subtab op Overzicht (+2 tegels op Totaal); notities en wachtende orders van de livepagina gehaald; [sl]/[tp]-servernotities niet meer bij gesloten trades.
 - 21-12-2026 12:55 — App: Overzicht-tegels per kantoor onder elkaar (K1/K2/K3); losse </div> gerepareerd; grafiek ankert altijd op de laatste candle (ook bij een nieuwe candle), alleen de zoom per timeframe wordt onthouden.
+- 21-12-2026 13:05 — Account → Storten (eigenaar 12:53): veilige doorverwijzing naar de officiële stortingspagina van Fusion (vaste, gecontroleerde URL; geen invoervelden, geen geld/wachtwoord/bankgegevens/IP door de app, niets opgeslagen). K3-stortingen/opnames alleen-lezen uit MetaTrader. K1/K2 demo: niet nodig. Status: GETEST.

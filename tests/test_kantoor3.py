@@ -96,3 +96,15 @@ class HtmlBalansTest(unittest.TestCase):
         html = (Path(dash.__file__).parent / "mobile.html").read_text(encoding="utf-8")
         for sec in re.findall(r'<section class="page[^"]*" id="(pg-\w+)">(.*?)</section>', html, re.S):
             self.assertEqual(sec[1].count("<div"), sec[1].count("</div>"), sec[0])
+
+
+class StortenTest(unittest.TestCase):
+    def test_deposit_page_only_links_out(self):
+        html = (Path(dash.__file__).parent / "mobile.html").read_text(encoding="utf-8")
+        sec = html[html.index('id="s-account-storten"'):html.index('id="s-account-app"')]
+        self.assertNotIn("<input", sec); self.assertNotIn("<form", sec)
+        self.assertIn('Object.freeze({ fusion: "https://fusionmarkets.com/', html)
+
+    def test_lezer_records_deposits(self):
+        s = k3.lees(AlleenLezen(FakeMT5()), None, k3.Klok(), datetime.now(timezone.utc))
+        self.assertEqual([x["bedrag"] for x in s["stortingen"]], [1000.0])

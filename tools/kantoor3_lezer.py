@@ -76,7 +76,7 @@ def lees(m, ti, klok: Klok, now: datetime) -> dict:
                        "prijs": o.price_open, "sl": o.sl or None, "tp": o.tp or None, "notitie": o.comment or "",
                        "tijd_utc": u(o.time_setup)} for o in (m.orders_get() or [])]
     deals = m.history_deals_get(now - timedelta(days=3650), now + timedelta(days=1)) or []
-    saldo, punten, gesloten, notities = 0.0, [], [], []
+    saldo, punten, gesloten, notities, stortingen = 0.0, [], [], [], []
     for d in deals:
         bedrag = d.profit + d.swap + d.commission + getattr(d, "fee", 0.0)
         if d.type in (0, 1) and d.entry in (1, 3):            # uitgang van een trade
@@ -89,6 +89,8 @@ def lees(m, ti, klok: Klok, now: datetime) -> dict:
             saldo += bedrag
             punten.append({"tijd_utc": u(d.time), "saldo": round(saldo, 2),
                            "soort": "storting/opname" if d.type == 2 else "trade"})
+        if d.type == 2:                                          # storting (+) of opname (−) — alleen het bedrag
+            stortingen.append({"tijd_utc": u(d.time), "bedrag": round(bedrag, 2)})
         if d.comment and d.type in (0, 1) and not SYS_NOTITIE.match(d.comment):
             notities.append({"tijd_utc": u(d.time), "symbool": d.symbol, "tekst": d.comment,
                              "bron": REDEN.get(d.reason, "")})
@@ -97,6 +99,7 @@ def lees(m, ti, klok: Klok, now: datetime) -> dict:
             notities.append({"tijd_utc": p["tijd_utc"], "symbool": p["symbool"], "tekst": p["notitie"], "bron": "open positie"})
     snap["gesloten"] = gesloten[-500:]
     snap["saldo_punten"] = punten[-1000:]
+    snap["stortingen"] = stortingen[-100:]
     snap["notities"] = sorted(notities, key=lambda x: x["tijd_utc"])[-50:]
     vandaag = now.replace(hour=0, minute=0, second=0, microsecond=0)
     w = [g["winst"] for g in gesloten]

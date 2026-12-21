@@ -317,6 +317,21 @@
       <div class="row"><span>Lotgrootte</span><b id="lot">—</b></div>
       <div class="note" id="lotnote"></div></div>
   </div>
+  <div class="sub" id="s-account-storten">   <!-- eigenaar 21-12 12:53: opwaarderen via de eigen app, veilig en gratis -->
+    <div class="card"><h2>Storten bij je broker</h2>
+      <div class="note">Storten gebeurt altijd op de <b>officiële website van de broker zelf</b>. Deze app stuurt je daar alleen
+        naartoe: er gaat geen geld, wachtwoord, bankgegeven of IP-adres door deze app en er wordt niets van opgeslagen.
+        De knoppen openen alleen vaste, gecontroleerde adressen.</div>
+      <div class="item"><div class="row"><span><b class="k3t">●</b> <b>K3 · Fusion Markets (LIVE)</b></span>
+        <button class="plain" onclick="openBroker('fusion')">Stortingspagina openen ↗</button></div>
+        <div class="note">Log daar in, kies <i>Payments → Deposit</i> en een methode (bijv. bankoverschrijving, kaart, PayPal).
+          Fusion rekent zelf geen stortingskosten; je bank mag dat wel doen. Alleen vanaf een rekening op je eigen naam.</div></div>
+      <div class="item"><div class="row"><span><b class="k1t">●</b> K1 · Pepperstone (demo)</span><span class="note">demo — storten niet nodig</span></div></div>
+      <div class="item"><div class="row"><span><b class="k2t">●</b> K2 · FTMO (demo)</span><span class="note">demo — storten niet nodig</span></div></div>
+    </div>
+    <div class="card"><h2>Stortingen en opnames K3 (alleen lezen)</h2><div id="k3-stort"><div class="note">Laden…</div></div>
+      <div class="note">Zodra een storting op je Fusion-account staat, verschijnt hij hier vanzelf (gelezen uit MetaTrader, alleen het bedrag en de datum).</div></div>
+  </div>
   <div class="sub" id="s-account-app">
     <div class="card"><h2>Auto-trade (kantoor 1)</h2>
       <div class="lock"><span>Automatisch handelen (demo)</span><div class="toggle" id="autotgl" aria-disabled="true"></div></div>
@@ -345,7 +360,7 @@ const SUBS = {
   overzicht: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["k3", "<span class='k3t'>●</span> K3 Live"], ["nieuws", "Nieuws"]],
   signalen: [["sig", "Signalen"], ["meld", "Meldingen"], ["log", "Botlog"], ["ai", "AI"]],
   posities: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"]],
-  account: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["poten", "Poten"], ["risico", "Risico"], ["app", "App"]],
+  account: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["poten", "Poten"], ["risico", "Risico"], ["storten", "Storten"], ["app", "App"]],
 };
 const CHART_PAGES = ["signalen", "posities", "k3"];
 const TFS = ["M1", "M5", "M15", "H1", "H4"];
@@ -852,6 +867,14 @@ function renderTotaal() {
       <span><b class="${cls(r.pnl)}">${sgn(r.pnl)}</b>${window.Handel && r.x && r.t ? Handel.closeBtn(r.t, r.k.toLowerCase()) : ""}</span></div>${posBar(r.side, r.open, r.sl, r.tp, r.cur)}</div>`).join("") : `<div class="note">Geen open posities.</div>`;
 }
 
+// ---- storten: ALLEEN vaste, officiële brokeradressen (nooit een adres uit invoer of data), geen gegevens mee
+const BROKER_URL = Object.freeze({ fusion: "https://fusionmarkets.com/Trading/Deposit-options" });
+function openBroker(k) {
+  const u = BROKER_URL[k];
+  if (!u || !/^https:\/\/([a-z0-9-]+\.)?fusionmarkets\.com\//.test(u)) return;
+  try { window.open(u, "_blank", "noopener,noreferrer"); } catch (e) {}
+  toast("Geopend in je browser. Werkt dat niet: ga zelf naar fusionmarkets.com → Log in → Payments.");
+}
 // ---- KANTOOR 3 · LIVE (Fusion Markets) — ALLEEN LEZEN (eigenaar 21-12 12:20) ----
 async function loadK3() {
   let d;
@@ -864,6 +887,10 @@ async function loadK3() {
   el("t-k3-i").textContent = a.saldo !== undefined ? `saldo ${f2(a.saldo)} · open ${sgn(a.zwevend)} · ${(d.posities || []).length} posities` : (d.fout || "geen verbinding");
   el("t-k3-vd").innerHTML = t.vandaag_gesloten !== undefined ? `<span class="${cls(t.vandaag_gesloten)}">${sgn(t.vandaag_gesloten)}</span>` : "—";
   el("t-k3-tot").textContent = t.n !== undefined ? `totaal ${sgn(t.winst)} · ${t.n} trades` : "—";
+  const st = d.stortingen || [];
+  el("k3-stort").innerHTML = st.length ? st.slice().reverse().map(x => `<div class="item"><div class="row"><span>${x.bedrag >= 0 ? "Storting" : "Opname"}</span>
+      <b class="${cls(x.bedrag)}">${sgn(x.bedrag)} ${esc((d.account || {}).valuta || "")}</b></div><div class="note">${esc(x.tijd || "")}</div></div>`).join("")
+    : `<div class="note">${d.verbonden ? "Nog geen stortingen gevonden." : esc(d.fout || "Nog geen verbinding.")}</div>`;
   if (page === "k3") drawLines();
   if (page === "overzicht" && LSg("cgb_sub_overzicht", "totaal") === "totaal") eqDraw();
 }
