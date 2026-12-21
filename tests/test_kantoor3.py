@@ -88,3 +88,11 @@ class DashboardK3Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HtmlBalansTest(unittest.TestCase):
+    def test_every_page_section_has_balanced_divs(self):
+        import re
+        html = (Path(dash.__file__).parent / "mobile.html").read_text(encoding="utf-8")
+        for sec in re.findall(r'<section class="page[^"]*" id="(pg-\w+)">(.*?)</section>', html, re.S):
+            self.assertEqual(sec[1].count("<div"), sec[1].count("</div>"), sec[0])
