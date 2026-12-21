@@ -1636,6 +1636,6 @@ Tests 223 OK.
 - Periode 13-12 19:20 UTC → 21-12 07:41 UTC (7,5 dagen), uit bot.sqlite: 0 onverwachte herstarts, 0 foutmeldingen,
   geen enkel stil gat > 1 uur (uurlijkse hartslag), weekend-sluiting/heropening goed. Wel 67 GEPLANDE herstarts voor
   updates (langste ononderbroken stuk ±2 dagen). Eigenaar 21-12 08:51: "hij heeft los van updates gewoon goed gedraaid"
-  → weektest telt als gehaald. Geplande weektest-controle 21-12 10:17 uitgeschakeld (overbodig).
+  → weektest telt als gehaald. Geplande weektest-controle 21-12 10:17 blijft staan (uitschakelen geweigerd door toestemmingscontrole); die controle moet dit besluit respecteren en F7 NIET terugzetten.
 - F7 resterend: zomertijdwissel live (controle 15-03-2027, al GETEST in simulatie).
 Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
