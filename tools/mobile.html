@@ -159,6 +159,10 @@
 <section class="page" id="pg-signalen">
   <div class="sub on" id="s-signalen-sig">
     <div class="card"><h2>Laatste signalen (kantoor 1)</h2><div id="sigs"><div class="note">Nog geen BUY/SELL-signalen.</div></div></div>
+    <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
+    <div class="card"><h2>Trend (regime)</h2>
+      <div class="row"><span>Uur (H1)</span><span id="b-h1">—</span></div><div class="row"><span>Dag (D1)</span><span id="b-d1">—</span></div></div>
+    <div class="card"><h2>Oefenarena (papier, 24/7)</h2><div id="ar"><div class="note">Wacht op de eerste oefentrades…</div></div></div>
   </div>
   <div class="sub" id="s-signalen-meld">
     <div class="card"><h2>Instapmeldingen</h2><button id="cgb-meldknop" onclick="Meldingen.enable()">🔔 Meldingen aanzetten</button>
@@ -170,12 +174,6 @@
   <div class="sub" id="s-signalen-ai">
     <div class="card"><h2>AI-aantekeningen (paars in de grafiek)</h2><div id="ainotes"><div class="note">Nog geen aantekeningen.</div></div></div>
     <div class="card"><h2>AI-handelaar · ONBEWEZEN</h2><div id="b-ai"><div class="note">Nog geen AI-besluiten.</div></div></div>
-  </div>
-  <div class="sub" id="s-signalen-trend">
-    <div class="card"><h2>Actuele trend (elke tick)</h2><div id="lt"><div class="note">Wacht op de engine…</div></div></div>
-    <div class="card"><h2>Trend (regime)</h2>
-      <div class="row"><span>Uur (H1)</span><span id="b-h1">—</span></div><div class="row"><span>Dag (D1)</span><span id="b-d1">—</span></div></div>
-    <div class="card"><h2>Oefenarena (papier, 24/7)</h2><div id="ar"><div class="note">Wacht op de eerste oefentrades…</div></div></div>
   </div>
 </section>
 
@@ -241,7 +239,7 @@
 <script>
 const SUBS = {
   overzicht: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["nieuws", "Nieuws"]],
-  signalen: [["sig", "Signalen"], ["meld", "Meldingen"], ["log", "Botlog"], ["ai", "AI"], ["trend", "Trend"]],
+  signalen: [["sig", "Signalen & trend"], ["meld", "Meldingen"], ["log", "Botlog"], ["ai", "AI"]],
   posities: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"]],
   account: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["poten", "Poten"], ["risico", "Risico"], ["app", "App"]],
 };
