@@ -21,3 +21,6 @@ Vaste regels:
 - Eigenaar 17-12-2026 20:36: "De AI is een arm, niet het lichaam van de bot." Op DEMO handelen alle poten (G1, W3, DAG, AI,
   AIB, AIDAG) om te oefenen en data te verzamelen; de PF ≥ 1,30-poort geldt voor echt geld. Uitschakelen van een poot op
   demo alleen met akkoord eigenaar.
+- Eigenaar 21-12-2026 12:20: KANTOOR 3 = LIVE-account Fusion Markets, ALLEEN LEZEN. Geen enkele beslissing, order of
+  wijziging vanuit engine, bot, AI of app. Alleen tools/kantoor3_lezer.py via core/alleen_lezen.AlleenLezen; de engine/AI
+  lezen data/k3 niet. Dit pas wijzigen met expliciet akkoord van de eigenaar.

@@ -639,6 +639,8 @@ def handel_verzoek(data_dir: Path, req: dict) -> str | None:
             return None
     else:
         return None
+    if req.get("kantoor") not in (None, "", "k1", "k2"):      # kantoor 3 (LIVE) is ALLEEN LEZEN: nooit een order
+        return None
     clean["ts_utc"] = datetime.now(timezone.utc).isoformat()
     k2 = req.get("kantoor") == "k2"            # eigenaar 21-12 11:28: kiezen tussen K1 (Pepperstone) en K2 (FTMO)
     rid = ("k2" if k2 else "") + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + _sec.token_hex(3)
@@ -734,6 +736,26 @@ def api_kantoor2(root: Path) -> dict:
         return {"verbonden": False, "fout": f"momentopname onleesbaar: {e}"}
     d["leeftijd_s"] = int(datetime.now(timezone.utc).timestamp() - f.stat().st_mtime)
     for x in d.get("gesloten", []) + d.get("posities", []) + d.get("instappen", []):
+        try:
+            x["tijd"] = fmt_nl(parse_utc(x["tijd_utc"]))[:16]
+            x["nl_ts"] = nl_ts(parse_utc(x["tijd_utc"]))
+        except Exception:
+            pass
+    return d
+
+
+def api_kantoor3(root: Path) -> dict:
+    """KANTOOR 3 (LIVE Fusion Markets, eigenaar 21-12 12:20): ALLEEN LEZEN — momentopname van tools/kantoor3_lezer.py.
+    Er bestaat GEEN handel-endpoint voor kantoor 3."""
+    f = root / "data" / "k3" / "snapshot.json"
+    if not f.exists():
+        return {"verbonden": False, "alleen_lezen": True, "fout": "nog geen gegevens van de Fusion-terminal (lezer start binnen 1 minuut)"}
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return {"verbonden": False, "alleen_lezen": True, "fout": f"momentopname onleesbaar: {e}"}
+    d["leeftijd_s"] = int(datetime.now(timezone.utc).timestamp() - f.stat().st_mtime)
+    for x in d.get("gesloten", []) + d.get("posities", []) + d.get("orders", []) + d.get("notities", []) + d.get("saldo_punten", []):
         try:
             x["tijd"] = fmt_nl(parse_utc(x["tijd_utc"]))[:16]
             x["nl_ts"] = nl_ts(parse_utc(x["tijd_utc"]))
@@ -1157,6 +1179,9 @@ def make_handler(src, db_path: Path, auth=None, owner_check=None):
                                       "application/json")
                 if u.path == "/api/ticks" and feed is not None:
                     return self._stream_ticks(q)
+                if u.path == "/api/kantoor3":                     # LIVE · alleen lezen
+                    return self._send(200, json.dumps(api_kantoor3(Path(__file__).resolve().parents[1]), default=str),
+                                      "application/json")
                 if u.path == "/api/kantoor2":
                     return self._send(200, json.dumps(api_kantoor2(Path(__file__).resolve().parents[1]), default=str),
                                       "application/json")

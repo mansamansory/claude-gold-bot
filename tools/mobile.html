@@ -31,7 +31,14 @@
   .subs button { flex:0 0 auto; height:30px; padding:0 12px; background:var(--panel); color:var(--mut); border:1px solid var(--line);
                  border-radius:15px; font-size:12px; font-weight:600; }
   .subs button.on { color:#111317; background:var(--acc); border-color:var(--acc); }
-  .k1t { color:var(--acc); } .k2t { color:var(--k2); }
+  .k1t { color:var(--acc); } .k2t { color:var(--k2); } .k3t { color:#ff5d73; }
+  /* KANTOOR 3 · LIVE (Fusion Markets) — ALLEEN LEZEN (eigenaar 21-12 12:20): nergens handelsknoppen */
+  body.pg-k3 #handelbar, body.pg-k3 .hx { display:none !important; }
+  .live-ban { background:#3a1218; border:1px solid #7a2232; color:#ffb3bf; border-radius:10px; padding:8px 12px; font-size:12px;
+    display:flex; justify-content:space-between; gap:8px; align-items:center; margin:6px 0; }
+  .live-ban b { color:#ff5d73; letter-spacing:.08em; }
+  nav button.live { color:#ff8a9a; } nav button.live.on { color:#ff5d73; }
+  .tile.k3 { border-left:3px solid #ff5d73; }
   .subs button.on .k1t, .subs button.on .k2t { color:#111317; }
   #chartbox { display:none; }
   body.chart #chartbox { display:block; }
@@ -69,7 +76,7 @@
   .toggle { width:46px; height:26px; border-radius:13px; background:#3a3f48; position:relative; opacity:.55; }
   .toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#777; }
   .toggle.on { background:rgba(22,179,74,.35); opacity:1; } .toggle.on::after { left:23px; background:var(--up); }
-  nav { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4,1fr); background:#15171c;
+  nav { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5,1fr); background:#15171c;
         border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); z-index:5; }
   nav button { height:54px; background:none; border:0; color:var(--mut); font-size:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
   nav button svg { width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.8; }
@@ -102,6 +109,14 @@
     body.pg-posities #chart, body.pg-signalen #chart { height:calc(100vh - 230px); }
     body.pg-posities #pg-posities .sub, body.pg-signalen #pg-signalen .sub { padding-top:0; }
     body.pg-posities #pg-posities .tiles { grid-template-columns:1fr 1fr; }
+    body.pg-k3 .wrap { max-width:1760px; display:grid; grid-template-columns:minmax(0,1fr) minmax(380px,1fr); column-gap:14px; }
+    body.pg-k3 .top, body.pg-k3 .subs { grid-column:1 / -1; }
+    body.pg-k3 #chartbox { grid-column:1; grid-row:3; }
+    body.pg-k3 #pg-k3 { grid-column:2; grid-row:3; max-height:calc(100vh - 150px); overflow-y:auto; }
+    body.pg-k3 #err { grid-column:1 / -1; grid-row:4; }
+    body.pg-k3 #chart { height:calc(100vh - 230px); }
+    body.pg-k3 #pg-k3 .sub { padding-top:0; }
+    body.pg-k3 #pg-k3 .tiles { grid-template-columns:1fr 1fr 1fr; }
     /* signalen: 3 kolommen — grafiek · kantoor 1 · kantoor 2 (eigenaar 21-12 11:11) */
     body.pg-signalen .wrap { max-width:2300px; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr); }
     body.pg-signalen #pg-signalen { grid-column:2 / 4; }
@@ -150,6 +165,27 @@
   <div class="meta"><span id="ohlc">Tik op een candle voor details</span><span id="tlinfo" style="color:#7d8590"></span><span>Candle <b id="cd">—</b> · <span id="upd">—</span></span></div>
 </div>
 <div class="err" id="err"></div>
+
+<!-- ============ K3 · LIVE (Fusion Markets) — ALLEEN LEZEN ============ -->
+<section class="page" id="pg-k3">
+  <div class="sub on" id="s-k3-live">
+    <div class="live-ban"><span><b>● LIVE · ALLEEN LEZEN</b> · Fusion Markets <span id="k3-acc"></span></span><span id="k3-st">—</span></div>
+    <div class="note" style="margin:-2px 2px 6px">Geen beslissingen door engine, bot of AI. Handelen vanaf deze pagina is uitgeschakeld.</div>
+    <div class="tiles">
+      <div class="tile k3"><small>Equity</small><b id="k3-eq">—</b><i id="k3-sal">—</i></div>
+      <div class="tile k3"><small>Open resultaat</small><b id="k3-zw">—</b><i id="k3-n">—</i></div>
+      <div class="tile k3"><small>Vandaag gesloten</small><b id="k3-vd">—</b><i id="k3-tot">—</i></div>
+      <div class="tile k3"><small>Marge</small><b id="k3-mn">—</b><i id="k3-vm">—</i></div>
+    </div>
+    <div class="card"><h2><span class="k3t">●</span> Equity kantoor 3</h2><div id="eq3" style="height:150px"></div><div class="note" id="eq3n">Laden…</div></div>
+    <div class="card"><h2>Open posities · hoe dicht bij SL / TP</h2><div id="k3-pos"><div class="note">Laden…</div></div>
+      <div class="note">Rode lijnen in de grafiek = kantoor 3 (alleen XAUUSD). De grafiekkoers komt van Pepperstone; Fusion kan iets afwijken — de balkjes gebruiken de Fusion-koers.</div></div>
+    <div class="card"><h2>Wachtende orders</h2><div id="k3-ord"><div class="note">Geen.</div></div></div>
+    <div class="card"><h2>Notities (ook van de telefoon)</h2><div id="k3-not"><div class="note">Geen.</div></div>
+      <div class="note">MetaTrader deelt alleen de notitie (opmerking) bij een order of positie. Tekeningen op een grafiek in de telefoon-app worden niet gesynchroniseerd.</div></div>
+    <div class="card"><h2>Gesloten trades</h2><div id="k3-ges"><div class="note">Geen.</div></div></div>
+  </div>
+</section>
 
 <!-- ============ 1 OVERZICHT ============ -->
 <section class="page on" id="pg-overzicht">
@@ -278,6 +314,7 @@
 </div>
 
 <nav>
+  <button class="live" data-p="k3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0"/></svg>K3 · Live</button>
   <button class="on" data-p="overzicht"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Overzicht</button>
   <button data-p="signalen"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/></svg>Signalen<span class="badge" id="nb" style="display:none">!</span></button>
   <button data-p="posities"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2"/></svg>Posities</button>
@@ -290,16 +327,17 @@
 <script>if (!window.LightweightCharts) document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>');</script>
 <script>
 const SUBS = {
+  k3: [["live", "<span class='k3t'>●</span> Overzicht & posities · alleen lezen"]],
   overzicht: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["nieuws", "Nieuws"]],
   signalen: [["sig", "Signalen"], ["meld", "Meldingen"], ["log", "Botlog"], ["ai", "AI"]],
   posities: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"]],
   account: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["poten", "Poten"], ["risico", "Risico"], ["app", "App"]],
 };
-const CHART_PAGES = ["signalen", "posities"];
+const CHART_PAGES = ["signalen", "posities", "k3"];
 const TFS = ["M1", "M5", "M15", "H1", "H4"];
 const LSg = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
 const LSs = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-let page = LSg("cgb_pg", "overzicht"), tf = LSg("cgb_m_tf", "M15"), first = true, lines = [], lastSig = null, K2 = null;
+let page = LSg("cgb_pg", "overzicht"), tf = LSg("cgb_m_tf", "M15"), first = true, lines = [], lastSig = null, K2 = null, K3 = null;
 if (!SUBS[page]) page = "overzicht";
 const f2 = v => (v === null || v === undefined || v === "") ? "—" : Number(v).toFixed(2);
 const sgn = v => (v >= 0 ? "+" : "") + Number(v).toFixed(2);
@@ -330,6 +368,7 @@ function showSub(s) {
   document.querySelectorAll(`#pg-${page} .sub`).forEach(x => x.classList.toggle("on", x.id === `s-${page}-${s}`));
   if (page === "overzicht" && s === "k1") resLoad();
   if (page === "overzicht") setTimeout(eqDraw, 30);
+  if (page === "k3") setTimeout(loadK3, 60);
   drawLines();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => showPage(b.dataset.p));
@@ -422,9 +461,19 @@ function posMarkers() {                    // pagina 3: ALLEEN echt geopende pos
   if (sub !== "k1") ((K2 && K2.posities) || []).forEach(p => add("K2", p, p.nl_ts, "#4c8dff"));
   return out.sort((a, b) => a.time - b.time);
 }
+function k3Markers() {                     // K3: alleen echt geopende XAUUSD-posities
+  const out = [];
+  ((K3 && K3.posities) || []).filter(p => /XAU/i.test(p.symbool)).forEach(p => {
+    const bt = snapBar(p.nl_ts);
+    if (bt) out.push({ time: bt, position: p.side === "BUY" ? "belowBar" : "aboveBar", shape: p.side === "BUY" ? "arrowUp" : "arrowDown",
+                       color: "#ff5d73", text: `K3 ${p.side} ${p.volume}` });
+  });
+  return out.sort((a, b) => a.time - b.time);
+}
 function applyMarkers() {
   try { trendLines(window.__c || []); } catch (e) {}
   if (page === "posities") { series.setMarkers(posMarkers()); return; }
+  if (page === "k3") { series.setMarkers(k3Markers()); return; }
   const show = zoomedIn() && page === "signalen";
   series.setMarkers(page === "signalen" ? allMarkers.map(x => show ? x : ({...x, text: ""})) : []);
 }
@@ -519,6 +568,11 @@ function drawLines() {
     lines.push(series.createPriceLine({ price:p.open, color:"#4c8dff", lineWidth:2, title:"K2 " + p.side }));
     if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#4c8dff", lineStyle:2, title:"K2 SL" }));
     if (p.tp) lines.push(series.createPriceLine({ price:p.tp, color:"#4c8dff", lineStyle:2, title:"K2 TP" }));
+  });
+  if (page === "k3" && K3) (K3.posities || []).filter(p => /XAU/i.test(p.symbool)).forEach(p => {
+    lines.push(series.createPriceLine({ price:p.open, color:"#ff5d73", lineWidth:2, title:"K3 " + p.side }));
+    if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#ff5d73", lineStyle:2, title:"K3 SL" }));
+    if (p.tp) lines.push(series.createPriceLine({ price:p.tp, color:"#16b34a", lineStyle:2, title:"K3 TP" }));
   });
   if (page === "signalen") {
     const ap = S.ai_plan;
@@ -774,6 +828,44 @@ function renderTotaal() {
       <span><b class="${cls(r.pnl)}">${sgn(r.pnl)}</b>${window.Handel && r.x && r.t ? Handel.closeBtn(r.t, r.k.toLowerCase()) : ""}</span></div>${posBar(r.side, r.open, r.sl, r.tp, r.cur)}</div>`).join("") : `<div class="note">Geen open posities.</div>`;
 }
 
+// ---- KANTOOR 3 · LIVE (Fusion Markets) — ALLEEN LEZEN (eigenaar 21-12 12:20) ----
+async function loadK3() {
+  let d;
+  try { d = await fetch("/api/kantoor3").then(r => r.json()); } catch (e) { return; }
+  K3 = d;
+  const a = d.account || {}, t = d.totaal || {}, ok = d.verbonden && (d.leeftijd_s ?? 999) < 120;
+  el("k3-st").innerHTML = ok ? '<span class="pos">verbonden</span>' : '<span class="neg">' + esc(d.fout || "geen verbinding") + "</span>";
+  el("k3-acc").textContent = a.server ? `· ${a.server} ${a.login_kort || ""}${a.live ? "" : " (geen live-account?)"}` : "";
+  const pos = d.posities || [], zw = pos.reduce((x, p) => x + (p.winst || 0), 0);
+  el("k3-eq").innerHTML = a.equity !== undefined ? `${f2(a.equity)} <small>${esc(a.valuta)}</small>` : "—";
+  el("k3-sal").textContent = a.saldo !== undefined ? `saldo ${f2(a.saldo)} · hefboom 1:${a.hefboom}` : "—";
+  el("k3-zw").innerHTML = `<span class="${cls(zw)}">${sgn(zw)}</span>`;
+  el("k3-n").textContent = `${pos.length} open · ${(d.orders || []).length} wachtend`;
+  el("k3-vd").innerHTML = t.vandaag_gesloten !== undefined ? `<span class="${cls(t.vandaag_gesloten)}">${sgn(t.vandaag_gesloten)}</span>` : "—";
+  el("k3-tot").textContent = t.n !== undefined ? `totaal ${sgn(t.winst)} · ${t.n} trades (${t.n_winst} winst)` : "—";
+  el("k3-mn").textContent = a.marge_niveau ? `${Math.round(a.marge_niveau)}%` : (a.marge === 0 ? "geen marge" : "—");
+  el("k3-vm").textContent = a.vrije_marge !== undefined ? `gebruikt ${f2(a.marge)} · vrij ${f2(a.vrije_marge)}` : "—";
+  el("k3-pos").innerHTML = pos.length ? pos.map(p => `<div class="item"><div class="row"><span><b class="k3t">K3</b> <b class="${p.side === "BUY" ? "buy" : "sell"}">${p.side} ${p.volume}</b> ${esc(p.symbool)} @ ${f2(p.open)}</span>
+      <b class="${cls(p.winst)}">${sgn(p.winst)}</b></div>${p.sl && p.tp ? posBar(p.side, p.open, p.sl, p.tp, p.koers) : `<div class="note">${p.sl ? "SL " + f2(p.sl) : "⚠️ geen SL"} · ${p.tp ? "TP " + f2(p.tp) : "geen TP"} · koers ${f2(p.koers)}</div>`}
+      ${p.notitie ? `<div class="note">📝 ${esc(p.notitie)}</div>` : ""}<div class="note">${esc(p.tijd || "")}${p.bron ? " · via " + esc(p.bron) : ""}</div></div>`).join("")
+    : `<div class="note">${d.verbonden ? "Geen open posities." : esc(d.fout || "Nog geen verbinding.")}</div>`;
+  el("k3-ord").innerHTML = (d.orders || []).length ? d.orders.map(o => `<div class="item"><div class="row"><span>${esc(o.symbool)} · ${o.volume} lot @ ${f2(o.prijs)}</span><span class="note">${esc(o.tijd || "")}</span></div>
+      <div class="note">SL ${o.sl ? f2(o.sl) : "—"} · TP ${o.tp ? f2(o.tp) : "—"}${o.notitie ? " · 📝 " + esc(o.notitie) : ""}</div></div>`).join("") : `<div class="note">Geen wachtende orders.</div>`;
+  el("k3-not").innerHTML = (d.notities || []).length ? d.notities.slice().reverse().slice(0, 20).map(n => `<div class="item"><div class="row"><span>📝 ${esc(n.tekst)}</span><span class="note">${esc(n.tijd || "")}</span></div>
+      <div class="note">${esc(n.symbool)}${n.bron ? " · " + esc(n.bron) : ""}</div></div>`).join("") : `<div class="note">Nog geen notities.</div>`;
+  el("k3-ges").innerHTML = (d.gesloten || []).length ? d.gesloten.slice().reverse().slice(0, 25).map(x => `<div class="item"><div class="row"><span><b class="${x.side === "BUY" ? "buy" : "sell"}">${x.side} ${x.volume}</b> ${esc(x.symbool)} @ ${f2(x.prijs)}${x.reden ? " · " + esc(x.reden) : ""}</span>
+      <b class="${cls(x.winst)}">${sgn(x.winst)}</b></div><div class="note">${esc(x.tijd || "")}${x.notitie ? " · 📝 " + esc(x.notitie) : ""}</div></div>`).join("") : `<div class="note">Nog geen gesloten trades.</div>`;
+  if (d.verbonden && a.equity !== undefined) {
+    let last = 0;
+    const data = (d.saldo_punten || []).filter(x => x.nl_ts).map(x => { const t = Math.max(x.nl_ts, last + 1); last = t; return { time: t, value: x.saldo }; });
+    const now = Math.max(Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60, last + 1);
+    data.push({ time: now, value: Math.round(a.equity * 100) / 100 });
+    if (page === "k3") { const k = eqChart("eq3", ["#ff5d73"]); if (k) { k.ser[0].setData(data); k.c.timeScale().fitContent(); } }
+    el("eq3n").innerHTML = `Nu ${f2(a.equity)} ${esc(a.valuta)} · saldo ${f2(a.saldo)} · open ${sgn(a.zwevend)}`;
+  } else el("eq3n").textContent = d.fout || "Nog geen verbinding met de Fusion-terminal.";
+  if (page === "k3") drawLines();
+}
+
 // ---- equity per kantoor (eigenaar 21-12 10:29): startsaldo + opgeteld resultaat van gesloten trades, laatste punt = equity nu ----
 const EQ = {};
 function eqChart(id, colors) {
@@ -836,7 +928,7 @@ function countdown() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); loadK2(); } });
 tfButtons(); showPage(page); load(); startTicks(); loadK2(); loadNews(); loadLog();
-setInterval(load, 5000); setInterval(loadK2, 15000); setInterval(loadTp, 5000); loadTp(); checkVersie(); setInterval(checkVersie, 30000); setInterval(loadNews, 120000); setInterval(loadLog, 20000); setInterval(countdown, 1000);
+setInterval(load, 5000); setInterval(loadK2, 15000); setInterval(loadK3, 10000); loadK3(); setInterval(loadTp, 5000); loadTp(); checkVersie(); setInterval(checkVersie, 30000); setInterval(loadNews, 120000); setInterval(loadLog, 20000); setInterval(countdown, 1000);
 setTimeout(resLoad, 1200); setInterval(resLoad, 60000);
 </script>
 </body>

@@ -62,7 +62,7 @@ class PhoneDataTest(unittest.TestCase):
         html = (Path(dashboard.__file__).with_name("mobile.html")).read_text(encoding="utf-8")
         # eigenaar 21-12-2026: 4 hoofdtabbladen (≤5) met subtabbladen (≤6); botstatus staat onder Account
         import re
-        self.assertEqual(re.findall(r'data-p="(\w+)"', html), ["overzicht", "signalen", "posities", "account"])
+        self.assertEqual(re.findall(r'data-p="(\w+)"', html), ["k3", "overzicht", "signalen", "posities", "account"])
         self.assertIn("renderBot", html)
         self.assertIn('id="b-online"', html)
         subs = re.search(r"const SUBS = \{(.*?)\};", html, re.S).group(1)

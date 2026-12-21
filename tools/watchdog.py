@@ -386,6 +386,25 @@ def ensure_k2_bewaker() -> str:
     return "gestart"
 
 
+def ensure_k3_lezer() -> str:
+    """KANTOOR 3 (LIVE Fusion Markets, eigenaar 21-12 12:20): ALLEEN LEZEN. Houdt tools/kantoor3_lezer.py draaiende."""
+    term = Path(r"C:\Program Files\Fusion Markets MetaTrader 5\terminal64.exe")
+    hb = ROOT / "data" / "k3" / "lezer_alive"
+    if sys.platform != "win32" or not term.exists():
+        return ""
+    if hb.exists() and time.time() - hb.stat().st_mtime < 90:
+        return "ok"
+    py = next((p for p in (ROOT / ".venv" / "Scripts" / "pythonw.exe", ROOT / ".venv" / "Scripts" / "python.exe")
+               if p.exists()), None)
+    if not py:
+        return ""
+    subprocess.Popen([str(py), str(ROOT / "tools" / "kantoor3_lezer.py")], cwd=str(ROOT),
+                     creationflags=0x8 | 0x200 | 0x08000000, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log("K3-lezer (alleen lezen) was uit → gestart")
+    return "gestart"
+
+
 def export_histdata() -> str:
     """Eenmalig (bestand data/EXPORT_HISTDATA, eigenaar 16-12-2026 'vind andere wegen'): EURUSD-minuutdata 2003-2024
     via HistData.com (tweede gratis bron; Dukascopy ging te traag). Achtergrond; resultaat data/HISTDATA_KLAAR."""
@@ -584,6 +603,7 @@ def main() -> int:
         export_histdata()
         export_cobalt()
         ensure_k2_bewaker()
+        ensure_k3_lezer()
         kantoor2_snapshot()   # reserve: alleen als de K2-tak geen verse momentopname schrijft
         opruimen()
     sp = ROOT / "data" / "watchdog_state.json"
