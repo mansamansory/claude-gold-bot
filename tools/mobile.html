@@ -179,7 +179,17 @@
 
 <!-- ============ 3 GRAFIEK + OPEN POSITIES ============ -->
 <section class="page" id="pg-posities">
-  <div class="sub on" id="s-posities-k1">
+  <div class="sub on" id="s-posities-totaal">
+    <div class="card" style="text-align:center"><h2>Open resultaat · beide kantoren</h2>
+      <div style="font-size:28px;font-weight:700;font-variant-numeric:tabular-nums" id="tot-zw">—</div>
+      <div class="note" id="tot-n">—</div></div>
+    <div class="tiles">
+      <div class="tile k1"><small>Kantoor 1 · open</small><b id="tot-k1">—</b><i id="tot-k1i">—</i></div>
+      <div class="tile k2"><small>Kantoor 2 · open</small><b id="tot-k2">—</b><i id="tot-k2i">—</i></div>
+    </div>
+    <div class="card"><h2>Alle open posities</h2><div id="tot-pos"><div class="note">Geen open posities.</div></div></div>
+  </div>
+  <div class="sub" id="s-posities-k1">
     <div class="card"><h2>Kantoor 1 · open posities (Pepperstone)</h2><div id="pos"><div class="note">Geen.</div></div></div>
   </div>
   <div class="sub" id="s-posities-k2">
@@ -240,7 +250,7 @@
 const SUBS = {
   overzicht: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["nieuws", "Nieuws"]],
   signalen: [["sig", "Signalen & trend"], ["meld", "Meldingen"], ["log", "Botlog"], ["ai", "AI"]],
-  posities: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"]],
+  posities: [["totaal", "Totaal"], ["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"]],
   account: [["k1", "<span class='k1t'>●</span> Kantoor 1"], ["k2", "<span class='k2t'>●</span> Kantoor 2"], ["poten", "Poten"], ["risico", "Risico"], ["app", "App"]],
 };
 const CHART_PAGES = ["signalen", "posities"];
@@ -350,7 +360,7 @@ function drawLines() {
   if (!S) return;
   const sub = LSg("cgb_sub_" + page, "");
   const showK1 = page === "posities" ? sub !== "k2" : page === "signalen";
-  const showK2 = page === "posities" && sub === "k2";
+  const showK2 = page === "posities" && sub !== "k1";
   if (showK1) (S.posities || []).forEach(p => {
     lines.push(series.createPriceLine({ price:p.open, color: p.side === "BUY" ? "#16b34a" : "#e0484a", lineWidth:2, title:"K1 " + p.side }));
     if (p.sl) lines.push(series.createPriceLine({ price:p.sl, color:"#e0484a", lineStyle:2, title:"SL" }));
@@ -405,7 +415,7 @@ async function load() {
     el("upd").textContent = new Date().toLocaleTimeString("nl-NL");
     const bi = s.bot || {};
     el("k1st").innerHTML = bi.online ? '<span class="pos">online</span>' : '<span class="neg">offline</span>';
-    renderOverview(s); renderSignals(s); renderK1Pos(s); renderAccount(s); renderBot(bi);
+    renderOverview(s); renderSignals(s); renderK1Pos(s); renderAccount(s); renderBot(bi); renderTotaal();
     drawLines();
     el("err").textContent = s.fout || "";
   } catch (e) { el("err").textContent = "Geen verbinding met het dashboard: " + e; }
@@ -526,7 +536,7 @@ async function loadK2() {
       <div class="row"><span>Meekijker kan handelen</span><span><span class="pill ok">nee (alleen lezen)</span></span></div>
       <div class="note">Bijgewerkt ${d.leeftijd_s ?? "?"} s geleden.</div>`
     : `<div class="note">${esc(d.fout || "Nog geen verbinding met de FTMO-terminal.")}</div>`;
-  samen(); drawLines(); eqDraw();
+  samen(); drawLines(); eqDraw(); renderTotaal();
 }
 
 // ---- nieuws + botlog ----
@@ -583,6 +593,23 @@ async function resLoad() {
     sel.value = [...sel.options].some(o => o.value === cur) ? cur : "alles";
   }
 }
+// ---- pagina 3 · Totaal: open posities van beide kantoren, open resultaat bovenaan zoals in MT5 (eigenaar 21-12 10:32) ----
+function renderTotaal() {
+  const p1 = (S && S.posities) || [], p2 = (K2 && K2.posities) || [];
+  const z1 = p1.reduce((x, p) => x + (p.profit || 0), 0), z2 = p2.reduce((x, p) => x + (p.winst || 0), 0);
+  const a1 = (S && S.account) || {}, a2 = (K2 && K2.account) || {};
+  el("tot-zw").innerHTML = `<span class="${cls(z1 + z2)}">${sgn(z1 + z2)}</span>`;
+  el("tot-n").textContent = `${p1.length + p2.length} open positie${p1.length + p2.length === 1 ? "" : "s"} · K1 in ${a1.currency || "?"}, K2 in ${a2.valuta || "?"}`;
+  el("tot-k1").innerHTML = `<span class="${cls(z1)}">${sgn(z1)}</span>`;
+  el("tot-k1i").textContent = a1.balance !== undefined ? `${p1.length} open · saldo ${f2(a1.balance)} · equity ${f2(a1.equity)}` : "—";
+  el("tot-k2").innerHTML = `<span class="${cls(z2)}">${sgn(z2)}</span>`;
+  el("tot-k2i").textContent = a2.saldo !== undefined ? `${p2.length} open · saldo ${f2(a2.saldo)} · equity ${f2(a2.equity)}` : "geen verbinding";
+  const rows = p1.map(p => ({k: "K1", c: "k1t", side: p.side, vol: p.volume, open: p.open, sl: p.sl, tp: p.tp, pnl: p.profit, cur: CUR, wie: p.poot || (p.bot ? "bot" : "handmatig")}))
+    .concat(p2.map(p => ({k: "K2", c: "k2t", side: p.side, vol: p.volume, open: p.open, sl: p.sl, tp: p.tp, pnl: p.winst, cur: p.koers, wie: p.robot})));
+  el("tot-pos").innerHTML = rows.length ? rows.map(r => `<div class="item"><div class="row"><span><b class="${r.c}">${r.k}</b> <b class="${r.side === "BUY" ? "buy" : "sell"}">${r.side} ${r.vol}</b> @ ${f2(r.open)} · <span class="note">${esc(r.wie)}</span></span>
+      <b class="${cls(r.pnl)}">${sgn(r.pnl)}</b></div>${posBar(r.side, r.open, r.sl, r.tp, r.cur)}</div>`).join("") : `<div class="note">Geen open posities.</div>`;
+}
+
 // ---- equity per kantoor (eigenaar 21-12 10:29): startsaldo + opgeteld resultaat van gesloten trades, laatste punt = equity nu ----
 const EQ = {};
 function eqChart(id, color) {
