@@ -1,5 +1,5 @@
 {
- "totaal": 464,
+ "totaal": 485,
  "rondes": [
   {
    "ronde": "t/m ronde 9 + methoden eigenaar (06-12)",
@@ -308,6 +308,27 @@
    "datum": "2026-12-21",
    "totaal_na": 464,
    "vereiste_t": 3.87
+  },
+  {
+   "ronde": "ronde40_weektrend",
+   "aantal": 12,
+   "datum": "2026-12-23",
+   "totaal_na": 476,
+   "vereiste_t": 3.88
+  },
+  {
+   "ronde": "ronde41_downtrend",
+   "aantal": 3,
+   "datum": "2026-12-23",
+   "totaal_na": 479,
+   "vereiste_t": 3.88
+  },
+  {
+   "ronde": "ronde42_kantoor2_doorgetest",
+   "aantal": 6,
+   "datum": "2026-12-23",
+   "totaal_na": 485,
+   "vereiste_t": 3.88
   }
  ]
 }

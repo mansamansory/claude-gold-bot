@@ -183,3 +183,11 @@ M5-momentum, terugkeer en trend-terugval; doel 0,5–1×ATR(M5), stop 3×, max 6
 
 ### Ronde 39 — kantoor 2: externe EA 'Goud_GroteBar' (StrategyQuant X) nagebouwd (21-12-2026) — KANDIDAAT (demo kantoor 2)
 H4 long na grote stijgende bar (body > 1,75×ATR20), stop 2,3×ATR14, doel 1,6×ATR14, uit onder laagste low 30 of na 12 candles. 2003–2026: n 398, t 3,64, PF 1,51; PF t/m 2020 1,57, vanaf 2021 1,36; test 2020–24 zwak (PF 1,07). Boven willekeurig kopen. Route A/B niet gehaald.
+
+### Ronde 40-42 — weektrend, downtrend-herkenning, kantoor 2 doorgetest (23-12-2026)
+| Ronde | Hypothese | Uitkomst | Oordeel |
+|---|---|---|---|
+| 40 | WEEKTREND_V1, 12 varianten (3 instappen, 2 uitstappen, koop/verkoop) | beste koop: UITBRAAK+TREND PF 1,26 t/m 2020 / 2,14 vanaf 2021; verkoop zonder voorsprong | AFGEVALLEN; koopvariant alleen op papier meten (WT, akkoord eigenaar) |
+| 41 | Downtrend eerder herkennen: SNEL, STRUCTUUR, VANAF TOP | PF 0,83 / 0,77 / 0,87 | AFGEVALLEN |
+| 42 | GroteBar: verkoopspiegel (2), trendfilter (2), H1, D1 | 0 van 6; basis PF 1,61 / 1,40, test 2020-24 PF 1,09, zilver 1,04 | basis blijft KANDIDAAT, EA ongewijzigd |
+Details: research/RONDE40_UITSLAG.md en research/RONDE41_42_UITSLAG.md.

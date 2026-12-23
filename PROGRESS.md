@@ -1709,3 +1709,49 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
 - 21-12-2026 12:45 — K3: tab heet LIVE ACCOUNT; K3 Live ook als subtab op Overzicht (+2 tegels op Totaal); notities en wachtende orders van de livepagina gehaald; [sl]/[tp]-servernotities niet meer bij gesloten trades.
 - 21-12-2026 12:55 — App: Overzicht-tegels per kantoor onder elkaar (K1/K2/K3); losse </div> gerepareerd; grafiek ankert altijd op de laatste candle (ook bij een nieuwe candle), alleen de zoom per timeframe wordt onthouden.
 - 21-12-2026 13:05 — Account → Storten (eigenaar 12:53): veilige doorverwijzing naar de officiële stortingspagina van Fusion (vaste, gecontroleerde URL; geen invoervelden, geen geld/wachtwoord/bankgegevens/IP door de app, niets opgeslagen). K3-stortingen/opnames alleen-lezen uit MetaTrader. K1/K2 demo: niet nodig. Status: GETEST.
+
+## 23-12-2026 — Weektrend (WT) als papieren meetpoot (akkoord eigenaar 12:15)
+- Rondes 40, 41 en 42 gedraaid (21 hypothesen, teller 485): 0 geslaagd. Zie research/RONDE40_UITSLAG.md en RONDE41_42_UITSLAG.md.
+- strategy/weektrend.py: UITBRAAK + TREND, alleen koop. PLAATST NOOIT ORDERS. Tabel wt_obs, Telegram /wt, regel in /status en
+  weekrapport. Config weektrend_observer.enabled. Kost, swap en echte ask zitten in de meting; uitval wordt met M1 ingehaald.
+- Pariteit: nagespeeld 2023 t/m sep 2026 = 181/181 trades gelijk aan de backtest. Volledige suite: 587 tests OK.
+- Besluiten eigenaar: kantoor 2 ongewijzigd laten draaien (0,01 lot); weektactiek verkopen stopt. Regels WT 3 maanden of
+  100 trades niet wijzigen. Status: GETEST; op de pc sinds herstart 23-12 12:20 NL
+  (STOP 11:19:58 → START 11:20:03 UTC, AUTO_DEMO, geen foutmeldingen, tabel wt_obs aangemaakt). Eerste live H4-meting: 23-12 15:00 NL, nog te bevestigen.
+- LET OP: de GitHub-repo staat op PUBLIC; eigenaar gemeld 23-12. Deze wijzigingen staan alleen op de pc, nog niet op GitHub.
+Stand: 48/49 (WT telt niet mee in de fases).
+
+## 23-12-2026 12:40 — Meelopende winststop: start €25 i.p.v. €60 (opdracht eigenaar 12:36)
+- winststop.activeren_eur 25, vastzetten_eur 0 → stop houdt 70% van de hoogste netto winst vast. AI-B toegevoegd (ontbrak
+  sinds de start van variant B, terwijl de regel "alle botposities" was). G1 blijft eruit, DAG/AIDAG houden hun eigen stop.
+- Tweede deel van de opdracht (bij terugval naar €30 de stop terug naar de verliespositie) NIET gebouwd: botst met de €25-grens
+  (bij pieken van €25-€43 verdwijnt de bescherming altijd). Vraag ligt bij de eigenaar.
+- Toets op 40.000 willekeurige instappen 2015-2026 (stop 0,5%, doel 1%): gemiddeld per trade geen aantoonbaar verschil;
+  winst% 35 → 55, gemiddelde winst €62 → €27. Uitzondering op de wijzigingsstop, op verzoek eigenaar.
+
+## 23-12-2026 13:00 — Winstdoel van de eigenaar (12:48) als doelmeter
+- Winststop blijft 70% vanaf €25 ("het is goed zo"); terugzetten bij €30 vervalt.
+- core/doel.py: fase 1 = terug naar $10.000 (saldo én equity); fase 2 start vanzelf = +$3.600 (± gemiddeld netto maandsalaris
+  €3.350) in 14 dagen, uiterlijk 31 dagen, daarna terugblik in Telegram. Commando /doel. Hele rekening telt, dus ook handmatige trades.
+- ALLEEN METEN: risico, lots, stops en instappen veranderen er niet door; "geen verlies terugwinnen als doel" blijft gelden.
+
+## 23-12-2026 13:30 — KANTOOR 4: papieren oefenkantoor (opdracht eigenaar 13:09; keuzes via vragenlijst)
+- Keuzes eigenaar: op papier met eigen $10.000 · alle kennis en vaardigheden · 1% risico per trade.
+- core/kantoor4.py: PLAATST NOOIT ORDERS; eigen data/k4/k4.sqlite, leest kantoor 1 alleen. Regels staan bovenin het bestand.
+- Doelmeter (core/doel.py) verhuisd van kantoor 1 naar kantoor 4: periode 1 start direct, loopt maandenlang door. Goed = doel,
+  PF ≥ 1,30, daling ≤ 10%, winst met kopen én verkopen, regels ongewijzigd; 3 goede periodes op rij = consistent.
+- Leert per bron + richting op R na kosten (20 metingen proef, daarna aan/pauze). Telegram /k4, dagbericht 21:35.
+- Nog niet in de app zichtbaar. Regels 3 maanden of 100 trades niet wijzigen.
+
+## 23-12-2026 17:30 — Verlies-stop geraakt → alle winstposities direct dicht (opdracht eigenaar 17:13)
+- core/engine.py `_sluit_winst_na_stop`: raakt een stop van een botpositie met netto verlies, dan sluit de bot in dezelfde ronde
+  (lus elke 2 s) alle botposities die netto in de winst staan: alle poten, ook G1/DAG/TL. Een stop die winst vastzet telt niet.
+  Handmatige trades, kantoor 2, 3 en 4 blijven ongemoeid. Mislukt sluiten: 2 minuten opnieuw proberen, daarna alarm.
+- Config `sluit_winst_na_stop` (enabled, richting alle/zelfde). Staat op "alle", zoals opgedragen.
+- Daarbij hersteld: deal-info die niet meteen beschikbaar is wordt nu 2 minuten opnieuw gevraagd (voorheen CLOSE_UNKNOWN en pas
+  na herstart vastgelegd), anders kon de regel een verlies-stop missen.
+- Nagerekend op de eigen demotrades 27-11 t/m 23-12 (96 trades, 30 verlies-stops): "alle" −$521 (29 winnaars eerder dicht),
+  "zelfde richting" −$94 (12 winnaars). Beperking: kleine steekproef, zonder nieuwe instappen na het sluiten, en grotendeels
+  vóór de meeloopstop vanaf €25. Eigenaar gemeld.
+- Tests: tests/test_sluit_winst_na_stop.py (7). Status: GETEST; actief op de pc na herstart van de bot.
+Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
