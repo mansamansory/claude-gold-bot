@@ -1,0 +1,198 @@
+{
+ "vereiste_t": 3.89,
+ "data_goud": [
+  "2003-05-06 00:01:00+00:00",
+  "2026-10-30 20:59:00+00:00"
+ ],
+ "H43A_azie_koopt_daling": {
+  "goud": {
+   "ontw": {
+    "n": 175,
+    "gem_pct": 0.0344,
+    "t": 0.84,
+    "pf": 1.19,
+    "win": 55
+   },
+   "val": {
+    "n": 51,
+    "gem_pct": -0.0582,
+    "t": -1.31,
+    "pf": 0.63,
+    "win": 43
+   },
+   "test": {
+    "n": 64,
+    "gem_pct": 0.0059,
+    "t": 0.12,
+    "pf": 1.04,
+    "win": 58
+   },
+   "tm2020": {
+    "n": 241,
+    "gem_pct": 0.0106,
+    "t": 0.32,
+    "pf": 1.06,
+    "win": 52
+   },
+   "v2021": {
+    "n": 49,
+    "gem_pct": 0.018,
+    "t": 0.39,
+    "pf": 1.16,
+    "win": 59
+   }
+  },
+  "zilver_2011_24": {
+   "n": 161,
+   "gem_pct": -0.1448,
+   "t": -2.0,
+   "pf": 0.62,
+   "win": 48
+  },
+  "oordeel": {
+   "genoeg_n": true,
+   "pf_beide": false,
+   "route_A": false,
+   "route_B": false,
+   "zilver_pos": false,
+   "geslaagd": false
+  },
+  "overgeslagen_datagat_goud": 176,
+  "overgeslagen_datagat_zilver": 109
+ },
+ "H43B_weekomkeer": {
+  "goud": {
+   "ontw": {
+    "n": 64,
+    "gem_pct": -0.0094,
+    "t": -0.02,
+    "pf": 0.99,
+    "win": 45
+   },
+   "val": {
+    "n": 28,
+    "gem_pct": -0.3263,
+    "t": -0.92,
+    "pf": 0.62,
+    "win": 43
+   },
+   "test": {
+    "n": 32,
+    "gem_pct": 0.38,
+    "t": 0.81,
+    "pf": 1.51,
+    "win": 47
+   },
+   "tm2020": {
+    "n": 103,
+    "gem_pct": 0.0014,
+    "t": 0.0,
+    "pf": 1.0,
+    "win": 45
+   },
+   "v2021": {
+    "n": 21,
+    "gem_pct": 0.1083,
+    "t": 0.27,
+    "pf": 1.18,
+    "win": 48
+   }
+  },
+  "zilver_2011_24": {
+   "n": 81,
+   "gem_pct": 0.0307,
+   "t": 0.07,
+   "pf": 1.02,
+   "win": 48
+  },
+  "oordeel": {
+   "genoeg_n": false,
+   "pf_beide": false,
+   "route_A": false,
+   "route_B": false,
+   "zilver_pos": true,
+   "geslaagd": false
+  },
+  "overgeslagen_datagat_goud": 92,
+  "overgeslagen_datagat_zilver": 45
+ },
+ "H43C_slotlocatie": {
+  "goud": {
+   "ontw": {
+    "n": 229,
+    "gem_pct": 0.0416,
+    "t": 0.47,
+    "pf": 1.09,
+    "win": 47
+   },
+   "val": {
+    "n": 91,
+    "gem_pct": -0.0563,
+    "t": -0.76,
+    "pf": 0.81,
+    "win": 47
+   },
+   "test": {
+    "n": 116,
+    "gem_pct": 0.093,
+    "t": 1.29,
+    "pf": 1.36,
+    "win": 54
+   },
+   "tm2020": {
+    "n": 339,
+    "gem_pct": 0.0283,
+    "t": 0.45,
+    "pf": 1.07,
+    "win": 48
+   },
+   "v2021": {
+    "n": 97,
+    "gem_pct": 0.0578,
+    "t": 0.73,
+    "pf": 1.22,
+    "win": 53
+   }
+  },
+  "zilver_2011_24": {
+   "n": 235,
+   "gem_pct": 0.1279,
+   "t": 1.01,
+   "pf": 1.22,
+   "win": 50
+  },
+  "oordeel": {
+   "genoeg_n": true,
+   "pf_beide": false,
+   "route_A": false,
+   "route_B": false,
+   "zilver_pos": true,
+   "geslaagd": false
+  },
+  "overgeslagen_datagat_goud": 20,
+  "overgeslagen_datagat_zilver": 17
+ },
+ "info_H43A_onvoorwaardelijk_19_03": {
+  "ontw": {
+   "n": 2266,
+   "gem_pct": 0.0257,
+   "t": 2.71,
+   "pf": 1.18,
+   "win": 53
+  },
+  "val": {
+   "n": 994,
+   "gem_pct": 0.0121,
+   "t": 1.05,
+   "pf": 1.1,
+   "win": 50
+  },
+  "test": {
+   "n": 980,
+   "gem_pct": 0.0186,
+   "t": 1.57,
+   "pf": 1.15,
+   "win": 51
+  }
+ }
+}

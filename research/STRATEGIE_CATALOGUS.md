@@ -191,3 +191,13 @@ H4 long na grote stijgende bar (body > 1,75×ATR20), stop 2,3×ATR14, doel 1,6×
 | 41 | Downtrend eerder herkennen: SNEL, STRUCTUUR, VANAF TOP | PF 0,83 / 0,77 / 0,87 | AFGEVALLEN |
 | 42 | GroteBar: verkoopspiegel (2), trendfilter (2), H1, D1 | 0 van 6; basis PF 1,61 / 1,40, test 2020-24 PF 1,09, zilver 1,04 | basis blijft KANDIDAAT, EA ongewijzigd |
 Details: research/RONDE40_UITSLAG.md en research/RONDE41_42_UITSLAG.md.
+
+### Ronde 43 + fabriek generatie 3 (23-12-2026) — 0 kandidaten
+| Datum | Idee (bron) | Script | Uitkomst | Status |
+|---|---|---|---|---|
+| 23-12 | Tactiekfabriek generatie 3 (seed 1514): 12.777 regels, 759 door 2003-14, top 10 getoetst (drempel samen t 3,14) | fabriek | 0 kandidaten; beste samen t 1,86 (H1 long vrijdag + sterke candle); 8/10 = vrijdag-long-varianten | AFGEVALLEN |
+| 23-12 | H43A Azië koopt westerse daling: NY 08→16:55 daalt ≥ 0,75 ATR → long 19→03 NY (fysieke vraag) | ronde43 | t 0,84 / −1,31 / 0,12; PF 1,06 t/m 2020, 1,16 daarna; zilver −0,145% | AFGEVALLEN |
+| 23-12 | H43B weekomkeer |z| ≥ 1,5 (Lehmann 1990), ma 02 → vr 16 NY | ronde43 | t −0,02 / −0,92 / 0,81; PF 1,00 / 1,18; n te klein (28 val) | AFGEVALLEN |
+| 23-12 | H43C slotlocatie-doorloop: slot in bovenste/onderste 10% bij range ≥ ATR → mee 19→16 NY (Kyle 1985) | ronde43 | t 0,47 / −0,76 / 1,29; PF 1,07 / 1,22; zilver +0,128% t 1,0 | AFGEVALLEN |
+Details: research/RONDE43_UITSLAG.md. Info: onvoorwaardelijk long 19→03 NY PF 1,18 / 1,10 / 1,15 (= G2-beeld, onder PF 1,30).
+

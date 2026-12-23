@@ -1755,3 +1755,9 @@ Stand: 48/49 (WT telt niet mee in de fases).
   vóór de meeloopstop vanaf €25. Eigenaar gemeld.
 - Tests: tests/test_sluit_winst_na_stop.py (7). Status: GETEST; actief op de pc na herstart van de bot.
 Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
+- 23-12-2026 20:41 — Onderzoeksronde 43 + tactiekfabriek generatie 3 (geplande taak). Fabriek seed 1514: 12.777 regels,
+  top 10 getoetst, 0 kandidaten (beste samen t 1,86; drempel 3,14). Ronde 43 (vooraf vastgelegd, commit 0a20990):
+  H43A Azië koopt westerse daling, H43B weekomkeer, H43C slotlocatie-doorloop — 0 van 3 geslaagd (PF t/m 2020 1,06 / 1,00
+  / 1,07). Teller 488, vereiste t 3,89; fabriek 30 getoetst. Bot-code, instellingen en risicolimieten niet aangeraakt.
+  Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9). Strategie met aangetoonde voorsprong: GEBLOKKEERD.
+

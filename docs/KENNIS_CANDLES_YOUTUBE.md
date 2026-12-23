@@ -103,3 +103,11 @@ Uitstapregels veranderen wel het winstpercentage, niet de verwachting (winrate_v
 | [Fernández-Rodríguez e.a. (FEDEA)](https://documentos.fedea.net/documento/dt-2002-05/texto) | Analoge voorspelling: zoek de meest gelijkende momenten uit het verleden en volg hun vervolg | H1/H4: geen voorsprong na kosten |
 Conclusie: 'patroon herkennen' — met de hand, met algoritme of met een netwerk — gaf op goud na kosten geen instapvoorsprong.
 Een echt CNN zoals in Jiang-Kelly-Xiu kan pas getest worden als pakketinstallaties zijn toegestaan.
+
+## 10. Aanvulling 23-12: ronde 43 (literatuur-mechanismen)
+| Bron | Mechanisme | Onze toets (goud 2003–2024, na kosten) |
+|---|---|---|
+| CBS-scriptie / WGC (fysieke vraag Azië) | Azië koopt na een westerse (papieren) daling | H43A: PF 1,06 t/m 2020, zilver negatief → AFGEVALLEN |
+| [Lehmann 1990, QJE](https://doi.org/10.2307/2937816) / Jegadeesh 1990 | Weekomkeer door liquiditeitsvoorziening | H43B: PF 1,00 t/m 2020 → AFGEVALLEN |
+| Kyle 1985 / order splitting | Slot op dagextreem → doorloop volgende dag | H43C: PF 1,07 t/m 2020, 1,22 vanaf 2021 → AFGEVALLEN |
+Conclusie: geen van de drie mechanismen levert op goud na kosten een stabiele voorsprong.

@@ -1,0 +1,485 @@
+{
+ "generatie": "20261223_204659_s1514",
+ "seed": 1514,
+ "regels_getest_op_ontwikkeling": 12777,
+ "door_ontwikkeling": 759,
+ "vereiste_t_val_test_samen": 3.14,
+ "resultaten": [
+  {
+   "regel": {
+    "tf": "M15",
+    "side": -1,
+    "hold": 8,
+    "conds": [
+     {
+      "f": "ema20d",
+      "qi": 4,
+      "x": 0.5409428421355519,
+      "op": ">"
+     },
+     {
+      "f": "uur",
+      "a": 17,
+      "w": 2
+     },
+     {
+      "f": "ret48",
+      "qi": 6,
+      "x": 1.1128722643076328,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "M15: SHORT als afstand EMA20/ATR > 0.54 (q70) én NY-uur 17–19 én rendement 48 candles > 1.11 (q90); 8 candles vasthouden",
+   "ontwikkeling_t": 6.04,
+   "validatie": {
+    "n": 180,
+    "gem_pct": -0.0034,
+    "t": -0.23
+   },
+   "test": {
+    "n": 187,
+    "gem_pct": 0.0007,
+    "t": 0.04
+   },
+   "val_test_samen": {
+    "n": 367,
+    "gem_pct": -0.0013,
+    "t": -0.12
+   },
+   "zilver_bruto": {
+    "n": 445,
+    "gem_pct": 0.0265,
+    "t": 1.08
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "ret1",
+      "qi": 7,
+      "x": 1.494961188852565,
+      "op": ">"
+     },
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "upwick",
+      "qi": 5,
+      "x": 0.4296188363813895,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als rendement 1 candle > 1.49 (q95) én vr én bovenlont/ATR > 0.43 (q80); 16 candles vasthouden",
+   "ontwikkeling_t": 5.87,
+   "validatie": {
+    "n": 81,
+    "gem_pct": 0.1512,
+    "t": 1.72
+   },
+   "test": {
+    "n": 68,
+    "gem_pct": 0.0995,
+    "t": 0.92
+   },
+   "val_test_samen": {
+    "n": 149,
+    "gem_pct": 0.1276,
+    "t": 1.86
+   },
+   "zilver_bruto": {
+    "n": 300,
+    "gem_pct": 0.3323,
+    "t": 3.47
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  },
+  {
+   "regel": {
+    "tf": "H4",
+    "side": 1,
+    "hold": 2,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 8,
+      "w": 2
+     }
+    ]
+   },
+   "beschrijving": "H4: LONG als vr én NY-uur 08–10; 2 candles vasthouden",
+   "ontwikkeling_t": 5.5,
+   "validatie": {
+    "n": 253,
+    "gem_pct": 0.0211,
+    "t": 0.86
+   },
+   "test": {
+    "n": 251,
+    "gem_pct": 0.0338,
+    "t": 1.17
+   },
+   "val_test_samen": {
+    "n": 504,
+    "gem_pct": 0.0274,
+    "t": 1.45
+   },
+   "zilver_bruto": {
+    "n": 1091,
+    "gem_pct": 0.2516,
+    "t": 8.34
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 8,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 11,
+      "w": 2
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én vr én NY-uur 11–13; 8 candles vasthouden",
+   "ontwikkeling_t": 5.31,
+   "validatie": {
+    "n": 254,
+    "gem_pct": 0.0177,
+    "t": 0.68
+   },
+   "test": {
+    "n": 253,
+    "gem_pct": 0.0217,
+    "t": 0.67
+   },
+   "val_test_samen": {
+    "n": 507,
+    "gem_pct": 0.0197,
+    "t": 0.95
+   },
+   "zilver_bruto": {
+    "n": 1092,
+    "gem_pct": 0.2939,
+    "t": 8.34
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 6,
+      "w": 4
+     },
+     {
+      "f": "upwick",
+      "qi": 4,
+      "x": 0.3403154657109704,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én NY-uur 06–10 én bovenlont/ATR > 0.34 (q70); 16 candles vasthouden",
+   "ontwikkeling_t": 5.15,
+   "validatie": {
+    "n": 239,
+    "gem_pct": 0.0379,
+    "t": 0.75
+   },
+   "test": {
+    "n": 232,
+    "gem_pct": 0.0646,
+    "t": 1.2
+   },
+   "val_test_samen": {
+    "n": 471,
+    "gem_pct": 0.0511,
+    "t": 1.38
+   },
+   "zilver_bruto": {
+    "n": 1039,
+    "gem_pct": 0.1773,
+    "t": 2.96
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "ret4",
+      "qi": 3,
+      "x": -0.3121695721779091,
+      "op": "<"
+     },
+     {
+      "f": "ret12",
+      "qi": 4,
+      "x": 0.43815400126411735,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én rendement 4 candles < -0.31 (q30) én rendement 12 candles > 0.44 (q70); 16 candles vasthouden",
+   "ontwikkeling_t": 5.11,
+   "validatie": {
+    "n": 113,
+    "gem_pct": -0.0691,
+    "t": -1.06
+   },
+   "test": {
+    "n": 104,
+    "gem_pct": 0.0025,
+    "t": 0.03
+   },
+   "val_test_samen": {
+    "n": 217,
+    "gem_pct": -0.0348,
+    "t": -0.68
+   },
+   "zilver_bruto": {
+    "n": 363,
+    "gem_pct": 0.1984,
+    "t": 2.32
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 8,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 9,
+      "w": 4
+     },
+     {
+      "f": "ret1",
+      "qi": 6,
+      "x": 1.0274208209123095,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én NY-uur 09–13 én rendement 1 candle > 1.03 (q90); 8 candles vasthouden",
+   "ontwikkeling_t": 4.95,
+   "validatie": {
+    "n": 146,
+    "gem_pct": -0.0124,
+    "t": -0.3
+   },
+   "test": {
+    "n": 145,
+    "gem_pct": 0.1254,
+    "t": 2.38
+   },
+   "val_test_samen": {
+    "n": 291,
+    "gem_pct": 0.0563,
+    "t": 1.67
+   },
+   "zilver_bruto": {
+    "n": 595,
+    "gem_pct": 0.3614,
+    "t": 7.16
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 8,
+      "w": 4
+     },
+     {
+      "f": "ret12",
+      "qi": 4,
+      "x": 0.43815400126411735,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én NY-uur 08–12 én rendement 12 candles > 0.44 (q70); 16 candles vasthouden",
+   "ontwikkeling_t": 4.91,
+   "validatie": {
+    "n": 138,
+    "gem_pct": -0.0047,
+    "t": -0.08
+   },
+   "test": {
+    "n": 141,
+    "gem_pct": 0.0249,
+    "t": 0.37
+   },
+   "val_test_samen": {
+    "n": 279,
+    "gem_pct": 0.0102,
+    "t": 0.23
+   },
+   "zilver_bruto": {
+    "n": 538,
+    "gem_pct": 0.2746,
+    "t": 3.63
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  },
+  {
+   "regel": {
+    "tf": "M15",
+    "side": 1,
+    "hold": 8,
+    "conds": [
+     {
+      "f": "ema20d",
+      "qi": 0,
+      "x": -1.8478203650755392,
+      "op": "<"
+     },
+     {
+      "f": "dlo",
+      "qi": 5,
+      "x": 10.345190195013156,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "M15: LONG als afstand EMA20/ATR < -1.85 (q5) én afstand tot gisteren-laag/ATR > 10.35 (q80); 8 candles vasthouden",
+   "ontwikkeling_t": 4.9,
+   "validatie": {
+    "n": 235,
+    "gem_pct": -0.0019,
+    "t": -0.13
+   },
+   "test": {
+    "n": 216,
+    "gem_pct": 0.0049,
+    "t": 0.27
+   },
+   "val_test_samen": {
+    "n": 451,
+    "gem_pct": 0.0014,
+    "t": 0.12
+   },
+   "zilver_bruto": {
+    "n": 455,
+    "gem_pct": 0.0889,
+    "t": 4.2
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "ret4",
+      "qi": 3,
+      "x": -0.3121695721779091,
+      "op": "<"
+     },
+     {
+      "f": "body",
+      "qi": 3,
+      "x": -0.21135049581251908,
+      "op": "<"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én rendement 4 candles < -0.31 (q30) én body/ATR < -0.21 (q30); 16 candles vasthouden",
+   "ontwikkeling_t": 4.74,
+   "validatie": {
+    "n": 259,
+    "gem_pct": 0.0282,
+    "t": 0.6
+   },
+   "test": {
+    "n": 264,
+    "gem_pct": -0.0259,
+    "t": -0.46
+   },
+   "val_test_samen": {
+    "n": 523,
+    "gem_pct": 0.0009,
+    "t": 0.02
+   },
+   "zilver_bruto": {
+    "n": 1149,
+    "gem_pct": 0.151,
+    "t": 2.64
+   },
+   "kluis_2025_26_info": "pas zichtbaar bij slagen",
+   "geslaagd": false
+  }
+ ],
+ "kandidaten": [],
+ "duur_s": 115
+}

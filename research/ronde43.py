@@ -146,7 +146,7 @@ def oordeel(q, zq, req):
     a = q["ontw"].get("t", -9) >= req
     b = q["ontw"].get("t", -9) >= 2.58 and q["val"].get("t", -9) >= 1.65 and q["test"].get("t", -9) >= 1.65
     zil = zq.get("gem_pct", -1) > 0
-    return {"genoeg_n": ok_n, "pf_beide": pf, "route_A": a, "route_B": b, "zilver_pos": zil,
+    return {"genoeg_n": bool(ok_n), "pf_beide": bool(pf), "route_A": bool(a), "route_B": bool(b), "zilver_pos": bool(zil),
             "geslaagd": bool(ok_n and pf and (a or b) and zil)}
 
 
