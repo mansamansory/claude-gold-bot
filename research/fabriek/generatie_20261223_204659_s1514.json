@@ -1,0 +1,262 @@
+{
+ "generatie": "20261223_204659_s1514",
+ "seed": 1514,
+ "regels_getest_op_ontwikkeling": 12777,
+ "door_ontwikkeling": 759,
+ "shortlist": [
+  {
+   "regel": {
+    "tf": "M15",
+    "side": -1,
+    "hold": 8,
+    "conds": [
+     {
+      "f": "ema20d",
+      "qi": 4,
+      "x": 0.5409428421355519,
+      "op": ">"
+     },
+     {
+      "f": "uur",
+      "a": 17,
+      "w": 2
+     },
+     {
+      "f": "ret48",
+      "qi": 6,
+      "x": 1.1128722643076328,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "M15: SHORT als afstand EMA20/ATR > 0.54 (q70) én NY-uur 17–19 én rendement 48 candles > 1.11 (q90); 8 candles vasthouden",
+   "ontwikkeling_t": 6.04
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "ret1",
+      "qi": 7,
+      "x": 1.494961188852565,
+      "op": ">"
+     },
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "upwick",
+      "qi": 5,
+      "x": 0.4296188363813895,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als rendement 1 candle > 1.49 (q95) én vr én bovenlont/ATR > 0.43 (q80); 16 candles vasthouden",
+   "ontwikkeling_t": 5.87
+  },
+  {
+   "regel": {
+    "tf": "H4",
+    "side": 1,
+    "hold": 2,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 8,
+      "w": 2
+     }
+    ]
+   },
+   "beschrijving": "H4: LONG als vr én NY-uur 08–10; 2 candles vasthouden",
+   "ontwikkeling_t": 5.5
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 8,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 11,
+      "w": 2
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én vr én NY-uur 11–13; 8 candles vasthouden",
+   "ontwikkeling_t": 5.31
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 6,
+      "w": 4
+     },
+     {
+      "f": "upwick",
+      "qi": 4,
+      "x": 0.3403154657109704,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én NY-uur 06–10 én bovenlont/ATR > 0.34 (q70); 16 candles vasthouden",
+   "ontwikkeling_t": 5.15
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "ret4",
+      "qi": 3,
+      "x": -0.3121695721779091,
+      "op": "<"
+     },
+     {
+      "f": "ret12",
+      "qi": 4,
+      "x": 0.43815400126411735,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én rendement 4 candles < -0.31 (q30) én rendement 12 candles > 0.44 (q70); 16 candles vasthouden",
+   "ontwikkeling_t": 5.11
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 8,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 9,
+      "w": 4
+     },
+     {
+      "f": "ret1",
+      "qi": 6,
+      "x": 1.0274208209123095,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én NY-uur 09–13 én rendement 1 candle > 1.03 (q90); 8 candles vasthouden",
+   "ontwikkeling_t": 4.95
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "uur",
+      "a": 8,
+      "w": 4
+     },
+     {
+      "f": "ret12",
+      "qi": 4,
+      "x": 0.43815400126411735,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én NY-uur 08–12 én rendement 12 candles > 0.44 (q70); 16 candles vasthouden",
+   "ontwikkeling_t": 4.91
+  },
+  {
+   "regel": {
+    "tf": "M15",
+    "side": 1,
+    "hold": 8,
+    "conds": [
+     {
+      "f": "ema20d",
+      "qi": 0,
+      "x": -1.8478203650755392,
+      "op": "<"
+     },
+     {
+      "f": "dlo",
+      "qi": 5,
+      "x": 10.345190195013156,
+      "op": ">"
+     }
+    ]
+   },
+   "beschrijving": "M15: LONG als afstand EMA20/ATR < -1.85 (q5) én afstand tot gisteren-laag/ATR > 10.35 (q80); 8 candles vasthouden",
+   "ontwikkeling_t": 4.9
+  },
+  {
+   "regel": {
+    "tf": "H1",
+    "side": 1,
+    "hold": 16,
+    "conds": [
+     {
+      "f": "dag",
+      "a": 4
+     },
+     {
+      "f": "ret4",
+      "qi": 3,
+      "x": -0.3121695721779091,
+      "op": "<"
+     },
+     {
+      "f": "body",
+      "qi": 3,
+      "x": -0.21135049581251908,
+      "op": "<"
+     }
+    ]
+   },
+   "beschrijving": "H1: LONG als vr én rendement 4 candles < -0.31 (q30) én body/ATR < -0.21 (q30); 16 candles vasthouden",
+   "ontwikkeling_t": 4.74
+  }
+ ]
+}
