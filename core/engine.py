@@ -67,6 +67,11 @@ class Engine:
         if cfg.get("weekend_observer", {}).get("enabled"):
             from strategy.weekend_observer import WeekendObserver
             self.g1 = WeekendObserver(db, tg, self.symbol)
+        self.wt = None              # WT weektrend: papieren meting (akkoord eigenaar 23-12-2026; nooit orders)
+        if cfg.get("weektrend_observer", {}).get("enabled"):
+            from strategy.weektrend import WeekTrendObserver
+            self.wt = WeekTrendObserver(db, tg, self.symbol)
+        self.k4 = None              # kantoor 4: papieren oefenkantoor (main.py koppelt; plaatst nooit orders)
         self.learner = None         # G1/W3-leerlus: schaduwvarianten + automatische rem + voorstellen (nooit orders)
         self.rlearner = None        # regime-bewaking H1/D1 + R-leerlus (alleen bij G1W3_PLUS_R_V1)
         if getattr(self.strategy, "name", "") in ("WEEKEND_G1_W3_V1", "G1W3_PLUS_R_V1"):
@@ -124,6 +129,9 @@ class Engine:
         if cfg.get("winststop", {}).get("enabled", False):
             from strategy.winststop import ProfitLock
             self.lock = ProfitLock(db, cfg["winststop"])
+        self._deal_wacht: dict = {}   # ticket → uiterste tijd: gesloten, maar deal-info nog niet bij de broker zichtbaar
+        self._svs_open: dict = {}     # ticket → uiterste tijd: winstposities die na een verlies-stop nog dicht moeten
+        self._svs_oorzaak: list = []  # verlies-stops uit deze ronde
         self.guard = None
         if self.ai is not None and cfg.get("winstbescherming", {}).get("enabled", False):
             from strategy.winstbescherming import ProfitGuard
@@ -368,6 +376,18 @@ class Engine:
             except Exception as e:
                 log.exception("G1-observatie fout")
                 self.db.event("WARNING", "G1_OBS_ERROR", repr(e))
+        if self.wt is not None:
+            try:  # meting mag de bot nooit hinderen
+                self.wt.step(now, self.broker, status == market.OPEN)
+            except Exception as e:
+                log.exception("Weektrend-meting fout")
+                self.db.event("WARNING", "WT_OBS_ERROR", repr(e))
+        if self.k4 is not None:
+            try:  # papieren kantoor mag de bot nooit hinderen
+                self.k4.step(now, self.broker, status == market.OPEN)
+            except Exception as e:
+                log.exception("Kantoor 4 fout")
+                self.db.event("WARNING", "K4_ERROR", repr(e))
         if self.learner is not None:
             try:  # leerlus mag de bot nooit hinderen
                 self.learner.step(now, self.broker, status == market.OPEN)
@@ -395,6 +415,12 @@ class Engine:
         self._day_rollover(now, acc.equity)
         positions = self.broker.positions(self.magic)
         self._sync_positions(positions)
+        try:   # regel eigenaar 23-12-2026 17:13: stop met verlies geraakt → alle botposities in de winst direct dicht
+            if self._sluit_winst_na_stop(positions, status):
+                positions = self.broker.positions(self.magic)
+        except Exception as e:
+            log.exception("Sluiten na verlies-stop mislukt")
+            self.db.event("ERROR", "STOPVERLIES_FOUT", repr(e))
         try:   # GAP 4: elke botpositie moet een stop-loss houden
             self._guard_stops(positions, tick)
         except Exception as e:
@@ -828,6 +854,8 @@ class Engine:
                 pass
         if self.g1 is not None:
             lines.append(self.g1.summary_line())
+        if self.wt is not None:
+            lines.append(self.wt.summary_line())
         lines.append(self.manual.summary_line())
         try:
             from core import evidence
@@ -932,17 +960,75 @@ class Engine:
         sign = 1 if t.side == "BUY" else -1
         return leg, round(sign * (t.price_close - t.price_open) / risk, 2)
 
+    DEAL_WACHT_S = 120   # zo lang opnieuw naar de deal-info van een verdwenen positie vragen
+    SVS_POGING_S = 120   # zo lang blijven proberen een winstpositie te sluiten na een verlies-stop
+
     def _sync_positions(self, positions) -> None:
         current = {p.ticket for p in positions}
-        for ticket in self.known_tickets - current:
+        nu = time.monotonic()
+        for ticket in (self.known_tickets - current) | set(self._deal_wacht):
             t = self.broker.closed_trade(ticket)
             if t:
+                self._deal_wacht.pop(ticket, None)
                 self._record_close(t)
-            else:
-                self.db.event("WARN", "CLOSE_UNKNOWN", f"ticket {ticket} verdwenen zonder deal-info")
+                if t.close_reason == "SL" and t.profit + (t.commission or 0.0) + (t.swap or 0.0) < 0:
+                    self._svs_oorzaak.append(t)
+            elif ticket not in self._deal_wacht:
+                self._deal_wacht[ticket] = nu + self.DEAL_WACHT_S
+                self.db.event("WARN", "CLOSE_UNKNOWN", f"ticket {ticket} verdwenen zonder deal-info; wordt herhaald")
+            elif nu > self._deal_wacht[ticket]:
+                self._deal_wacht.pop(ticket)
         for ticket in current - self.known_tickets:
             self.db.event("INFO", "POSITION_SEEN", f"ticket {ticket}")
         self.known_tickets = current
+
+    def _sluit_winst_na_stop(self, positions, status) -> bool:
+        """Regel eigenaar 23-12-2026: raakt de stop-loss van een botpositie met VERLIES (netto < 0), dan worden alle
+        botposities die op dat moment netto in de winst staan direct gesloten. Een stop die winst vastzet telt niet.
+        Handmatige trades (ander magic) blijven ongemoeid. Mislukt sluiten, dan elke ronde opnieuw (max. 2 minuten).
+        Geeft True als er iets is gesloten."""
+        from strategy.winststop import ProfitLock
+        oorzaak, self._svs_oorzaak = self._svs_oorzaak, []
+        cfg = self.cfg.get("sluit_winst_na_stop", {})
+        if not cfg.get("enabled", False) or self.mode != "AUTO_DEMO":
+            self._svs_open.clear()
+            return False
+        nu = time.monotonic()
+        winst = {p.ticket: p for p in positions if p.magic == self.magic and ProfitLock.net_usd(p) > 0}
+        if oorzaak:
+            kanten = {t.side for t in oorzaak} if cfg.get("richting", "alle") == "zelfde" else {BUY, SELL}
+            for ticket, p in winst.items():
+                if p.side in kanten:
+                    self._svs_open.setdefault(ticket, nu + self.SVS_POGING_S)
+            self.db.event("INFO", "STOPVERLIES", f"verlies-stop {[t.ticket for t in oorzaak]} → te sluiten: "
+                                                  f"{sorted(self._svs_open)}")
+        if not self._svs_open:
+            return False
+        dicht, mislukt = [], []
+        for ticket, tot in list(self._svs_open.items()):
+            p = winst.get(ticket)
+            if p is None:                       # al gesloten of niet meer in de winst: eigen stop blijft gelden
+                self._svs_open.pop(ticket)
+                continue
+            r = self.broker.close_position(p, f"{self.prefix}-stopverlies") if status == market.OPEN else None
+            if r is not None and r.ok:
+                self._svs_open.pop(ticket)
+                dicht.append(p)
+                self.db.event("INFO", "STOPVERLIES_DICHT", f"ticket {ticket} {p.side} {p.volume} netto "
+                                                           f"±{ProfitLock.net_usd(p):+.2f}")
+            elif nu > tot:
+                self._svs_open.pop(ticket)
+                why = "markt niet open" if r is None else f"{r.status} {r.retcode} {r.message}"
+                mislukt.append(f"ticket {ticket}: {why}")
+                self.db.event("ERROR", "STOPVERLIES_MISLUKT", mislukt[-1])
+        if dicht:
+            self.tg.send(f"{M.HEADER}\n\n🧯 Stop-loss met verlies geraakt → {len(dicht)} winstpositie(s) gesloten\n"
+                         + "\n".join(f"• {self._legs_name(p)} {p.side} {p.volume} @ {p.price_open:.2f} · "
+                                     f"±{ProfitLock.net_usd(p):+.2f} netto" for p in dicht))
+        if mislukt:
+            self.tg.send(M.alert("SLUITEN NA VERLIES-STOP MISLUKT", "\n".join(mislukt)
+                                 + "\nDe eigen stop-loss blijft actief; controleer de positie in MT5."))
+        return bool(dicht)
 
     def _record_close(self, t, live: bool = True) -> tuple:
         """Eén gesloten botpositie vastleggen (trades-tabel, opruimen, AI-rem). live=False: herstel na herstart —
@@ -1958,7 +2044,7 @@ class Engine:
                                     "ORDER BY ts_utc DESC LIMIT 1").fetchone()
         if last:
             L.append(f"Laatste signaal: {last[1]} {last[2]:.2f} op {fmt_nl(parse_iso(last[0]))[:16]} NL")
-        obs = [x.summary_line() for x in (self.s1, self.g1) if x is not None]
+        obs = [x.summary_line() for x in (self.s1, self.g1, self.wt) if x is not None]
         if obs:
             L += ["", "👁 OBSERVATIES (geen orders)"] + obs
         if self.news:
@@ -2024,6 +2110,10 @@ class Engine:
             return self.health(now)
         if cmd == "/g1":
             return self.g1.report() if self.g1 else "G1-weekendobservatie staat uit."
+        if cmd in ("/k4", "/doel"):
+            return self.k4.report(now) if self.k4 else "Kantoor 4 staat uit."
+        if cmd == "/wt":
+            return self.wt.report() if self.wt else "Weektrend-meting staat uit."
         if cmd == "/tl":
             if not self.tl:
                 return "Trendlijn-koop (TL) staat uit (trendlijn.enabled)."

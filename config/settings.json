@@ -207,6 +207,17 @@
   "weekend_observer": {
     "enabled": true
   },
+  "kantoor4": {
+    "enabled": true,
+    "winst_usd": 3600,
+    "hoofd_dagen": 14,
+    "max_dagen": 31,
+    "_uitleg": "Eigenaar 23-12-2026 13:09: kantoor 4 = eigen tak op PAPIER (nooit orders), eigen kas $10.000, 1% risico, alle kennis van de bot. Doel +$3.600 per periode (± gemiddeld netto maandsalaris) in 2 weken, uiterlijk 1 maand, maandenlang herhalen. Regels: core/kantoor4.py."
+  },
+  "weektrend_observer": {
+    "enabled": true,
+    "_uitleg": "Alleen papieren meting (geen orders), akkoord eigenaar 23-12-2026 12:15. Regels vast in strategy/weektrend.py (ronde 40); ONBEWEZEN."
+  },
   "ai_trader": {
     "_uitleg": "Poot AI: een taalmodel beslist elk uur (besluit eigenaar 14-12-2026: direct demo op het ingestelde risico; 13:55: gratis lokaal model via Ollama). ONBEWEZEN.",
     "enabled": true,
@@ -295,19 +306,25 @@
     "drempel_eur": 50.0,
     "terugval": 0.3
   },
-  "winststop": {
-    "_uitleg": "Regel eigenaar 15-12-2026: ALLE botposities (G1/W3/R/AI, nooit handmatig). Vanaf €60 netto winst gaat de stop bij de broker naar +€50 netto; groeit de winst, dan schuift de stop mee en houdt 70% van de hoogste netto winst vast. Nooit terug, TP blijft.",
+  "sluit_winst_na_stop": {
+    "_uitleg": "Regel eigenaar 23-12-2026 17:13: raakt een stop-loss van een botpositie met verlies, dan sluiten direct alle botposities die netto in de winst staan (alle poten, ook G1/DAG/TL; nooit handmatige trades). Stop die winst vastzet telt niet. richting: alle = kopen en verkopen; zelfde = alleen posities in dezelfde richting als de verlies-stop.",
     "enabled": true,
-    "activeren_eur": 60.0,
-    "vastzetten_eur": 50.0,
+    "richting": "alle"
+  },
+  "winststop": {
+    "_uitleg": "Regel eigenaar 15-12-2026: ALLE botposities (G1/W3/R/AI, nooit handmatig). Sinds 23-12-2026 12:36 (eigenaar): vanaf €25 netto winst (was €60) houdt de stop bij de broker 70% van de hoogste netto winst vast (minstens ±€17,50) en schuift hij mee. Nooit terug, TP blijft.",
+    "enabled": true,
+    "activeren_eur": 25.0,
+    "vastzetten_eur": 0.0,
     "meenemen_deel": 0.7,
     "min_stap_prijs": 0.2,
     "poten": [
       "AI",
+      "AIB",
       "R",
       "W3"
     ],
-    "_poten": "Besluit eigenaar 15-12-2026 12:32: G1 BUITEN de winststop (backtest: kost G1 −0,039 R/trade, t −3,2; G1-voorsprong zit in het vasthouden over het weekend). Geldt voor AI, R en W3."
+    "_poten": "Besluit eigenaar 15-12-2026 12:32: G1 BUITEN de winststop (backtest: kost G1 −0,039 R/trade, t −3,2; G1-voorsprong zit in het vasthouden over het weekend). Geldt voor AI, AI-B (ontbrak sinds 17-12, hersteld 23-12), R en W3."
   },
   "daghandel": {
     "_uitleg": "Opdracht eigenaar 16-12-2026: poot DAG (daghandel, ONBEWEZEN). Eén positie per handelsdag (18:00 NY → 17:00 NY, ma-vr), richting = D1-trend (slot > EMA20 > EMA50 = kopen, spiegelbeeld = verkopen, anders niets; alleen gesloten D1-candles). Vast volume 0,01 lot. Stop = koersafstand waarbij het verlies €25 is inclusief spread en commissie (EURUSD van de broker, anders eurusd_fallback), nooit meer dan 1,5% van de prijs; geen vast doel. Onder +€25 netto blijft de stop staan; vanaf +€25 volgt hij de beste koers op de originele stopafstand (eerst break-even), nooit terug. Uit uiterlijk 16:50 NY. Max €25 verlies per dag. Opgeteld netto ≤ −€50 sinds de laatste vrijgave → DAG GEBLOKKEERD tot de eigenaar /dag_vrijgeven stuurt. Status: /dag. Winststop en winstbescherming raken DAG nooit aan. Regels: docs/DAGHANDEL_REGELS.md.",

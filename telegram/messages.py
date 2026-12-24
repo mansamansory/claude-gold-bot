@@ -127,6 +127,8 @@ INFORMATIE
 /dag_vrijgeven — DAG weer vrijgeven na de blokkade (−€50 opgeteld); teller begint opnieuw
 /aidag — eigen AI-daghandelpositie (AIDAG): vandaag, opgeteld sinds vrijgave, geblokkeerd ja/nee, keuzes van de AI
 /tl — trendlijn-koop (TL, ONBEWEZEN): wachtende koopstops
+/wt — weektrend (papieren meting, geen orders)
+/k4 — kantoor 4 (papier): doel, kas en wat hij leert (/doel doet hetzelfde)
 /aidag_vrijgeven — AIDAG weer vrijgeven na de blokkade (−€50 opgeteld); teller begint opnieuw
 /health — gezondheid van bot, data, back-ups, schijf en waakhond
 /btc — BTC-EUR analyse (informatief, alleen lezen)

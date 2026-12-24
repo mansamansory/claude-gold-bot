@@ -78,6 +78,8 @@ def validate(cfg: dict) -> None:
         raise SystemExit("ai_trader.rem_richting_stops moet 0 t/m 10 zijn.")
     if not 0 <= float(ai.get("rem_richting_uren", 4) or 0) <= 48:
         raise SystemExit("ai_trader.rem_richting_uren moet 0 t/m 48 zijn.")
+    if (cfg.get("sluit_winst_na_stop") or {}).get("richting", "alle") not in ("alle", "zelfde"):
+        raise SystemExit("sluit_winst_na_stop.richting moet alle of zelfde zijn.")
     validate_daghandel(cfg.get("daghandel"))
     validate_ai_daghandel(cfg.get("ai_daghandel"))
     if not 1 <= r["max_open_positions"] <= 3:

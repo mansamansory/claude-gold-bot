@@ -3,7 +3,9 @@
 "Laat de stop in de winst meebewegen tot de winstgrens van €50 als de markt dreigt te dalen in de min."
 Keuzes eigenaar: ALLE botposities (G1, W3, R, AI; handmatige nooit) · "vastzetten op €50, daarna mee".
 
-Werking (per positie, elke minuut):
+AANGEPAST 23-12-2026 12:36 (eigenaar): start bij €25 i.p.v. €60, vastzetten_eur 0 → altijd 70% van de piek. Zie settings.json.
+
+Werking met de oorspronkelijke waarden (per positie, elke minuut):
 - netto winst = winst + swap − geschatte commissie (7 USD/lot), in EUR via de EURUSD-koers van de broker
   (onbekend → 1:1, dat zet iets MINDER vast en is dus nooit te gretig);
 - vanaf ≥ €60 netto (activering) gaat de stop naar de prijs waarbij de positie netto €50 oplevert;

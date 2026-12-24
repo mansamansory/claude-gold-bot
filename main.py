@@ -36,6 +36,12 @@ def build(cfg: dict, sim: bool = False) -> Engine:
     if cfg.get("news", {}).get("enabled"):
         from news.feed import NewsService
         engine.news = NewsService(cfg["news"])
+    if cfg.get("kantoor4", {}).get("enabled") and not sim:
+        try:   # kantoor 4: papieren oefenkantoor met eigen database; mag de start van de bot nooit hinderen
+            from core.kantoor4 import Kantoor4
+            engine.k4 = Kantoor4(Database(ROOT / "data" / "k4" / "k4.sqlite"), db, tg, cfg["kantoor4"])
+        except Exception as e:  # noqa: BLE001
+            db.event("WARNING", "K4_ERROR", f"start: {e!r}")
     b = cfg.get("btc_signals", {})
     if b.get("enabled"):
         from crypto.btc_advisor import BtcAdvisor, BtcFeed

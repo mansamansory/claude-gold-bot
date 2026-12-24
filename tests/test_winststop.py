@@ -78,7 +78,7 @@ class LockMathTest(unittest.TestCase):
 class SettingsTest(unittest.TestCase):
     def test_g1_excluded_by_owner(self):
         d = json.loads((Path(__file__).resolve().parents[1] / "config" / "settings.json").read_text(encoding="utf-8"))
-        self.assertEqual(sorted(d["winststop"]["poten"]), ["AI", "R", "W3"])
+        self.assertEqual(sorted(d["winststop"]["poten"]), ["AI", "AIB", "R", "W3"])   # AIB: 23-12-2026
 
 
 class EngineLockTest(unittest.TestCase):
@@ -109,6 +109,31 @@ class EngineLockTest(unittest.TestCase):
         e.last_eval_candle = None
         e.step()
         self.assertEqual(sum("Winst vastgezet" in m for m in e.tg.sent[n:]), 0)   # één bericht per positie
+
+
+class Grens25Tests(unittest.TestCase):
+    """Besluit eigenaar 23-12-2026: vanaf €25 loopt de stop mee op 70% van de piek, ook voor AI-B."""
+    def test_live_instelling(self):
+        import json
+        from pathlib import Path
+        from types import SimpleNamespace as NS
+        cfg = json.loads((Path(__file__).resolve().parents[1] / "config" / "settings.json").read_text(encoding="utf-8"))["winststop"]
+
+        class DB(dict):
+            def set(self, k, v):
+                self[k] = v
+        lock, spec = ProfitLock(DB(), cfg), NS(contract_size=100.0, tick_size=0.01, stops_level_points=0, point=0.01, digits=2)
+
+        def plan(winst, leg="AIB", sl=3618.0):
+            p = NS(ticket=1, side="SELL", volume=0.02, price_open=3600.0, sl=sl, tp=3560.0, profit=winst, swap=0.0, comment=f"CGB-{leg}-x")
+            koers = 3600.0 - winst / 2
+            return lock.plan([p], NS(bid=koers, ask=koers), 1.0, spec)
+        self.assertEqual(plan(24.0), [])                      # €23,86 netto: nog niet
+        sl = plan(30.14)[0][1]                                # piek €30 → €21 netto vast
+        self.assertAlmostEqual(sl, 3600 - 21.14 / 2, 2)
+        self.assertEqual(plan(26.0, sl=sl), [])               # terugval: stop blijft staan
+        self.assertLess(plan(50.14, sl=sl)[0][1], sl)         # verder in de winst: schuift mee
+        self.assertEqual(plan(50.14, leg="G1"), [])
 
 
 if __name__ == "__main__":
