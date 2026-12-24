@@ -91,3 +91,27 @@ class VariantTest(unittest.TestCase):
         st.ai_open, st.ai_b_open = [], []
         out = st.evaluate_all([Bar(T0, 4000.0)], [], [], [], {})
         self.assertEqual({s.meta.get("leg") for s in out if s.meta.get("leg") in ("AI", "AIB")}, {"AI", "AIB"})
+
+
+class AidagOefenTest(VariantTest):
+    """Fout 24-12: het lokale model koos nooit een daghandel → AIDAG handelde nooit. In oefenmodus wordt de voorkeur van
+    variant A de daghandelkeuze (de AIDAG-poot dwingt de DAG-regels verder zelf af)."""
+
+    def test_oefenmodus_turns_preference_into_day_choice_for_A_only(self):
+        self.a.cfg["oefenmodus"] = True
+        self.b.cfg["oefenmodus"] = True
+        self.reply = {"actie": "NIETS", "voorkeur": "SELL", "stop": "middel", "doel_x": 2, "vertrouwen": 0.8,
+                      "reden": "x", "daghandel": "NIETS"}
+        self.a.ask_async(T0, {"prijs": {"mid": 4000.0}})
+        self.wait(self.a)
+        self.assertEqual(self.a.pending["daghandel"], "SELL")
+        self.b.ask_async(T0, {"prijs": {"mid": 4000.0}})
+        self.wait(self.b)
+        self.assertEqual(self.b.pending["daghandel"], "NIETS")
+
+    def test_without_oefenmodus_model_choice_stays(self):
+        self.reply = {"actie": "NIETS", "voorkeur": "SELL", "stop": "middel", "doel_x": 2, "vertrouwen": 0.8,
+                      "reden": "x", "daghandel": "NIETS"}
+        self.a.ask_async(T0, {"prijs": {"mid": 4000.0}})
+        self.wait(self.a)
+        self.assertEqual(self.a.pending["daghandel"], "NIETS")

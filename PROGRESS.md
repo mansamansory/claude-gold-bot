@@ -1762,3 +1762,13 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9). Strategie met aangetoonde voorsprong: GEBLOKKEERD.
 
 - 24-12-2026 08:15 — Evaluatie ~100 H1-candles (17-12 19:41 → 24-12 08:00 UTC, demo, ONBEWEZEN): AI 39 trades +315.88 USD +8.63 R PF 1.46; AIB 42 +300.03 +7.90 R PF 1.40 (36/42 tegelijk met AI); DAG 3 +45.79 +1.73 R; G1 1 +18.33; W3 1 −43.98; AIDAG 0; handmatig 1 +14.92 (TP). Alle AI-instappen SELL in een BEARISH/BEARISH-regime (1 van 930 neigingen tegen de trend). Geen regels gewijzigd.
+- 24-12-2026 16:40 — Verbeter- en veiligheidspunten uit de evaluatie (akkoord eigenaar 16:14):
+  (1) VEILIGHEID: AI + AIB samen max 3 open posities in dezelfde richting (ai_trader.max_samen_per_richting, config
+      dwingt 1–3 af; core/engine.py). Test: tests/test_ai_multi.py.
+  (2) FOUT: AIDAG handelde nooit — qwen3:8b koos sinds 16-12 bij 1541/1541 checks 'daghandel: NIETS'. In oefenmodus wordt
+      nu de voorkeur van variant A de daghandelkeuze; de AIDAG-poot dwingt de DAG-regels verder af (1/dag, vóór 12:00 NY,
+      R1/R2, €25-stop, blokkade −€50). Test: tests/test_ai_varianten.py.
+  (3)/(4)/(6) alleen doormeten (trendomslag, TP-afstand, DAG/G1/W3). (5) Ronde 44 voorgeregistreerd
+      (research/prereg_ronde44_ai_filters.md), toets pas na ≥100 ongeziene gebeurtenissen.
+  Ook: pc-stand van 23-12 (kantoor 4, sluit-winst-na-stop, winststop €25, weektrend) was niet in Git → eerst gesynchroniseerd.
+  Status: GETEST; actief na herstart bot.

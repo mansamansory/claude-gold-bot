@@ -68,6 +68,8 @@ def validate(cfg: dict) -> None:
     if rg.get("aan", True) is not False:
         if not 0.5 <= float(rg.get("min_score", 0.65)) <= 1 or not 0 <= float(rg.get("min_verschil", 0.2)) <= 1:
             raise SystemExit("ai_trader.regels: min_score 0,5-1 en min_verschil 0-1.")
+        if not 1 <= int(ai.get("max_samen_per_richting", 3)) <= 3:
+            raise SystemExit("ai_trader.max_samen_per_richting: 1-3 (veiligheid eigenaar 24-12; hoger alleen met akkoord).")
         if not 1 <= int(rg.get("max_per_richting", 3)) <= 10 or int(rg.get("min_kansen", 1)) < 0:
             raise SystemExit("ai_trader.regels: max_per_richting 1-10, min_kansen >= 0.")
         if str(rg.get("historisch_filter", "informatief")) not in ("F1", "F2", "informatief", "uit"):

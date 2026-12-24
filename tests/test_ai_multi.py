@@ -97,8 +97,11 @@ class EngineAIMultiTest(unittest.TestCase):
         eq = acc.equity
         # 4 AI-posities met samen ≈ 5% risico (elk 1,25%): stop 10 dollar weg → lot = 1,25% eq / (10*100)
         lot = round(0.0125 * eq / 1000, 2)
-        for k in range(4):
-            b._pos[100 + k] = Position(100 + k, SELL, lot, 2000.0, 2010.0, 1980.0, e.magic, f"CGB-AI-{k}", 0.0)
+        for k in range(4):   # 24-12: AI+AIB samen max 3 per richting → 2 SELL + 2 BUY (stop 10 $ weg)
+            if k < 2:
+                b._pos[100 + k] = Position(100 + k, SELL, lot, 2000.0, 2010.0, 1980.0, e.magic, f"CGB-AI-{k}", 0.0)
+            else:
+                b._pos[100 + k] = Position(100 + k, BUY, lot, 2000.0, 1990.0, 2020.0, e.magic, f"CGB-AI-{k}", 0.0)
         # en 3 andere botposities: die mogen de AI NIET blokkeren (eigen plafond)
         for k, leg in enumerate(("G1", "R", "W3")):
             b._pos[200 + k] = Position(200 + k, BUY, 0.01, 2000.0, 1990.0, 2020.0, e.magic, f"CGB-{leg}-{k}", 0.0)
@@ -119,6 +122,28 @@ class EngineAIMultiTest(unittest.TestCase):
         self.assertEqual(len(e._ai_positions(ps)), 5)
         e._handle_signal(sig, b.tick(), acc, ps, e._risk_ctx(acc, ps, b.tick(), "OPEN", datetime.now(timezone.utc)))
         self.assertEqual(len(b.sent_orders), n0 + 1)
+
+    def test_ai_and_aib_together_max_three_same_direction(self):
+        """Veiligheid eigenaar 24-12-2026: AI en AIB samen max 3 open posities in dezelfde richting."""
+        from strategy.regime_r import RegimeR
+        e, b = self.make()
+        with mock.patch.object(RegimeR, "entry_allowed", staticmethod(lambda slot: (False, "test"))):
+            self.assertTrue(e.startup())
+        acc = b.account()
+        b._pos[300] = Position(300, SELL, 0.01, 2000.0, 2010.0, 1980.0, e.magic, "CGB-AI-a", 0.0)
+        b._pos[301] = Position(301, SELL, 0.01, 2000.0, 2010.0, 1980.0, e.magic, "CGB-AIB-b", 0.0)
+        b._pos[302] = Position(302, SELL, 0.01, 2000.0, 2010.0, 1980.0, e.magic, "CGB-AIB-c", 0.0)
+        ps = b.positions(e.magic)
+        n0 = len(b.sent_orders)
+        for leg in ("AI", "AIB"):
+            sig = Signal(SELL, "test", datetime.now(timezone.utc), 2000.0, 2010.0, 1980.0, {"leg": leg})
+            e._handle_signal(sig, b.tick(), acc, ps, e._risk_ctx(acc, ps, b.tick(), "OPEN", datetime.now(timezone.utc)))
+        self.assertEqual(len(b.sent_orders), n0)                            # 4e SELL geweigerd, voor AI én AIB
+        last = e.db.conn.execute("SELECT outcome FROM signals ORDER BY id DESC LIMIT 1").fetchone()[0]
+        self.assertIn("samen al 3 SELL", last)
+        sig = Signal(BUY, "test", datetime.now(timezone.utc), 2000.0, 1990.0, 2020.0, {"leg": "AI"})
+        e._handle_signal(sig, b.tick(), acc, ps, e._risk_ctx(acc, ps, b.tick(), "OPEN", datetime.now(timezone.utc)))
+        self.assertEqual(len(b.sent_orders), n0 + 1)                        # andere richting mag wel
 
     def test_sluit_closes_all_ai_positions_only(self):
         from strategy.regime_r import RegimeR
@@ -141,7 +166,8 @@ class TenSmallPositionsTest(unittest.TestCase):
         import tests.test_multi_leg as T
         cfg = json.loads(json.dumps(T.CFG))
         cfg["ai_trader"] = {"enabled": False, "max_posities": 10, "max_risico_totaal_pct": 6.0, "max_per_dag": 0,
-                            "risico_per_positie_pct": 0.6, "marge_reserve_pct": 20}
+                            "risico_per_positie_pct": 0.6, "marge_reserve_pct": 20,
+                            "max_samen_per_richting": 99}   # alleen hier: test van de oude risicologica (op de pc: 3)
         cfg["risk"]["max_volume_lots"] = 0.12
         with mock.patch.object(T, "CFG", cfg):
             e, b = T.EngineMultiLegTest.make(None)

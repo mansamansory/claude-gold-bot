@@ -655,7 +655,16 @@ class AITrader:
                     "actie", "voorkeur", "sl_afstand_usd", "tp_afstand_usd", "vertrouwen")}))
             with self._lock:
                 kn = snapshot.get("kansen") or {}
-                self.pending = {**d, "ts": now, "prijs": price, "kansen": kn, "daghandel": day_choice(dec),
+                dag = day_choice(dec)
+                if dag == "NIETS" and self.cfg.get("oefenmodus") and self.leg == "AI" and raw \
+                        and str(raw.get("voorkeur", "")).upper() in ("BUY", "SELL"):
+                    # Fout gevonden 24-12 (evaluatie): het lokale model koos sinds 16-12 bij 1541 van 1541 checks
+                    # 'daghandel: NIETS', dus AIDAG handelde nooit — terwijl op demo alle poten moeten oefenen
+                    # (eigenaar 17-12 20:36; herstel akkoord eigenaar 24-12 16:14). In oefenmodus wordt zijn voorkeur
+                    # de daghandelkeuze. De AIDAG-poot dwingt verder alles af: max 1 per handelsdag, alleen vóór
+                    # laatste_instap_ny, richting = sterkste score + R1/R2, €25-stop, blokkade na −€50.
+                    dag = str(raw["voorkeur"]).upper()
+                self.pending = {**d, "ts": now, "prijs": price, "kansen": kn, "daghandel": dag,
                                 "notitie": str((dec or {}).get("notitie", "") or "")[:80],
                                 "scores": scores_of(raw), "kansen_n": {"BUY": len(kn.get("koop") or []),
                                 "SELL": len(kn.get("verkoop") or [])}, "spread": snapshot.get("spread"), "tokens": (use.get("input_tokens", 0), use.get("output_tokens", 0)),

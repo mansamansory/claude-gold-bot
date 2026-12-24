@@ -219,6 +219,8 @@
     "_uitleg": "Alleen papieren meting (geen orders), akkoord eigenaar 23-12-2026 12:15. Regels vast in strategy/weektrend.py (ronde 40); ONBEWEZEN."
   },
   "ai_trader": {
+    "max_samen_per_richting": 3,
+    "_max_samen_per_richting": "Veiligheid eigenaar 24-12-2026: AI en AIB SAMEN max 3 open posities in dezelfde richting (ze stapten 36/42 keer tegelijk in). Alleen strenger maken zonder akkoord eigenaar.",
     "_uitleg": "Poot AI: een taalmodel beslist elk uur (besluit eigenaar 14-12-2026: direct demo op het ingestelde risico; 13:55: gratis lokaal model via Ollama). ONBEWEZEN.",
     "enabled": true,
     "provider": "ollama",

@@ -1298,6 +1298,12 @@ class Engine:
             if len(mine) >= int(ac.get("max_posities", 1)):
                 decision.reasons.append(f"max {ac.get('max_posities', 1)} AI-posities bereikt")
             both = self._ai_positions(positions) + self._ai_positions(positions, "AIB")
+            # veiligheid (eigenaar 24-12-2026 16:14, na evaluatie: AI en AIB stapten 36 van 42 keer tegelijk in hetzelfde
+            # idee in): AI en AIB SAMEN max 'max_samen_per_richting' (standaard 3) open posities in dezelfde richting.
+            cap = int(self.cfg.get("ai_trader", {}).get("max_samen_per_richting", 3))
+            same = sum(1 for x in both if getattr(x, "side", None) == sig.action)
+            if same >= cap:
+                decision.reasons.append(f"AI + AIB samen al {same} {sig.action} open (max {cap} per richting)")
             left = float(ac.get("max_risico_totaal_pct", 2.0)) - RiskManager.open_risk_pct(both, acc.equity, self.spec)
             if left < 0.2:
                 decision.reasons.append(f"AI-risicoplafond bereikt (nog {max(0.0, left):.2f}% vrij)")
