@@ -1761,3 +1761,4 @@ Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9).
   / 1,07). Teller 488, vereiste t 3,89; fabriek 30 getoetst. Bot-code, instellingen en risicolimieten niet aangeraakt.
   Stand: 48/49 (F1 7/7, F2 7/7, F3 6/6, F4 6/6, F5 8/8, F6 6/6, F7 8/9). Strategie met aangetoonde voorsprong: GEBLOKKEERD.
 
+- 24-12-2026 08:15 — Evaluatie ~100 H1-candles (17-12 19:41 → 24-12 08:00 UTC, demo, ONBEWEZEN): AI 39 trades +315.88 USD +8.63 R PF 1.46; AIB 42 +300.03 +7.90 R PF 1.40 (36/42 tegelijk met AI); DAG 3 +45.79 +1.73 R; G1 1 +18.33; W3 1 −43.98; AIDAG 0; handmatig 1 +14.92 (TP). Alle AI-instappen SELL in een BEARISH/BEARISH-regime (1 van 930 neigingen tegen de trend). Geen regels gewijzigd.
